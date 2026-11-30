@@ -2874,7 +2874,7 @@ I didn't take new snapshots, because this wasn't a milestone.
 
 The QR is now 360 px across, up from 196 px. Shipping it:
 
-<details><summary>1 tool call</summary>
+<details><summary>2 tool calls</summary>
 
 - **Shell:** Release 2.34.1, check, build, export and scan transcript
 
@@ -2888,5 +2888,29 @@ The QR is now 360 px across, up from 196 px. Shipping it:
   npm version 2.34.1 --no-git-tag-version >/dev/null && npm run check 2>&1 | grep -E "error|Tests |FAIL" | head; npm run build 2>&1 | grep -E "error|built in"; npm run transcript >/dev/null 2>&1; git diff docs/transcripts | grep "^+" | grep -n -i -E "[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|/Users/[a-z]+|[removed]|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0
   … (81 more characters)
   ```
+- **Shell:** Commit, merge, tag and push 2.34.1
+
+  ```bash
+  git add -A && git commit -q -F - <<'EOF'
+  Larger Play together QR codes (2.34.1)
+
+  - QR code is up to 360 px across (was 196), about 6 px a module, so a webcam can read it from further away
+  - Shrinks to fit narrow or short windows
+  - Release 2.34.1 (bug fixes and small improvements)
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  EOF
+  git checkout -q main && git merge --ff-only -q fix/bigger-qr && git branch -d fix/bigger-qr && npm run release:tag 2>&1 | grep Tagged && git push -q origin main && git push -q origin v2.34.1 && git log --oneline -1
+  ```
 
 </details>
+
+### 🤖 Claude
+
+I made the Play together QR code much larger and shipped it as **2.34.1**. The commit (`f2f3c21`) and tag (`v2.34.1`) are pushed to `main`, so it should reach inkykeys.com once the deploy finishes.
+
+- **Size:** the QR is now up to 360 px across, nearly twice the old 196 px. That's about 6 px per square, so a webcam should be able to read it from further away. I checked the new size in the browser, but haven't tried it with a real webcam.
+- **Small windows:** on a narrow or short window it shrinks to fit inside the dialog, so it never makes the dialog overflow.
+- **Release:** it's a patch with no note of its own, so players see "Bug fixes and small improvements" in What's new.
+
+Checks (643 tests) and the build passed.

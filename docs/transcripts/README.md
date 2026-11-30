@@ -28,3 +28,5 @@ Each file is exported from the session log with `npm run transcript` (see `scrip
 - [2026-11-22-milestone-34-espa-ol-7b438fff](2026-11-22-milestone-34-espa-ol-7b438fff.md)
 - [2026-11-24-settings-menu-improvements-daa75f17](2026-11-24-settings-menu-improvements-daa75f17.md)
 - [2026-11-25-multiplayer-support-planning-e203a3da](2026-11-25-multiplayer-support-planning-e203a3da.md)
+- [2026-11-30-game-menu-and-multiplayer-party-redesign-cf8af7bc](2026-11-30-game-menu-and-multiplayer-party-redesign-cf8af7bc.md)
+- [2026-11-30-multiplayer-experience-alternatives-3cd4edb1](2026-11-30-multiplayer-experience-alternatives-3cd4edb1.md)

@@ -336,7 +336,57 @@ Home Wi-Fi comes first. Some networks keep devices apart (often at schools), and
 |---|---|---|
 | 35 | **Connections** | WebRTC with no ICE servers, compact handshake codes (`src/core/net/handshake.ts`), join links (`#join=`), pasting, and sound pairing (our own FSK modem in TypeScript; ggwave's WASM would need `'wasm-unsafe-eval'` in the CSP). A **Play together** lobby for 2–4 players with names and ink drops. A version handshake asks players to update when their copies differ. Starts with a spike on real laptops (Chrome, Safari, Firefox) |
 | 36 | **Ink Race** | A Fair Copy passage raced live, in the style of TypeRacer (still Beta). The host presses Start once someone has joined; the passage comes from the host's words language. Every device starts together: the host sends each guest the start on that guest's own clock (lined up by ping), and a 3-2-1 countdown runs. **Mistakes must be fixed**: after a wrong key, only 5 more keys land (in red), the rest are blocked until Backspace, and the race only ends for you when every character is right, so the first to finish wins. Accents (and `¿ ¡`) that aren't on a player's own keyboard layout can be typed plainly in a race. Each player's time runs from "Go" on their own clock. A **track strip** above the passage shows every racer's ink drop heading for the finish; the race card lists places, speed, accuracy and time. Esc leaves the race (shown as "left"); the host's Esc takes everyone back to the lobby. Nothing is saved during the beta. `?race=demo` races bots for screenshots |
-| 37+ | **Inkwell Watch** (working name) | Co-op defense, inspired by *Lovers in a Dangerous Spacetime*. A central inkwell that doesn't move has four sides (north, east, south, west), and each side covers a cone. Each player stands at one side; **Tab** moves to the next free side. Creatures come from every direction, so players move to where they're needed. 1–4 players over milestone 35's connections, or solo offline (Tab switches sides). To be designed in its own milestone |
+| 44 | **Inkwell Watch** (working name) | Co-op defense, inspired by *Lovers in a Dangerous Spacetime*. A central inkwell that doesn't move has four sides (north, east, south, west), and each side covers a cone. Each player stands at one side; **Tab** moves to the next free side. Creatures come from every direction, so players move to where they're needed. 1–4 players in an L-Ink party (milestones 41–42), or solo offline (Tab switches sides). To be designed in its own milestone, after Round 6 (§13f) |
+
+## 13f. Round 6 milestones (clearer for new players)
+
+Playtesters were confused by the themed mode names and found the early-game tips too wordy and too frequent. Round 6 makes the game easier to understand, then changes Free Write's rules, adds a ghost to the typing test, turns Play together into **L-Ink** parties, and finally retunes difficulty. The order is deliberate: wording first, so everything after is written in the new style; gameplay before L-Ink, so the new rules get played for a while before the difficulty pass.
+
+| # | Milestone | Scope |
+|---|---|---|
+| 37 | **Clear names, shorter words** | Plain mode names (below) under three small menu headings, **Learn**, **Play** and **Test**, with shortcut letters reshuffled to fit. The themed names leave the main menu. Early tips are rewritten (see *Tips* below): one short line each, at most one popup per page, and most things taught with a toast when they first happen. Menu text is left as it is. Page headings show the page count everywhere: `Chapter 3 · Page 2 of 5` (Free Play has no chapter total), `Chapter 3 of 27 · Page 2 of 5` (Learn to Type), `Page 1 of 3` (Daily Challenge). French and Spanish get equally plain names, not translations of the themed ones, and a native-speaker review |
+| 38 | **First-run onboarding** | A brand-new browser gets a short welcome instead of a prefilled player: name, ink colour, then keyboard layout and words language (guessed from the browser, so most people just confirm). The first step offers "Already play on another device?" (transfer link or save import). Then one question with three answers (below). Existing saves skip all of this |
+| 39 | **Free Write: the margin** | Creatures count only once they're **fully past** the red margin. A margin tip like the spacebar and creature tips. **Typing push-back** stalls a creature on each correct key, and **word knockback** slides crimson and violet creatures back for each word finished (below). Applies to every creature mode (Free Play, Learn to Type, Daily Challenge), so the release notes say scores changed. Tuning in `GAME_CONFIG` |
+| 40 | **Ghost runs** | Speed Test records each passage run as character position over time (stored compactly, per language; save version bump) and races your **best** run by default, with "last run" as an option. The ghost is a faint cursor in the passage and a pale drop on the track strip borrowed from Ink Race. The 30 and 60 second tests use random text, so there the ghost is a pace bar (e.g. "ghost: 42 WPM") |
+| 41 | **L-Ink parties** | Play together becomes **L-Ink**: a top-bar button beside Profile and Language. Sound pairing is removed (modem, audio worklet, microphone prompt); the QR code is the main way in and copying the code is the backup. A guided host flow adds one player at a time, up to 3 guests (below). Everyone sees the party list; guests can leave and the host can remove them |
+| 42 | **L-Ink: roam together** | Guests stay in the party while they browse menus or play on their own, and report what they're doing. The host's Start shows who's busy and can wait for everyone to be free. Ink Race moves onto parties and the old Play together screen goes away |
+| 43 | **Difficulty pass** | Retune after milestone 39 has been played for a while. Find where runs actually end (chapter and page) on testers' own devices before changing numbers; nothing is sent anywhere |
+
+### Mode names (milestone 37)
+Each mode is named for what a player gets out of it:
+
+| Heading | Was | Now |
+|---|---|---|
+| Learn | Apprentice | **Learn to Type** |
+| Play | Free Write | **Free Play** |
+| Play | Daily Page | **Daily Challenge** |
+| Test | Fair Copy | **Speed Test** |
+| (L-Ink) | Ink Race | **Race** |
+
+### Tips (milestone 37)
+- **One line.** A title plus one sentence of about 12 words or less, with the existing hint where there is one. No extra explanation: the crimson tip is "Two words to beat." and violet is "Three words to beat." Details go in How to play.
+- **At most one popup per page.** Anything else new waits for a later page or becomes a toast.
+- **Teach things when they happen.** Multipliers, mistakes costing ink and winning ink back get a one-line toast the first time each happens (e.g. "×2! Keep the run going"), with no interruption.
+- **Show more, say less.** The slowed guided try does most of the teaching. Full popups are kept for things you have to *do* differently: the spacebar, Backspace on Run-ons, the power keys and each boss.
+- Example lines: drips, "Type the letter on each drip before it crosses the red margin." (this is also the margin tip); Scrawlers, "Type the whole word. Tab switches target."; the Spill, "Big and slow. Three long words, then it splits into three small ones."
+
+### Onboarding answers (milestone 38)
+"New to typing?" sets only things a player can change later, and decides which mode the menu highlights first. There's no typing test during onboarding, and the save format doesn't change.
+- **I'm new to typing:** Learn to Type from chapter 1, every tip on.
+- **I know my way around:** Free Play on All letters, Easy.
+- **I type quickly:** Free Play on Everything, Normal; skips the drip and spacebar tips but keeps creature and boss tips.
+
+### Push-back (milestone 39)
+- **Stall:** each correct key freezes the creature for a short time (about 150 ms to start). The freeze restarts on each key instead of adding up, so typing faster than one key every 150 ms (about 80 WPM) holds a creature still, as in Typer Shark. Smaller for bosses; set per difficulty. Wrong keys don't stall. Nothing shakes or squashes (see milestone 30).
+- **Word knockback:** each word finished before the last one (1 on a crimson creature, 2 on a violet one) slides the creature back a set distance with an eased glide and a small ink trail, never past the right edge of the page.
+- The Daily Challenge's seeded spawns don't change, but its scores won't match days played before the change.
+
+### L-Ink parties (milestones 41–42)
+- **Joining takes two scans:** the guest scans the host's QR code, then the host scans the guest's answer back. There's no way round this without a server, so the guide explains it plainly and keeps it quick. One player is added at a time.
+- **The top-bar button** reads **L-Ink** outside a party and shows the size and role inside one, e.g. **L-Ink · 3 · Host** or **L-Ink · 3 · Joined**.
+- **Party list:** the host sends the full list (name, ink colour, and a versioned "look" field for future ink customization) to everyone whenever it changes. Names go through the same filter as challenge links.
+- **Status (milestone 42):** each guest reports being in the menu or playing (which mode, which page). The host's Start offers **Start when everyone's free** (the default, which starts the round automatically) or **Start anyway**. A busy guest gets a quiet "Race starting, join?" when their page ends.
+- **The party lives in the open tab.** Reloading the page leaves the party, and joining again means scanning again. The rules from §13e still apply: no ICE servers, local network only, star topology with 2–4 players, and the version handshake.
 
 ## 14. Open Questions / TODO
 
