@@ -28,13 +28,24 @@ import { outCubic } from './tween';
 export interface FairCopyActions {
   onNext(): void;
   onAgain(): void;
+  /** The same text again, against a pacing ghost (M40). */
+  onGhost(): void;
   onMenu(): void;
 }
 
-/** How a finished test compares with the player's best of its kind (net WPM). */
+/** How a finished test compares with the player's best of its kind (net WPM), and with the ghost raced, if any. */
 export interface FairCopyRecord {
   previous: number | null;
   isNew: boolean;
+  /** The pacing ghost raced (M40): its speed. */
+  ghostWpm?: number | null;
+}
+
+/** The pacing ghost being raced (M40, core/ghost.ts), this frame. */
+export interface GhostShown {
+  /** Where its caret is, in characters (fractional: it glides). */
+  position: number;
+  wpm: number;
 }
 
 /** What the view needs to know about a test before it starts. */
@@ -195,6 +206,10 @@ export class FairCopyView {
   readonly root = new Container();
   private readonly lines: LineView[] = [];
   private readonly caret = new Graphics();
+  /** The ghost's caret (M40): pale, with a small drop on top, so it never looks like yours. */
+  private readonly ghostCaret = new Graphics();
+  private readonly ghostLabel: Text;
+  private ghost: GhostShown | null = null;
   private readonly scribe: Scribe;
   private readonly effects: Effects;
   private readonly source: Text;
@@ -261,6 +276,9 @@ export class FairCopyView {
     this.hudRight = new Text({ text: '', style: { fontFamily: TEXT_FONT, fontSize: 20, fontWeight: '700', fill: COLORS.ink } });
     this.hudRight.anchor.set(1, 0);
     this.hudRight.position.set(WORLD_WIDTH - 24, 14);
+    this.ghostLabel = new Text({ text: '', style: { fontFamily: TEXT_FONT, fontSize: 15, fontWeight: '600', fill: COLORS.inkLight } });
+    this.ghostLabel.anchor.set(1, 0);
+    this.ghostLabel.position.set(WORLD_WIDTH - 24, 42);
     this.footer = new Text({ text: '', style: { fontFamily: TEXT_FONT, fontSize: 15, fill: COLORS.inkLight } });
     this.footer.anchor.set(0.5, 1);
     this.footer.position.set(WORLD_WIDTH / 2, WORLD_HEIGHT - 8);
@@ -283,7 +301,7 @@ export class FairCopyView {
     this.scribe.start('', true);
     this.scribe.setSeason(setup.season);
     this.effects = new Effects(reducedMotion, splatterColor(setup.cosmetics.splatter));
-    this.root.addChild(textLayer, this.caret, this.breakNote, this.scribe.root, this.effects.stainLayer, this.effects.particleLayer, this.hudLeft, this.hudRight, this.footer, this.result);
+    this.root.addChild(textLayer, this.ghostCaret, this.caret, this.breakNote, this.scribe.root, this.effects.stainLayer, this.effects.particleLayer, this.hudLeft, this.hudRight, this.ghostLabel, this.footer, this.result);
     this.scroll(0);
     this.scribeY = this.scribeSpot(0)[1];
   }
@@ -291,6 +309,11 @@ export class FairCopyView {
   /** How the finished test compares with the player's best, for the card. Call before the card is built (on finishing). */
   setRecord(record: FairCopyRecord | null): void {
     this.record = record;
+  }
+
+  /** The ghost to draw this frame (M40), or null when there's none to race. */
+  setGhost(ghost: GhostShown | null): void {
+    this.ghost = ghost;
   }
 
   /** React to what just happened: the scribe's moods (and later, sounds). */
@@ -323,6 +346,7 @@ export class FairCopyView {
     this.caret.clear();
     const blinkOn = this.reducedMotion || this.caretBlinkMs < 500 || Math.floor(this.caretBlinkMs / 530) % 2 === 0;
     if (!finished && blinkOn) this.caret.rect(cx - 1, cy - this.ascent - 2, 2.5, this.ascent + 8).fill(COLORS.ink);
+    this.drawGhost(test, finished);
 
     // The scribe keeps pace down the margin, beside the line being copied.
     const [sx, sy] = this.scribeSpot(index);
@@ -353,6 +377,38 @@ export class FairCopyView {
     if (finished && !this.setup.race) this.showResult(fairCopyResult(test, now), frameMs);
   }
 
+  /** The ghost's caret, where its line is on the page (a timed test scrolls, so it may be off it). */
+  private drawGhost(test: FairCopy, finished: boolean): void {
+    this.ghostCaret.clear();
+    const ghost = this.ghost;
+    if (!ghost || finished) return;
+    const length = [...test.text].length;
+    const index = Math.min(length, Math.floor(ghost.position));
+    const i = this.lineIndexOf(index);
+    const row = i - this.firstLine;
+    if (row < 0 || row >= TEXT_LINES - this.topRows) return;
+    const x = this.lines[i]?.caretX(index) ?? LEFT;
+    const y = baselineOf(row + this.topRows);
+    const top = y - this.ascent - 4;
+    this.ghostCaret
+      .rect(x - 1.5, top, 3, this.ascent + 10)
+      .fill({ color: COLORS.inkFaded, alpha: 0.75 })
+      .circle(x, top - 6, 5)
+      .fill({ color: COLORS.inkFaded, alpha: 0.75 });
+  }
+
+  /** "Ghost 42 WPM · 6 ahead": how the race with the ghost is going. */
+  private ghostText(test: FairCopy): string {
+    const ghost = this.ghost;
+    if (!ghost || test.finishedAt !== null) return '';
+    const wpm = formatNumber(Math.round(ghost.wpm));
+    const label = t('fairCopy.ghost.label', { wpm });
+    if (test.startedAt === null) return label;
+    const gap = Math.round(ghost.position) - [...test.buffer].length;
+    if (gap === 0) return t('fairCopy.ghost.level', { label });
+    return tCount(gap > 0 ? 'fairCopy.ghost.ahead' : 'fairCopy.ghost.behind', Math.abs(gap), { label, count: formatNumber(Math.abs(gap)) });
+  }
+
   /** Keep the caret's line on the page: a passage never moves, a timed test scrolls. */
   private scroll(index: number): void {
     const caretLine = this.lineIndexOf(index);
@@ -379,6 +435,7 @@ export class FairCopyView {
       this.hudRight.text = t('fairCopy.hudTimed', { wpm: speed, time: formatClock(Math.ceil(left / 1000) * 1000) });
       this.hudRight.style.fill = started && left <= COUNTDOWN_WARN_MS ? COLORS.margin : COLORS.ink;
     }
+    this.ghostLabel.text = this.ghostText(test);
     this.hudLeft.text = started
       ? t('fairCopy.hudLeft', { accuracy: formatNumber(Math.round(live.accuracy * 100)), streak: formatNumber(test.streak) })
       : '';
@@ -517,6 +574,18 @@ export class FairCopyView {
       );
     }
 
+    // The ghost raced (M40): beaten, or not this time.
+    if (record?.ghostWpm != null) {
+      const beat = r.netWpm > record.ghostWpm;
+      centred(
+        new Text({
+          text: t(beat ? 'fairCopy.card.ghostBeaten' : 'fairCopy.card.ghostAhead', { wpm: formatNumber(Math.round(record.ghostWpm)) }),
+          style: { fontFamily: TEXT_FONT, fontSize: 16, fontWeight: beat ? '700' : '400', fill: beat ? COLORS.ink : COLORS.inkLight },
+        }),
+        14,
+      );
+    }
+
     const tile = (key: string, value: string) => ({ label: t(`fairCopy.tile.${key}` as MessageKey), value });
     const tiles = [
       tile('raw', formatNumber(Math.round(r.rawWpm))),
@@ -586,6 +655,7 @@ export class FairCopyView {
     centred(prompt, 10);
     const links = [
       { label: t('fairCopy.link.again'), act: () => this.actions.onAgain() },
+      { label: t('fairCopy.link.ghost'), act: () => this.actions.onGhost() },
       { label: t('fairCopy.link.menu'), act: () => this.actions.onMenu() },
     ].map(({ label, act }) => {
       const link = new Text({ text: label, style: { fontFamily: TEXT_FONT, fontSize: 17, fontWeight: '600', fontStyle: 'italic', fill: COLORS.inkLight } });

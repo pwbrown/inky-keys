@@ -560,15 +560,28 @@ Stickers arrive the moment they're earned, with a toast in the corner that doesn
 
 **Changed:** How to play and the README say "crosses the margin" and explain holding creatures back. The release notes say scores can run higher, so older bests may be easier to beat. The snapshot tour has a new `margin` shot.
 
+### M40: Pacing ghost (2.38.0)
+
+| The card offers the ghost | Racing it |
+|---|---|
+| <img src="m40/speed-test-card.png" width="420" alt="The Speed Test result card for a passage from Pride and Prejudice: 60 WPM, Your first best!, the five tiles, the slowest keys, and at the bottom three links: Try this one again (R), Race your ghost (G) and Main menu (M)"> | <img src="m40/speed-test-ghost.png" width="420" alt="The same passage again: the player's dark caret after 'a single man in' on the first line, and a pale caret with a small dot on top further on, on the second line after 'must be in'; top right reads 36 WPM, 0:20 and Ghost: 60 WPM, 41 letters ahead"> |
+| **Race your ghost (G)** sits beside Try this one again. | The ghost glides at the run's pace; the HUD says how far ahead or behind it is. |
+
+**New:**
+- **A pacing ghost in the Speed Test**, like the record line in a swimming race. After a test, the result card offers **Race your ghost** (G): the same passage (or the same text, for a timed test) again, with a pale caret gliding along at your quickest pace on it so far. Only the run's time and length are kept, not its keystrokes, so the ghost moves steadily from your first key. The HUD reads e.g. "Ghost: 60 WPM · 41 letters ahead", and the card says whether you beat it.
+- It isn't on the menu: the ghost is only offered once there's a run to race. A new passage starts without one, and nothing is saved (`core/ghost.ts`).
+
+**Changed:** the snapshot tour ends with the Speed Test card and a ghost race (`speed-test-card`, `speed-test-ghost`), through the `?fairCopy=passage` dev link.
+
 ## Keeping this up to date
 
 At the end of each milestone, run:
 
 ```bash
-npm run snapshots -- m39
+npm run snapshots -- m40
 ```
 
-That writes a standard set of shots to `docs/progression/m39/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, play-together, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, pause, contents, chapter-intro, play, page-done, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m39 holidays` takes only the holiday shots. Then:
+That writes a standard set of shots to `docs/progression/m40/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, play-together, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, pause, contents, chapter-intro, play, page-done, speed-test-card, speed-test-ghost, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m40 holidays` takes only the holiday shots. Then:
 
 1. Run `npm run snapshots -- latest` too, so the "Latest" column matches.
 2. Add a section under **Milestone by milestone** with one or two shots and what's **New** or **Changed**.

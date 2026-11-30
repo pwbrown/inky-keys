@@ -9,10 +9,11 @@
 import type { Application } from 'pixi.js';
 import { Container } from 'pixi.js';
 import { GAME_CONFIG } from './core/config';
-import { PASSAGE_BREAK, backspace, chainPassages, createFairCopy, drawPassages, fairCopyResult, isFinished, tick, typeKey, type FairCopy, type FairCopyEvent, type FairCopyResult, type Passage } from './core/fairCopy';
+import { PASSAGE_BREAK, backspace, chainPassages, createFairCopy, drawPassages, elapsedMs, fairCopyResult, isFinished, tick, typeKey, type FairCopy, type FairCopyEvent, type FairCopyResult, type Passage } from './core/fairCopy';
 import type { Cosmetics } from './core/rewards';
 import type { SeasonId } from './core/seasons';
 import { WORLD_HEIGHT, WORLD_WIDTH } from './core/world';
+import { paceOf, pacePosition, quicker, type Pace } from './core/ghost';
 import { formatNumber, tCount } from './i18n';
 import { bindKeyboard } from './input/keyboard';
 import { FairCopyView, type FairCopyRecord } from './render/fairCopyView';
@@ -56,6 +57,10 @@ export class FairCopySession {
   private view!: FairCopyView;
   /** This test's passages, kept for "try again". */
   private passages: Passage[] = [];
+  /** The quickest finished run on these passages, offered as a pacing ghost (M40); forgotten on a new passage. */
+  private pace: Pace | null = null;
+  /** The pace being raced in this test, if the player chose to. */
+  private racing: Pace | null = null;
   private readonly unbind: () => void;
   private readonly fit = () => {
     const { width, height } = this.app.screen;
@@ -86,6 +91,7 @@ export class FairCopySession {
           if (!this.cardReady()) return;
           const lower = char.toLowerCase();
           if (lower === 'r') this.again();
+          else if (lower === 'g') this.raceGhost();
           else if (lower === 'm') this.options.onExit();
         },
         onConfirm: () => {
@@ -108,6 +114,8 @@ export class FairCopySession {
   update(frameMs: number): void {
     const now = performance.now();
     this.react(tick(this.test, now));
+    const racing = this.racing;
+    this.view.setGhost(racing ? { position: pacePosition(racing, elapsedMs(this.test, now)), wpm: racing.wpm } : null);
     this.view.sync(this.test, now, frameMs);
   }
 
@@ -149,12 +157,22 @@ export class FairCopySession {
 
   /** A new test from the deck (starting on `first`, if given). */
   private begin(first?: Passage): void {
+    this.pace = null;
+    this.racing = null;
     const seconds = this.options.mode;
     this.start(seconds === null ? [first ?? this.options.deck.next()] : drawPassages(this.options.deck, timedChars(seconds), first));
   }
 
   /** The same passages again. */
   private again(): void {
+    this.racing = null;
+    this.start(this.passages);
+  }
+
+  /** The same passages again, against a ghost at the quickest pace so far on them. */
+  private raceGhost(): void {
+    if (!this.pace) return;
+    this.racing = this.pace;
     this.start(this.passages);
   }
 
@@ -171,6 +189,7 @@ export class FairCopySession {
       {
         onNext: () => this.begin(),
         onAgain: () => this.again(),
+        onGhost: () => this.raceGhost(),
         onMenu: () => this.options.onExit(),
       },
     );
@@ -185,7 +204,10 @@ export class FairCopySession {
       const r = fairCopyResult(this.test, performance.now());
       // A whole passage counts as copied out, mistakes and all; a timed test doesn't.
       const copiedId = this.options.mode === null ? (this.passages[0]?.id ?? null) : null;
-      this.view.setRecord(this.options.onFinished?.(r, this.options.mode, copiedId) ?? null);
+      const record = this.options.onFinished?.(r, this.options.mode, copiedId) ?? null;
+      const run = paceOf(r.typed, r.ms, r.netWpm);
+      if (run) this.pace = quicker(this.pace, run);
+      this.view.setRecord({ previous: null, isNew: false, ...record, ghostWpm: this.racing?.wpm ?? null });
       this.options.announce(
         tCount('fairCopy.announce', r.mistakesLeft, {
           wpm: formatNumber(Math.round(r.netWpm)),

@@ -1,6 +1,6 @@
 # Game menu and multiplayer party redesign
 
-Claude Code session started 2026-11-30. 22 prompts.
+Claude Code session started 2026-11-30. 26 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -3564,7 +3564,7 @@ When you commit, the transcript export and scan run first, as before.
 
 > Go ahead the commit and merge, but I also want to add on another milestone to brainstorm for later. When I play on my iPad with an Apple Magic Keyboard there is no escape key. This is the only current way to pause the game so we either need to add a button to the screen to pause the game, or offer an alternative key to pause
 
-<details><summary>3 tool calls</summary>
+<details><summary>5 tool calls</summary>
 
 - **Shell:** Find milestone rows and Escape handling
 
@@ -3583,6 +3583,718 @@ When you commit, the transcript export and scan run first, as before.
   s=s[:j+1]+"""| 44 | **Pause without Escape** | To brainstorm. Escape is the only way to pause, and an iPad's Magic Keyboard (like some compact keyboards) has no Escape key. Options: an on-screen **pause button** on the HUD (works with a trackpad, mouse or touch, and shows players who don't know about Escape th
   … (476 more characters)
   ```
+- **Shell:** Export and scan the transcript
+
+  ```bash
+  npm run transcript 2>&1 | grep -c Wrote; f=docs/transcripts/2026-11-30-game-menu-and-multiplayer-party-redesign-cf8af7bc.md; grep -noE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" $f | grep -v "noreply@anthropic" | head; grep -noE "/Users/[a-z]+" $f | head -3; grep -noiE "(sk-|ghp_|gho_|xox[bp]-|AKIA)[A-Za-z0-9]{8,}" $f | head -3; grep -noiE "(token|secret|password|apikey)[\"' ]*[:=][\"' ]*[A-Za-z0-9_-]{12,}" $f | head -3; echo scanned; git status --short docs/transcripts
+  ```
+- **Shell:** Commit milestone 39 and the new milestone plan
+
+  ```bash
+  git add -A -- . ':!docs/REQUIREMENTS.md' ':!docs/transcripts' && git commit -q -F - <<'EOF'
+  The margin and push-back (2.37.0)
+
+  - Creatures count only once all of them is past the red margin, and
+    can be typed while crossing
+  - Each correct key holds the creature still for a moment (per
+    difficulty, shorter for bosses, whole boss together), restarted by
+    every key rather than adding up
+  - Crimson and violet creatures slide back after each word before the
+    last, easing out with a small ink trail; with no room by the edge the
+    push becomes a hold, up to 1.5 s
+  - A one-time margin note on the fi
+  … (806 more characters)
+  ```
+- **Shell:** Fast-forward main, delete branch, tag 2.37.0
+
+  ```bash
+  git switch -q main && git merge --ff-only feat/m39-margin | tail -1 && git branch -d feat/m39-margin && npm run release:tag 2>&1 | tail -3; git tag --points-at HEAD; git log --oneline -1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Milestone 39 is committed, merged into `main` and tagged `v2.37.0`. The new pause milestone is in [REQUIREMENTS.md](docs/REQUIREMENTS.md) as milestone 44, and Inkwell Watch moves to 45.
+
+**Commits**
+- `7cd73f0` "The margin and push-back (2.37.0)" has all the milestone 39 work.
+- `e40778b` "Plan milestone 44: pause without Escape" has the planning entry and the updated transcript. I scanned the transcript and found nothing private.
+- `main` was fast-forwarded and `feat/m39-margin` deleted. The `v2.37.0` tag is on the newer of the two commits, which includes all of 2.37.0.
+
+**Milestone 44: Pause without Escape** sits right after the difficulty pass. It's written up as something to brainstorm, with these options:
+- **A pause button on the HUD** works with a trackpad, mouse or touch, and also shows players who don't know about Escape that pausing exists.
+- **A second pause shortcut** that can never be a typed letter. ⌘. or Ctrl+. would work, since iPadOS and macOS already treat ⌘. as Cancel.
+- **Keys to avoid:** \` can be a symbol players are asked to type, and Tab already switches target.
+- **Other uses of Escape:** dialogs, leaving a race, the Speed Test and the pause menu itself also rely on Escape, so each needs a button or the same shortcut too.
+
+My lean is to do both: a small button for anyone without a keyboard shortcut, and ⌘. for keyboard players.
+
+Nothing is pushed yet: `main` and the `v2.35.0`, `v2.36.0` and `v2.37.0` tags are all local. When you're ready:
+
+```bash
+git push origin main
+```
+
+```bash
+git push origin v2.35.0 v2.36.0 v2.37.0
+```
+
+## 🧑 Prompt
+
+> Let's start milestone 40
+
+<details><summary>8 tool calls</summary>
+
+- **Shell:** Create branch and survey Speed Test code
+
+  ```bash
+  git switch -c feat/m40-ghost -q && wc -l src/core/fairCopy.ts src/render/fairCopyView.ts src/render/raceView.ts src/core/race.ts; grep -n "^export" src/core/fairCopy.ts | head -40; grep -n "fairCopy" src/storage/schema.ts | head -20; grep -n "SAVE_VERSION =" src/storage/schema.ts
+  ```
+- **Shell:** Read Speed Test core and save shape
+
+  ```bash
+  sed -n 770,982p src/core/fairCopy.ts; sed -n 136,170p src/storage/schema.ts; grep -n "function sanitizeFairCopy" -A30 src/storage/schema.ts
+  ```
+- **Shell:** Map the Speed Test flow in main and the view API
+
+  ```bash
+  grep -n "fairCopy\b\|FairCopyView\|RaceStrip\|raceView\|recordFairCopy\|fairCopyResult(" src/main.ts | head -40; grep -n "^export\|^  [a-zA-Z]*(.*{$" src/render/fairCopyView.ts | head -40
+  ```
+- **Shell:** Read the Speed Test session setup
+
+  ```bash
+  grep -rn "class FairCopySession" src | head -2; sed -n 1240,1290p src/main.ts; sed -n 20,60p src/render/fairCopyView.ts
+  ```
+- **Shell:** Read the Speed Test session
+
+  ```bash
+  sed -n 1,200p src/fairCopySession.ts
+  ```
+- **Shell:** Read the Speed Test view's drawing code
+
+  ```bash
+  sed -n 194,420p src/render/fairCopyView.ts
+  ```
+- **Shell:** Read the race track strip API
+
+  ```bash
+  sed -n 1,120p src/render/raceView.ts
+  ```
+- **Shell:** Read the Speed Test menu screen
+
+  ```bash
+  grep -n "private fairCopy()" -A60 src/ui/menu.ts | head -80; grep -n "fairCopyBest\|fairCopyInfo\|onStartFairCopy" src/ui/menu.ts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Starting with the core ghost recorder and player (`src/core/ghost.ts`).
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Read the Speed Test config block
+
+  ```bash
+  grep -n "  fairCopy: {" -A22 src/core/config.ts | head -30
+  ```
+- **Shell:** Add ghost config and the core ghost module
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/config.ts'; s=open(p).read()
+  a="""    /** Letters sit this far above their ruled line, so the rule runs under them; only descenders (g, y) dip through it. */
+      baselineLift: 4,
+    },"""
+  assert s.count(a)==1
+  s=s.replace(a,"""    /** Letters sit this far above their ruled line, so the rule runs under them; only descenders (g, y) dip through it. */
+      baselineLift: 4,
+      /**
+       * Ghost runs (M40, core/ghost.ts): where the caret was, every `stepMs`.
+       * A run longer than `maxMs` isn't kept (someone who walked away), and
+       * neither is a ghost shorter than `
+  … (5324 more characters)
+  ```
+- **Wrote** `src/core/ghost.test.ts`
+- **Shell:** Run the ghost tests
+
+  ```bash
+  npx vitest run src/core/ghost.test.ts 2>&1 | grep -E "Tests |×|expected|Error" | head
+  ```
+- **Shell:** Fix the test timing and rerun
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/ghost.test.ts'; s=open(p).read()
+  a="""    rec.sample(STEP * 3 + 10, 6);
+      const run = rec.finish(STEP * 4, 8, 30, at)!;
+      expect(decodeSteps(run.steps)).toEqual([6, 6, 6, 8, 8]);"""
+  b="""    rec.sample(STEP * 12 + 10, 6);
+      const run = rec.finish(STEP * 13, 8, 30, at)!;
+      expect(decodeSteps(run.steps)).toEqual([...Array<number>(12).fill(6), 8, 8]);"""
+  assert a in s; s=s.replace(a,b); open(p,'w').write(s)
+  EOF
+  npx vitest run src/core/ghost.test.ts 2>&1 | grep -E "Tests |×|expected|Error" | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Core is done. Now the save format: version 17 adds the ghosts and the best/last choice.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Read migrations and recordFairCopy
+
+  ```bash
+  sed -n 560,600p src/storage/schema.ts; grep -n "export function recordFairCopy" -A30 src/storage/progress.ts; grep -n "version: 16\|15: (save)" src/storage/schema.ts
+  ```
+- **Shell:** Bump the save to version 17 with ghosts
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a[:70]); s=s.replace(a,b)
+      open(p,'w').write(s)
+  edit('src/storage/schema.ts',[
+  ("export const SAVE_VERSION = 16;","export const SAVE_VERSION = 17;"),
+  ("""  /** Passages (ids) copied out to the end at least once (added in version 15). */
+    copied: string[];
+  }""","""  /** Passages (ids) copied out to the end at least once (added in version 15). */
+    copied: string[];
+    /** Ghost runs to race (M40, core/ghost.ts), keyed like `best` (added in version 17). */
+    ghosts: Record<string, 
+  … (2951 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Two migration tests expect the old shape; updating them and adding tests for version 17.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Find the expectations to update
+
+  ```bash
+  grep -n "copied: \[\] })\|copied: \[\]})\|toEqual({ tests" src/storage/schema.test.ts | head; grep -n "gives version 14 saves" -A16 src/storage/schema.test.ts | head -22
+  ```
+- **Shell:** Update migration tests and add version 17 checks
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/storage/schema.test.ts'; s=open(p).read()
+  s=s.replace("expect(migrate({ version: 13 }).fairCopy).toEqual({ tests: 0, best: {}, copied: [] });","expect(migrate({ version: 13 }).fairCopy).toEqual({ tests: 0, best: {}, copied: [], ghosts: {}, ghostMode: 'best' });")
+  s=s.replace("expect(save.fairCopy).toEqual({ tests: 4, best: { passage: good, '60': good }, copied: [] });","expect(save.fairCopy).toEqual({ tests: 4, best: { passage: good, '60': good }, copied: [], ghosts: {}, ghostMode: 'best' });")
+  s=s.replace("toEqual({ tests: 3, best, copied: [] });","toEqual({ tests: 3,
+  … (1234 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Save format done and tested. Now recording in the session and drawing the ghost. Reading the result card code first.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Read the result card and colours
+
+  ```bash
+  sed -n 420,560p src/render/fairCopyView.ts; grep -n "inkFaded\|inkLight\|pencil" src/render/theme.ts | head -5
+  ```
+- **Shell:** Draw the ghost caret, HUD line and card line
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a[:70]); s=s.replace(a,b)
+      open(p,'w').write(s)
+  edit('src/render/fairCopyView.ts',[
+  ("""/** How a finished test compares with the player's best of its kind (net WPM). */
+  export interface FairCopyRecord {
+    previous: number | null;
+    isNew: boolean;
+  }""","""/** How a finished test compares with the player's best of its kind (net WPM), and with the ghost raced, if any. */
+  export interface FairCopyRecord {
+    previous: number | null;
+    isNew: boolean;
+    /** The ghost run raced (M40):
+  … (5102 more characters)
+  ```
+- **Shell:** Check baseline helper and plural format
+
+  ```bash
+  grep -n "baselineOf" src/render/fairCopyView.ts | head -3; grep -n "tCount" src/i18n/index.ts | head -3; sed -n "$(grep -n 'export function tCount' src/i18n/index.ts | cut -d: -f1),+8p" src/i18n/index.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Adding the ghost strings in all three languages.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Add ghost strings in three languages
+
+  ```bash
+  python3 - <<'EOF'
+  import json,subprocess
+  S='<temp file>'
+  n=' '
+  data={
+  'en':{'fairCopy.ghost.best':'Best-run ghost: {wpm} WPM','fairCopy.ghost.last':'Last-run ghost: {wpm} WPM','fairCopy.ghost.level':'{label} · level with you',
+   'fairCopy.ghost.ahead.one':'{label} · {count} letter ahead','fairCopy.ghost.ahead.other':'{label} · {count} letters ahead',
+   'fairCopy.ghost.behind.one':'{label} · {count} letter behind','fairCopy.ghost.behind.other':'{label} · {count} letters behind',
+   'fairCopy.card.ghost
+  … (2311 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Strings in. Wiring recording and playback into `FairCopySession`.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Record and replay ghosts in the session
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a[:70]); s=s.replace(a,b)
+      open(p,'w').write(s)
+  edit('src/fairCopySession.ts',[
+  ("""import { formatNumber, tCount } from './i18n';""","""import { GhostPlayer, GhostRecorder, type GhostRun } from './core/ghost';
+  import { formatNumber, tCount } from './i18n';"""),
+  ("""  /** The test ended: save its result (and give stickers). Returns how it compares with the best, for the card. */
+    onFinished?(result: FairCopyResult, seconds: number | null, passageId: string | null): FairCopyRecor
+  … (3944 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the best/last/off choice on the Speed Test menu.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Find the menu hooks and option styles
+
+  ```bash
+  grep -n "  fairCopyBest(seconds: number | null): string | null;" src/ui/menu.ts; grep -n "    fairCopyBest: " src/main.ts; grep -n "st-options\|st-option" src/ui/menu.css src/ui/dialog.css | head -4
+  ```
+- **Shell:** Add the ghost choice to the Speed Test menu
+
+  ```bash
+  grep -n "dialog.css" src/ui/menu.ts | head -2; python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a[:70]); s=s.replace(a,b)
+      open(p,'w').write(s)
+  edit('src/ui/menu.ts',[
+  ("""  fairCopyBest(seconds: number | null): string | null;""","""  fairCopyBest(seconds: number | null): string | null;
+    /** Which ghost the Speed Test races (M40). */
+    ghostMode(): GhostMode;
+    onGhostMode(mode: GhostMode): void;"""),
+  ("""        ),
+        ]),
+        h('div', { className: 'tc-actions' }, [
+          h('button', { type: 'button', className: 'tc-sec
+  … (1857 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Menu choice wired. Testing in the browser: I'll give the save a steady 48 WPM ghost, then type part of a passage with the dev helper.
+
+<details><summary>4 tool calls</summary>
+
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"document.querySelector('.welcome')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bu
+… (459 more characters)`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"key","text":"p","action_summary":"Starts a one-passage Speed Test"}},{"name":"computer","input":{"action":"wait","duration":1}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"const f = window.fairCopy; const text = f.test().tex
+… (156 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r => setTimeout(r, 1500)); const t = window.fairCopy.test(); JSON.stringify({ typed: t.buffer.length, elapsed: Math.round(performance.now() - t.startedAt) })"}`
+- **computer** `{"action":"zoom","region":[0,75,800,250]}`
+
+</details>
+
+### 🤖 Claude
+
+Live frames show it correctly: "64 letters ahead", with the ghost cursor on the second line. Finishing the passage to check the result card and that the run is kept.
+
+<details><summary>2 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const f = window.fairCopy; const t = f.test(); f.play(t.text.slice(t.buffer.length), 150); f.settle(1500); await new Promise(r => setTimeout(r, 300)); const g = window.inkling.store.data.fairCopy.ghosts.passage; JSON.stringify({ finished: t.finishedAt !== null, be
+… (101 more characters)`
+- **computer** `{"action":"screenshot"}`
+
+</details>
+
+### 🤖 Claude
+
+The card says "You beat your ghost (48 WPM)!", and the faster run became the new best ghost. Now docs, the release entry and checks.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Find the Speed Test text in the guides
+
+  ```bash
+  grep -n "Speed Test remembers" site/en/how-to-play.html | cut -c1-200; grep -n "remembers\|récord\|record" site/fr/how-to-play.html site/es/how-to-play.html | cut -c1-220 | head -4; grep -n "^- \*\*Speed Test\*\*" README.md | cut -c1-80
+  ```
+- **Shell:** Read the French and Spanish Speed Test paragraphs
+
+  ```bash
+  sed -n 48,54p site/fr/how-to-play.html; sed -n 50,53p site/es/how-to-play.html
+  ```
+- **Shell:** Guides, README, release entry and checks
+
+  ```bash
+  python3 - <<'EOF'
+  n=' '
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a[:70]); s=s.replace(a,b)
+      open(p,'w').write(s)
+  edit('site/en/how-to-play.html',[("The Speed Test remembers your best speed for each test and has its own shelf of stickers.","The Speed Test remembers your best speed for each test and has its own shelf of stickers. Race a <strong>ghost</strong> of your best or last run: a pale cursor shows where that run would be.")])
+  edit('site/fr/how-to-play.html',[("""  avec <kbd>Retour arrière</kbd>.
+  </p>
+
+  <h2>Les créatures</h2>""",f""" 
+  … (1843 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Milestone 40 is built on the branch `feat/m40-ghost` as version 2.38.0, and `npm run check` and `npm run build` pass. I tested it in the browser by typing through the game's dev helper, since the pane here can't take live typing. The screenshots above show the menu, the ghost mid-race and the result card. I'll run the snapshots, write the progression section and commit once you're happy with it.
+
+**What it does**
+- **Recording:** every Speed Test you finish is recorded as where your cursor was every quarter second, including mistakes and Backspaces. It's stored as one character per step, so a 60-second test is about 240 characters. Tests you leave with Esc aren't kept.
+- **Best and last runs:** each kind of test (one passage, 30 s, 60 s) keeps a best run and a last run per words language.
+- **The choice:** the Speed Test menu has a new "Race a ghost" choice: Your best run (the default), Your last run, or No ghost.
+- **During the test:** the ghost is a pale cursor with a small drop on top, so it can't be mistaken for yours. It starts with your first key. Under the speed and clock, a line reads e.g. "Best-run ghost: 48 WPM · 64 letters ahead" (or "behind", or "level with you").
+- **Result card:** it adds "You beat your ghost (48 WPM)!" or "Your ghost was faster this time (48 WPM)."
+- **Save format:** it moves to version 17, with a migration and checks on loaded ghost data.
+
+**Different from the plan**
+- **Same ghost everywhere:** one ghost works for every test, including timed ones, rather than a cursor for passages and a pace bar for timed tests. A ghost replays your pace, not a particular text, so it works on a different passage and on the timed tests. In a timed test the cursor shows when its line is on screen, and the HUD line always does.
+- **No Ink Race track strip:** I left it out. It needs two empty lines above the passage, and the longest passages already fill the page. The pale cursor plus the HUD line seemed enough. If you'd like the strip, it would mean making room for it on the page.
+
+**Worth knowing**
+- **Transfer links:** ghosts make a save a bit bigger, so a save near the transfer-link size limit may now need the backup file instead.
+- **Translations:** French and Spanish strings for the ghost need the usual review.
+- **Docs and tests:** How to play in all three languages and the README describe ghosts. There are new tests for recording, playback, keeping best and last, and loading version 17 saves.
+
+## 🧑 Prompt
+
+> Something looked really off about the first run. It randomly jumped to a spot, and then near the end move really rapiddly. What I want is to record the time taken to type the passage and then the cursor should smoothly moved along the text. Don't capture every movement and correction, just the time. This will feel a lot like how the WR line appears in an olympic swimming race. Also I don't want to advertise the ghost up front. It should be an option after finishing a race only which allows you to replay the same passage with an optional pacing ghost.
+
+### 🤖 Claude
+
+Got it, that's simpler. I'll rework it so the ghost only knows how long the run took and glides along at that steady pace, like the world-record line in swimming. There'll be nothing on the menu: the result card offers "race your ghost" to replay the same text with that pacing line. Since it only lives within the session, there's no need to save anything, so I'll also undo the save-format change.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Find the result card actions
+
+  ```bash
+  grep -n "Try this one again\|tryAgain\|fairCopy.card.again\|fairCopy.card.next\|fairCopy.card.menu" src/i18n/en.ts; grep -n "onAgain\|card.again\|card.menu\|card.next" src/render/fairCopyView.ts | head
+  ```
+- **Shell:** Read the card's links
+
+  ```bash
+  sed -n 630,690p src/render/fairCopyView.ts; grep -n "'fairCopy.link\.\|fairCopy.card.next\|pressEnterNext" src/i18n/en.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Reverting the save-format files to `main`, then rewriting the ghost as a steady pace.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Revert saves and rewrite the ghost as a pace
+
+  ```bash
+  git checkout main -- src/storage/schema.ts src/storage/schema.test.ts src/storage/progress.ts && python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a[:70]); s=s.replace(a,b)
+      open(p,'w').write(s)
+  edit('src/core/config.ts',[("""    /**
+       * Ghost runs (M40, core/ghost.ts): where the caret was, every `stepMs`.
+       * A run longer than `maxMs` isn't kept (someone who walked away), and
+       * neither is a ghost shorter than `minMs`.
+       */
+      ghost: { stepMs: 250, maxMs: 10 * 60 * 1000, minMs: 3000 },
+  ""","")])
+  EOF
+  cat > src/core
+  … (2484 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the session: keep the quicker pace for the text just copied, and replay it on G.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Pacing ghost in session, card link, remove menu choice
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a[:70]); s=s.replace(a,b)
+      open(p,'w').write(s)
+  edit('src/fairCopySession.ts',[
+  ("""import { GhostPlayer, GhostRecorder, type GhostRun } from './core/ghost';""","""import { paceOf, pacePosition, quicker, type Pace } from './core/ghost';"""),
+  ("""  /**
+     * The ghost to race for the next test (M40), read at the start of each one
+     * so a run just set can be raced straight away; null for none.
+     */
+    ghost?(): { run: GhostRun; mode: 'best' | 'last' } | null;
+    /**
+     * The test e
+  … (6285 more characters)
+  ```
+- **Shell:** Find the race view's card actions
+
+  ```bash
+  sed -n 120,128p src/render/raceView.ts | grep -n "onAgain" ; python3 - <<'EOF'
+  import re,json,subprocess
+  p='src/render/raceView.ts'; s=open(p).read()
+  m=re.search(r"onAgain: \(\) => \{\}, onMenu", s) or re.search(r"onAgain: \(\) => \{\},", s)
+  print(bool(m))
+  EOF
+  grep -n "onAgain" src/render/raceView.ts
+  ```
+- **Shell:** Update ghost strings and the race view
+
+  ```bash
+  python3 - <<'EOF'
+  import json,subprocess,re
+  p='src/render/raceView.ts'; s=open(p).read()
+  s=s.replace("      onAgain: noop,\n","      onAgain: noop,\n      onGhost: noop,\n",1); open(p,'w').write(s)
+  S='<temp file>'
+  n=' '
+  rm=['fairCopy.ghost.best','fairCopy.ghost.last','fairCopyMenu.ghost','fairCopyMenu.ghost.best','fairCopyMenu.ghost.last','fairCopyMenu.ghost.off','fairCopyMenu.ghost.help']
+  add={'en':{'fairCopy.ghost.label':'Ghost: {wpm} WPM'},'fr':{'fairCopy.ghost.label':f'Fantôme{n}: {{wpm}} MPM'
+  … (562 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Strings and race view fixed. Updating the README, guides and release note for the new behaviour.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Rewrite the ghost docs and run checks
+
+  ```bash
+  python3 - <<'EOF'
+  import re
+  n=' '
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a[:70]); s=s.replace(a,b)
+      open(p,'w').write(s)
+  s=open('README.md').read()
+  s=re.sub(r"- \*\*Ghost runs \(M40\):\*\*[^\n]*","- **Pacing ghost (M40):** after a test, the result card offers **Race your ghost** (G): the same text again, with a pale cursor gliding along at your quickest pace so far on it, like the record line in a swimming race. Only the time is kept, not the keystrokes, so the ghost moves smoothly. The HUD says how far ahead or behind it is, and the c
+  … (1352 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Checks pass and the save format is back to version 16. Testing in the browser: finish a passage, press G, then look at the ghost at two moments.
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"computer","input":{"action":"key","text":"t","action_summary":"Opens the Speed Test menu"}},{"name":"computer","input":{"action":"wait","duration":1}},{"name":
+… (529 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The menu no longer mentions the ghost. Looking at the result card, then pressing G.
+
+<details><summary>2 tool calls</summary>
+
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"wait","duration":1}},{"name":"computer","input":{"action":"zoom","region":[0,300,800,1000],"scale":0.7}},{"name":"computer","input":{"action":"key","text":"g","action_summary":"Races the same passage against the ghost"}},{"name":"computer","input":{"
+… (365 more characters)`
+- **computer** `{"action":"zoom","region":[0,380,800,560]}`
+
+</details>
+
+### 🤖 Claude
+
+The ghost glides at the first run's 61 WPM: here it's at "wa|s", 39 letters ahead. One more look a couple of seconds later to confirm it moves steadily.
+
+<details><summary>3 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r => setTimeout(r, 2000)); 'ok'"}`
+- **computer** `{"action":"zoom","region":[0,380,800,560]}`
+- **Shell:** Build and confirm storage is untouched
+
+  ```bash
+  npm run build 2>&1 | grep -iE "error|built in" | head -2; git diff --stat main -- src/storage | tail -1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've reworked the ghost to work the way you described. `npm run check` and `npm run build` pass, and nothing is committed.
+
+**Why it jumped before:** the old ghost replayed your cursor position every quarter second, so every pause, burst and correction showed up as a jerk. The new ghost only knows the run's character count and time.
+
+**How it works now**
+- **A steady line:** the ghost glides along the text at the run's average speed from your first key, like the record line in a swimming race. In the two screenshots above it moves smoothly between frames at the earlier run's 61 WPM ("Ghost: 61 WPM · 39 letters ahead", then 86).
+- **Nothing up front:** the Speed Test menu is back to just its three tests; the screenshot above shows it with no ghost choice.
+- **After a test:** the result card has a new link next to "Try this one again (R)": **Race your ghost (G)**. It replays the same passage, or the same text for a timed test, with the pacing line. When you finish, the card says whether you beat it.
+- **Which pace:** the ghost uses your quickest run on that text so far. Press G again after beating it and the ghost speeds up to match. Going on to a new passage (Enter) starts without one.
+- **Nothing saved:** the ghost only lasts while the Speed Test is open. I've undone the save-format change, so saves stay at version 16 and `src/storage` matches `main` again.
+
+The How to play pages, the README and the 2.38.0 release note now describe this version ("After a Speed Test, race your ghost: the same text again, with a pale cursor at your pace."). The French and Spanish link text ("Contre ton fantôme (G)", "Contra tu fantasma (G)") needs the usual review.
+
+## 🧑 Prompt
+
+> Feels right
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Find Speed Test steps in the tour
+
+  ```bash
+  grep -n "fairCopy\|fair-copy\|Speed Test\|window.fairCopy" scripts/snapshots.ts | head -20
+  ```
+
+</details>
+
+### 🤖 Claude
+
+There are no Speed Test steps in the tour, so I'll add two at the end: the result card with the new link, then a ghost race in progress, using the existing `?fairCopy=passage` dev link and helpers.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Add Speed Test ghost shots to the tour
+
+  ```bash
+  sed -n 2168,2200p src/main.ts | grep -n "fairCopyLink\|passageParam" | head; python3 - <<'EOF'
+  p='scripts/snapshots.ts'; s=open(p).read()
+  a="""  { play: 60000, maxX: 1000 }, { wait: 1500 }, { shot: 'page-done' },
+  ];"""
+  assert s.count(a)==1
+  s=s.replace(a,"""  { play: 60000, maxX: 1000 }, { wait: 1500 }, { shot: 'page-done' },
+    // The Speed Test's pacing ghost (M40): a passage copied out, its card offering the ghost, then racing it.
+    { open: '?season=none&fairCopy=passage&passage=0' }, { wait: 800 },
+    { eval: `(() => { const f = window.fairCopy; if (!f) return 'no Speed Test'; f.play(f.test()
+  … (395 more characters)
+  ```
+- **Shell:** Take the m40 snapshots
+
+  ```bash
+  npm run snapshots -- m40 2>&1 | grep -iE "skip|error|speed-test"; echo done
+  ```
+- **Read** `docs/progression/m40/speed-test-card.png`
+- **Read** `docs/progression/m40/speed-test-ghost.png`
+
+</details>
+
+### 🤖 Claude
+
+Both shots work. The sticker toast covers a corner, so I'll clear it before those two shots and retake, along with latest.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Clear toasts before the shots and retake
+
+  ```bash
+  python3 - <<'EOF'
+  p='scripts/snapshots.ts'; s=open(p).read()
+  a="""  { wait: 1200 }, { shot: 'speed-test-card' }, { key: 'g' }, { wait: 500 },"""
+  assert a in s
+  s=s.replace(a,"""  { wait: 1200 }, { eval: CLEAR_TOASTS }, { shot: 'speed-test-card' }, { key: 'g' }, { wait: 500 },""")
+  a="""  { wait: 900 }, { shot: 'speed-test-ghost' },"""
+  s=s.replace(a,"""  { wait: 900 }, { eval: CLEAR_TOASTS }, { shot: 'speed-test-ghost' },""")
+  a="""/** Close the first-run welcome (M38)"""
+  s=s.replace(a,"""/** Sticker toasts earned along the way would cover a corner of the shot. */
+  const CLEAR_TOASTS = `document.qu
+  … (246 more characters)
+  ```
+- **Read** `docs/progression/m40/speed-test-ghost.png`
+
+</details>
+
+### 🤖 Claude
+
+Clean. Writing the M40 progression section.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Write the M40 section and prune shots
+
+  ```bash
+  python3 - <<'EOF'
+  p='docs/progression/README.md'; s=open(p).read()
+  section="""### M40: Pacing ghost (2.38.0)
+
+  | The card offers the ghost | Racing it |
+  |---|---|
+  | <img src="m40/speed-test-card.png" width="420" alt="The Speed Test result card for a passage from Pride and Prejudice: 60 WPM, Your first best!, the five tiles, the slowest keys, and at the bottom three links: Try this one again (R), Race your ghost (G) and Main menu (M)"> | <img src="m40/speed-test-ghost.png" width="420" alt="The same passage again: the player's dark caret after 'a single man in' on the first line, and a pale caret
+  … (1770 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Milestone 40 is finished on `feat/m40-ghost` as version 2.38.0, with its snapshots and progression section. `npm run check` passes, and nothing is committed yet.
+
+- **New tour shots:** the tour had no Speed Test shots, so it now ends with two, through the `?fairCopy=passage` dev link. One is the result card with **Race your ghost (G)**, the other a ghost race in progress ("Ghost: 60 WPM · 41 letters ahead"). I clear sticker toasts before both shots so they don't cover a corner.
+- **Both sets ran clean:** nothing was skipped in either the m40 or latest snapshots. I kept only the two shots the page uses.
+- **[docs/progression/README.md](docs/progression/README.md):** the M40 section shows the card and the race side by side.
+  - **New:** the pacing ghost, how it works, and that it isn't on the menu or saved.
+  - **Changed:** the two new tour shots.
+
+  The shot list in "Keeping this up to date" includes the two new shots.
+
+## 🧑 Prompt
+
+> Commit and merge
+
+<details><summary>1 tool call</summary>
+
 - **Shell:** Export and scan the transcript
 
   ```bash

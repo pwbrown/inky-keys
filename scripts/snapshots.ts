@@ -305,6 +305,9 @@ const FREE_WRITE = '[data-id=practice]|Free Write|Practice';
  * for each season. The rest of the tour runs with `?season=none`, so its
  * shots compare with earlier milestones whatever the date.
  */
+/** Sticker toasts earned along the way would cover a corner of the shot. */
+const CLEAR_TOASTS = `document.querySelectorAll('.sticker-toast').forEach((el) => el.remove())`;
+
 /** Close the first-run welcome (M38) if it's showing, keeping the defaults, as Escape does. */
 const SKIP_WELCOME: Step = {
   eval: `document.querySelector('.welcome')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`,
@@ -410,6 +413,12 @@ const MAIN_TOUR: Step[] = [
   { key: 'Escape' }, { shot: 'pause' }, { key: 'Escape' },
   // Let the grade stamp and the stars fill in before the shot.
   { play: 60000, maxX: 1000 }, { wait: 1500 }, { shot: 'page-done' },
+  // The Speed Test's pacing ghost (M40): a passage copied out, its card offering the ghost, then racing it.
+  { open: '?season=none&fairCopy=passage&passage=0' }, { wait: 800 },
+  { eval: `(() => { const f = window.fairCopy; if (!f) return 'no Speed Test'; f.play(f.test().text, 200); f.settle(2000); return 'ok'; })()` },
+  { wait: 1200 }, { eval: CLEAR_TOASTS }, { shot: 'speed-test-card' }, { key: 'g' }, { wait: 500 },
+  { eval: `(() => { const f = window.fairCopy; if (!f) return 'no Speed Test'; f.play(f.test().text.slice(0, 60), 330); f.settle(400); return 'ok'; })()` },
+  { wait: 900 }, { eval: CLEAR_TOASTS }, { shot: 'speed-test-ghost' },
 ];
 
 /**
