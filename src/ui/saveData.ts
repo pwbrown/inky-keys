@@ -3,7 +3,8 @@
  * (REQUIREMENTS §8, §9, §12). Plain DOM, like the Type Case.
  */
 import './dialog.css';
-import { formatNumber, t } from '../i18n';
+import { formatNumber, t, tCount } from '../i18n';
+import { runLogText } from '../core/runLog';
 import { SaveFormatError, fromExport, toExport, type SaveData } from '../storage/schema';
 import type { SaveStore } from '../storage/store';
 import { h, trapFocus } from './dom';
@@ -19,6 +20,8 @@ export interface SaveDataOptions {
    * save is too big for a link. Left out where the browser can't make one.
    */
   transferLink?: () => Promise<string | 'tooLong'>;
+  /** The game version, written at the top of a copied run log. */
+  app: string;
   onClose(): void;
 }
 
@@ -129,6 +132,35 @@ export function openSaveData(host: HTMLElement, options: SaveDataOptions): { clo
     ]);
   };
 
+  /** Where runs ended (M43): copied as plain text for a tester to send themselves. Nothing is sent. */
+  const runsRow = () => {
+    const box = h('textarea', { className: 'sd-link', readonly: true, rows: 6, 'aria-label': t('saveData.runsLabel') });
+    box.hidden = true;
+    const runs = store.data.runLog.length;
+    const button = h(
+      'button',
+      {
+        type: 'button',
+        className: 'tc-secondary',
+        disabled: runs === 0,
+        onClick: async () => {
+          const text = runLogText(store.data.runLog, options.app);
+          try {
+            await navigator.clipboard.writeText(text);
+            status.textContent = t('saveData.runsCopied');
+          } catch {
+            box.value = text;
+            box.hidden = false;
+            box.select();
+            status.textContent = t('saveData.runsCopyManually');
+          }
+        },
+      },
+      [t('saveData.copyRuns')],
+    );
+    return h('div', { className: 'sd-row' }, [h('p', {}, [t('saveData.runsHelp'), ' ', tCount('saveData.runsCount', runs, { count: formatNumber(runs) })]), button, box]);
+  };
+
   function showMain() {
     refreshSummary();
     body.replaceChildren(
@@ -153,6 +185,7 @@ export function openSaveData(host: HTMLElement, options: SaveDataOptions): { clo
         h('button', { type: 'button', className: 'tc-secondary', onClick: () => fileInput.click() }, [t('saveData.import')]),
       ),
       ...(options.transferLink ? [transferRow(options.transferLink)] : []),
+      runsRow(),
       h('div', { className: 'sd-row' }, [
         h(
           'button',

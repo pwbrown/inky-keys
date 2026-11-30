@@ -41,6 +41,10 @@ Sur l'écran du **défi du jour**, tu peux copier ton résultat. Il est fabriqu�
 - **Les QR codes et la caméra.** **Scanner un QR code** allume la caméra pour lire un QR code affiché par l'autre appareil ; **Arrêter de scanner**, la lecture d'un code ou la fermeture de L-Ink l'éteignent. Les images sont lues sur ton appareil puis jetées aussitôt ; rien n'est enregistré ni envoyé.
 - **Ce que les joueurs partagent.** Ton nom de joueur et la couleur de ta goutte d'encre vont à l'hôte, qui les montre à tout le groupe. L'hôte vérifie les noms avec le même filtre que les liens de défi. Rien n'est enregistré sur les autres appareils, et un groupe s'arrête quand son onglet est fermé ou rechargé.
 
+## Aider à tester le jeu
+
+Le jeu garde une courte liste des endroits où tes dernières parties se sont arrêtées (les 50 dernières) : le jour, la version du jeu, le mode, la difficulté, le chapitre et la page, si tu as manqué d'encre, quitté ou fini, tes mots par minute et ta précision, et le nombre de touches en jeu. Pas de nom ni d'heure. Elle reste dans ta sauvegarde sur cet appareil et n'est pas incluse dans les liens de transfert. **Copier mes parties** dans **Gérer les sauvegardes** la met dans ton presse-papiers en texte simple : si tu aides à tester le jeu, tu peux la coller toi-même dans un message. Rien n'est jamais envoyé automatiquement.
+
 ## Liens vers GitHub
 
 L'écran **À propos** a des liens vers le code source d'Inky Keys et vers un formulaire pour proposer des idées ou signaler des bogues, tous deux sur GitHub. Ce sont des liens ordinaires : le jeu n'envoie rien, et GitHub n'entend parler de toi que si tu cliques sur l'un d'eux, dans un nouvel onglet, sous la [déclaration de confidentialité de GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).

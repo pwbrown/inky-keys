@@ -1,6 +1,6 @@
 # Game menu and multiplayer party redesign
 
-Claude Code session started 2026-11-30. 36 prompts.
+Claude Code session started 2026-11-30. 39 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -5980,6 +5980,514 @@ I'll take "ship it" as the full release: commit, merge into `main`, tag v2.40.0,
 
   ```bash
   npm run transcript > /dev/null 2>&1; echo $?; git status --short docs/transcripts; for F in $(git status --short docs/transcripts | awk '{print $2}'); do echo "== $F"; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" $F | grep -v "noreply@anthropic.com" | sort -u | head -3; grep -cE "/Users/[a-z]+" $F; grep -cE "\bAQ[A-Za-z0-9_-]{60,}" $F; grep -oE "(sk-|ghp_|gho_|AKIA)[A-Za-z0-9_-]{10,}" $F | head -2; done
+  ```
+
+</details>
+
+### 🤖 Claude
+
+No emails, personal paths, handshake codes or tokens in the export. Committing and merging:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  git add -A && git commit -q -F - <<'EOF'
+  L-Ink: roam together (2.40.0)
+
+  - Guests stay in the party while they play on their own; each device reports its status (in the menu, playing a mode and page, or racing) when it changes, and everyone's party list shows it
+  - With someone busy, the host's Start becomes Start when everyone's free (waits, then starts by itself) or Start anyway (busy guests sit the race out)
+  - A busy guest gets a quiet "Race starting. Join?" at the top of the screen, only between pages or on the Speed Test's card; joining just goes to the menu
+  - Protocol version 4: player sta
+  … (487 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  git push origin main 2>&1 | tail -2 && git push origin v2.39.0 v2.40.0 2>&1 | tail -3
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Milestones 41 and 42 are both on GitHub now.
+
+- **Committed:** `bc6f383` "L-Ink: roam together (2.40.0)", fast-forward merged into `main`. The `feat/m42-l-ink-roam` branch is deleted.
+- **Transcript:** included in the commit. The scan found no emails, personal paths, handshake codes or tokens.
+- **Pushed:** `main` (from `42c77b5` to `bc6f383`), and the tags v2.39.0 (from milestone 41) and v2.40.0.
+
+If `main` auto-deploys to inkykeys.com, both releases will go out on the next deploy.
+
+Next up is milestone 43, the difficulty pass. The plan there is to first measure where runs actually end on testers' devices before changing any numbers. Milestone 44 (pause without Escape) is still marked as one to brainstorm first.
+
+## 🧑 Prompt
+
+> Let's start milestone 43
+
+### 🤖 Claude
+
+Milestone 43 starts by finding out where runs actually end, before any numbers change. First I'll check what the save already records about runs.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "records\b\|records:" src/storage/schema.ts | head; grep -n "export interface Records\|interface SaveRecords" -A 25 src/storage/schema.ts | head -40; grep -n "SAVE_VERSION =" src/storage/schema.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The save only keeps the furthest chapter and best score per difficulty. Nothing yet records where each run ends, so I need to decide how to gather that.
+
+### ❓ Claude asked
+
+- Milestone 43 needs to know where runs end before retuning. The save only keeps the furthest chapter per difficulty today. How should we gather the data?
+  - Run log + copy (Recommended)
+  - Simulated typists
+  - Both
+
+**Answer:** Your questions have been answered: "Milestone 43 needs to know where runs end before retuning. The save only keeps the furthest chapter per difficulty today. How should we gather the data?"="Run log + copy (Recommended)". You can now continue with these answers in mind.
+
+<details><summary>7 tool calls</summary>
+
+- **Asked questions** (shown above)
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "runStats\|notebookStats\|totalStats\|stats: \|pageStats:" src/core/world.ts | head; sed -n 1925,1960p src/main.ts; grep -n "h('section\|h('h3\|tc-actions" src/ui/saveData.ts | head -20; wc -l src/ui/saveData.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 1,80p src/ui/saveData.ts; sed -n 170,216p src/ui/saveData.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 100,170p src/ui/saveData.ts; sed -n 170,200p src/storage/schema.ts; sed -n 230,260p src/storage/schema.ts; grep -n "function migrate\|case 15\|version === 15\|v15\|from 15" src/storage/schema.ts | head
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 195,215p src/storage/schema.ts; sed -n 330,420p src/storage/schema.ts | grep -n "accents\|wordsLanguage\|fairCopy" ; sed -n 555,620p src/storage/schema.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -rn "pageBest\|keyStats" src/storage/transfer.ts src/core/transfer.ts 2>/dev/null | head; ls src/storage; grep -rln "encodeTransfer" src | head -3
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "export async function encodeTransfer" -A 20 src/storage/transfer.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I'm writing the run log now: a small core module, a save version bump with its migration, and the hooks where runs end.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "^import" src/storage/schema.ts; grep -n "isDifficulty\|const MODES\|isGameMode" src/storage/schema.ts src/core/campaign.ts src/core/config.ts | head
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  cat > src/core/runLog.ts <<'EOF'
+  /**
+   * Where runs end (milestone 43): each player's recent run endings, kept in
+   * their save so the difficulty pass can be based on how people really play.
+   * Nothing is sent anywhere. A tester copies the log from Saves and sends it
+   * themselves, as plain text in a fixed, language-neutral format.
+   */
+  import { DIFFICULTIES, GAME_CONFIG, type Difficulty } from './config';
+  import type { GameMode } from './campaign';
+
+  /** Out of ink, left for the menu part way, or the notebook (or day's pages) finished. */
+  export type RunEnding = 'ink' | 'quit' | 'done';
+
+  export 
+  … (5487 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now recording runs in `main.ts` at the three places they end: out of ink, the notebook finished, and quitting to the menu part way.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n "$(grep -n "      case 'notebookComplete':" src/main.ts | cut -d: -f1),+30p" src/main.ts; grep -n "^import.*wpm\|accuracy," src/main.ts | head -3
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "furthestChapter\[" src/main.ts src/core/*.ts | head -3; grep -n "chapter: 1\|chapter: 0" src/core/world.ts | head -3
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -rn "furthestChapter" src/core src/storage/progress.ts | head -3; grep -n "chapter: number" -B2 src/core/world.ts | head; grep -n "headingApprentice'\|'manuscript.heading'" src/i18n/en.ts; grep -n "manuscript.heading'" -B2 -A3 src/render/*.ts | grep chapter | head -3
+  ```
+
+</details>
+
+### 🤖 Claude
+
+0-based chapters in the game, so I'll add 1 when logging.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/main.ts'; s=open(p).read()
+  def rep(a,b):
+      global s
+      assert a in s, a[:70]; s=s.replace(a,b,1)
+  rep("""  /** Save progress when the game moves between screens (REQUIREMENTS §8). */
+    const onPhase = (phase: GamePhase) => {
+  ""","""  /** Where this run ended, for the difficulty pass (M43). Kept on this device; Saves can copy it. */
+    const logRun = (end: RunEnding) => {
+      const run: RunEnd = {
+        day: localDay(new Date()),
+        app: APP_VERSION,
+        mode: game.mode,
+        difficulty: game.difficulty,
+        chapter: game.page.chapter + 1,
+        page: game.page
+  … (1164 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -rn "getFullYear\|padStart(2" src/core/*.ts | head -5
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -rn "getFullYear" src --include=*.ts -l 2>/dev/null; grep -rln "getFullYear" src
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I'll add a small `localDay` helper to the run log module:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/runLog.ts'; s=open(p).read()
+  a="""/** Adds a run, keeping only the most recent ones (oldest first). */"""
+  s=s.replace(a,"""/** The local calendar day, YYYY-MM-DD. */
+  export function localDay(now: Date): string {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  }
+
+  """+a)
+  open(p,'w').write(s)
+  p='src/main.ts'; s=open(p).read()
+  s=s.replace("import { addRun, type RunEnd, type RunEnding } from './core/runLog';","import { addRun, localDay, type RunEnd, type RunEnding } from './core/
+  … (69 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the Saves dialog row with "Copy my runs":
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 80,100p src/ui/saveData.ts; grep -n "openSaveData(document.body" -A 8 src/main.ts; grep -n "'saveData.transferCopyManually'\|'saveData.transferHelp'" src/i18n/en.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert a in s,(p,a[:70]); s=s.replace(a,b,1)
+      open(p,'w').write(s)
+  edit('src/ui/saveData.ts',[
+  ("import { formatNumber, t } from '../i18n';","import { formatNumber, t, tCount } from '../i18n';\nimport { runLogText } from '../core/runLog';"),
+  ("""  transferLink?: () => Promise<string | 'tooLong'>;
+    onClose(): void;""","""  transferLink?: () => Promise<string | 'tooLong'>;
+    /** The game version, written at the top of a copied run log. */
+    app: string;
+    onClose(): void;"""),
+  ("""  function showMain() {"
+  … (3860 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Strings added in all three languages. Now tests for the run log, the migration and the transfer link.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "version 16\|v16\|15 to 16\|from 15" src/storage/schema.test.ts | head -5; grep -n "vocab" src/storage/transfer.test.ts | head -3
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "migrate(" src/storage/schema.test.ts | head -5; sed -n 1,25p src/storage/transfer.test.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/storage/transfer.test.ts'; s=open(p).read()
+  s=s.replace("""  it('carry a save and its player there and back, without word lists', async () => {""","""  it('carry a save and its player there and back, without word lists or the run log', async () => {""")
+  s=s.replace("""    const fragment = await encodeTransfer(save, { name: 'Pip', badge: 'teal' });
+      expect(fragment).toMatch""","""    save.runLog = [{ day: '2026-11-30', app: '2.41.0', mode: 'practice', difficulty: 'normal', chapter: 2, page: 1, end: 'ink', wpm: 30, accuracy: 95, keys: 26 }];
+      const fragment = await
+  … (2909 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Check passes with 681 tests. Now trying it in the browser: start Free Play, quit part way, then open Saves.
+
+<details><summary>2 tool calls</summary>
+
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"document.querySelector('[data-id=practice]').click(); await new Promise(r=>setTimeout(r,400)); doc
+… (429 more characters)`
+- **browser_batch** `{"actions":[{"name":"javascript_tool","input":{"action":"javascript_exec","text":"[...document.querySelectorAll('.menu button')].find(b=>b.textContent.includes('Quit to menu')).click(); await new Promise(r=>setTimeout(r,600)); document.querySelector('[data-id=saves]').click(); await new Promise(r=>s
+… (136 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The run was logged and the Saves row shows "1 run so far". The log says app 2.34.1 because the dev server was started several releases ago; I'll check where that version comes from.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -rn "APP_VERSION" vite.config.ts src/main.ts | head -3
+  ```
+
+</details>
+
+### 🤖 Claude
+
+It's read from `package.json` when the server starts, so builds get the right version. Now pressing Copy my runs:
+
+<details><summary>3 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"[...document.querySelectorAll('.save-data button')].find(b=>b.textContent==='Copy my runs').click(); await new Promise(r=>setTimeout(r,500)); ({status: document.querySelector('.save-data .sd-status')?.textContent, box: [...document.querySelectorAll('.save-data tex
+… (58 more characters)`
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "export function createStats" -A 12 src/core/stats.ts | head -16
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:60]); open(p,'w').write(s.replace(a,b,1))
+  edit('src/main.ts',"""    if (game.phase !== 'ready' && game.phase !== 'intro' && game.phase !== 'gameOver' && game.phase !== 'notebookComplete') logRun('quit');""","""    // A run left before a single key was typed isn't one worth counting.
+      const leftPartWay = game.phase !== 'ready' && game.phase !== 'intro' && game.phase !== 'gameOver' && game.phase !== 'notebookComplete';
+      if (leftPartWay && game.stats.correct + game.stats.errors > 0) logRun('quit');""")
+  edit('src/co
+  … (257 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the docs: privacy pages, README, requirements, and the 2.41.0 release.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "^## \|^- \*\*" PRIVACY.md | head -30; grep -n "^## " site/fr/privacy.md site/es/privacy.md | head -20
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  def ins(p, before, text):
+      s=open(p).read(); assert before in s,(p,before); open(p,'w').write(s.replace(before, text+before,1))
+  ins('PRIVACY.md','## Links to GitHub','''## Helping test the game
+
+  The game keeps a short list of where your recent runs ended (the last 50): the day, the game version, the mode, difficulty, chapter and page, whether you ran out of ink, left or finished, your words per minute and accuracy, and how many keys were in play. No names and no time of day. It stays in your save on this device and isn't included in transfer links. **Copy my runs** in **Ma
+  … (1664 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -i '' 's/\*\*Copiar mis partidas\*\* en \*\*Gestionar partidas guardadas\*\*/**Copiar mis partidas** en **Gestionar datos guardados**/; s/Se queda en tu partida guardada en este dispositivo/Se queda en tus datos guardados en este dispositivo/' site/es/privacy.md && python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:60]); open(p,'w').write(s.replace(a,b,1))
+  s=open('README.md').read()
+  anchor="- **L-Ink parties (M41, beta):**"
+  assert anchor in s
+  s=s.replace(anchor,"""- **Run log (M43):** each player's save keeps where their last 50 runs ended (mode, difficulty, chapt
+  … (1537 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The README change went in; the requirements edit missed on an apostrophe style, which stopped the release entry too. Fixing both:
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "Find where runs actually end" docs/REQUIREMENTS.md | cut -c1-300 && python3 - <<'EOF'
+  import re
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:60]); open(p,'w').write(s.replace(a,b,1))
+  s=open('docs/REQUIREMENTS.md').read()
+  m=re.search(r"Find where runs actually end \(chapter and page\) on testers. own devices before changing numbers; nothing is sent anywhere\.", s)
+  assert m
+  s=s[:m.end()]+" First a **run log** (2.41.0): each save keeps its last 50 run endings, and **Copy my runs** in Manage saves gives testers plain text to send themselves. The retune follows once logs come
+  … (602 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:60]); open(p,'w').write(s.replace(a,b,1))
+  s=open('docs/REQUIREMENTS.md').read()
+  a="own devices before changing numbers; nothing is sent anywhere |"
+  assert a in s
+  s=s.replace(a,"own devices before changing numbers; nothing is sent anywhere. First a **run log** (2.41.0): each save keeps its last 50 run endings, and **Copy my runs** in Manage saves gives testers plain text to send themselves. The retune follows once logs come back |",1)
+  open('docs/REQUIREMENTS.md','w').write(s)
+  edit('src/core/releases.ts',"""  {
+      vers
+  … (497 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  git branch --show-current; git checkout -q -b feat/m43-run-log && git branch --show-current
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've built the first part of milestone 43: a run log, so the retune can be based on where runs really end. While wrapping up I noticed I hadn't made the branch yet. I've now moved the uncommitted work onto `feat/m43-run-log`, so nothing touched `main`. Check (681 tests) and build pass, and nothing is committed.
+
+**What's new**
+- **Where runs end:** each player's save keeps their last 50 run endings. It's recorded when a run runs out of ink, when the notebook (or the day's Daily Challenge) is finished, or when the player quits part way. Quitting before typing a single key isn't counted.
+- **What each entry holds:** the day (no time), the game version, mode, difficulty, chapter and page, whether it was out of ink, quit or done, WPM, accuracy, and the number of keys in play.
+- **Copy my runs:** a new row in Manage saves that says how many runs are logged. The button copies plain text: a short summary per mode and difficulty (how many ran out of ink, and the median and range of chapters), then every run, newest first. If the clipboard is blocked, the text shows selected so it can be copied by hand.
+- **Privacy:** nothing is sent automatically, and transfer links leave the log out. The privacy page in all three languages has a new "Helping test the game" section.
+- **Save version 17,** with a migration that starts an empty log, and the 2.41.0 release entry.
+
+**Tried in the browser:** a Free Play run quit part way was logged, the Saves row showed "1 run so far", and the copy fallback showed the text. The logged version reads 2.34.1 because the dev server was started several releases ago; a build stamps the current version.
+
+The retune itself, the second half of the milestone, waits until testers send their logs back.
+
+## 🧑 Prompt
+
+> Looks good
+
+### 🤖 Claude
+
+I'll take the M43 snapshots and add the progression section. The Manage saves screen is the one that changed.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "save-data" scripts/snapshots.ts | head -3; npm run snapshots -- m43 > $TMPDIR/s43.log 2>&1; echo m43 $?; npm run snapshots -- latest > $TMPDIR/sl.log 2>&1; echo latest $?
+  ```
+- **Read** `docs/progression/m43/save-data.png`
+
+</details>
+
+### 🤖 Claude
+
+The shot shows the new row. Writing the section and pruning:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='docs/progression/README.md'; s=open(p).read()
+  sec='''### M43, part 1: Where runs end (2.41.0)
+
+  | Copy my runs |
+  |---|
+  | <img src="m43/save-data.png" width="420" alt="Manage saves with a new row above Erase all data: Helping test Inky Keys? Copy where your recent runs ended and send it to us. It stays on this device until you do. 0 runs so far, and a Copy my runs button"> |
+  | A new row in Manage saves. |
+
+  **New:**
+  - **A run log for the difficulty pass.** Each player's save keeps where their last 50 runs ended: the mode, difficulty, chapter and page, whether they ran out of 
+  … (961 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've taken the M43 snapshot and added a section for it to [docs/progression/README.md](docs/progression/README.md). Check passes, and nothing is committed yet.
+
+- **New section:** "M43, part 1: Where runs end (2.41.0)" shows Manage saves with the new "Helping test Inky Keys?" row and its Copy my runs button. It says nothing in play has changed yet, and that the retune (part 2) waits for testers' logs.
+- **Files:** only `save-data.png` stays in `m43/`. The `latest/` set is refreshed, and the "Keeping this up to date" steps now say `m43`.
+
+Say "ship it" again when you want this one committed, merged, tagged as v2.41.0 and pushed, the same as last time.
+
+## 🧑 Prompt
+
+> ship it
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  npm run transcript > /dev/null 2>&1; echo $?; for F in $(git status --short docs/transcripts | awk '{print $2}'); do echo "== $F"; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" $F | grep -v "noreply@anthropic.com" | sort -u | head -3; grep -cE "/Users/[a-z]+" $F; grep -cE "\bAQ[A-Za-z0-9_-]{60,}" $F; grep -oE "(sk-|ghp_|gho_|AKIA)[A-Za-z0-9_-]{10,}" $F | head -2; done
   ```
 
 </details>

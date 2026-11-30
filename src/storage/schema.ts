@@ -10,6 +10,7 @@ import { BOSS_KINDS, DEFAULT_DIFFICULTY, DEFAULT_KEYS, DIFFICULTIES, GAME_CONFIG
 import { isStickerId } from '../core/stickers';
 import { isPassageId } from '../core/fairCopy';
 import { isMechanic } from '../core/mechanics';
+import { readRunLog, type RunEnd } from '../core/runLog';
 import type { Grade } from '../core/grade';
 import { DEFAULT_NUDGES, type NudgeState } from '../core/nudges';
 import { DEFAULT_COSMETICS, UNLOCKS, type Cosmetics } from '../core/rewards';
@@ -17,7 +18,7 @@ import { DEFAULT_LAYOUT_ID, isLayoutId } from '../content/layouts';
 import type { LayoutId } from '../content/layouts/types';
 import { DEFAULT_LANGUAGE, LANGUAGES, isLanguage, type Language } from '../core/languages';
 
-export const SAVE_VERSION = 16;
+export const SAVE_VERSION = 17;
 
 export interface KeyStat {
   /** Times typed correctly. */
@@ -204,6 +205,8 @@ export interface SaveData {
   wordsLanguage: Language;
   /** Added in version 16. */
   accents: AccentProgress;
+  /** Where recent runs ended, for the difficulty pass (added in version 17; core/runLog.ts). */
+  runLog: RunEnd[];
 }
 
 export interface Tutorials {
@@ -252,6 +255,7 @@ export function defaultSave(): SaveData {
     fairCopy: { tests: 0, best: {}, copied: [] },
     wordsLanguage: DEFAULT_LANGUAGE,
     accents: { forgiving: false, seen: [] },
+    runLog: [],
   };
 }
 
@@ -400,6 +404,7 @@ function sanitize(v: Json): SaveData {
     fairCopy: sanitizeFairCopy(v.fairCopy),
     wordsLanguage: isLanguage(v.wordsLanguage) ? v.wordsLanguage : DEFAULT_LANGUAGE,
     accents: sanitizeAccents(v.accents),
+    runLog: readRunLog(v.runLog),
   };
 }
 
@@ -577,6 +582,8 @@ const MIGRATIONS: Record<number, (save: Json) => Json> = {
     accents: { forgiving: false, seen: [] },
     apprentice: { ...(isObject(save.apprentice) ? save.apprentice : {}), accentStars: {} },
   }),
+  // v17 keeps where recent runs ended (milestone 43); nothing was kept before.
+  16: (save) => ({ ...save, version: 17, runLog: [] }),
 };
 
 /** Load any supported save shape as the current version, or throw SaveFormatError. */

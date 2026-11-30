@@ -20,6 +20,13 @@ describe('save schema', () => {
     expect(migrate(structuredClone(save))).toEqual(save);
   });
 
+  it('starts an empty run log for saves from before version 17, and drops odd entries', () => {
+    expect(migrate({ ...defaultSave(), version: 16, runLog: undefined }).runLog).toEqual([]);
+    const good = { day: '2026-11-30', app: '2.41.0', mode: 'practice', difficulty: 'hard', chapter: 3, page: 2, end: 'ink', wpm: 41, accuracy: 93, keys: 53 };
+    const save = migrate({ ...defaultSave(), runLog: [good, { ...good, mode: 'chess' }, { ...good, chapter: 0 }, 'x'] });
+    expect(save.runLog).toEqual([good]);
+  });
+
   it('upgrades version 1 saves, adding empty word lists', () => {
     const save = migrate({ version: 1, keys: ['q'], difficulty: 'hard' });
     expect(save.version).toBe(SAVE_VERSION);

@@ -41,6 +41,10 @@ En la pantalla del **Reto diario** puedes copiar tu resultado. Se crea en tu dis
 - **Los códigos QR y la cámara.** **Escanear código QR** enciende la cámara para leer un código QR que muestra el otro dispositivo; **Dejar de escanear**, leer un código o cerrar L-Ink la apagan. Las imágenes se leen en tu dispositivo y se descartan enseguida; no se graba ni se envía nada.
 - **Lo que comparten los jugadores.** Tu nombre de jugador y el color de tu gota de tinta van al anfitrión, que los muestra a todo el grupo. El anfitrión comprueba los nombres con el mismo filtro de palabras que los enlaces de reto. No se guarda nada en los otros dispositivos, y un grupo termina cuando se cierra o se recarga su pestaña.
 
+## Ayudar a probar el juego
+
+El juego guarda una lista corta de dónde terminaron tus últimas partidas (las 50 últimas): el día, la versión del juego, el modo, la dificultad, el capítulo y la página, si te quedaste sin tinta, saliste o terminaste, tus palabras por minuto y tu precisión, y cuántas teclas había en juego. Sin nombres ni hora del día. Se queda en tus datos guardados en este dispositivo y no va en los enlaces de transferencia. **Copiar mis partidas** en **Gestionar datos guardados** la copia al portapapeles como texto, así que si ayudas a probar el juego puedes pegarla tú en un mensaje. Nunca se envía nada automáticamente.
+
 ## Enlaces a GitHub
 
 La pantalla **Acerca de** tiene enlaces al código fuente de Inky Keys y a un formulario para proponer ideas o informar de errores, ambos en GitHub. Son enlaces normales: el juego no envía nada, y GitHub solo sabe de ti si haces clic en uno, en una pestaña nueva, según la [declaración de privacidad de GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).

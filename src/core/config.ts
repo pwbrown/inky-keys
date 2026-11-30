@@ -627,6 +627,8 @@ export const GAME_CONFIG = {
     /** QR pairing (src/net/scan.ts): the camera is checked for a code this often. */
     scanIntervalMs: 150,
   },
+  /** Where runs end (src/core/runLog.ts, M43): each player's most recent run endings kept for the difficulty pass. */
+  runLog: { max: 50 },
   /** Ink Race (src/core/race.ts, src/raceSession.ts; REQUIREMENTS §13e). */
   race: {
     /** Keys that still land after a mistake (shown in red) before the rest are blocked until Backspace. */

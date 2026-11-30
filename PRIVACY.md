@@ -41,6 +41,10 @@ On the **Daily Challenge** screen you can copy your result. It's made on your de
 - **QR codes and the camera.** **Scan QR code** turns the camera on to read a QR code shown by the other device, and **Stop scanning**, reading a code, or closing L-Ink turns it off. Pictures are read on your device and thrown away straight after; nothing is recorded or sent.
 - **What players share.** Your player name and ink-drop color go to the host, who shows them to everyone in the party. The host checks names with the same word filter as challenge links. Nothing is saved on the other devices, and a party ends when its tab is closed or reloaded.
 
+## Helping test the game
+
+The game keeps a short list of where your recent runs ended (the last 50): the day, the game version, the mode, difficulty, chapter and page, whether you ran out of ink, left or finished, your words per minute and accuracy, and how many keys were in play. No names and no time of day. It stays in your save on this device and isn't included in transfer links. **Copy my runs** in **Manage saves** puts it on your clipboard as plain text, so if you're helping test the game you can paste it into a message yourself. Nothing is ever sent automatically.
+
 ## Links to GitHub
 
 The **About** screen links to Inky Keys' source code and to a form for suggesting ideas or reporting bugs, both on GitHub. These are ordinary links: the game sends nothing, and GitHub only hears from you if you click one, in a new tab, under [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).

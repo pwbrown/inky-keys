@@ -64,7 +64,7 @@ export function canTransfer(): boolean {
 
 /** The fragment for a transfer, e.g. "t=…" (no leading #). */
 export async function encodeTransfer(save: SaveData, player: Transfer['player'], now = new Date()): Promise<string> {
-  const payload = { app: 'inkling', kind: 'transfer', exportedAt: now.toISOString(), player, save: { ...save, vocab: [] } };
+  const payload = { app: 'inkling', kind: 'transfer', exportedAt: now.toISOString(), player, save: { ...save, vocab: [], runLog: [] } };
   return `${TRANSFER_PARAM}=${bytesToBase64Url(await compress(JSON.stringify(payload)))}`;
 }
 

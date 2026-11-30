@@ -601,15 +601,28 @@ Stickers arrive the moment they're earned, with a toast in the corner that doesn
 
 **Changed:** the race card's "Back to the lobby" is "Back to the party". Protocol version 4 adds each player's status and the host's waiting message. The snapshot tour stages the party list with a stand-in host (a real party needs a second device), adding `l-ink-party`, `l-ink-waiting` and `join-prompt`.
 
+### M43, part 1: Where runs end (2.41.0)
+
+| Copy my runs |
+|---|
+| <img src="m43/save-data.png" width="420" alt="Manage saves with a new row above Erase all data: Helping test Inky Keys? Copy where your recent runs ended and send it to us. It stays on this device until you do. 0 runs so far, and a Copy my runs button"> |
+| A new row in Manage saves. |
+
+**New:**
+- **A run log for the difficulty pass.** Each player's save keeps where their last 50 runs ended: the mode, difficulty, chapter and page, whether they ran out of ink, left or finished, their WPM and accuracy, the keys in play, the day and the game version. Leaving before typing a key doesn't count.
+- **Copy my runs** in Manage saves copies it as plain text, with a short summary of where runs ran out of ink for each mode and difficulty, so testers can send it themselves. Nothing is sent automatically, and transfer links leave it out (save version 17, `core/runLog.ts`).
+
+**Changed:** nothing in play yet. The retune itself (part 2) waits for testers' logs.
+
 ## Keeping this up to date
 
 At the end of each milestone, run:
 
 ```bash
-npm run snapshots -- m42
+npm run snapshots -- m43
 ```
 
-That writes a standard set of shots to `docs/progression/m42/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, l-ink-waiting, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m42 holidays` takes only the holiday shots. Then:
+That writes a standard set of shots to `docs/progression/m43/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, l-ink-waiting, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m43 holidays` takes only the holiday shots. Then:
 
 1. Run `npm run snapshots -- latest` too, so the "Latest" column matches.
 2. Add a section under **Milestone by milestone** with one or two shots and what's **New** or **Changed**.

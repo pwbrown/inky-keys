@@ -41,6 +41,7 @@ import { guessSetup, isBrandNew, opensFromLink, startPlan } from './core/onboard
 import { FixedStepLoop } from './core/loop';
 import { improvedKeys } from './core/mastery';
 import { accuracy, wpm } from './core/stats';
+import { addRun, localDay, type RunEnd, type RunEnding } from './core/runLog';
 import { APPRENTICE_CHAPTERS, NEW_KEY_WEIGHT, lessonsFor, apprenticeKeys, apprenticePlan, chapterStars, newKeysFor, starsForGrade, totalStars } from './core/campaign';
 import { pageGrade, type Grade } from './core/grade';
 import { DAILY_PAGES, MARK_SQUARES, dailyId, dailyKeys, dailyPages, dailySeed, streakWeek } from './core/daily';
@@ -981,6 +982,7 @@ async function main(): Promise<void> {
       onImported: applySave,
       onErased: applySave,
       ...(canTransfer() ? { transferLink } : {}),
+      app: APP_VERSION,
       onClose: () => {
         dialogOpen = false;
         menu.refresh();
@@ -1261,6 +1263,10 @@ async function main(): Promise<void> {
   };
 
   const goToMenu = () => {
+    // Left part way (not from an ending's card, nor from a chapter's new-keys card before playing).
+    // A run left before a single key was typed isn't one worth counting.
+    const leftPartWay = game.phase !== 'ready' && game.phase !== 'intro' && game.phase !== 'gameOver' && game.phase !== 'notebookComplete';
+    if (leftPartWay && game.stats.correct + game.stats.errors > 0) logRun('quit');
     const wasDaily = game.mode === 'daily';
     const wasAccents = game.mode === 'accents';
     // Leaving the day's Daily Page part way still uses up its one go.
@@ -1882,8 +1888,29 @@ async function main(): Promise<void> {
   /** Phase before the latest change, to tell starting a page from resuming one. */
   let lastPhase: GamePhase = game.phase;
 
+  /** Where this run ended, for the difficulty pass (M43). Kept on this device; Saves can copy it. */
+  const logRun = (end: RunEnding) => {
+    const run: RunEnd = {
+      day: localDay(new Date()),
+      app: APP_VERSION,
+      mode: game.mode,
+      difficulty: game.difficulty,
+      chapter: game.page.chapter + 1,
+      page: game.page.index + 1,
+      end,
+      wpm: Math.round(wpm(game.stats)),
+      accuracy: Math.round(accuracy(game.stats) * 100),
+      keys: game.keys.length,
+    };
+    store.update((save) => {
+      save.runLog = addRun(save.runLog, run);
+    });
+  };
+
   /** Save progress when the game moves between screens (REQUIREMENTS §8). */
   const onPhase = (phase: GamePhase) => {
+    if (phase === 'gameOver') logRun('ink');
+    else if (phase === 'notebookComplete') logRun('done');
     switch (phase) {
       case 'briefing':
         if (lastPhase === 'ready') newBest = false;
@@ -2227,6 +2254,7 @@ async function main(): Promise<void> {
           },
           onErased: applySave,
           ...(canTransfer() ? { transferLink } : {}),
+          app: APP_VERSION,
           onClose: () => {
             dialogOpen = welcome !== null;
             menu.refresh();
