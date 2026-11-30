@@ -449,6 +449,15 @@ export class Menu {
     );
   }
 
+  /** A labelled group of mode tiles in the main menu grid, with its own heading. */
+  private group(id: 'learn' | 'play' | 'test', size: 'full' | 'half', tiles: HTMLElement[]): HTMLElement {
+    const heading = `menu-group-${id}`;
+    return h('div', { className: `menu-group menu-tile-${size}`, role: 'group', 'aria-labelledby': heading }, [
+      h('h2', { id: heading, className: 'menu-group-heading' }, [t(`menu.group.${id}`)]),
+      ...tiles,
+    ]);
+  }
+
   private title(): HTMLElement[] {
     const logo = h('div', { className: 'menu-logo-wrap' });
     logo.innerHTML = LOGO_SVG;
@@ -487,18 +496,26 @@ export class Menu {
       ]),
       h('nav', { className: 'menu-tiles', 'aria-label': t('menu.nav') }, [
         cont ? this.tile('continue', 'full', t('menu.continue'), () => this.hooks.onContinue(), { detail: cont, key: t('menu.key.continue'), primary: true }) : null,
-        this.tile('practice', 'half', t('menu.practice'), () => this.show('newNotebook'), {
-          icon: 'freeWrite',
-          detail: this.hooks.keysSummary(),
-          key: t('menu.key.freeWrite'),
-          primary: !cont,
-        }),
-        this.tile('daily', 'half', t('menu.daily'), () => this.show('daily'), { detail: this.hooks.dailyDetail(), key: t('menu.key.daily') }),
-        this.tile('apprentice', 'half', t('menu.apprentice'), () => this.show('contents'), {
-          detail: this.hooks.apprenticeDetail(),
-          key: t('menu.key.apprentice'),
-        }),
-        this.tile('fairCopy', 'half', t('menu.fairCopy'), () => this.show('fairCopy'), { detail: t('menu.fairCopyDetail'), key: t('menu.key.fairCopy') }),
+        // The modes in three groups, named for what a player gets out of each (REQUIREMENTS §13f).
+        this.group('play', 'full', [
+          this.tile('practice', 'half', t('menu.practice'), () => this.show('newNotebook'), {
+            icon: 'freeWrite',
+            detail: this.hooks.keysSummary(),
+            key: t('menu.key.freeWrite'),
+            primary: !cont,
+          }),
+          this.tile('daily', 'half', t('menu.daily'), () => this.show('daily'), { detail: this.hooks.dailyDetail(), key: t('menu.key.daily') }),
+        ]),
+        this.group('learn', 'half', [
+          this.tile('apprentice', 'half', t('menu.apprentice'), () => this.show('contents'), {
+            detail: this.hooks.apprenticeDetail(),
+            key: t('menu.key.apprentice'),
+          }),
+        ]),
+        this.group('test', 'half', [
+          this.tile('fairCopy', 'half', t('menu.fairCopy'), () => this.show('fairCopy'), { detail: t('menu.fairCopyDetail'), key: t('menu.key.fairCopy') }),
+        ]),
+        h('div', { className: 'menu-divider', 'aria-hidden': 'true' }),
         this.tile('desk', 'half', t('menu.desk'), () => this.show('desk'), { key: t('menu.key.desk') }),
         this.tile('stickers', 'half', t('menu.stickers'), () => this.show('stickers'), { detail: this.hooks.stickerDetail(), key: t('menu.key.stickers') }),
         this.tile('words', 'third', t('menu.wordLists'), () => this.hooks.onWordLists(), { key: t('menu.key.wordLists') }),

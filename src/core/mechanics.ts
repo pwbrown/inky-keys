@@ -1,12 +1,15 @@
 /**
- * Mechanics the game teaches the first time they come up: a briefing card
- * before the page, then a guided first try (the new thing arrives alone and
- * slowed). What a page holds is read from the same settings the spawner uses,
- * so the tutorials can't drift from the rules.
+ * Mechanics the game teaches the first time they come up. Show more, say less
+ * (REQUIREMENTS §13f): a card before the page only for things played
+ * differently, at most one a page; a note on a creature's guided first try
+ * (it arrives alone and slowed) for creatures that are just tougher; and a
+ * one-line toast the moment something first happens for the rest. What a page
+ * holds is read from the same settings the spawner uses, so the tutorials
+ * can't drift from the rules.
  */
 import { ABILITIES, abilityCost, isActive, type AbilityId } from './abilities';
 import { GAME_CONFIG, mistakeInk } from './config';
-import type { Target, World } from './world';
+import type { GameEvent, Target, World } from './world';
 
 export type MechanicId =
   | 'basics'
@@ -24,6 +27,7 @@ export type MechanicId =
   | 'quill'
   | 'runon'
   | 'violet'
+  | 'bottle'
   | AbilityId;
 
 /** In teaching order: when several are new at once, the earlier ones are shown first. */
@@ -35,6 +39,7 @@ export const MECHANICS: readonly MechanicId[] = [
   'combo',
   'mistakes',
   'recovery',
+  'bottle',
   'crimson',
   'spill',
   'bookworm',
@@ -51,8 +56,40 @@ export function isMechanic(value: unknown): value is MechanicId {
   return (MECHANICS as readonly unknown[]).includes(value);
 }
 
-/** New things explained before one page, at most. The rest wait for the next page. */
-export const MAX_BRIEFINGS = 2;
+/**
+ * How each mechanic is taught:
+ * - card: a card before the page, for things played differently (a new key, a boss, a power to press).
+ * - note: only the handwritten note on its guided first try, for creatures that are just tougher.
+ * - toast: a one-line toast the first time it happens, with no interruption.
+ */
+export type TipStyle = 'card' | 'note' | 'toast';
+
+export const TIP_STYLE: Record<MechanicId, TipStyle> = {
+  basics: 'card',
+  space: 'card',
+  blotling: 'card',
+  combo: 'toast',
+  mistakes: 'toast',
+  recovery: 'toast',
+  bottle: 'toast',
+  crimson: 'note',
+  violet: 'note',
+  ghost: 'note',
+  spill: 'card',
+  bookworm: 'card',
+  shuffler: 'card',
+  squid: 'card',
+  quill: 'card',
+  runon: 'card',
+  blotter: 'card',
+  paperweight: 'card',
+  highlighter: 'card',
+  eraser: 'toast',
+  blottingPaper: 'toast',
+};
+
+/** New things explained on a card before one page, at most. The rest wait for a later page. */
+export const MAX_BRIEFINGS = 1;
 
 /** What mechanicsForPage reads from the world. `keys` is optional so callers that only care about creatures can skip it. */
 type PageWorld = Pick<World, 'page' | 'mode' | 'difficulty' | 'abilities'> & Partial<Pick<World, 'keys'>>;
@@ -73,6 +110,8 @@ export function mechanicsForPage(world: PageWorld): MechanicId[] {
     combo: page.index > 0 || page.chapter > 0,
     mistakes: mistakeInk(difficulty, page.chapter, mode === 'apprentice') > 0,
     recovery: page.index > 0 || page.chapter > 0,
+    // Bottles only come when the well runs low, so this is taught when one appears.
+    bottle: false,
     crimson: plain && variants.crimson > 0,
     violet: plain && variants.violet > 0,
     ghost: plain && variants.ghost > 0,
@@ -91,15 +130,40 @@ export function mechanicsForPage(world: PageWorld): MechanicId[] {
   return MECHANICS.filter((id) => has[id]);
 }
 
-/** Mechanics on this page the player hasn't been shown yet, a few at a time. */
+/** Cards to show before this page: mechanics on it the player hasn't been shown yet, one at a time. */
 export function pendingBriefings(
   world: PageWorld,
   seen: readonly string[],
   max = MAX_BRIEFINGS,
 ): MechanicId[] {
   return mechanicsForPage(world)
-    .filter((id) => !seen.includes(id))
+    .filter((id) => TIP_STYLE[id] === 'card' && !seen.includes(id))
     .slice(0, max);
+}
+
+/** A tougher creature on this page the player hasn't met, taught by a note on its guided try, or null. */
+export function pendingNote(world: PageWorld, seen: readonly string[]): MechanicId | null {
+  return mechanicsForPage(world).find((id) => TIP_STYLE[id] === 'note' && !seen.includes(id)) ?? null;
+}
+
+/** The toast tip an event teaches, if it's the kind that is taught when it first happens. */
+export function tipForEvent(event: GameEvent): MechanicId | null {
+  switch (event.type) {
+    case 'comboStep':
+      return 'combo';
+    case 'error':
+      return event.inkLost > 0 ? 'mistakes' : null;
+    case 'inkRestored':
+      return event.source === 'streak' ? 'recovery' : null;
+    case 'bottleSpawned':
+      return 'bottle';
+    case 'eraserUsed':
+      return 'eraser';
+    case 'shieldUsed':
+      return 'blottingPaper';
+    default:
+      return null;
+  }
 }
 
 /** How the first creature of a newly taught kind is spawned for its guided try, or null if there's nothing to spawn. */
@@ -128,7 +192,8 @@ export function guidedSpawn(id: MechanicId): Partial<Target> | null {
  */
 export function applyBriefings(world: World, ids: readonly MechanicId[]): void {
   const creature = ids.find((id) => guidedSpawn(id) !== null);
-  world.guide = creature ? { id: creature, targetId: null, spawned: false } : null;
+  // A page with no new creature on its card may still have one taught by a note (beginPage).
+  if (creature) world.guide = { id: creature, targetId: null, spawned: false };
   for (const id of ids) {
     if (id === 'eraser') world.eraser = true;
     else if (id === 'blottingPaper') world.shield = true;

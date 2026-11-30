@@ -4,7 +4,7 @@ import { apprenticeKeys } from './campaign';
 import { abilityCost } from './abilities';
 import { GAME_CONFIG } from './config';
 import { confirm, startApprentice, startPractice } from './input';
-import { MAX_BRIEFINGS, MECHANICS, guidedSpawn, mechanicsForPage, pendingBriefings } from './mechanics';
+import { MAX_BRIEFINGS, MECHANICS, TIP_STYLE, guidedSpawn, mechanicsForPage, pendingBriefings, tipForEvent } from './mechanics';
 import { createPage, createWorld, stepWorld, type World } from './world';
 
 const LETTERS = [...'abcdefghijklmnopqrstuvwxyz;', ' '];
@@ -83,10 +83,13 @@ describe('the spacebar briefing', () => {
 });
 
 describe('briefings', () => {
-  it('show only what is new, a few at a time', () => {
+  it('show only what is new, one card a page', () => {
     const world = apprentice(0, 2);
-    expect(pendingBriefings(world, [])).toHaveLength(MAX_BRIEFINGS);
-    expect(pendingBriefings(world, ['basics', 'blotling'])).toEqual(['combo', 'recovery']);
+    expect(MAX_BRIEFINGS).toBe(1);
+    expect(pendingBriefings(world, [])).toEqual(['basics']);
+    expect(pendingBriefings(world, ['basics'])).toEqual(['blotling']);
+    // Runs and winning ink back are taught when they happen, not on a card.
+    expect(pendingBriefings(world, ['basics', 'blotling'])).toEqual([]);
     expect(pendingBriefings(world, [...MECHANICS])).toEqual([]);
   });
 
@@ -114,10 +117,41 @@ describe('briefings', () => {
     world.tips = true;
     world.seenMechanics = MECHANICS.filter((id) => id !== 'blotter' && id !== 'eraser');
     startPractice(world);
-    expect(world.briefing).toEqual(['blotter', 'eraser']);
+    // The Eraser works by itself, so it's taught by a toast the first time it does.
+    expect(world.briefing).toEqual(['blotter']);
     confirm(world);
     expect(world.charges).toBe(abilityCost('blotter', world.difficulty));
-    expect(world.eraser).toBe(true);
+  });
+
+  it('teach a tougher creature by the note on its guided try, with no card', () => {
+    const world = apprentice(8, 0);
+    world.tips = true;
+    world.seenMechanics = MECHANICS.filter((id) => TIP_STYLE[id] !== 'note');
+    expect(mechanicsForPage(world)).toContain('crimson');
+    world.phase = 'intro';
+    confirm(world);
+    expect(world.phase).toBe('playing');
+    expect(world.guide?.id).toBe('crimson');
+    expect(world.seenMechanics).toContain('crimson');
+  });
+});
+
+describe('toast tips', () => {
+  const target = {} as never;
+  it('come from what happens in play', () => {
+    expect(tipForEvent({ type: 'comboStep', multiplier: 2 })).toBe('combo');
+    expect(tipForEvent({ type: 'error', key: 'a', targetId: null, pointsLost: 5, inkLost: 1 })).toBe('mistakes');
+    expect(tipForEvent({ type: 'error', key: 'a', targetId: null, pointsLost: 5, inkLost: 0 })).toBeNull();
+    expect(tipForEvent({ type: 'inkRestored', amount: 1, source: 'streak' })).toBe('recovery');
+    expect(tipForEvent({ type: 'bottleSpawned', target })).toBe('bottle');
+    expect(tipForEvent({ type: 'eraserUsed', key: 'a', targetId: null })).toBe('eraser');
+    expect(tipForEvent({ type: 'shieldUsed', target })).toBe('blottingPaper');
+    expect(tipForEvent({ type: 'locked', targetId: 1 })).toBeNull();
+  });
+
+  it('cover every mechanic that is not on a card or a note', () => {
+    const taught = new Set(['comboStep', 'error', 'inkRestored', 'bottleSpawned', 'eraserUsed', 'shieldUsed']);
+    expect(MECHANICS.filter((id) => TIP_STYLE[id] === 'toast').length).toBe(taught.size);
   });
 });
 

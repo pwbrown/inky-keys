@@ -36,10 +36,10 @@ A note on the pictures: an auto-typer plays the pages, so the grades are all A+.
 | <img src="m02/start.png" width="210" alt="M2 start card"> | <img src="m04/start.png" width="210" alt="M4 New notebook with difficulty"> | <img src="m05/start.png" width="210" alt="M5 New notebook showing the keys"> | <img src="m08/start.png" width="210" alt="M8 New notebook with four shortcuts"> |
 | "Press Enter to start". | **Difficulty** picker. | Shows **your keys**, with Change keys (K). | Shortcuts pile up: keys, word lists, saves, settings. |
 
-| M9 | M12 | M13 | M14 | Latest |
-|---|---|---|---|---|
-| <img src="m09/menu.png" width="170" alt="M9 main menu"> | <img src="m12/menu.png" width="170" alt="M12 menu with Apprentice and Practice"> | <img src="m13/menu.png" width="170" alt="M13 menu with Desk and rank"> | <img src="m14/menu.png" width="170" alt="M14 menu with player badge and About"> | <img src="latest/menu.png" width="170" alt="Latest menu"> |
-| A real **main menu** with a logo replaces the card. | **Apprentice** and **Practice** replace New notebook and Choose keys. | **Desk** button, and your rank and ink along the bottom. | **Player** badge and **About**. The course is now 27 chapters long. | **Free Write** (formerly Practice) comes first, with a **Daily Page** (M20) and a **Sticker book** (M21). Since M24, a **tile grid** with an icon on each tile. |
+| M9 | M12 | M13 | M14 | M36 | Latest |
+|---|---|---|---|---|---|
+| <img src="m09/menu.png" width="140" alt="M9 main menu"> | <img src="m12/menu.png" width="140" alt="M12 menu with Apprentice and Practice"> | <img src="m13/menu.png" width="140" alt="M13 menu with Desk and rank"> | <img src="m14/menu.png" width="140" alt="M14 menu with player badge and About"> | <img src="m36/menu.png" width="140" alt="M36 menu: a tile grid with Free Write, Daily Page, Apprentice and Fair Copy"> | <img src="latest/menu.png" width="140" alt="Latest menu"> |
+| A real **main menu** with a logo replaces the card. | **Apprentice** and **Practice** replace New notebook and Choose keys. | **Desk** button, and your rank and ink along the bottom. | **Player** badge and **About**. The course is now 27 chapters long. | **Free Write** (formerly Practice) comes first, with a **Daily Page** (M20) and a **Sticker book** (M21). Since M24, a **tile grid** with an icon on each tile. | Since M37, plain names (**Free Play**, **Daily Challenge**, **Learn to Type**, **Speed Test**) in **Play**, **Learn** and **Test** panels. |
 
 ### Type Case (choosing keys)
 
@@ -504,15 +504,38 @@ Stickers arrive the moment they're earned, with a toast in the corner that doesn
 
 **Changed:** the menu's bottom row has three small tiles (Play together, Saves, About).
 
+### M37: Clear names, shorter words (2.35.0)
+
+| The main menu | One tip, one line |
+|---|---|
+| <img src="m37/menu.png" width="420" alt="The main menu: a Play panel with Free Play and Daily Challenge, then a Learn panel with Learn to Type beside a Test panel with Speed Test, a dashed line, and Desk, Sticker book and the smaller tiles below"> | <img src="m37/briefing.png" width="420" alt="The New on this page card with a single tip: Drips, Type the letter on each drip before it crosses the red margin, with a Got it button; behind it the page heading reads Chapter 1, Page 1 of 3"> |
+| Modes named for what you get out of them, in three tinted panels. | Cards keep to one line, and at most one a page. |
+
+| Page headings |
+|---|
+| <img src="m37/play.png" width="420" alt="A Learn to Type page with f and j drips; the heading at the bottom of the page reads Chapter 1 of 27, Page 1 of 3"> |
+| Every heading says how many pages the chapter has. |
+
+**New:**
+- **Plain mode names:** Apprentice is **Learn to Type**, Free Write is **Free Play**, the Daily Page is the **Daily Challenge** and Fair Copy is the **Speed Test**, under **Learn**, **Play** and **Test** headings, each group in its own tinted panel. French and Spanish get plain names too (*Apprendre à taper*, *Jeu libre*, *Défi du jour*, *Test de vitesse*; *Aprende a escribir*, *Juego libre*, *Reto diario*, *Test de velocidad*). The website pages, README and privacy page follow.
+- **Continue** names the mode it goes back to.
+- **Toast tips:** the multiplier, mistakes costing ink, winning ink back, the ink bottle, the Eraser and Blotting paper are taught by a one-line toast in the corner the first time they happen, without stopping play.
+
+**Changed:**
+- **Tips:** cards before a page are one line each and come one a page, only for things played differently (drips, the spacebar, Scrawlers, Run-ons, bosses and the three powers you press). Crimson, violet and ghost creatures are taught by the note on their guided first try ("Two words to beat").
+- **Page headings** count pages: "Chapter 3 · Page 2 of 5" in Free Play, "Chapter 3 of 27 · Page 2 of 5" in Learn to Type, "Page 1 of 3" in the Daily Challenge.
+- **Shortcut letters:** Learn to Type is L, the Daily Challenge D, the Speed Test T and the Desk E (French and Spanish keys changed to match their names).
+- The snapshot tour finds mode tiles by `data-id`, since the Continue tile's text can now name a mode.
+
 ## Keeping this up to date
 
 At the end of each milestone, run:
 
 ```bash
-npm run snapshots -- m36
+npm run snapshots -- m37
 ```
 
-That writes a standard set of shots to `docs/progression/m36/` (keyboard-notice, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, play-together, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, pause, contents, chapter-intro, play, page-done, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m36 holidays` takes only the holiday shots. Then:
+That writes a standard set of shots to `docs/progression/m37/` (keyboard-notice, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, play-together, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, pause, contents, chapter-intro, play, page-done, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m37 holidays` takes only the holiday shots. Then:
 
 1. Run `npm run snapshots -- latest` too, so the "Latest" column matches.
 2. Add a section under **Milestone by milestone** with one or two shots and what's **New** or **Changed**.

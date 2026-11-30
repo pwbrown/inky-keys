@@ -36,6 +36,7 @@ import {
 import { LETTERS_ACCENTS, apprenticePreset, builtInPresets, matchingPreset, remapSelection, type Preset } from './core/keySelection';
 import { unlockedAbilities, type ActiveAbility } from './core/abilities';
 import { GAME_CONFIG } from './core/config';
+import { tipForEvent } from './core/mechanics';
 import { FixedStepLoop } from './core/loop';
 import { improvedKeys } from './core/mastery';
 import { accuracy, wpm } from './core/stats';
@@ -95,6 +96,7 @@ import type { GuestEnd, GuestGame, RaceStart } from './net/guest';
 import type { Lobby } from './core/net/lobby';
 import { openWhatsNewDialog } from './ui/whatsNewDialog';
 import { showStickerToast } from './ui/stickerToast';
+import { showTipToast } from './ui/tipToast';
 import { hideWordsNote, showWordsNote } from './ui/wordsNote';
 import { openChoiceDialog, type Choice } from './ui/choiceDialog';
 import { afterChapter, answered, harderThan, nudgesFor, type NudgeKind } from './core/nudges';
@@ -1279,7 +1281,12 @@ async function main(): Promise<void> {
     continueDetail: () => {
       const saved = store.data.notebook;
       return saved
-        ? t('menu.continueDetail', { difficulty: difficultyLabel(saved.difficulty), chapter: saved.chapter + 1, page: saved.page + 1 })
+        ? t('menu.continueDetail', {
+            mode: t(saved.mode === 'apprentice' ? 'menu.apprentice' : 'menu.practice'),
+            difficulty: difficultyLabel(saved.difficulty),
+            chapter: saved.chapter + 1,
+            page: saved.page + 1,
+          })
         : null;
     },
     keysSummary: () => `${describeKeys(store.data.keys)} · ${t('menu.keyCount', { count: store.data.keys.length })}`,
@@ -2001,7 +2008,22 @@ async function main(): Promise<void> {
         const lost = 'inkLost' in event ? (event.inkLost ?? 0) : 0;
         if (game.ink > 0 && game.ink < low && game.ink + lost >= low) sfx.play('lowInk');
       }
-      if (event.type === 'guide') announcer.textContent = t(`tutorial.${event.id}.hint` as MessageKey);
+      if (event.type === 'guide') {
+        announcer.textContent = t(`tutorial.${event.id}.hint` as MessageKey);
+        // A creature taught by its note alone was marked as seen when the page began.
+        store.update((save) => {
+          save.tutorials.seen = [...game.seenMechanics];
+        });
+      }
+      // Things taught when they first happen: a one-line toast, and play goes on.
+      const tip = game.tips ? tipForEvent(event) : null;
+      if (tip && !game.seenMechanics.includes(tip)) {
+        game.seenMechanics = [...game.seenMechanics, tip];
+        store.update((save) => {
+          save.tutorials.seen = [...game.seenMechanics];
+        });
+        showTipToast(document.body, tip);
+      }
       const sound = soundFor[event.type];
       // The pen scratch and combo chime rise in pitch with the run.
       if (sound) sfx.play(sound, event.type === 'comboStep' ? event.multiplier : game.stats.combo);

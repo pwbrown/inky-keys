@@ -779,8 +779,16 @@ export async function createRenderer(
       manuscriptCleared = 0;
       manuscriptBossDone = false;
       manuscript.reset(hashSeed(key), MANUSCRIPT_BASELINES);
-      const heading = { chapter: chapter + 1, chapters: APPRENTICE_CHAPTERS, page: index + 1 };
-      const headingKey = world.mode === 'apprentice' ? 'manuscript.headingApprentice' : world.mode === 'accents' ? 'manuscript.headingAccents' : 'manuscript.heading';
+      const heading = { chapter: chapter + 1, chapters: APPRENTICE_CHAPTERS, page: index + 1, pages: world.page.pageCount };
+      // Free Play has no last chapter, so only the pages are counted there; the Daily Challenge is one short chapter.
+      const headingKey =
+        world.mode === 'apprentice'
+          ? 'manuscript.headingApprentice'
+          : world.mode === 'accents'
+            ? 'manuscript.headingAccents'
+            : world.mode === 'daily'
+              ? 'manuscript.headingDaily'
+              : 'manuscript.heading';
       scribe.start(t(headingKey, heading), reducedMotion);
     }
     const bossShare = hasBoss ? GAME_CONFIG.manuscript.bossShare : 0;

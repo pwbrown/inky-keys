@@ -1,6 +1,6 @@
 # Game menu and multiplayer party redesign
 
-Claude Code session started 2026-11-30. 6 prompts.
+Claude Code session started 2026-11-30. 12 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -354,12 +354,1242 @@ When you commit, the project rules also call for running `npm run transcript` an
 
 > Commit the working tree changes with a sensible message.
 
-<details><summary>1 tool call</summary>
+<details><summary>2 tool calls</summary>
 
 - **Shell:** Export the session transcript
 
   ```bash
   cd /Users/[removed]/projects/inky-keys; npm run transcript 2>&1 | tail -5; git status --short
+  ```
+- **Shell:** Scan new transcripts for emails, paths and tokens
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; F="docs/transcripts/2026-11-30-*.md"; git diff docs/transcripts > <temp file> for f in $F <temp file> do echo "== $f"; grep -noE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" "$f" | grep -v "noreply@anthropic" | head; grep -noE "/Users/[a-z]+" "$f" | head -3; grep -noiE "(sk-|ghp_|gho_|xox[bp]-|AKIA)[A-Za-z0-9]{8,}" "$f" | head -3; grep -
+  … (128 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Quoting broke the file glob; rerunning the scan on the new transcript files.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Scan new transcripts for private details
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; S=<temp file> for f in docs/transcripts/2026-11-30-*.md $S/tdiff.txt; do echo "== $f"; grep -noE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" "$f" | grep -v "noreply@anthropic" | head; grep -noE "/Users/[a-z]+" "$f" | head -3; grep -noiE "(sk-|ghp_|gho_|xox[bp]-|AKIA)[A-Za-z0-9]{8,}" "$f" | head -3; grep -noiE "(token|secret|password|apikey)[\"' ]*[:=][\"' ]*[A-Za-z0-9_-]{12,}" "$f" | head -3; done; head -20 docs/transcripts/2026-11-30-multiplayer-experi
+  … (29 more characters)
+  ```
+- **Shell:** Commit the plan and transcripts
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; git add docs/REQUIREMENTS.md docs/transcripts && git commit -q -F - <<'EOF'
+  Plan Round 6 milestones: clearer for new players
+
+  - REQUIREMENTS §13f: milestones 37-43 (plain mode names under
+    Learn / Play / Test, one-line tips, first-run onboarding, Free Write
+    margin and push-back, Speed Test ghost runs, L-Ink parties, a
+    difficulty pass)
+  - Inkwell Watch moves to milestone 44, built on L-Ink parties
+  - Updated session transcripts
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  EOF
+  git log --oneline -1; git status --short
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I committed the Round 6 plan as `c1c7d86` on the branch `chore/round-6-milestones`. It isn't merged into `main` yet.
+
+The commit message is "Plan Round 6 milestones: clearer for new players". It contains the new §13f in `REQUIREMENTS.md`, Inkwell Watch's move to milestone 44, and the updated transcripts from `npm run transcript`.
+
+The transcript export also picked up another session from today, "Multiplayer experience alternatives", and I included it in the commit. I scanned all the new transcript text for emails, home-folder paths and token-like strings and found none.
+
+## 🧑 Prompt
+
+> Yes, merge it
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Fast-forward main and delete the merged branch
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; git switch -q main && git merge --ff-only chore/round-6-milestones && git branch -d chore/round-6-milestones && git log --oneline -1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The Round 6 plan is now on `main` (`c1c7d86`), merged as a fast-forward. I deleted the local `chore/round-6-milestones` branch and didn't push anything. Milestone 37 (clear names, shorter words) is the next one to build.
+
+## 🧑 Prompt
+
+> Let's start milestone 37
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Create branch and size up relevant files
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; git switch -c feat/m37-names-words; wc -l src/ui/menu.ts src/ui/menu.css src/main.ts src/i18n/*.ts; grep -rln "tutorial\." src --include=*.ts | grep -v i18n
+  ```
+- **Shell:** Find tutorial code and menu mode buttons
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -rln "tutorial" src | grep -v i18n; echo; grep -n "menu.practice\|menu.apprentice'\|menu.daily'\|menu.fairCopy'\|menu.together'\|menu.continue'\|menu.key\." src/ui/menu.ts | head -60
+  ```
+- **Shell:** Read main menu builder and tile CSS
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 420,560p src/ui/menu.ts; grep -n "\.tile-grid\|\.tile\b\|\.tile\.\|tile-\(full\|half\|third\|small\)" src/ui/menu.css | head -30
+  ```
+- **Shell:** Read menu tile grid CSS
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 820,1000p src/ui/menu.css
+  ```
+- **Shell:** Find strings using the old mode names
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -nE "Apprentice|Free Write|Daily Page|Fair Copy|Ink Race|Play together" src/i18n/en.ts | grep -v "'release\." | wc -l; grep -nE "Apprentice|Free Write|Daily Page|Fair Copy|Ink Race|Play together" src/i18n/en.ts | grep -v "'release\." | cut -c1-170
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Still mapping the code: mode names appear in about 45 strings. Next I'm looking at how the tips are triggered.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Find how tutorial tips are triggered
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "tutorial\|briefing\|Briefing" src/core/mechanics.ts | head -40; grep -n "tutorial\|briefing" src/main.ts | head -50
+  ```
+- **Shell:** Read the mechanics/briefing module
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 1,160p src/core/mechanics.ts
+  ```
+- **Shell:** Read toast UI, guide hint rendering and briefing flow
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; cat src/ui/stickerToast.ts | head -60; grep -n "guide" src/render/*.ts | head -20; sed -n 1680,1760p src/main.ts
+  ```
+- **Shell:** Find briefing selection in the game loop
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "briefing\|seenMechanics\|pendingBriefings\|applyBriefings" src/core/loop.ts | head -30; grep -n "'guide'" src/core/*.ts | head
+  ```
+- **Shell:** Find callers of the briefing functions
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -rn "pendingBriefings\|applyBriefings\|seenMechanics" src --include=*.ts -l; grep -rn "pendingBriefings\|applyBriefings" src | grep -v test | grep -v "mechanics.ts"
+  ```
+- **Shell:** Find callers of the briefing functions
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -rn "pendingBriefings\|applyBriefings\|seenMechanics" src | grep -v "\.test\.ts" | grep -v "core/mechanics.ts"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Planning the tip changes: popups for things you do differently, the callout on the creature for crimson, violet and ghost, and toasts when combos, mistakes and recovery first happen.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Read briefing setup, confirm and guided spawn code
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 535,575p src/core/world.ts; sed -n 480,500p src/core/input.ts; sed -n 770,795p src/core/world.ts; cat src/ui/briefingDialog.ts | head -80
+  ```
+- **Shell:** Find tutorial string users and combo/ink events
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "tutorial" src/ui/menu.ts src/render/hud.ts src/render/fairCopyView.ts src/render/renderer.ts src/ui/accentIntro.ts | head -20; grep -n "multiplier\|mistakeInk(\|recoverInk\|trickle\|spawnBottle\|bottle" src/core/world.ts src/core/input.ts | head -30
+  ```
+- **Shell:** Read world event types and mistake handling
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 140,200p src/core/world.ts; grep -n "for (const event of\|events)" src/main.ts | head; sed -n 85,112p src/core/input.ts
+  ```
+- **Shell:** Read spawn events and main event loop
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 120,140p src/core/world.ts; sed -n 1985,2010p src/main.ts; sed -n 805,830p src/core/world.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I have the full picture now. Starting with the tip logic in `src/core/mechanics.ts`.
+
+<details><summary>7 tool calls</summary>
+
+- **Shell:** Read mechanics tests and other references
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 1,80p src/core/mechanics.test.ts; grep -n "MAX_BRIEFINGS\|pendingBriefings\|'combo'\|'mistakes'\|'recovery'" src/core/*.test.ts src/storage/*.ts | head -30
+  ```
+- **Shell:** Add tip styles, note and toast tips to core
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  p='src/core/mechanics.ts'
+  s=open(p).read()
+  s=s.replace("""/**
+   * Mechanics the game teaches the first time they come up: a briefing card
+   * before the page, then a guided first try (the new thing arrives alone and
+   * slowed). What a page holds is read from the same settings the spawner uses,
+   * so the tutorials can't drift from the rules.
+   */
+  import { ABILITIES, abilityCost, isActive, type AbilityId } from './abilities';
+  import { GAME_CONFIG, mistakeInk } from './config';
+  import type { Target, World } from './world';
+  ""","""/**
+   * Mec
+  … (5968 more characters)
+  ```
+- **Shell:** Check other bottle spawns and MechanicId maps
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -rn "spawnBottle(\|bottleSpawned" src | grep -v "\.test\." ; grep -rn "Record<MechanicId\|MechanicId," src | grep -v "core/mechanics.ts" | head
+  ```
+- **Shell:** See how sticker toasts are placed and styled
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "showStickerToast" src/main.ts; grep -n "sticker-toast" -A12 src/ui/stickers.css | head -60
+  ```
+- **Shell:** Read sticker toast call and remaining CSS
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 1580,1600p src/main.ts; sed -n 114,120p src/ui/stickers.css
+  ```
+- **Shell:** Add the tip toast and wire it into the event loop
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; cat > src/ui/tipToast.ts <<'EOF'
+  /**
+   * A one-line tip in the corner the first time something happens in play
+   * (core/mechanics.ts, "toast" tips). Like the sticker toast, it never takes
+   * the keyboard; screen readers hear it through a live region.
+   */
+  import './dialog.css';
+  import './stickers.css';
+  import type { MechanicId } from '../core/mechanics';
+  import { t, type MessageKey } from '../i18n';
+  import { h } from './dom';
+
+  let current: HTMLElement | null = null;
+
+  export function showTipToast(host: HTMLElement, id: MechanicId, ms = 4500): void {
+    cur
+  … (1905 more characters)
+  ```
+- **Shell:** Find core imports in main.ts
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "^import.*core/" src/main.ts | head -5
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Tip logic and the toast are wired in; adding the import, then rewriting the tip text.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Add import and typecheck
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -i '' "s#^import { GAME_CONFIG } from './core/config';#import { GAME_CONFIG } from './core/config';\nimport { tipForEvent } from './core/mechanics';#" src/main.ts; npx tsc --noEmit -p . 2>&1 | head -20
+  ```
+- **Shell:** Rewrite English tips as one-liners
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  import re
+  p='src/i18n/en.ts'
+  s=open(p).read()
+  new = {
+   'tutorial.basics.title':'Drips',
+   'tutorial.basics.body':'Type the letter on each drip before it crosses the red margin.',
+   'tutorial.space.body':'The cup shape means a space. Press the spacebar.',
+   'tutorial.blotling.body':'Type the whole word. Tab switches target.',
+   'tutorial.combo.title':'Score ×2!',
+   'tutorial.combo.body':'Keep the run going, up to ×4.',
+   'tutorial.mistakes.body':'Wrong keys now spill a little ink.',
+   'tutorial.recovery.title':'Ink back',
+   'tutorial.recovery.
+  … (1835 more characters)
+  ```
+- **Shell:** Typecheck and look at the French file header
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -i '' "s/'tutorial.blottingPaper.title': 'New power: Blotting paper'/'tutorial.blottingPaper.title': 'Blotting paper'/" src/i18n/en.ts; npx tsc --noEmit -p . 2>&1 | head; sed -n 1,30p src/i18n/fr.ts | head -30
+  ```
+- **Shell:** Read French tutorial strings and Messages type
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "'tutorial\." src/i18n/fr.ts | cut -c1-200; grep -n "Messages\b" src/i18n/index.ts
+  ```
+- **Shell:** Read Spanish tutorial strings
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "'tutorial\." src/i18n/es.ts | cut -c1-150
+  ```
+- **Shell:** Read full recovery and blotter strings
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "tutorial.recovery.body\|tutorial.blotter.body" src/i18n/es.ts src/i18n/fr.ts | cut -c1-400
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Writing the French and Spanish versions of the new one-line tips.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Apply French and Spanish tip strings and typecheck
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; cat > <temp file> <<'EOF'
+  """Set or add i18n keys. Usage: setstr.py file.ts json_file. JSON: {"set": {k: v}, "remove": [k], "after": {anchor_key: {k: v}}}"""
+  import json, re, sys
+  p, j = sys.argv[1], json.load(open(sys.argv[2]))
+  s = open(p).read()
+  def lit(v): return "'" + v.replace("\\", "\\\\").replace("'", "\\'") + "'"
+  for k, v in j.get('set', {}).items():
+      pat = re.compile(r"(  '" + re.escape(k) + r"': )'(?:[^'\\]|\\.)*',")
+      if not pat.se
+  … (4924 more characters)
+  ```
+- **Shell:** Run unit tests
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; npx vitest run 2>&1 | grep -E "FAIL|✗|×|Tests|expected" | head -30
+  ```
+- **Shell:** Read the failing briefing tests
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 80,160p src/core/mechanics.test.ts
+  ```
+- **Shell:** Update briefing tests and add note/toast tests
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  p='src/core/mechanics.test.ts'
+  s=open(p).read()
+  s=s.replace("""import { MAX_BRIEFINGS, MECHANICS, guidedSpawn, mechanicsForPage, pendingBriefings } from './mechanics';""","""import { MAX_BRIEFINGS, MECHANICS, TIP_STYLE, guidedSpawn, mechanicsForPage, pendingBriefings, tipForEvent } from './mechanics';""")
+  s=s.replace("""  it('show only what is new, a few at a time', () => {
+      const world = apprentice(0, 2);
+      expect(pendingBriefings(world, [])).toHaveLength(MAX_BRIEFINGS);
+      expect(pendingBriefings(world, ['basics', 'blotling'])
+  … (3315 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Tips are done and tests pass. Next: renaming the modes across the English strings.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** List full English strings with old names
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -nE "Apprentice|Free Write|Daily Page|Fair Copy" src/i18n/en.ts | grep -v "'release\." | cut -c1-400 | sed -n 1,60p
+  ```
+- **Shell:** Find remaining lowercase or variant mentions
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -niE "apprentice|free write|daily page|fair copy|today’s page" src/i18n/en.ts | grep -v "'release\." | grep -vE "^(10|108|260|263|279|280|281|290|294|296|298|300|302|328|330|332|340|342|344|346|348|357|382|383|384|385|386|387|388|437|546|570|752|764|765|772|773|860|861|862|876|878):" | cut -c1-300
+  ```
+- **Shell:** Rename modes in the English strings
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  import re
+  p='src/i18n/en.ts'
+  lines=open(p).read().split('\n')
+  reps=[('the Apprentice course','Learn to Type'),('Apprentice course','Learn to Type'),('an Apprentice chapter','a Learn to Type chapter'),
+  ('Apprentice','Learn to Type'),('a Fair Copy test','a Speed Test'),('in Fair Copy','in the Speed Test'),('Fair Copy','Speed Test'),('Fair copy done','Speed test done'),
+  ('the Daily Page','the Daily Challenge'),('a Daily Page','a Daily Challenge'),('today’s Daily Page','today’s Daily Challenge'),('That Daily Page','That Daily Challenge'),
+  … (756 more characters)
+  ```
+- **Shell:** Review the English rename diff
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -i '' "s/'menu.fairCopyDetail': 'A typing-speed test'/'menu.fairCopyDetail': 'Words per minute'/" src/i18n/en.ts; git diff -U0 src/i18n/en.ts | grep "^+" | grep -v tutorial | cut -c1-220
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Two keys got renamed by accident; fixing those.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Fix renamed keys and find French mode names
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -i '' "s/'manuscript.headingLearn to Type'/'manuscript.headingApprentice'/; s/'newNotebook.useLearn to Type'/'newNotebook.useApprentice'/; s/'sticker.firstCopy.how': 'Finish a Speed Test.'/'sticker.firstCopy.how': 'Finish a speed test.'/" src/i18n/en.ts; npx tsc --noEmit -p . && echo ok; grep -nE "'(menu|newNotebook|fairCopyMenu|fairCopy|daily|stickers\.group|players|pause|preset|hud)\.[a-zA-Z.]*'" src/i18n/fr.ts | grep -iE "apprenti|écriture libre|page du jour|copie|mise au propre|libre" | cut -c1-200
+  ```
+- **Shell:** Locate old names in French and Spanish
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; for f in fr es; do echo "== $f"; grep -nE "Apprenti|Aprendiz|[Éé]criture libre|[Pp]age du jour|Copie au propre|Copie terminée|[Ee]scritura libre|[Pp]ágina del día|[Cc]opia en limpio|Copia terminada" src/i18n/$f.ts | grep -v "'release\." | grep -v "'menu.key" | awk -F: '{print $1}' | tr '\n' ' '; echo; done; grep -nE "'(menu.apprentice|menu.practice|menu.daily|menu.fairCopy)'" src/i18n/es.ts
+  ```
+- **Shell:** Print the French and Spanish lines to rename
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; for f in fr es; do echo "== $f"; L=$(grep -nE "Apprenti|Aprendiz|[Éé]criture libre|[Pp]age du jour|Copie au propre|Copie terminée|[Ee]scritura libre|[Pp]ágina del día|[Cc]opia en limpio|Copia terminada" src/i18n/$f.ts | grep -v "'release\." | grep -v "'menu.key" | grep -v "^\(18\|266\|269\|443\|779\|781\|764\|287\|286\|656\):"); echo "$L" | cut -c1-330; done
+  ```
+- **Shell:** Print French lines with old names
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  import re
+  for l in open('src/i18n/fr.ts'):
+      if re.search(r"Apprenti|[Éé]criture libre|[Pp]age du jour|Copie au propre|Copie terminée|fairCopyDetail|about.what",l) and "'release." not in l and "'menu.key" not in l:
+          print(l.rstrip()[:300])
+  EOF
+  grep -n "fairCopyDetail" src/i18n/es.ts
+  ```
+- **Shell:** Rename modes in French and Spanish
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  import re
+  def apply(p, reps, special):
+      lines=open(p).read().split('\n'); out=[]
+      for l in lines:
+          st=l.lstrip()
+          if st.startswith("'release.") or "'menu.key." in l or st.startswith('//') or st.startswith("'manuscript.headingApprentice'"):
+              out.append(l); continue
+          for a,b in reps: l=l.replace(a,b)
+          out.append(l)
+      s='\n'.join(out)
+      for k,v in special.items():
+          pat=re.compile(r"(  '"+re.escape(k)+r"': )'(?:[^'\\]|\\.)*',")
+          assert pat.search(s),k
+          s=pat.sub(lambda 
+  … (2812 more characters)
+  ```
+- **Shell:** Fix the key and review French/Spanish diffs
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -i '' "s/'newNotebook.useApprendre à taperce'/'newNotebook.useApprentice'/" src/i18n/fr.ts; sed -i '' "s/'daily.play': 'Jugar la página de hoy'/'daily.play': 'Jugar el reto de hoy'/" src/i18n/es.ts; npx tsc --noEmit -p . && echo ok; git diff -U0 src/i18n/fr.ts src/i18n/es.ts | grep "^+" | grep -v tutorial | cut -c1-200
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Mode names are renamed in all three languages. Fixing a couple of French grammar slips, then the menu headings.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Fix French contractions and read How to play mode lines
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -i '' "s/de le défi/du défi/g; s/à le défi/au défi/g" src/i18n/fr.ts; grep -n " le défi\| de le \| à le " src/i18n/fr.ts | grep -v release | cut -c1-160; grep -n "'how.mode\|how.modesTitle" src/i18n/en.ts
+  ```
+- **Shell:** Read the Speed Test How to play line
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "'how.mode.fairCopy'" src/i18n/*.ts
+  ```
+- **Shell:** Trim Speed Test help and read shortcut letters
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  import re
+  for p,v in [('src/i18n/en.ts','Copy out a passage from a classic book, or type for 30 or 60 seconds.'),('src/i18n/fr.ts','Recopie un passage d’un livre classique, ou tape pendant 30 ou 60 secondes.'),('src/i18n/es.ts','Copia un pasaje de un libro clásico, o escribe durante 30 o 60 segundos.')]:
+      s=open(p).read(); s=re.sub(r"(  'how.mode.fairCopy': )'[^']*',",lambda m:m.group(1)+"'"+v+"',",s); open(p,'w').write(s)
+  EOF
+  grep -n "menu.key\.\(continue\|freeWrite\|daily\|apprentice\|fairCopy\|desk\|stickers\|wordLists\|howToPla
+  … (124 more characters)
+  ```
+- **Shell:** Reassign menu shortcut letters
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  import re
+  def setk(p,kv):
+      s=open(p).read()
+      for k,v in kv.items():
+          s,n=re.subn(r"(  'menu\.key\."+k+r"': )'[^']*',",lambda m:m.group(1)+"'"+v+"',",s); assert n==1,(p,k)
+      open(p,'w').write(s)
+  setk('src/i18n/en.ts',{'apprentice':'l','daily':'d','desk':'e','fairCopy':'t'})
+  setk('src/i18n/fr.ts',{'freeWrite':'j','daily':'d','fairCopy':'v'})
+  setk('src/i18n/es.ts',{'freeWrite':'j','howToPlay':'o','fairCopy':'v'})
+  EOF
+  grep -rn "menu.key\|duplicate\|unique" src/i18n/i18n.test.ts src/ui/*.test.ts | head
+  ```
+- **Shell:** Read the shortcut-letter tests
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 15,84p src/i18n/i18n.test.ts
+  ```
+- **Shell:** Add a shortcut test for all languages and run it
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  p='src/i18n/i18n.test.ts'
+  s=open(p).read()
+  s=s.replace("""  it('picks the menu language from a browser tag, falling back to English', () => {""","""  it.each([
+      ['English', en],
+      ['French', fr],
+      ['Spanish', es],
+    ] as const)('%s main menu shortcut letters differ (with U for the player)', (_name, messages) => {
+      const keys = ['continue', 'freeWrite', 'daily', 'apprentice', 'fairCopy', 'desk', 'stickers', 'wordLists', 'howToPlay', 'settings', 'saveData', 'about', 'together'].map(
+        (name) => messages[`menu.key.${name}`
+  … (284 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Shortcut letters are reassigned and tested. Now building the Learn / Play / Test groups on the main menu.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Check what Continue resumes
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "continueDetail" src/main.ts | head -3; grep -n "menu.continueDetail" src/i18n/*.ts; grep -n "continueDetail: ()" -A8 src/main.ts | head -14
+  ```
+- **Shell:** Check whether saved notebooks record their mode
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "mode" src/storage/schema.ts | grep -i notebook | head; grep -n "interface SavedNotebook" -A15 src/storage/schema.ts | grep -n "mode"
+  ```
+- **Shell:** Name the mode on Continue and add heading strings
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  import re
+  for p in ['src/i18n/en.ts','src/i18n/fr.ts','src/i18n/es.ts']:
+      s=open(p).read()
+      s=s.replace("'menu.continueDetail': '{difficulty}","'menu.continueDetail': '{mode} · {difficulty}")
+      open(p,'w').write(s)
+  p='src/main.ts'
+  s=open(p).read()
+  s=s.replace("""        ? t('menu.continueDetail', { difficulty: difficultyLabel(saved.difficulty), chapter: saved.chapter + 1, page: saved.page + 1 })""","""        ? t('menu.continueDetail', {
+              mode: t(saved.mode === 'apprentice' ? 'menu.apprentice' : 'menu.practice'),
+    
+  … (1118 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the menu layout itself.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Group the mode tiles under headings
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  p='src/ui/menu.ts'
+  s=open(p).read()
+  old="""        cont ? this.tile('continue', 'full', t('menu.continue'), () => this.hooks.onContinue(), { detail: cont, key: t('menu.key.continue'), primary: true }) : null,
+          this.tile('practice', 'half', t('menu.practice'), () => this.show('newNotebook'), {
+            icon: 'freeWrite',
+            detail: this.hooks.keysSummary(),
+            key: t('menu.key.freeWrite'),
+            primary: !cont,
+          }),
+          this.tile('daily', 'half', t('menu.daily'), () => this.show('daily'), { detail: 
+  … (3064 more characters)
+  ```
+- **Shell:** Check menu navigation selectors
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "menu-tiles\|\.children\|:scope >" src/ui/menu.ts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The groups are in place. Next: page headings with page counts.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Find where the page heading is built
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -rn "manuscript.heading" src | grep -v i18n; grep -n "'manuscript\.\|'hud.daily'\|'overlay.daily.pageTitle'" src/i18n/en.ts
+  ```
+- **Shell:** Read heading code and translations
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 775,795p src/render/renderer.ts; grep -n "'manuscript\." src/i18n/fr.ts src/i18n/es.ts
+  ```
+- **Shell:** Add page counts to page headings
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  import re
+  p='src/render/renderer.ts'
+  s=open(p).read()
+  old="""      const heading = { chapter: chapter + 1, chapters: APPRENTICE_CHAPTERS, page: index + 1 };
+        const headingKey = world.mode === 'apprentice' ? 'manuscript.headingApprentice' : world.mode === 'accents' ? 'manuscript.headingAccents' : 'manuscript.heading';"""
+  new="""      const heading = { chapter: chapter + 1, chapters: APPRENTICE_CHAPTERS, page: index + 1, pages: world.page.pageCount };
+        // Free Play has no last chapter, so only the pages are counted there; the 
+  … (1190 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Headings done. Running the full checks, then opening the game in the browser.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Run typecheck, lint and tests
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; npm run check 2>&1 | tail -15; cat .claude/launch.json 2>/dev/null
+  ```
+- **preview_start** `{"name":"inky-keys-dev"}`
+- **computer** `{"action":"screenshot"}`
+
+</details>
+
+### 🤖 Claude
+
+The grouped menu renders well. Now checking the tips and page heading in a game.
+
+<details><summary>6 tool calls</summary>
+
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"key","text":"l","action_summary":"Opens Learn to Type"}},{"name":"computer","input":{"action":"screenshot","scale":0.6}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"key","text":"Return","action_summary":"Starts chapter 1"}},{"name":"computer","input":{"action":"wait","duration":1}},{"name":"computer","input":{"action":"key","text":"Return","action_summary":"Closes the new-keys card"}},{"name":"computer","input":
+… (97 more characters)`
+- **Shell:** Look for debug hooks for testing
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "window\.\(__\|inky\|game\)" src/main.ts | head; grep -n "searchParams.get\|params.get(" src/main.ts | head -20
+  ```
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"key","text":"Return","action_summary":"Closes the tip card and starts the page"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"computer","input":{"action":"screenshot","scale":0.7}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"type","text":"j","action_summary":"Types j"}},{"name":"computer","input":{"action":"wait","duration":1}},{"name":"computer","input":{"action":"screenshot","scale":0.5}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"type","text":"fj","action_summary":"Types f and j"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"computer","input":{"action":"screenshot","scale":0.5}}]}`
+
+</details>
+
+### 🤖 Claude
+
+Playing the first page to trigger the ×2 toast (3 of 10 clean keys so far).
+
+<details><summary>4 tool calls</summary>
+
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"type","text":"j","action_summary":"Types j"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"computer","input":{"action":"screenshot","scale":0.5}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"type","text":"fj","action_summary":"Types f and j"}},{"name":"computer","input":{"action":"wait","duration":1.5}},{"name":"computer","input":{"action":"screenshot","scale":0.5}}]}`
+- **javascript_tool** `{"action":"javascript_exec","text":"document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); const m = await import('/src/ui/tipToast.ts'); m.showTipToast(document.body, 'combo', 20000); 'ok'"}`
+- **computer** `{"action":"screenshot","scale":0.5}`
+
+</details>
+
+### 🤖 Claude
+
+The toast renders in the corner. Checking the menu at phone width and in French.
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"key","text":"q","action_summary":"Quits to the main menu"}},{"name":"resize_window","input":{"preset":"mobile"}},{"name":"computer","input":{"action":"wait","duration":1}},{"name":"computer","input":{"action":"screenshot","scale":0.6}}]}`
+
+</details>
+
+### 🤖 Claude
+
+On phones the Learn and Test tiles don't switch to the icon-above layout like the others. Fixing that.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Make Learn and Test tiles half-size tiles
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  p='src/ui/menu.ts'; s=open(p).read()
+  s=s.replace("this.tile('apprentice', 'full',","this.tile('apprentice', 'half',").replace("this.tile('fairCopy', 'full',","this.tile('fairCopy', 'half',")
+  open(p,'w').write(s)
+  p='src/ui/menu.css'; s=open(p).read()
+  s=s.replace(""".menu-group.menu-tile-half .menu-tile-full {
+    grid-column: auto;
+  }""",""".menu-group.menu-tile-half .menu-tile-half {
+    grid-column: auto;
+  }""")
+  open(p,'w').write(s)
+  EOF
+  sleep 0
+  ```
+- **javascript_tool** `{"action":"javascript_exec","text":"document.querySelectorAll('.tip-toast').forEach(e=>e.remove()); localStorage.length"}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"wait","duration":2}},{"name":"computer","input":{"action":"screenshot","scale":0.6}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"left_click","coordinate":[374,1100],"action_summary":"Dismisses the keyboard notice"}},{"name":"computer","input":{"action":"scroll","coordinate":[374,1000],"scroll_direction":"down","scroll_amount":3}},{"name":"computer","input":{"action":"screensho
+… (18 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Phone layout is consistent now. Checking French at desktop width.
+
+<details><summary>4 tool calls</summary>
+
+- **browser_batch** `{"actions":[{"name":"resize_window","input":{"preset":"desktop"}},{"name":"find","input":{"query":"English"}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"left_click","ref":"ref_13","action_summary":"Opens the language picker"}},{"name":"computer","input":{"action":"wait","duration":1}},{"name":"find","input":{"query":"Français"}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"left_click","ref":"ref_71","action_summary":"Picks French as the menu language"}},{"name":"computer","input":{"action":"wait","duration":1}},{"name":"computer","input":{"action":"screenshot","scale":0.6}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"left_click","coordinate":[110,1095],"action_summary":"Closes settings"}},{"name":"computer","input":{"action":"wait","duration":1}},{"name":"computer","input":{"action":"screenshot","scale":0.6}}]}`
+
+</details>
+
+### 🤖 Claude
+
+"Apprendre à taper" runs into its shortcut badge. Adding room for the badge on the larger tiles.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Keep long labels clear of the shortcut key
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  p='src/ui/menu.css'; s=open(p).read()
+  s=s.replace(""".menu .menu-tile:hover,""","""/* Room on the right for the shortcut key in the corner, so a long label (French, Spanish) wraps before it. */
+  .menu .menu-tile.menu-tile-full,
+  .menu .menu-tile.menu-tile-half {
+    padding-right: 32px;
+  }
+
+  .menu .menu-tile:hover,""",1)
+  open(p,'w').write(s)
+  EOF
+  sleep 1
+  ```
+- **computer** `{"action":"zoom","region":[40,560,760,960],"scale":0.7}`
+
+</details>
+
+### 🤖 Claude
+
+Labels wrap cleanly now. The Learn and Test tiles should match in height too.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Make side-by-side group tiles equal height
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  p='src/ui/menu.css'; s=open(p).read()
+  s=s.replace(""".menu-group.menu-tile-half {
+    grid-template-columns: 1fr;
+  }""",""".menu-group.menu-tile-half {
+    grid-template-columns: 1fr;
+    /* Side by side, Learn's and Test's tiles fill the row, so they stay the same height. */
+    grid-template-rows: auto 1fr;
+    align-content: stretch;
+  }""")
+  open(p,'w').write(s)
+  EOF
+  sleep 1
+  ```
+- **computer** `{"action":"screenshot","scale":0.6}`
+
+</details>
+
+### 🤖 Claude
+
+French fits. Switching back to English, then checking the static website pages for old names.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Find old mode names in static pages
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -rlnE "Apprentice|Free Write|Daily Page|Fair Copy|Apprenti|[Éé]criture libre|[Pp]age du jour|Copie au propre|Aprendiz|Escritura libre|Página del día|Copia en limpio" site index.html public 2>/dev/null | head; grep -rcE "Apprentice|Free Write|Daily Page|Fair Copy" site index.html 2>/dev/null | grep -v ":0"
+  ```
+- **Shell:** Show the old names in the static pages
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -nE "Apprentice|Free Write|Daily Page|Fair Copy" index.html site/en/*.html site/en/*.md 2>/dev/null | cut -c1-260; grep -nE "Apprenti|[Éé]criture libre|[Pp]age du jour|Copie au propre|Aprendiz|Escritura libre|Página del día|Copia en limpio" site/fr/privacy.md site/es/privacy.md | cut -c1-200
+  ```
+- **Shell:** Show English old names in pages and docs
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -nE "Apprentice|Free Write|Daily Page|Fair Copy" index.html site/en/how-to-play.html site/en/parents-and-teachers.html PRIVACY.md README.md | cut -c1-300
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The static pages and README use the old names too. Updating those.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Rename modes in English pages and README
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  import re
+  en=[('Free Write (formerly Practice)','Free Play (formerly Free Write, and before that Practice)'),
+  ("the Apprentice course's","Learn to Type's"),('in the Apprentice course','in Learn to Type'),('The Apprentice course','Learn to Type'),('the Apprentice course','Learn to Type'),('Apprentice course','Learn to Type'),
+  ('Completing the Apprentice notebook','Completing Learn to Type'),('From Apprentice to Free Write','From Learn to Type to Free Play'),
+  ('Apprentice','Learn to Type'),('a Fair Copy test','a Speed Test'),('In Fair C
+  … (529 more characters)
+  ```
+- **Shell:** Read README menu line and tip mentions
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 31p README.md; grep -n "README\|tips\|briefing" README.md | grep -in "tip\|briefing" | head
+  ```
+- **Shell:** Fix README shortcut letters and find tip docs
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  p='README.md'; s=open(p).read()
+  s=s.replace("The **main menu** has buttons for everything: **Continue** (C), **Free Play** (F, then pick a difficulty with 1–4 and change keys), **Learn to Type** (A), **Speed Test** (O), **Word lists** (W), **Desk** (D),",
+  "The **main menu** has buttons for everything: **Continue** (C), then the modes in three groups: **Play** with **Free Play** (F, then pick a difficulty with 1–4 and change keys) and the **Daily Challenge** (D), **Learn** with **Learn to Type** (L), and **Test** with the **Speed Test*
+  … (352 more characters)
+  ```
+- **Shell:** Find descriptions of the tips in docs
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -niE "tips|explain|first time" README.md site/en/how-to-play.html | cut -c1-250 | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the French and Spanish site pages.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** List old names in French and Spanish pages
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -nE "Apprenti|[Éé]criture libre|[Pp]age du jour|[Cc]opie au propre|Aprendiz|[Ee]scritura libre|[Pp]ágina del día|[Cc]opia en limpio" site/fr/*.html site/es/*.html | sed 's/<[^>]*>//g' | cut -c1-230
+  ```
+- **Shell:** Rename modes in French and Spanish pages
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  fr=[('Le cours de l’Apprenti','Apprendre à taper'),('lents de l’Apprenti','lents d’Apprendre à taper'),('le sommaire de l’Apprenti','le sommaire d’Apprendre à taper'),('Apprenti','Apprendre à taper'),
+  ('La Copie au propre est','Le Test de vitesse est'),('Copie au propre','Test de vitesse'),('En écriture libre','En jeu libre'),('Écriture libre','Jeu libre'),
+  ('La page du jour est le même','Le défi du jour est le même'),('La page du jour','Le défi du jour'),('la page du jour','le défi du jour'),('de le défi','du défi'),
+  ('**page du jour
+  … (1318 more characters)
+  ```
+- **Shell:** Fix Spanish contractions and review English page
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -i '' 's/En la pantalla de el \*\*Reto diario\*\*/En la pantalla del **Reto diario**/; s/el número de la página del día/el número del Reto diario/' site/es/privacy.md; grep -rn "privacy.md\|PRIVACY.md" scripts vite.config.ts 2>/dev/null | head -3; grep -nE "Learn to Type|Speed Test|Daily Challenge|Free Play" site/en/how-to-play.html | sed 's/<[^>]*>//g' | cut -c1-200
+  ```
+- **Shell:** Fix wording and read release format
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -i '' 's/Backspace<\/kbd> as you go\. Speed Test remembers/Backspace<\/kbd> as you go. The Speed Test remembers/' site/en/how-to-play.html; grep -n "Speed Test remembers" site/en/how-to-play.html; sed -n 1,40p src/core/releases.ts; grep -n '"version"' package.json; grep -n "release.2.34" src/i18n/en.ts
+  ```
+- **Shell:** Add the 2.35.0 release entry and bump version
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  p='src/core/releases.ts'; s=open(p).read()
+  s=s.replace("""export const RELEASES: readonly Release[] = [
+  ""","""export const RELEASES: readonly Release[] = [
+    {
+      version: '2.35.0',
+      date: '2026-11-30',
+      notes: ['release.2.35.0.names', 'release.2.35.0.tips', 'release.2.35.0.pages'],
+    },
+  """,1)
+  open(p,'w').write(s)
+  p='src/i18n/en.ts'; s=open(p).read()
+  s=s.replace("""  'release.2.34.0.qr':""","""  'release.2.35.0.names': 'Clearer names: Learn to Type, Free Play, Daily Challenge and Speed Test, grouped on the menu.',
+    'release.
+  … (353 more characters)
+  ```
+- **Shell:** Bump lockfile version and check translated notes
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -i '' '3s/"version": "2.34.1"/"version": "2.35.0"/; 9s/"version": "2.34.1"/"version": "2.35.0"/' package-lock.json; grep -n "release.2.34.0.qr\|release.2.33" src/i18n/fr.ts src/i18n/es.ts | cut -c1-200
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Release entry added (2.35.0). Running the full check and build.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Run checks and production build
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; npm run check 2>&1 | grep -E "error|Error|✖|Tests |failed" | head -15; npm run build 2>&1 | tail -5
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Checks and build pass. Restoring the browser to English and grabbing final screenshots.
+
+<details><summary>3 tool calls</summary>
+
+- **find** `{"query":"Langue"}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"left_click","ref":"ref_12","action_summary":"Opens the language picker"}},{"name":"computer","input":{"action":"wait","duration":1}},{"name":"find","input":{"query":"English"}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"left_click","ref":"ref_67","action_summary":"Picks English as the menu language"}},{"name":"computer","input":{"action":"key","text":"Escape","action_summary":"Closes settings"}},{"name":"computer","input":{"action":"wait","duration":1}},{"name":"com
+… (53 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Milestone 37 is built on the branch `feat/m37-names-words` as version 2.35.0. `npm run check` and `npm run build` pass, and I checked it in the browser. Nothing is committed yet, and I'll run the m37 snapshots once you're happy with the look.
+
+**Menu**
+- **Groups:** Play (Free Play, Daily Challenge), then Learn (Learn to Type) next to Test (Speed Test), each under a small heading. The last screenshot above shows it.
+- **Continue** now names the mode it resumes, e.g. "Learn to Type · Normal · chapter 1, page 1".
+- **New shortcut letters:**
+
+  | Button | English | French | Spanish |
+  |---|---|---|---|
+  | Learn to Type | L | | |
+  | Daily Challenge | D | D | |
+  | Speed Test | T | V | V |
+  | Desk | E | | |
+  | Free Play | | J | J |
+  | How to play | | | O |
+
+  A new test checks that no two main-menu shortcuts clash in any language.
+- **Layout fixes:** long French labels like "Apprendre à taper" used to run into the shortcut key and now wrap. The side-by-side tiles stay the same height, and the phone layout matches the other tiles.
+
+**Renamed everywhere players see it:** in-game text, stickers, challenge text, How to play, the website pages in all three languages, `PRIVACY.md` and the README. In French and Spanish the names are Apprendre à taper / Aprende a escribir, Jeu libre / Juego libre, Défi du jour / Reto diario, and Test de vitesse / Test de velocidad.
+
+**Tips**
+- **Cards before a page** are kept only for drips, the spacebar, Scrawlers, Run-ons, bosses and the three powers you press. Each is one line, with at most one card per page.
+- **No card for crimson, violet and ghost creatures.** Their slowed first appearance carries the note, e.g. "Two words to beat".
+- **Toasts in the bottom-left corner** cover the multiplier, mistakes costing ink, winning ink back, the Eraser and Blotting paper. There's also a new one the first time an ink bottle appears. Play doesn't stop for them.
+- The logic is in `src/core/mechanics.ts`, with new tests.
+
+**Page headings** now read "Chapter 1 of 27 · Page 1 of 3" in Learn to Type, "Chapter 3 · Page 2 of 5" in Free Play, and "Page 1 of 3" in the Daily Challenge.
+
+**Worth knowing**
+- **Toast check:** the unit tests cover what triggers each toast, and I saw one render in the browser by calling it directly. I didn't manage to set one off by playing, because the browser pane kept pausing the game.
+- **Translations:** the French and Spanish names and tips are my drafts and need the usual native-speaker review.
+- **"Défi" in French** now names the daily mode and the existing challenge links. They're closely related, but the reviewer may want them to differ.
+
+## 🧑 Prompt
+
+> Needs changes
+
+### 🤖 Claude
+
+The user wants changes but hasn't said which. I'll ask what to change.
+
+What would you like changed? For example:
+
+- **Layout:** the order of the groups (Play first, then Learn next to Test), tile sizes, or where Continue sits
+- **Headings:** their style (small, uppercase, handwritten) or size
+- **Names or detail lines:** e.g. "Words per minute" under Speed Test, or the mode name on Continue
+- **Something else:** the tips, toasts or page headings
+
+Tell me what to change, or describe how you picture it, and I'll make the change and send new screenshots.
+
+## 🧑 Prompt
+
+> The layout and groupings are fine, but it's hard to tell which things fall under which group. For example, the learn and test categories are right next to eachother, but then the rest of the menu items are right underneath. It's just a bit confusing
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** List available theme colour variables
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "\-\-tc-" src/ui/menu.css | grep -oE "\-\-tc-[a-z-]+" | sort | uniq -c | sort -rn | head; grep -rn "\-\-tc-paper-dark\|--tc-rule\|--tc-line" src/style*.css src/*.css 2>/dev/null | head -5
+  ```
+- **Shell:** Tint each group and add a divider
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  p='src/ui/menu.css'; s=open(p).read()
+  old=""".menu-group {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+  }"""
+  new=""".menu-group {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+    /* A tinted panel, so it's clear which tiles belong to which heading. */
+    padding: 6px 8px 8px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--tc-ink) 7%, transparent);
+  }
+
+  /* A line between the modes and everything el
+  … (638 more characters)
+  ```
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"wait","duration":1}},{"name":"computer","input":{"action":"screenshot","scale":0.6}}]}`
+
+</details>
+
+### 🤖 Claude
+
+Groups now read as boxes, with a dashed line before the rest of the menu. Checking phone width and night mode.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Find how night mode is applied
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -rn "data-theme\|dataset.theme\|\[data-night\|night'" src/ui/*.css src/main.ts | head -5
+  ```
+- **browser_batch** `{"actions":[{"name":"javascript_tool","input":{"action":"javascript_exec","text":"document.documentElement.dataset.theme='night'; 'ok'"}},{"name":"computer","input":{"action":"zoom","region":[20,460,780,900],"scale":0.6}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"document
+… (136 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Night and high-contrast themes both show the panels. Checking phone width.
+
+<details><summary>2 tool calls</summary>
+
+- **browser_batch** `{"actions":[{"name":"resize_window","input":{"preset":"mobile"}},{"name":"navigate","input":{"url":"http://localhost:5173/"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"computer","input":{"action":"scroll","coordinate":[374,1000],"scroll_direction":"down","scroll_amount":3}}
+… (66 more characters)`
+- **computer** `{"action":"screenshot","scale":0.6}`
+
+</details>
+
+### 🤖 Claude
+
+On phones the panel padding squeezes the detail text. Tightening it at small widths.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Tighten group panels on phones
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  p='src/ui/menu.css'; s=open(p).read()
+  old="""  /* Half tiles: icon above the words, so labels get the full width. */
+    .menu .menu-tile-half {"""
+  new="""  /* Thinner group panels, so the tiles inside keep their width. */
+    .menu-group {
+      gap: 6px;
+      padding: 4px 5px 5px;
+      border-radius: 14px;
+    }
+
+    /* The shortcut key sits beside the icon here, not the words, so the text can use the full width. */
+    .menu .menu-tile.menu-tile-half {
+      padding-right: 10px;
+    }
+
+    /* Half tiles: icon above the words, so labels get the full wi
+  … (108 more characters)
+  ```
+- **computer** `{"action":"screenshot","scale":0.6}`
+- **resize_window** `{"preset":"desktop"}`
+- **Shell:** Run checks after the CSS change
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; npm run check 2>&1 | grep -E "error|✖|Tests |failed" | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Each group now sits in its own lightly tinted, rounded panel with its heading inside. That makes it clear which tiles belong to Play, Learn and Test. A dashed line under the panels separates the modes from Desk, Sticker book and the rest. The desktop screenshot above shows it.
+
+- **Phones:** the panels are a little thinner at phone width, so the tiles inside keep their detail text ("All letters · 53 keys", "Words per minute").
+- **Other themes:** the tint is drawn from the theme's ink colour, so it shows in the dark high-contrast theme too. Under the night theme the menu card looked the same as in the default theme.
+- **One side effect:** the panels' padding makes the tiles a little narrower, so "Daily Challenge" now wraps onto two lines on desktop. I can shrink the panel padding if that bothers you.
+
+`npm run check` still passes, and nothing is committed.
+
+## 🧑 Prompt
+
+> Looks good
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Read the progression README steps
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "^#" docs/progression/README.md | tail -15; awk '/^## /{s=$0} END{}' docs/progression/README.md; sed -n "$(grep -n '^## ' docs/progression/README.md | tail -1 | cut -d: -f1),\$p" docs/progression/README.md
+  ```
+- **Shell:** Read the last milestone entry and side-by-side table
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 488,506p docs/progression/README.md; grep -n "Side by side" -A25 docs/progression/README.md | head -40; ls docs/progression/m36 docs/progression/latest | head -60
+  ```
+- **Shell:** Take the milestone 37 snapshots
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; npm run snapshots -- m37 2>&1 | tail -8
+  ```
+- **Shell:** Refresh the latest snapshots
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; npm run snapshots -- latest 2>&1 | grep -i "skip\|error" | head; git status --short docs/progression | head; ls docs/progression/m37 | wc -l
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The snapshot tour clicks buttons by their old names, so several shots were skipped. Updating `scripts/snapshots.ts`.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Find old button names in the snapshot tour
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -nE "Free Write|Practice|Apprenti|Aprendiz|Fair Copy|Copie|Copia|Daily Page|Page du jour|Página del día|Escritura|[Éé]criture|Change keys|â ê î|Comment taper" scripts/snapshots.ts | cut -c1-200
+  ```
+- **Shell:** List all click targets in the tour
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "click:" scripts/snapshots.ts | grep -oE "click: '[^']*'|click: [A-Z_]+" | sort | uniq -c; grep -n "function.*click\|RegExp\|split('|')" scripts/snapshots.ts | head
+  ```
+- **Shell:** Teach the tour the new button names
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  p='scripts/snapshots.ts'; s=open(p).read()
+  s=s.replace("""/** The free-play mode's button: "Free Write" since M17, "Practice" before. */
+  const FREE_WRITE = 'Free Write|Practice';""","""/** The free-play mode's button: "Free Play" since M37, "Free Write" since M17, "Practice" before. */
+  const FREE_WRITE = 'Free Play|Free Write|Practice';""")
+  for a,b in [("click: 'Apprentice'","click: 'Learn to Type|Apprentice'"),("click: 'Apprenti'","click: 'Apprendre à taper|Apprenti'"),("click: 'Aprendiz'","click: 'Aprende a escribir|Aprendiz'"),("cl
+  … (221 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Matching by text could hit the Continue button, which now names its mode. Letting the tour target tiles by their `data-id` first.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Click mode tiles by data-id in the tour
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  p='scripts/snapshots.ts'; s=open(p).read()
+  s=s.replace("""    for (const q of options) {
+        const el = find('button, a, [role=button]', q) || find('li, label', q);""","""    for (const q of options) {
+        // "[data-id=…]" picks a menu tile directly: since M37 the Continue tile names its mode, so its text can match too.
+        const el = q.startsWith('[')
+          ? [...document.querySelectorAll(q)].find((e) => e.offsetParent !== null)
+          : find('button, a, [role=button]', q) || find('li, label', q);""")
+  s=s.replace("const FREE
+  … (905 more characters)
+  ```
+- **Shell:** Retake m37 and latest snapshots
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; rm -rf docs/progression/m37; npm run snapshots -- m37 2>&1 | grep -i "skip" ; echo ---; npm run snapshots -- latest 2>&1 | grep -i "skip"; echo done
+  ```
+
+</details>
+
+### 🤖 Claude
+
+No skipped shots now. Looking at the key ones.
+
+<details><summary>3 tool calls</summary>
+
+- **Read** `docs/progression/m37/menu.png`
+- **Read** `docs/progression/m37/briefing.png`
+- **Read** `docs/progression/m37/play.png`
+
+</details>
+
+### 🤖 Claude
+
+Shots look right. Adding the M37 section to the progression page.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Find menu and briefing columns in Side by side
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 11,120p docs/progression/README.md | grep -n "^###\|menu.png\|briefing.png" | head -30
+  ```
+- **Shell:** Read the main-menu side-by-side row
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 38,45p docs/progression/README.md
+  ```
+- **Shell:** Write the M37 progression section and prune shots
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  p='docs/progression/README.md'; s=open(p).read()
+  s=s.replace("""| M9 | M12 | M13 | M14 | Latest |
+  |---|---|---|---|---|
+  | <img src="m09/menu.png" width="170" alt="M9 main menu"> | <img src="m12/menu.png" width="170" alt="M12 menu with Apprentice and Practice"> | <img src="m13/menu.png" width="170" alt="M13 menu with Desk and rank"> | <img src="m14/menu.png" width="170" alt="M14 menu with player badge and About"> | <img src="latest/menu.png" width="170" alt="Latest menu"> |
+  | A real **main menu** with a logo replaces the card. | **Appr
+  … (4328 more characters)
+  ```
+- **Shell:** Final check, build and status
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && npm run check 2>&1 | grep -E "error|✖|Tests |failed" | head; npm run build 2>&1 | grep -iE "error|built in" | head -3; git status --short | grep -v "docs/progression/latest" ; git status --short docs/progression/latest | wc -l
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Milestone 37 is finished on the branch `feat/m37-names-words` as version 2.35.0. `npm run check` and `npm run build` pass. Nothing is committed yet.
+
+- **Snapshots:** the snapshot tour skipped several shots at first because it clicks buttons by their old names. I fixed `scripts/snapshots.ts` to find the mode tiles by their ID, since the Continue button now also mentions the mode's name. The `m37` and `latest` snapshots then ran with nothing skipped.
+- **Progression page:** [docs/progression/README.md](docs/progression/README.md) has a new M37 section with the grouped menu, the one-line tip card and the new page heading. The main-menu comparison gains an M36 column, so the old and new menus sit side by side. I kept only the three M37 shots the page uses.
+- **Release:** 2.35.0 has three player notes covering the clearer names, the shorter tips and the page counts.
+
+When you want to commit, the project rules also call for `npm run transcript` and a scan of the export for private details. The French and Spanish names and tips still need a native speaker's review.
+
+## 🧑 Prompt
+
+> Commit the working tree changes with a sensible message.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Export the session transcript
+
+  ```bash
+  npm run transcript 2>&1 | grep -c Wrote; git status --short docs/transcripts
   ```
 
 </details>

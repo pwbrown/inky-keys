@@ -28,9 +28,9 @@ Type the character on each ink drip before it reaches the red margin. Each drip 
 | Enter | While playing: fire the **Blotter** (when charged). On a card: begin, turn the page, or retry the chapter after running out of ink |
 | R / M | After running out of ink: **Retry chapter** or go to the **Main menu** |
 
-The **main menu** has buttons for everything: **Continue** (C), **Free Write** (F, then pick a difficulty with 1–4 and change keys), **Apprentice** (A), **Fair Copy** (O), **Word lists** (W), **Desk** (D), **Settings** (S), **Manage saves** (B), **How to play** (H), **About** (I, with links to the source code and a form for ideas and bug reports) and **Switch player** (U). Use the arrow keys or Tab and Enter, or the mouse.
+The **main menu** has buttons for everything: **Continue** (C), then the modes in three groups: **Play** with **Free Play** (F, then pick a difficulty with 1–4 and change keys) and the **Daily Challenge** (D), **Learn** with **Learn to Type** (L), and **Test** with the **Speed Test** (T). Then **Word lists** (W), **Desk** (E), **Settings** (S), **Manage saves** (B), **How to play** (H), **About** (I, with links to the source code and a form for ideas and bug reports) and **Switch player** (U). Use the arrow keys or Tab and Enter, or the mouse.
 
-A notebook is a series of **chapters**, each made of a few **pages**. Each page is all **drips** (single characters) or all **Scrawlers** (words). In Free Write, Scrawlers are the main wave, with one letter-drip page per chapter; if your keys include at least three digits or symbols, those get a drip page of their own, so they never mix with letters. New creatures rush in from the right until their whole word is on the page, then slow to their own pace. From chapter 4, Scrawler pages now and then slip in a **Run-on** (at most one on screen and three per page). Pages speed up slightly within a chapter, each chapter is a bit harder than the last, and finishing a chapter tops up your ink. Pick Relaxed, Normal, Hard or Expert when you start a notebook. Drip and Scrawler pages never show more targets at once than you have keys to tell them apart. All of these numbers live in `src/core/config.ts`. 
+A notebook is a series of **chapters**, each made of a few **pages**. Each page is all **drips** (single characters) or all **Scrawlers** (words). In Free Play, Scrawlers are the main wave, with one letter-drip page per chapter; if your keys include at least three digits or symbols, those get a drip page of their own, so they never mix with letters. New creatures rush in from the right until their whole word is on the page, then slow to their own pace. From chapter 4, Scrawler pages now and then slip in a **Run-on** (at most one on screen and three per page). Pages speed up slightly within a chapter, each chapter is a bit harder than the last, and finishing a chapter tops up your ink. Pick Relaxed, Normal, Hard or Expert when you start a notebook. Drip and Scrawler pages never show more targets at once than you have keys to tell them apart. All of these numbers live in `src/core/config.ts`. 
 
 ### Choosing keys
 
@@ -38,18 +38,18 @@ The **Type Case** shows a keyboard where every key has two halves: its plain cha
 
 The game builds everything from your keys: drips use them directly, and word pages use real words that only need those letters. Selected capitals and punctuation show up in words too. If too few words fit, made-up strings are mixed in, and the Type Case warns you when that will happen.
 
-### Free Write, Apprentice and Fair Copy
+### Free Play, Learn to Type and Speed Test
 
-- **Apprentice** is a typing course for beginners, 27 chapters long.
+- **Learn to Type** is a typing course for beginners, 27 chapters long.
   - Chapter 1 teaches just `f` and `j`, the keys with bumps. Each later chapter adds **one** key: the rest of the home row (`d k s l a ; g h`), then space, then `e i r u t y o w n m c v b x p q z`.
-  - **Pacing:** difficulty climbs a quarter as fast as in Free Write. The first 8 chapters are extra gentle, with slower, sparser creatures and shorter pages, easing off as you go.
+  - **Pacing:** difficulty climbs a quarter as fast as in Free Play. The first 8 chapters are extra gentle, with slower, sparser creatures and shorter pages, easing off as you go.
   - **What appears when:** every chapter, even the first (just `f` and `j`), has a Scrawler page. Until there are enough keys for real words, Scrawlers carry short made-up strings of the keys learned so far, like `fjf`. Once space is learned, an occasional phrase (Run-on) joins the word pages. From six chapters after space, each chapter is one drip page for the new key and then four Scrawler pages. Crimson creatures arrive from chapter 5, ghosts from chapter 9, violet ones from chapter 17, and a boss on the last page of each chapter from chapter 3. On Hard and Expert, the first 10 chapters start nearer Normal and ease up to full strength.
   - **Introductions:** every chapter opens with a card showing its new key and which finger types it. The new key comes up three times as often as the others.
   - **Stars and progress:** each page earns 1–3 stars from its grade. Clearing a chapter opens the next one on the **Contents** page, where you can replay any open chapter. Finishing the last chapter completes the notebook.
-- **Free Write** (formerly Practice) is the main mode. It uses exactly the keys you choose in the Type Case, with endless chapters. New players start with all letters, capitals and space.
-- **Ready for more?** From chapter 5 of Free Write, a chapter where every page gets an A or A+ brings a card offering **Add numbers and symbols** (if you're not on Everything) and/or the next difficulty. Either change starts on the next page, and the notebook keeps going. **Not now** waits three chapters; **Don't suggest this again** stops it for that player, and **Ready for more?** in Settings turns it back on. The numbers are in `GAME_CONFIG.nudges`.
-- **Fair Copy** (O on the main menu) is a typing-speed test with no creatures. Copy out a public-domain passage from a classic book, or type for 30 or 60 seconds (Enter at the ↵ mark goes on to the next passage). Passages are dealt shuffled, every one before any repeats. The clock starts on your first key, and the result card shows WPM, raw WPM, accuracy, mistakes left in (each costs speed; Backspace fixes them), your best run and slowest keys. Bests are kept per player for each passage and each timed test, and Fair Copy has its own sticker shelf. The passages live in `src/core/fairCopy.ts` and the numbers in `GAME_CONFIG.fairCopy`.
-- **From Apprentice to Free Write:** pause a chapter and pick **Free Write with these keys** (F) to keep practicing that chapter's keys at the same difficulty. The Free Write screen and the Type Case also offer **My Apprentice keys**, which always matches the furthest chapter you've reached.
+- **Free Play** (formerly Free Write, and before that Practice) is the main mode. It uses exactly the keys you choose in the Type Case, with endless chapters. New players start with all letters, capitals and space.
+- **Ready for more?** From chapter 5 of Free Play, a chapter where every page gets an A or A+ brings a card offering **Add numbers and symbols** (if you're not on Everything) and/or the next difficulty. Either change starts on the next page, and the notebook keeps going. **Not now** waits three chapters; **Don't suggest this again** stops it for that player, and **Ready for more?** in Settings turns it back on. The numbers are in `GAME_CONFIG.nudges`.
+- **Speed Test** (T on the main menu) is a typing-speed test with no creatures. Copy out a public-domain passage from a classic book, or type for 30 or 60 seconds (Enter at the ↵ mark goes on to the next passage). Passages are dealt shuffled, every one before any repeats. The clock starts on your first key, and the result card shows WPM, raw WPM, accuracy, mistakes left in (each costs speed; Backspace fixes them), your best run and slowest keys. Bests are kept per player for each passage and each timed test, and Speed Test has its own sticker shelf. The passages live in `src/core/fairCopy.ts` and the numbers in `GAME_CONFIG.fairCopy`.
+- **From Learn to Type to Free Play:** pause a chapter and pick **Free Play with these keys** (F) to keep practicing that chapter's keys at the same difficulty. The Free Play screen and the Type Case also offer **My Learn to Type keys**, which always matches the furthest chapter you've reached.
 
 ### Players
 
@@ -59,21 +59,21 @@ Every player gets the same family-friendly word filter: swear words, slurs and w
 
 ### Ink, ranks and your desk
 
-- **Ink:** every page you finish earns ink (XP): a tenth of its score, plus 15 per star. Completing the Apprentice notebook adds 500. Each level needs more ink than the last, and new things unlock only every few levels (the gold nib at level 14), so they're worth working toward.
+- **Ink:** every page you finish earns ink (XP): a tenth of its score, plus 15 per star. Completing Learn to Type adds 500. Each level needs more ink than the last, and new things unlock only every few levels (the gold nib at level 14), so they're worth working toward.
 - **Ranks:** ink raises your level, and you rise from Scribbler through Doodler, Scribe, Penman, Calligrapher and Illuminator to Master of Keys.
 - **Unlocks:** levels unlock things for your **Desk** (D on the main menu): pens (fountain nib, quill, brush, gold nib), splatter ink colors and paper (ruled, graph, parchment). When you unlock something, a card shows a picture of it with a **Use it now** button, and the Desk shows a picture of every item.
 - **Holiday keepsakes:** finishing a page around Thanksgiving earns the **Harvest Helper** sticker, and one in December earns **Snow Scribe**. Each brings a hat for your pen (pilgrim or Santa) and a paper (Harvest or Winter) to keep all year.
 
 ### Holidays
 
-Around Thanksgiving (from two weeks before through the Sunday after) and through December, the game dresses up: autumn leaves or holly and snow in the page's corners, hats, turkey tails and antlers on the creatures and the scribe, and holiday words (*pie*, *harvest*, *sleigh*, *cocoa*…) on some word pages when your keys can type them. The Daily Page keeps its usual words so it stays the same for everyone. Turn it off with **Holiday looks** in Settings.
+Around Thanksgiving (from two weeks before through the Sunday after) and through December, the game dresses up: autumn leaves or holly and snow in the page's corners, hats, turkey tails and antlers on the creatures and the scribe, and holiday words (*pie*, *harvest*, *sleigh*, *cocoa*…) on some word pages when your keys can type them. The Daily Challenge keeps its usual words so it stays the same for everyone. Turn it off with **Holiday looks** in Settings.
 
 ### Powers and bosses
 
 - **Charges:** a run of correct keys in a row earns a charge (up to 3), shown as drops by the ink bar. The run starts at 25 keys and grows with the chapter, and harder difficulties need longer runs (×1.15 on Normal, ×1.35 on Hard, ×1.6 on Expert).
 - **The Blotter:** press **Enter** while playing to spend 2 charges (3 on Hard and Expert) and blot every creature on the page for half points.
 - **The Eraser** forgives a wrong key, and for a second afterwards any more slips are quietly ignored, since fast typists often hit one or two before they notice.
-- **Bosses:** the last page of each chapter starts with a boss, from chapter 2 in Free Write and chapter 3 in the Apprentice course. They take turns, one per chapter, and the Blotter can't touch any of them.
+- **Bosses:** the last page of each chapter starts with a boss, from chapter 2 in Free Play and chapter 3 in Learn to Type. They take turns, one per chapter, and the Blotter can't touch any of them.
   - **The Spill:** a big, slow word that needs three words in a row. It costs double ink if it reaches the margin and splits into three small Inkmites when blotted.
   - **The Bookworm:** a chain of short-word segments in one line, wearing reading glasses. Only the head can be typed; each segment you pop makes the rest a little faster.
   - **The Shuffler:** a big word whose untyped letters swap places every few seconds. Three words to beat.
@@ -89,7 +89,7 @@ Every correct key flicks a drop of ink from your pen at the letter you typed. Th
 - **Drips:** a single character.
 - **Scrawlers:** a word.
 - **Run-ons** (sprinkled in from chapter 4): a phrase. Mistakes stay, struck through in red, until you erase them with Backspace. They need the space key, so without it they don't appear.
-- **Tougher ink:** some drips and Scrawlers come in **crimson**, which need two words (or characters), or **violet**, which need three. Their words are shorter to make up for it, and each has its own look: crimson ones are spiky with horns, violet ones are lumpy with a crown and a third eye. Dots above them show how many are left. You can switch to other creatures between words, and they never repeat a word back to back. **Ghosts** in invisible ink hide their text until they're a quarter to half of the way in from the right edge. In Practice crimson starts in chapter 2, ghosts in 3 and violet in 5; in Apprentice they start later.
+- **Tougher ink:** some drips and Scrawlers come in **crimson**, which need two words (or characters), or **violet**, which need three. Their words are shorter to make up for it, and each has its own look: crimson ones are spiky with horns, violet ones are lumpy with a crown and a third eye. Dots above them show how many are left. You can switch to other creatures between words, and they never repeat a word back to back. **Ghosts** in invisible ink hide their text until they're a quarter to half of the way in from the right edge. In Practice crimson starts in chapter 2, ghosts in 3 and violet in 5; in Learn to Type they start later.
 
 ### Word lists
 

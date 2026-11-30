@@ -31,7 +31,7 @@ import {
 } from './config';
 import { bossNextLife, costsBossInk, spawnBoss as spawnBossOf, stepBosses } from './bosses';
 import { ABILITIES, type AbilityId, type ActiveAbility } from './abilities';
-import { guidedSpawn, pendingBriefings, type MechanicId } from './mechanics';
+import { guidedSpawn, pendingBriefings, pendingNote, type MechanicId } from './mechanics';
 import { seeded } from './rng';
 import { createStats, type Stats } from './stats';
 import { charAt } from './text';
@@ -165,6 +165,8 @@ export type GameEvent =
   | { type: 'error'; key: string; targetId: number | null; pointsLost: number; inkLost: number }
   /** Ink came back: from a clean run of keys, or from an ink bottle. */
   | { type: 'inkRestored'; amount: number; source: 'streak' | 'bottle'; target?: Target }
+  /** An ink bottle came onto the page. */
+  | { type: 'bottleSpawned'; target: Target }
   /** An ink bottle got away. */
   | { type: 'bottleMissed'; target: Target }
   /** The score multiplier went up a step. */
@@ -547,6 +549,12 @@ export function beginPage(world: World): void {
   world.eraserGraceMs = 0;
   world.smudges = [];
   world.briefing = world.tips ? pendingBriefings(world, world.seenMechanics) : [];
+  // A tougher creature with no card: its guided try's note teaches it, unless the card brings its own creature.
+  const note = world.tips && !world.briefing.some((id) => guidedSpawn(id)) ? pendingNote(world, world.seenMechanics) : null;
+  if (note) {
+    world.guide = { id: note, targetId: null, spawned: false };
+    world.seenMechanics = [...world.seenMechanics, note];
+  }
   setPhase(world, world.briefing.length > 0 ? 'briefing' : 'playing');
 }
 
@@ -812,7 +820,11 @@ function maybeSpawnBottle(world: World): void {
   if (page.spawned < page.params.size * b.afterSpawned || world.targets.some((t) => t.boss)) return;
   const { chance, speedFactor } = bottleParams(page.chapter);
   if (world.random() >= chance) return;
-  if (spawnBottle(world, speedFactor)) page.bottleSpawned = true;
+  const bottle = spawnBottle(world, speedFactor);
+  if (bottle) {
+    page.bottleSpawned = true;
+    world.events.push({ type: 'bottleSpawned', target: bottle });
+  }
 }
 
 /** Send an ink bottle across the page: a single plain target carrying a key or a word. */

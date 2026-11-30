@@ -843,6 +843,12 @@
   --ico-accent: var(--tc-margin);
 }
 
+/* Room on the right for the shortcut key in the corner, so a long label (French, Spanish) wraps before it. */
+.menu .menu-tile.menu-tile-full,
+.menu .menu-tile.menu-tile-half {
+  padding-right: 32px;
+}
+
 .menu .menu-tile:hover,
 .menu .menu-tile:focus-visible {
   background: rgb(255 224 102 / 0.35);
@@ -859,8 +865,50 @@
   background: var(--tc-ink-light);
 }
 
+/* A group of mode tiles (Learn, Play, Test) under a small heading, on the same six columns. */
+.menu-group {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+  /* A tinted panel, so it's clear which tiles belong to which heading. */
+  padding: 6px 8px 8px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--tc-ink) 7%, transparent);
+}
+
+/* A line between the modes and everything else on the menu. */
+.menu-divider {
+  grid-column: 1 / -1;
+  height: 0;
+  margin: 6px 4px;
+  border-top: 2px dashed color-mix(in srgb, var(--tc-ink) 30%, transparent);
+}
+
+.menu-group.menu-tile-half {
+  grid-template-columns: 1fr;
+  /* Side by side, Learn's and Test's tiles fill the row, so they stay the same height. */
+  grid-template-rows: auto 1fr;
+  align-content: stretch;
+}
+
+.menu .menu-group-heading {
+  grid-column: 1 / -1;
+  margin: 0 0 -2px 4px;
+  color: var(--tc-ink-light);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .menu-tile-full {
   grid-column: span 6;
+}
+
+.menu-group.menu-tile-half .menu-tile-half {
+  grid-column: auto;
 }
 
 .menu-tile-half {
@@ -966,6 +1014,18 @@
   .menu .menu-tile {
     gap: 8px;
     padding: 10px;
+  }
+
+  /* Thinner group panels, so the tiles inside keep their width. */
+  .menu-group {
+    gap: 6px;
+    padding: 4px 5px 5px;
+    border-radius: 14px;
+  }
+
+  /* The shortcut key sits beside the icon here, not the words, so the text can use the full width. */
+  .menu .menu-tile.menu-tile-half {
+    padding-right: 10px;
   }
 
   /* Half tiles: icon above the words, so labels get the full width. */

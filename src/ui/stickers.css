@@ -118,6 +118,13 @@
   animation: sticker-in 280ms ease-out;
 }
 
+/* Tips sit in the other corner, so a sticker earned at the same moment doesn't cover one. */
+.tip-toast {
+  right: auto;
+  left: 16px;
+  gap: 2px;
+}
+
 .sticker-toast-title {
   font-weight: 700;
 }

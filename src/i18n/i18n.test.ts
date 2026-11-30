@@ -29,6 +29,18 @@ describe('translations', () => {
     expect(new Set(pause).size).toBe(pause.length);
   });
 
+  it.each([
+    ['English', en],
+    ['French', fr],
+    ['Spanish', es],
+  ] as const)('%s main menu shortcut letters differ (with U for the player)', (_name, messages) => {
+    const keys = ['continue', 'freeWrite', 'daily', 'apprentice', 'fairCopy', 'desk', 'stickers', 'wordLists', 'howToPlay', 'settings', 'saveData', 'about', 'together'].map(
+      (name) => messages[`menu.key.${name}` as MessageKey],
+    );
+    keys.push('u');
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
   it('picks the menu language from a browser tag, falling back to English', () => {
     setLocale('fr-CA');
     expect(getLocale()).toBe('fr');

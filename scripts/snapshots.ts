@@ -274,8 +274,8 @@ const SHOW_ACCENTS = `(() => {
   return 'ok';
 })()`;
 
-/** The free-play mode's button: "Free Write" since M17, "Practice" before. */
-const FREE_WRITE = 'Free Write|Practice';
+/** The free-play mode's button: its tile (Free Play since M37), or "Free Write" (M17) or "Practice" text before. */
+const FREE_WRITE = '[data-id=practice]|Free Write|Practice';
 
 /**
  * Holiday looks (M26) on any day: the same menu and creature lineup dressed
@@ -327,7 +327,7 @@ const MAIN_TOUR: Step[] = [
   // Another keyboard layout (M16): the Type Case and the first chapter card follow it.
   { click: 'Settings' }, { click: 'Dvorak' }, { eval: SHOW_LAYOUT }, { shot: 'settings-layout' }, { key: 'Escape' },
   { click: FREE_WRITE }, { click: 'Change keys' }, { shot: 'type-case-dvorak' }, { key: 'Escape' }, { key: 'Escape' },
-  { click: 'Apprentice' }, { click: 'Chapter 1' }, { shot: 'chapter-intro-dvorak' }, { key: 'Escape' }, { key: 'Escape' },
+  { click: '[data-id=apprentice]|Apprentice' }, { click: 'Chapter 1' }, { shot: 'chapter-intro-dvorak' }, { key: 'Escape' }, { key: 'Escape' },
   // ISO keyboards (M32): AZERTY, with digits on Shift and the extra key left of W, and Spanish with ñ.
   { click: 'Settings' }, { click: 'French AZERTY' }, { key: 'Escape' },
   { click: FREE_WRITE }, { click: 'Change keys' }, { shot: 'type-case-azerty' }, { key: 'Escape' }, { key: 'Escape' },
@@ -337,13 +337,13 @@ const MAIN_TOUR: Step[] = [
   // French (M33): French menus and words on AZERTY, the Contents page's Accents part,
   // an accent chapter's opening card, the accent help card and the Type Case's Accents strip.
   { eval: FRENCH }, { open: '?season=none' }, { shot: 'menu-fr' },
-  { click: 'Apprenti' }, { eval: SHOW_ACCENTS }, { wait: 300 }, { shot: 'contents-accents' },
+  { click: '[data-id=apprentice]|Apprenti' }, { eval: SHOW_ACCENTS }, { wait: 300 }, { shot: 'contents-accents' },
   { click: 'â ê î ô û' }, { wait: 2600 }, { shot: 'accent-intro' }, { key: 'Escape' },
   { click: 'Comment taper les accents' }, { wait: 400 }, { shot: 'accent-help' }, { key: 'Escape' }, { key: 'Escape' },
-  { click: 'Écriture libre' }, { click: 'Changer les touches' }, { shot: 'type-case-accents' }, { key: 'Escape' }, { key: 'Escape' },
+  { click: '[data-id=practice]|Écriture libre' }, { click: 'Changer les touches' }, { shot: 'type-case-accents' }, { key: 'Escape' }, { key: 'Escape' },
   // Spanish (M34): Spanish menus, the Accents part with its ¿ ¡ chapter, and that chapter's opening card.
   { eval: SPANISH }, { open: '?season=none' }, { shot: 'menu-es' },
-  { click: 'Aprendiz' }, { eval: SHOW_ACCENTS }, { wait: 300 }, { shot: 'contents-accents-es' },
+  { click: '[data-id=apprentice]|Aprendiz' }, { eval: SHOW_ACCENTS }, { wait: 300 }, { shot: 'contents-accents-es' },
   { click: '¿ ¡' }, { wait: 2600 }, { shot: 'accent-intro-es' }, { key: 'Escape' },
   { click: 'Cómo escribir acentos' }, { wait: 400 }, { shot: 'accent-help-es' }, { key: 'Escape' }, { key: 'Escape' },
   { eval: ENGLISH }, { open: '?season=none' },
@@ -357,7 +357,7 @@ const MAIN_TOUR: Step[] = [
   { open: '?season=none&race=demo&passage=twain-huck&bots=2000,1500' }, { wait: 4200 }, { eval: RACE_FINISH }, { wait: 1500 }, { shot: 'race-card' },
   { open: '?season=none' },
   // The Daily Page (M20), with a sample streak.
-  { eval: SAMPLE_DAILY }, { click: 'Daily Page' }, { eval: SCROLL_TOP }, { shot: 'daily' }, { key: 'Escape' },
+  { eval: SAMPLE_DAILY }, { click: '[data-id=daily]|Daily Page' }, { eval: SCROLL_TOP }, { shot: 'daily' }, { key: 'Escape' },
   // The sticker book (M21), with some sample stickers.
   { eval: SAMPLE_STICKERS }, { click: 'Sticker book' }, { eval: SCROLL_TOP }, { shot: 'stickers' }, { key: 'Escape' },
   // A challenge link from a friend (M22).
@@ -372,7 +372,7 @@ const MAIN_TOUR: Step[] = [
   { wait: 4000 }, { eval: LINEUP }, { wait: 700 }, { shot: 'lineup' },
   { eval: CAPITALS }, { wait: 700 }, { shot: 'capitals' },
   { key: 'Escape' }, { click: 'Quit to menu' },
-  { click: 'Apprentice' }, { shot: 'contents' },
+  { click: '[data-id=apprentice]|Apprentice' }, { shot: 'contents' },
   { click: 'Chapter 1' }, { shot: 'chapter-intro' }, { key: 'Enter' },
   { play: 8000, maxX: 700 }, { shot: 'play' },
   { key: 'Escape' }, { shot: 'pause' }, { key: 'Escape' },
@@ -504,7 +504,10 @@ async function click(label: string): Promise<void> {
     const find = (sel, q) => [...document.querySelectorAll(sel)].find((e) =>
       e.offsetParent !== null && !e.disabled && e.textContent.trim().toLowerCase().includes(q));
     for (const q of options) {
-      const el = find('button, a, [role=button]', q) || find('li, label', q);
+      // "[data-id=…]" picks a menu tile directly: since M37 the Continue tile names its mode, so its text can match too.
+      const el = q.startsWith('[')
+        ? [...document.querySelectorAll(q)].find((e) => e.offsetParent !== null)
+        : find('button, a, [role=button]', q) || find('li, label', q);
       if (el) {
         el.click();
         return true;

@@ -24,9 +24,9 @@ In **Manage saves**, **Copy transfer link** puts the current player's name, badg
 
 Anyone who has the link can load a copy of that progress, so send it only to yourself. The game checks a transfer link exactly as it checks an imported backup file.
 
-## Sharing your Daily Page result
+## Sharing your Daily Challenge result
 
-On the **Daily Page** screen you can copy your result. It's made on your device; the game sends nothing.
+On the **Daily Challenge** screen you can copy your result. It's made on your device; the game sends nothing.
 
 - **Copy result** puts a short text on your clipboard: your score, words per minute, accuracy, each page's grade, your streak and a **challenge link**.
 - The challenge link holds the day's page number, your keyboard layout, your words language (when it isn't English), your score and page grades after a `#` in the address. Browsers never send that part to the website, so the host doesn't see it when a friend opens the link. Your player name is only added if you tick **Sign my challenge link**.

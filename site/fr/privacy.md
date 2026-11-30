@@ -24,12 +24,12 @@ Dans **Gérer les sauvegardes**, **Copier le lien de transfert** met le nom, la 
 
 Toute personne qui a le lien peut charger une copie de cette progression : ne l'envoie qu'à toi. Le jeu vérifie un lien de transfert exactement comme un fichier de sauvegarde importé.
 
-## Partager le résultat de la page du jour
+## Partager le résultat du défi du jour
 
-Sur l'écran de la **page du jour**, tu peux copier ton résultat. Il est fabriqué sur ton appareil ; le jeu n'envoie rien.
+Sur l'écran du **défi du jour**, tu peux copier ton résultat. Il est fabriqué sur ton appareil ; le jeu n'envoie rien.
 
 - **Copier le résultat** met un petit texte dans ton presse-papiers : ton score, tes mots par minute, ta précision, la note de chaque page, ta série et un **lien de défi**.
-- Le lien de défi contient le numéro de la page du jour, ta disposition de clavier, ta langue de mots, ton score et tes notes, après un `#` dans l'adresse. Les navigateurs n'envoient jamais cette partie au site, donc l'hébergeur ne la voit pas quand un ami ouvre le lien. Ton nom n'est ajouté que si tu coches **Signer mon lien de défi**.
+- Le lien de défi contient le numéro du défi du jour, ta disposition de clavier, ta langue de mots, ton score et tes notes, après un `#` dans l'adresse. Les navigateurs n'envoient jamais cette partie au site, donc l'hébergeur ne la voit pas quand un ami ouvre le lien. Ton nom n'est ajouté que si tu coches **Signer mon lien de défi**.
 - Quand tu ouvres le lien de défi de quelqu'un, le jeu le lit dans ton navigateur et l'enlève de la barre d'adresse. Un nom dans un lien est réduit à des lettres, des chiffres et des espaces, et laissé de côté si le filtre de mots ne l'accepterait pas.
 
 ## Jouer ensemble

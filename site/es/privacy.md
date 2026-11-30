@@ -24,12 +24,12 @@ En **Gestionar datos guardados**, **Copiar enlace de traspaso** pone el nombre, 
 
 Cualquiera que tenga el enlace puede cargar una copia de ese progreso, así que envíatelo solo a ti. El juego comprueba un enlace de traspaso exactamente igual que un archivo de copia de seguridad importado.
 
-## Compartir tu resultado de la Página del día
+## Compartir tu resultado del Reto diario
 
-En la pantalla de la **Página del día** puedes copiar tu resultado. Se crea en tu dispositivo; el juego no envía nada.
+En la pantalla del **Reto diario** puedes copiar tu resultado. Se crea en tu dispositivo; el juego no envía nada.
 
 - **Copiar el resultado** pone un texto corto en tu portapapeles: tus puntos, tus palabras por minuto, tu precisión, la nota de cada página, tu racha y un **enlace de reto**.
-- El enlace de reto contiene el número de la página del día, la distribución de tu teclado, tu idioma de las palabras (cuando no es el inglés), tus puntos y las notas de las páginas, después de un `#` en la dirección. Los navegadores nunca envían esa parte al sitio web, así que el servicio de alojamiento no la ve cuando un amigo abre el enlace. Tu nombre de jugador solo se añade si marcas **Firmar mi enlace de reto**.
+- El enlace de reto contiene el número del Reto diario, la distribución de tu teclado, tu idioma de las palabras (cuando no es el inglés), tus puntos y las notas de las páginas, después de un `#` en la dirección. Los navegadores nunca envían esa parte al sitio web, así que el servicio de alojamiento no la ve cuando un amigo abre el enlace. Tu nombre de jugador solo se añade si marcas **Firmar mi enlace de reto**.
 - Cuando abres el enlace de reto de otra persona, el juego lo lee en tu navegador y lo quita de la barra de direcciones. Un nombre en un enlace se reduce a letras, números y espacios, y se deja fuera si el filtro de palabras no lo permitiría.
 
 ## Jugar juntos
