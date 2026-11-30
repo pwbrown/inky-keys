@@ -511,6 +511,17 @@ export const GAME_CONFIG = {
     waitChapters: 3,
   },
 
+  /**
+   * Where a brand-new player starts, by their answer to "New to typing?"
+   * (M38, core/onboarding.ts). `keys`: the default letters, or the
+   * Everything preset. `skipTips`: tips someone who types quickly doesn't need.
+   */
+  onboarding: {
+    new: { mode: 'apprentice', difficulty: 'normal', keys: 'default', skipTips: [] },
+    some: { mode: 'practice', difficulty: 'relaxed', keys: 'default', skipTips: [] },
+    fast: { mode: 'practice', difficulty: 'normal', keys: 'everything', skipTips: ['basics', 'space'] },
+  } as const,
+
   /** Each target's speed varies randomly by up to ±this fraction. */
   speedJitter: 0.15,
   /** Empty space to keep behind the last target in a lane before spawning another. */

@@ -90,3 +90,20 @@ describe('uniqueName', () => {
     expect(uniqueName(long, [long])).toBe(`${'x'.repeat(16)} (2)`);
   });
 });
+
+describe('a brand-new browser', () => {
+  it('has no list of players and no save until something is written', async () => {
+    const backend = new MemoryBackend();
+    const players = await PlayerStore.open(backend, 'Player 1');
+    const store = await SaveStore.open(backend);
+    expect(players.hadList).toBe(false);
+    expect(store.hadSave).toBe(false);
+    await players.edit(players.active.id, 'Ada', 'teal');
+    store.update((save) => {
+      save.difficulty = 'relaxed';
+    });
+    await store.flush();
+    expect((await PlayerStore.open(backend, 'Player 1')).hadList).toBe(true);
+    expect((await SaveStore.open(backend)).hadSave).toBe(true);
+  });
+});

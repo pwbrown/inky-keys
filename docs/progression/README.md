@@ -527,15 +527,31 @@ Stickers arrive the moment they're earned, with a toast in the corner that doesn
 - **Shortcut letters:** Learn to Type is L, the Daily Challenge D, the Speed Test T and the Desk E (French and Spanish keys changed to match their names).
 - The snapshot tour finds mode tiles by `data-id`, since the Continue tile's text can now name a mode.
 
+### M38: First-run onboarding (2.36.0)
+
+| Step 1: name and ink | Step 2: your keyboard | Step 3: where to start |
+|---|---|---|
+| <img src="m38/welcome.png" width="280" alt="Step 1 of 3, Welcome to Inky Keys!: a name field with Player 1 as its placeholder, six ink drops to pick from with the blue-black one chosen, a Next button, and a line: Already play somewhere else? Open your transfer link here, or import a backup"> | <img src="m38/welcome-keyboard.png" width="280" alt="Step 2 of 3, Your keyboard: We guessed these from your browser, with US QWERTY chosen among five keyboard layouts and English among three words languages, and Back and Next buttons"> | <img src="m38/welcome-level.png" width="280" alt="Step 3 of 3, New to typing?: three big answers, I'm new to typing (Start with F and J in Learn to Type), I know my way around (Free Play with all the letters, on Relaxed) and I type quickly (Free Play with every key, on Normal), and a Back button"> |
+| A name (or the default) and an ink colour. A backup can come in from here. | Guessed from the browser's language: a French one gets AZERTY and French words. | Picking an answer starts playing straight away. |
+
+**New:**
+- **A welcome for a brand-new browser** in place of a prefilled player: a name and ink, the keyboard and words language, then "New to typing?". **I'm new** starts Learn to Type at chapter 1 (the line names the keyboard's own first keys); **I know my way around** starts Free Play on all the letters, Relaxed; **I type quickly** starts Free Play on every key, Normal, without the drip and spacebar tips. Escape skips it and keeps the defaults.
+- It only shows where there's no list of players and no save, so browsers from before players existed never see it, and a challenge, transfer or Play together link skips it for its own screen. The answers only set things the player can change later; the save format is unchanged.
+
+**Changed:**
+- A save is only written when something in it changed, so opening the game (or closing the tab) doesn't make a new browser look like it has played.
+- The page heading is redrawn when a chapter's page count changes before the page starts (new keys can add a page).
+- The snapshot tour takes the three welcome steps, then closes the welcome.
+
 ## Keeping this up to date
 
 At the end of each milestone, run:
 
 ```bash
-npm run snapshots -- m37
+npm run snapshots -- m38
 ```
 
-That writes a standard set of shots to `docs/progression/m37/` (keyboard-notice, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, play-together, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, pause, contents, chapter-intro, play, page-done, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m37 holidays` takes only the holiday shots. Then:
+That writes a standard set of shots to `docs/progression/m38/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, play-together, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, pause, contents, chapter-intro, play, page-done, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m38 holidays` takes only the holiday shots. Then:
 
 1. Run `npm run snapshots -- latest` too, so the "Latest" column matches.
 2. Add a section under **Milestone by milestone** with one or two shots and what's **New** or **Changed**.

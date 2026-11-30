@@ -52,3 +52,8 @@ export function tCount(base: CountKey, n: number, params: MessageParams = {}): s
 export function formatNumber(value: number, options?: Intl.NumberFormatOptions): string {
   return new Intl.NumberFormat(activeLocale, options).format(value);
 }
+
+/** "F and J", "F et J", "F y J": a list joined the menu language's way. */
+export function formatList(items: readonly string[]): string {
+  return new Intl.ListFormat(activeLocale, { type: 'conjunction' }).format(items);
+}

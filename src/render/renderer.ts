@@ -773,7 +773,8 @@ export async function createRenderer(
    */
   const syncManuscript = (world: World, frameMs: number) => {
     const { params, chapter, index, hasBoss } = world.page;
-    const key = `${world.mode}:${world.daily?.id ?? ''}:${chapter}:${index}`;
+    // The page count is part of it: new keys can change how many pages a chapter has, and the heading says so.
+    const key = `${world.mode}:${world.daily?.id ?? ''}:${chapter}:${index}:${world.page.pageCount}`;
     if (key !== manuscriptPage || (world.page.spawned === 0 && manuscriptCleared > 0)) {
       manuscriptPage = key;
       manuscriptCleared = 0;

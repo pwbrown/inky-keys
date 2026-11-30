@@ -88,14 +88,19 @@ export async function openBackend(): Promise<SaveBackend> {
   }
 }
 
-/** Load a save, falling back to a fresh one if it's missing or unreadable. */
-async function loadSave(backend: SaveBackend, key: string): Promise<SaveData> {
+/** Load a save, falling back to a fresh one if it's missing or unreadable. `found`: one was stored. */
+async function loadSave(backend: SaveBackend, key: string): Promise<{ save: SaveData; found: boolean }> {
+  let raw: unknown;
   try {
-    const raw = await backend.load(key);
-    return raw === undefined ? defaultSave() : migrate(raw);
+    raw = await backend.load(key);
   } catch {
     // An unreadable save shouldn't stop the game from starting.
-    return defaultSave();
+    return { save: defaultSave(), found: true };
+  }
+  try {
+    return raw === undefined ? { save: defaultSave(), found: false } : { save: migrate(raw), found: true };
+  } catch {
+    return { save: defaultSave(), found: true };
   }
 }
 
@@ -106,17 +111,22 @@ async function loadSave(backend: SaveBackend, key: string): Promise<SaveData> {
 export class SaveStore {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private pending: Promise<void> = Promise.resolve();
+  /** Changed since the last write. A save nobody has changed is never written, so a brand-new browser stays new (M38). */
+  private dirty = false;
 
   private constructor(
     private readonly backend: SaveBackend,
     private current: SaveData,
     private readonly delayMs: number,
     private key: string,
+    /** A save was stored under this key when it opened (false on a brand-new browser). */
+    readonly hadSave: boolean,
   ) {}
 
   /** Load a player's save (the first player's by default). */
   static async open(backend: SaveBackend, delayMs = 250, key = SAVE_KEY): Promise<SaveStore> {
-    return new SaveStore(backend, await loadSave(backend, key), delayMs, key);
+    const { save, found } = await loadSave(backend, key);
+    return new SaveStore(backend, save, delayMs, key, found);
   }
 
   /** The backend key of the save in use. */
@@ -128,7 +138,7 @@ export class SaveStore {
   async switchTo(key: string): Promise<void> {
     if (key === this.key) return;
     await this.flush();
-    this.current = await loadSave(this.backend, key);
+    this.current = (await loadSave(this.backend, key)).save;
     this.key = key;
   }
 
@@ -144,13 +154,17 @@ export class SaveStore {
   update(change: (draft: SaveData) => void): void {
     const draft = structuredClone(this.current);
     change(draft);
+    // A change that changed nothing (stickers checked at startup, say) needs no write.
+    if (!this.dirty && JSON.stringify(draft) === JSON.stringify(this.current)) return;
     this.current = draft;
+    this.dirty = true;
     this.schedule();
   }
 
   /** Replace the whole save (e.g. after an import). */
   replace(data: SaveData): Promise<void> {
     this.current = structuredClone(data);
+    this.dirty = true;
     return this.flush();
   }
 
@@ -161,12 +175,15 @@ export class SaveStore {
     await this.pending;
     await this.backend.clear(this.key);
     this.current = defaultSave();
+    this.dirty = false;
   }
 
   /** Write now (e.g. before the page unloads). */
   flush(): Promise<void> {
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
+    if (!this.dirty) return this.pending;
+    this.dirty = false;
     const snapshot = this.current;
     const key = this.key;
     this.pending = this.pending.then(() => this.backend.save(snapshot, key)).catch(() => {});

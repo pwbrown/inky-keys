@@ -1,0 +1,110 @@
+/* The first-run welcome (welcomeDialog.ts): a narrow card, one step at a time. */
+.welcome .wl-panel {
+  width: min(520px, 100%);
+  gap: 14px;
+  /* The step and heading stay centred like the other cards; the fields read from the left. */
+  text-align: left;
+}
+
+.welcome .wl-step,
+.welcome .wl-panel h2 {
+  text-align: center;
+}
+
+.welcome .wl-panel .tc-actions {
+  justify-content: flex-end;
+}
+
+.wl-step {
+  margin: 0 0 -8px;
+  color: var(--tc-ink-light);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.wl-form {
+  display: grid;
+  gap: 10px;
+}
+
+.wl-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dialog .wl-badge {
+  padding: 6px 10px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dialog .wl-badge[aria-checked='true'] {
+  border-color: var(--tc-ink);
+  background: var(--tc-highlight);
+}
+
+.wl-badge-art {
+  display: block;
+  width: 34px;
+  height: 40px;
+}
+
+.wl-badge-art > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.wl-elsewhere {
+  margin: 0;
+  font-size: 15px;
+}
+
+.dialog .wl-elsewhere .linkish {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--tc-ink);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--tc-margin);
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
+/* "New to typing?": three big answers, each with a line saying where it starts. */
+.wl-answers {
+  display: grid;
+  gap: 10px;
+}
+
+.dialog .wl-answer {
+  display: grid;
+  gap: 2px;
+  padding: 12px 16px;
+  border: 2px solid var(--tc-ink);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--tc-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dialog .wl-answer:hover,
+.dialog .wl-answer:focus-visible {
+  background: rgb(255 224 102 / 0.35);
+}
+
+.wl-answer-label {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.wl-answer-detail {
+  color: var(--tc-ink-light);
+}

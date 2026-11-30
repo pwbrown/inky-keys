@@ -282,7 +282,13 @@ const FREE_WRITE = '[data-id=practice]|Free Write|Practice';
  * for each season. The rest of the tour runs with `?season=none`, so its
  * shots compare with earlier milestones whatever the date.
  */
+/** Close the first-run welcome (M38) if it's showing, keeping the defaults, as Escape does. */
+const SKIP_WELCOME: Step = {
+  eval: `document.querySelector('.welcome')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`,
+};
+
 const HOLIDAY_TOUR: Step[] = [
+  { open: '?season=none' }, SKIP_WELCOME,
   ...(['thanksgiving', 'christmas'] as const).flatMap((season): Step[] => [
     { open: `?season=${season}` },
     { shot: `menu-${season}` },
@@ -316,6 +322,8 @@ const MAIN_TOUR: Step[] = [
   // The one-time "Made for a keyboard" notice on a phone (M29), then back to a desktop.
   { phone: true }, { open: '?season=none' }, { shot: 'keyboard-notice' }, { click: 'Play anyway' }, { phone: false },
   { open: '?season=none' },
+  // A brand-new browser's welcome (M38): its three steps, then Escape keeps the defaults.
+  { wait: 300 }, { shot: 'welcome' }, { click: 'Next' }, { shot: 'welcome-keyboard' }, { click: 'Next' }, { shot: 'welcome-level' }, SKIP_WELCOME,
   { eval: SHOW_SPLASH }, { wait: 300 }, { shot: 'splash' }, { eval: `document.getElementById('splash')?.remove()` },
   { shot: 'menu' },
   // About, with links to the website's pages (M27).
@@ -407,7 +415,7 @@ const SOCIAL_CARD = `(() => {
 })()`;
 
 const SOCIAL_TOUR: Step[] = [
-  { open: '?season=none' },
+  { open: '?season=none' }, SKIP_WELCOME,
   { click: FREE_WRITE }, { click: 'Start writing' }, { wait: 800 }, { key: 'Enter' },
   { wait: 4000 }, { eval: LINEUP }, { wait: 700 }, { shot: 'screenshots/play-wide' },
   { viewport: [1200, 630] }, { wait: 600 }, { eval: SOCIAL_CARD }, { wait: 400 }, { shot: 'social-card' },

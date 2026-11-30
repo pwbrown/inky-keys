@@ -96,6 +96,8 @@ export class PlayerStore {
   private constructor(
     private readonly backend: SaveBackend,
     private current: PlayerList,
+    /** A list of players was stored when the game opened (false on a brand-new browser). */
+    readonly hadList: boolean,
   ) {}
 
   /** Load the list. `firstName` names the first player when there's no list yet. */
@@ -106,7 +108,7 @@ export class PlayerStore {
     } catch {
       raw = undefined;
     }
-    return new PlayerStore(backend, sanitizePlayers(raw, firstName));
+    return new PlayerStore(backend, sanitizePlayers(raw, firstName), raw !== undefined);
   }
 
   get list(): Readonly<PlayerList> {

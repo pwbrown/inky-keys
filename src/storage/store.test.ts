@@ -1,7 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
 import { defaultSave } from './schema';
-import { IndexedDbBackend, MemoryBackend, SaveStore } from './store';
+import { IndexedDbBackend, MemoryBackend, SAVE_KEY as SAVE_KEY_FOR_TEST, SaveStore } from './store';
 
 const tick = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -84,5 +84,19 @@ describe('SaveStore', () => {
     const reopened = await SaveStore.open(await IndexedDbBackend.open(factory));
     expect(reopened.data.records.bestScore.normal).toBe(777);
     expect(reopened.persistent).toBe(true);
+  });
+});
+
+describe('flushing', () => {
+  it('writes nothing until something changes, so an untouched browser stays new', async () => {
+    const backend = new MemoryBackend();
+    const store = await SaveStore.open(backend);
+    await store.flush();
+    expect(await backend.load(SAVE_KEY_FOR_TEST)).toBeUndefined();
+    store.update((save) => {
+      save.difficulty = 'hard';
+    });
+    await store.flush();
+    expect(await backend.load(SAVE_KEY_FOR_TEST)).toBeDefined();
   });
 });

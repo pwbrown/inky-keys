@@ -37,15 +37,16 @@ import { LETTERS_ACCENTS, apprenticePreset, builtInPresets, matchingPreset, rema
 import { unlockedAbilities, type ActiveAbility } from './core/abilities';
 import { GAME_CONFIG } from './core/config';
 import { tipForEvent } from './core/mechanics';
+import { guessSetup, isBrandNew, opensFromLink, startPlan } from './core/onboarding';
 import { FixedStepLoop } from './core/loop';
 import { improvedKeys } from './core/mastery';
 import { accuracy, wpm } from './core/stats';
-import { APPRENTICE_CHAPTERS, NEW_KEY_WEIGHT, lessonsFor, apprenticeKeys, apprenticePlan, chapterStars, starsForGrade, totalStars } from './core/campaign';
+import { APPRENTICE_CHAPTERS, NEW_KEY_WEIGHT, lessonsFor, apprenticeKeys, apprenticePlan, chapterStars, newKeysFor, starsForGrade, totalStars } from './core/campaign';
 import { pageGrade, type Grade } from './core/grade';
 import { DAILY_PAGES, MARK_SQUARES, dailyId, dailyKeys, dailyPages, dailySeed, streakWeek } from './core/daily';
 import { cleanChallengeName, decodeChallenge, encodeChallenge, type Challenge } from './core/challenge';
 import { createWorld, isLastPageOfChapter, setContent, stepWorld, switchKeys, type GamePhase } from './core/world';
-import { formatNumber, getLocale, setLocale, t, type MessageKey } from './i18n';
+import { formatList, formatNumber, getLocale, setLocale, t, type MessageKey } from './i18n';
 import { NOTEBOOK_BONUS, inkForPage, levelForInk, levelProgress, newUnlocks, rankForLevel, stickerUnlocks } from './core/rewards';
 import { SaveFormatError, defaultSave, fairCopyKey, migrate, type SaveData } from './storage/schema';
 import { MAX_TRANSFER_LENGTH, canTransfer, decodeTransfer, encodeTransfer, hasTransfer, type Transfer } from './storage/transfer';
@@ -97,6 +98,7 @@ import type { Lobby } from './core/net/lobby';
 import { openWhatsNewDialog } from './ui/whatsNewDialog';
 import { showStickerToast } from './ui/stickerToast';
 import { showTipToast } from './ui/tipToast';
+import { openWelcomeDialog, type WelcomeChoices } from './ui/welcomeDialog';
 import { hideWordsNote, showWordsNote } from './ui/wordsNote';
 import { openChoiceDialog, type Choice } from './ui/choiceDialog';
 import { afterChapter, answered, harderThan, nudgesFor, type NudgeKind } from './core/nudges';
@@ -131,6 +133,8 @@ async function main(): Promise<void> {
   // Each player on this browser has their own save (storage/profiles.ts).
   const players = await PlayerStore.open(backend, t('players.defaultName'));
   const store = await SaveStore.open(backend, 250, saveKeyFor(players.active.id));
+  // A browser that has never played gets the welcome (M38), unless a link brings its own first screen.
+  const welcomeFirst = isBrandNew(players.hadList, store.hadSave) && !opensFromLink(location.hash);
 
   // Mac or PC keys: what Alt means, and which variant of the layout to show.
   const applyKeyboardKind = () => {
@@ -709,8 +713,13 @@ async function main(): Promise<void> {
     openTogether({ strayAnswer: code, answerRelayed: await relayAnswer(code) });
   };
 
+  /** The first-run welcome, while it's open (M38). */
+  let welcome: { close(): void } | null = null;
+
   /** Links someone opened: a challenge, a transfer, or Play together. */
   const readLinks = () => {
+    // A link opened during the welcome brings its own first screen instead.
+    if (welcome && opensFromLink(location.hash)) endWelcome();
     readChallenge();
     void readTransfer();
     void readTogether();
@@ -2051,6 +2060,86 @@ async function main(): Promise<void> {
       openWhatsNew(fresh.slice(0, MAX_NEW_RELEASES_SHOWN), fresh.slice(MAX_NEW_RELEASES_SHOWN), true);
     }
   };
+  /** After the keyboard notice (if any): the welcome on a brand-new browser, then what's new. */
+  function afterNotice(): void {
+    if (welcomeFirst) showWelcome(announceRelease);
+    else announceRelease();
+  }
+
+  /**
+   * The welcome (M38): a name and ink, the keyboard and words language, then
+   * "New to typing?", whose answer picks where the player starts.
+   */
+  function showWelcome(then: () => void): void {
+    if (dialogOpen || game.phase !== 'ready') {
+      then();
+      return;
+    }
+    dialogOpen = true;
+    const guess = guessSetup(settings.menuLanguage);
+    welcome = openWelcomeDialog(document.body, {
+      defaultName: players.active.name,
+      badge: players.active.badge,
+      firstKeys: (id) => formatList(newKeysFor(layoutById(id), 0).map((key) => key.toUpperCase())),
+      layout: guess.layout,
+      wordsLanguage: guess.wordsLanguage,
+      // A backup opened over the welcome; once it's in, the welcome isn't needed.
+      onBringProgress: () =>
+        openSaveData(document.body, {
+          store,
+          onImported: () => {
+            applySave();
+            endWelcome(true);
+          },
+          onErased: applySave,
+          ...(canTransfer() ? { transferLink } : {}),
+          onClose: () => {
+            dialogOpen = welcome !== null;
+            menu.refresh();
+          },
+        }),
+      onFinish: (choices) => {
+        welcome = null;
+        dialogOpen = false;
+        void finishWelcome(choices).then(then);
+      },
+      onSkip: () => {
+        endWelcome();
+        then();
+      },
+    });
+  }
+
+  /**
+   * Close the welcome, keeping the defaults (Escape, an imported backup, a
+   * link). Writing the list of players means it won't show again.
+   * `keepDialog`: another dialog (Saves) is still open over the game.
+   */
+  function endWelcome(keepDialog = false): void {
+    if (!welcome) return;
+    welcome.close();
+    welcome = null;
+    if (!keepDialog) dialogOpen = false;
+    void players.edit(players.active.id, players.active.name, players.active.badge);
+    menu.refresh();
+  }
+
+  /** Apply the welcome's answers, then start where the answer says. */
+  async function finishWelcome(choices: WelcomeChoices): Promise<void> {
+    await players.edit(players.active.id, choices.name, choices.badge);
+    setLayout(choices.layout);
+    setWordsLanguage(choices.wordsLanguage);
+    const plan = startPlan(choices.experience);
+    store.update((save) => {
+      save.difficulty = plan.difficulty;
+      if (plan.keys === 'everything') save.keys = everythingKeys();
+      save.tutorials.seen = [...new Set([...save.tutorials.seen, ...plan.skipTips])];
+    });
+    applySave();
+    if (plan.mode === 'apprentice') after(() => startChapter(0));
+    else after(actions.start);
+  }
+
   // On a phone or tablet with no keyboard, say once that the game is made for one (it still plays).
   if (needsKeyboardNotice() && !dialogOpen) {
     dialogOpen = true;
@@ -2062,11 +2151,11 @@ async function main(): Promise<void> {
       onClose: () => {
         dialogOpen = false;
         markKeyboardNoticeSeen();
-        announceRelease();
+        afterNotice();
       },
     });
   } else {
-    announceRelease();
+    afterNotice();
   }
 
   if (import.meta.env.DEV) {

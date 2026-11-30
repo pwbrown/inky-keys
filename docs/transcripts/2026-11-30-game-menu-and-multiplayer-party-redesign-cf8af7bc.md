@@ -1,6 +1,6 @@
 # Game menu and multiplayer party redesign
 
-Claude Code session started 2026-11-30. 12 prompts.
+Claude Code session started 2026-11-30. 16 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -1579,6 +1579,980 @@ Milestone 37 is finished on the branch `feat/m37-names-words` as version 2.35.0.
 - **Release:** 2.35.0 has three player notes covering the clearer names, the shorter tips and the page counts.
 
 When you want to commit, the project rules also call for `npm run transcript` and a scan of the export for private details. The French and Spanish names and tips still need a native speaker's review.
+
+## 🧑 Prompt
+
+> Commit the working tree changes with a sensible message.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Export the session transcript
+
+  ```bash
+  npm run transcript 2>&1 | grep -c Wrote; git status --short docs/transcripts
+  ```
+- **Shell:** Scan the transcript for private details
+
+  ```bash
+  f=docs/transcripts/2026-11-30-game-menu-and-multiplayer-party-redesign-cf8af7bc.md; grep -noE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" $f | grep -v "noreply@anthropic" | head; grep -noE "/Users/[a-z]+" $f | head -3; grep -noiE "(sk-|ghp_|gho_|xox[bp]-|AKIA)[A-Za-z0-9]{8,}" $f | head -3; grep -noiE "(token|secret|password|apikey)[\"' ]*[:=][\"' ]*[A-Za-z0-9_-]{12,}" $f | head -3; echo scanned
+  ```
+- **Shell:** Commit milestone 37
+
+  ```bash
+  git add -A && git commit -q -F - <<'EOF'
+  Clear names, shorter words (2.35.0)
+
+  - Plain mode names: Learn to Type, Free Play, Daily Challenge and
+    Speed Test (and French and Spanish equivalents), in Play, Learn and
+    Test panels on the main menu; Continue names its mode
+  - New shortcut letters (L, D, T, E in English), with a test that
+    main-menu keys never clash in any language
+  - Tips: one line each, at most one card a page, only for things
+    played differently; crimson, violet and ghost taught by their
+    guided-try note; combo, mistakes, ink back, bottles, Eraser and
+    Blotting paper taught by
+  … (364 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I committed milestone 37 as `9f4418f` on `feat/m37-names-words`. The working tree is clean, and the branch isn't merged into `main`, tagged or pushed yet.
+
+The commit includes every change from this milestone, the M37 snapshots and the updated session transcript from `npm run transcript`. I scanned the transcript for emails, home-folder paths and token-like strings and found none.
+
+Merging would be a fast-forward into `main`, then deleting the local branch and tagging with `npm run release:tag`. Nothing gets pushed unless you ask.
+
+## 🧑 Prompt
+
+> Merge and tag
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Fast-forward main, delete branch, tag release
+
+  ```bash
+  git switch -q main && git merge --ff-only feat/m37-names-words | tail -2 && git branch -d feat/m37-names-words && npm run release:tag 2>&1 | tail -4; git tag --points-at HEAD; git log --oneline -1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Milestone 37 is merged into `main` (`9f4418f`) and tagged `v2.35.0`. I also deleted the local `feat/m37-names-words` branch. Nothing is pushed yet. When you want to publish it, push `main` and the tag:
+
+```bash
+git push origin main
+```
+
+```bash
+git push origin v2.35.0
+```
+
+Next up is milestone 38, first-run onboarding.
+
+## 🧑 Prompt
+
+> Let's start milestone 38
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Create branch and find default-player creation
+
+  ```bash
+  git switch -c feat/m38-onboarding -q && grep -n "Player 1\|players.default\|defaultName\|createPlayer\|newPlayer\|freshSave\|emptySave\|defaultSave" src -r | grep -v "\.test\." | head -20
+  ```
+- **Shell:** Read player store open and main startup
+
+  ```bash
+  grep -n "class PlayerStore" -A70 src/storage/*.ts | grep -n "static async open\|async open\|roster\|create\|isNew\|fresh" | head -20; sed -n 120,200p src/main.ts
+  ```
+- **Shell:** Read the player store
+
+  ```bash
+  sed -n 1,175p src/storage/profiles.ts
+  ```
+- **Shell:** Read save store open, players UI and startup dialogs
+
+  ```bash
+  sed -n 80,110p src/storage/store.ts; grep -n "private players\|playerForm\|badgePicker\|'players'" src/ui/menu.ts | head; grep -n "whatsNew\|showMobileNotice\|mobileNotice\|readLinks = \|const readLinks" src/main.ts | head -20
+  ```
+- **Shell:** Read the players screen and player form
+
+  ```bash
+  sed -n 1159,1330p src/ui/menu.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Mapping the existing pieces: the player form lives in the menu, so I'm now checking the layout/language settings and the save import flow to reuse in the welcome.
+
+<details><summary>12 tool calls</summary>
+
+- **Shell:** Read settings and save-data dialog exports
+
+  ```bash
+  grep -n "export function\|export interface" src/ui/saveData.ts src/ui/settingsDialog.ts src/ui/mobileNotice.ts; grep -n "layout\|wordsLanguage" src/ui/settingsDialog.ts | head -30
+  ```
+- **Shell:** Read settings helpers and layout detection
+
+  ```bash
+  sed -n 40,139p src/ui/settingsDialog.ts; grep -n "suggestedLayout\|detectLayout\|guessLayout\|navigator.keyboard\|getLayoutMap" src -r | grep -v test | head
+  ```
+- **Shell:** Read layout suggestions, save defaults and import hooks
+
+  ```bash
+  sed -n 1,40p src/content/layouts/index.ts; grep -n "wordsLanguage\|layout:" src/storage/schema.ts | sed -n 1,12p; grep -n "onSavePlayer\|onSaveData:\|openSaveData(\|onImport\|onTransfer\|pasteLink\|transfer" src/main.ts | head -20
+  ```
+- **Shell:** Read SaveStore and save-data dialog options
+
+  ```bash
+  sed -n 110,175p src/storage/store.ts; sed -n 1,60p src/ui/saveData.ts
+  ```
+- **Shell:** Find preset ids, language detection and save defaults
+
+  ```bash
+  grep -n "id: '" src/core/keySelection.ts | head -20; grep -n "DEFAULT_LANGUAGE\|export function isLanguage\|browserLanguage\|navigator.language" src/core/languages.ts src/i18n/index.ts src/main.ts | head; grep -n "keys:" src/storage/schema.ts | head -3; grep -n "difficulty:" src/storage/schema.ts | head -3
+  ```
+- **Shell:** Read preset list, default keys and menu language
+
+  ```bash
+  grep -n "export function builtInPresets" -A40 src/core/keySelection.ts | head -50; grep -n "DEFAULT_KEYS" -B2 -A3 src/storage/schema.ts | head -12; grep -n "settings.menuLanguage\|menuLanguage:" src/main.ts | head -5
+  ```
+- **Shell:** Find layout handlers and mode starters in main
+
+  ```bash
+  grep -n "layout: {\|wordsLanguage: {\|const pickLayout\|const setLayout\|const pickWordsLanguage\|remapSelection(" src/main.ts | head; grep -n "DIFFICULTIES\b.*=" src/core/config.ts; grep -n "onContinue:\|onStartApprentice\|startApprenticeChapter\|const startPractice\|startNotebook\|onStartPractice" src/main.ts | head
+  ```
+- **Shell:** Read setLayout and how modes start
+
+  ```bash
+  sed -n 836,880p src/main.ts; grep -n "const startChapter\|onStart: \|onStartNotebook\|const newNotebook\|startPracticeWith\|onBegin" src/main.ts | head; grep -n "const after = " -A8 src/main.ts
+  ```
+- **Shell:** Read the start actions
+
+  ```bash
+  sed -n 540,600p src/main.ts; grep -n "actions = \|const actions\b" src/main.ts | head -3; grep -n "  const after\b\|const after =" src/main.ts | head
+  ```
+- **Shell:** Find how Free Play starts from the menu
+
+  ```bash
+  grep -n "actions.start = \|actions.start=" src/main.ts; grep -n "after(" src/main.ts | head -3; grep -n "const after\|function after" src/main.ts src/ui/menu.ts | head; grep -n "hooks.onStart()\|onStart()" src/ui/menu.ts | head -5
+  ```
+- **Shell:** Read Free Play start and after helper
+
+  ```bash
+  sed -n 500,520p src/main.ts; sed -n 1530,1550p src/main.ts; grep -n "game.difficulty = \|selectedDifficulty\|onDifficulty" src/main.ts | head
+  ```
+- **Shell:** Read startup sequence and difficulty setter
+
+  ```bash
+  sed -n 1490,1530p src/main.ts; sed -n 1020,1032p src/main.ts; grep -n "startApprentice" src/core/input.ts | head -2
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Reading the startup sequence (keyboard notice, What's new, links) to place the welcome in it.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Locate startup dialogs in main
+
+  ```bash
+  grep -n "needsKeyboardNotice\|openWhatsNew(\|lastSeenVersion\|seenVersion\|readLinks()\|hideSplash\|splash" src/main.ts | head -20
+  ```
+- **Shell:** Read startup dialog order
+
+  ```bash
+  sed -n 1985,1996p src/main.ts; sed -n 2036,2080p src/main.ts; sed -n 712,720p src/main.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+There's a dev-only `window.inkling` hook for testing. Next I'm checking the badge picker styles and art helpers to reuse in the welcome.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Check reusable styles, art and helpers
+
+  ```bash
+  grep -n "menu-badge\|menu-input\|menu-field" src/ui/menu.css | head; grep -n "^export function" src/ui/art.ts | head; grep -n "useKeys = \|const useKeys" src/main.ts; grep -n "inkling" src/main.ts | head -3; grep -n "openChoiceDialog\|export" src/ui/choiceDialog.ts | head -5
+  ```
+- **Shell:** Read badge styles and the choice dialog
+
+  ```bash
+  sed -n 460,500p src/ui/menu.css; sed -n 1,80p src/ui/choiceDialog.ts; grep -n "^\.tc-panel\b\|^\.dialog \|^\.dialog{\|^\.dialog {" src/ui/dialog.css
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Writing the core rules for the three answers first (`src/core/onboarding.ts`), then the dialog.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Find where to add onboarding config
+
+  ```bash
+  grep -n "^  nudges\|^  stickers: {\|^export const GAME_CONFIG" src/core/config.ts | head; grep -n "^};" src/core/config.ts | head -3; sed -n 1,20p src/core/languages.ts
+  ```
+- **Shell:** Read nudges config block
+
+  ```bash
+  sed -n 505,520p src/core/config.ts
+  ```
+- **Shell:** Add onboarding config and core module
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/config.ts'; s=open(p).read()
+  s=s.replace("""    waitChapters: 3,
+    },
+  ""","""    waitChapters: 3,
+    },
+
+    /**
+     * Where a brand-new player starts, by their answer to "New to typing?"
+     * (M38, core/onboarding.ts). `keys`: the default letters, or the
+     * Everything preset. `skipTips`: tips someone who types quickly doesn't need.
+     */
+    onboarding: {
+      new: { mode: 'apprentice', difficulty: 'normal', keys: 'default', skipTips: [] },
+      some: { mode: 'practice', difficulty: 'relaxed', keys: 'default', skipTips: [] },
+      fast: { mode: 'practice', difficulty: '
+  … (2300 more characters)
+  ```
+- **Shell:** Add onboarding tests and run them
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/onboarding.ts'; s=open(p).read()
+  s=s.replace("""export function opensFromLink(hash: string): boolean {
+    return /^#(c|t|join)=/.test(hash);
+  }""","""export function opensFromLink(hash: string): boolean {
+    const params = new URLSearchParams(hash.replace(/^#/, ''));
+    return ['c', 't', 'join', 'answer'].some((key) => params.has(key));
+  }""")
+  open(p,'w').write(s)
+  EOF
+  cat > src/core/onboarding.test.ts <<'EOF'
+  import { describe, expect, it } from 'vitest';
+  import { EXPERIENCES, guessSetup, isBrandNew, opensFromLink, startPlan } from './onboarding';
+
+  describe('onboarding
+  … (1848 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Core rules pass. Now letting the stores report whether a list of players or a save existed.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Track whether a player list and save existed
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/storage/profiles.ts'; s=open(p).read()
+  s=s.replace("""  private constructor(
+      private readonly backend: SaveBackend,
+      private current: PlayerList,
+    ) {}""","""  private constructor(
+      private readonly backend: SaveBackend,
+      private current: PlayerList,
+      /** A list of players was stored when the game opened (false on a brand-new browser). */
+      readonly hadList: boolean,
+    ) {}""")
+  s=s.replace("""    return new PlayerStore(backend, sanitizePlayers(raw, firstName));""","""    return new PlayerStore(backend, sanitizePlayers(raw, firstName), raw !== undefin
+  … (2310 more characters)
+  ```
+- **Shell:** Find storage tests to extend
+
+  ```bash
+  ls src/storage/*.test.ts; grep -n "^import\|MemoryBackend" src/storage/store.test.ts | head -5; grep -n "^import\|PlayerStore.open" src/storage/profiles.test.ts | head -5
+  ```
+- **Shell:** Test the new store flags
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/storage/profiles.test.ts'; s=open(p).read()
+  i=s.rfind('});')
+  s=s[:i]+"""
+  describe('a brand-new browser', () => {
+    it('has no list of players and no save until something is written', async () => {
+      const backend = new MemoryBackend();
+      const players = await PlayerStore.open(backend, 'Player 1');
+      const store = await SaveStore.open(backend);
+      expect(players.hadList).toBe(false);
+      expect(store.hadSave).toBe(false);
+      await players.edit(players.active.id, 'Ada', 'teal');
+      store.update((save) => {
+        save.difficulty = 'relaxed';
+      });
+      await sto
+  … (258 more characters)
+  ```
+- **Shell:** Fix the test file structure
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/storage/profiles.test.ts'; s=open(p).read()
+  block_start=s.index("\ndescribe('a brand-new browser'")
+  block_end=s.index("});\n});\n",block_start)+len("});\n});\n")
+  block=s[block_start:block_end]
+  s=s[:block_start]+s[block_end:]
+  s=s.rstrip('\n')+'\n});\n'+block
+  open(p,'w').write(s)
+  EOF
+  tail -25 src/storage/profiles.test.ts | head -8; npx vitest run src/storage 2>&1 | grep -E "Tests|×|Error"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the welcome dialog itself.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Check reusable strings and dialog styles
+
+  ```bash
+  grep -n "'settings.layout'\|'settings.wordsLanguage'\|'badge\.\|'layout\.\(us\|fr\|es\|dv\|co\)" src/i18n/en.ts | head -15; grep -n "linkish" src/ui/dialog.css | head -2; sed -n 44,64p src/ui/dialog.css
+  ```
+- **Wrote** `src/ui/welcomeDialog.ts`
+- **Shell:** Fix badge selection and add welcome styles
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/ui/welcomeDialog.ts'; s=open(p).read()
+  s=s.replace("for (const el of badges.querySelectorAll('[role=radio]')) el.setAttribute('aria-checked', String(el === document.activeElement));","for (const el of badges.querySelectorAll('[role=radio]')) el.setAttribute('aria-checked', String(el.getAttribute('data-id') === `badge-${badge}`));")
+  open(p,'w').write(s)
+  EOF
+  cat > src/ui/welcome.css <<'EOF'
+  /* The first-run welcome (welcomeDialog.ts): a narrow card, one step at a time. */
+  .welcome .wl-panel {
+    width: min(520px, 100%);
+    gap: 14px;
+  }
+
+  .wl-step {
+    margin: 0 0 -8px;
+    col
+  … (1305 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Adding the welcome strings in all three languages.
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Read difficulty names in French and Spanish
+
+  ```bash
+  grep -n "'difficulty.relaxed'\|'difficulty.normal'\|'menu.next'\|'menu.back'" src/i18n/fr.ts src/i18n/es.ts
+  ```
+- **Shell:** Add welcome strings in three languages
+
+  ```bash
+  python3 - <<'EOF'
+  import json,subprocess
+  S='<temp file>'
+  n=' '
+  data={
+  'en':{'welcome.step':'Step {step} of {steps}','welcome.title':'Welcome to Inky Keys!','welcome.name':'What’s your name?','welcome.ink':'Pick your ink','welcome.next':'Next','welcome.back':'Back',
+   'welcome.elsewhere':'Already play somewhere else? Open your transfer link here, or','welcome.bring':'import a backup',
+   'welcome.keyboardTitle':'Your keyboard','welcome.keyboardIntro':'We guessed these from your browser.','welcome.leve
+  … (2227 more characters)
+  ```
+- **Shell:** Read openSaves and player save helper
+
+  ```bash
+  sed -i '' "s/'welcome.keyboardIntro': 'Lo hemos deducido de tu navegador.'/'welcome.keyboardIntro': 'Los hemos deducido de tu navegador.'/" src/i18n/es.ts; sed -n 815,840p src/main.ts; grep -n "const refreshPlayerDetails\|const savePlayer = " src/main.ts
+  ```
+- **Shell:** Read link handlers
+
+  ```bash
+  sed -n 660,712p src/main.ts
+  ```
+- **Shell:** Read applySave and useKeys
+
+  ```bash
+  sed -n 420,470p src/main.ts; sed -n 1008,1020p src/main.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Wiring the welcome into startup in `src/main.ts`.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Wire the welcome into startup
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/main.ts'; s=open(p).read()
+  def rep(a,b,count=1):
+      global s
+      assert s.count(a)==count,(a[:60],s.count(a)); s=s.replace(a,b)
+  rep("""import { tipForEvent } from './core/mechanics';""","""import { tipForEvent } from './core/mechanics';
+  import { guessSetup, isBrandNew, opensFromLink, startPlan } from './core/onboarding';""")
+  rep("""import { showTipToast } from './ui/tipToast';""","""import { showTipToast } from './ui/tipToast';
+  import { openWelcomeDialog, type WelcomeChoices } from './ui/welcomeDialog';""")
+  rep("""  const store = await SaveStore.open(backend, 250, sav
+  … (4217 more characters)
+  ```
+- **Shell:** Check chapter indexing and database name
+
+  ```bash
+  grep -n "onStartApprentice(" src/ui/menu.ts | head -3; grep -n "indexedDB.open\|DB_NAME\|const NAME" src/storage/store.ts | head
+  ```
+- **Shell:** Confirm chapter numbers from the contents page
+
+  ```bash
+  sed -n 630,652p src/ui/menu.ts | grep -n "chapter" | head -5; grep -n "chapter: i\|chapter: index\|chapters.map" src/ui/menu.ts | head -5
+  ```
+- **Shell:** Find how contents chapters are numbered
+
+  ```bash
+  grep -n "apprenticeChapters\|contentsChapters\|chapter: c\b\|chapter: i +\|{ chapter:" src/main.ts | head -5
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Wired up and type-checks. Testing as a brand-new browser in the preview (clearing its local data first).
+
+<details><summary>2 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r => { const q = indexedDB.deleteDatabase('inkling'); q.onsuccess = q.onerror = q.onblocked = r; }); location.reload(); 'reloading'"}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"wait","duration":2}},{"name":"computer","input":{"action":"screenshot","scale":0.6}}]}`
+
+</details>
+
+### 🤖 Claude
+
+The welcome shows on a fresh browser. Two rough edges: the "import a backup" link renders as a boxed button, and the Next button sits left. Checking those styles.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Find link-style and actions CSS
+
+  ```bash
+  grep -rn "linkish" src/ui/*.css | head; grep -n "^\.tc-actions\|\.ul-panel {" -A6 src/ui/dialog.css src/ui/unlock.css | head -20
+  ```
+- **Shell:** Read the link-style button CSS
+
+  ```bash
+  sed -n 120,140p src/ui/unlock.css
+  ```
+- **Shell:** Align the welcome fields and style the link
+
+  ```bash
+  grep -n "ul-panel .tc-actions\|\.unlock .tc-actions" src/ui/*.css; python3 - <<'EOF'
+  p='src/ui/welcome.css'; s=open(p).read()
+  s=s.replace(""".welcome .wl-panel {
+    width: min(520px, 100%);
+    gap: 14px;
+  }""",""".welcome .wl-panel {
+    width: min(520px, 100%);
+    gap: 14px;
+    /* The step and heading stay centred like the other cards; the fields read from the left. */
+    text-align: left;
+  }
+
+  .welcome .wl-step,
+  .welcome .wl-panel h2 {
+    text-align: center;
+  }
+
+  .welcome .wl-panel .tc-actions {
+    justify-content: flex-end;
+  }""")
+  s=s.replace(""".wl-elsewhere {
+    margin: 0;
+    font-size: 15px;
+  }""",""".wl-
+  … (334 more characters)
+  ```
+- **computer** `{"action":"screenshot","scale":0.6}`
+
+</details>
+
+### 🤖 Claude
+
+Better. Walking through the steps: name, ink, then Next.
+
+<details><summary>2 tool calls</summary>
+
+- **browser_batch** `{"actions":[{"name":"find","input":{"query":"welcome-name"}},{"name":"computer","input":{"action":"left_click","coordinate":[400,581],"action_summary":"Focuses the name field"}},{"name":"computer","input":{"action":"type","text":"Ada","action_summary":"Types the name Ada"}},{"name":"computer","input
+… (328 more characters)`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"left_click","coordinate":[689,860],"action_summary":"Goes to the New to typing step"}},{"name":"computer","input":{"action":"wait","duration":1}},{"name":"computer","input":{"action":"screenshot","scale":0.6}}]}`
+
+</details>
+
+### 🤖 Claude
+
+Choosing "I type quickly" to check it lands on Free Play with every key and skips the drip and spacebar tips.
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"left_click","coordinate":[400,785],"action_summary":"Picks I type quickly"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"computer","input":{"action":"screenshot","scale":0.6}},{"name":"javascript_tool","input":{"action":"javas
+… (227 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Works: Free Play on Normal with all 95 keys, and no drip or spacebar card. One thing to check: the page heading says "Page 1 of 3" while the footer says "Page 1 of 4".
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Compare HUD and heading page counts
+
+  ```bash
+  grep -n "'hud.page'" -B6 src/render/*.ts | head -20; grep -n "pageCount" src/core/world.ts | head
+  ```
+- **Shell:** Read HUD progress and heading code
+
+  ```bash
+  sed -n 100,116p src/render/hud.ts; sed -n 770,790p src/render/renderer.ts
+  ```
+- **Shell:** Redraw the heading when the page count changes
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/render/renderer.ts'; s=open(p).read()
+  a="""    const key = `${world.mode}:${world.daily?.id ?? ''}:${chapter}:${index}`;"""
+  assert a in s
+  s=s.replace(a,"""    // The page count is part of it: new keys can change how many pages a chapter has, and the heading says so.
+      const key = `${world.mode}:${world.daily?.id ?? ''}:${chapter}:${index}:${world.page.pageCount}`;""")
+  open(p,'w').write(s)
+  EOF
+  npx tsc --noEmit -p . && echo ok
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now checking that a reload doesn't show the welcome again, then the "I'm new" path.
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"computer","input":{"action":"screenshot","scale":0.5}}]}`
+
+</details>
+
+### 🤖 Claude
+
+Name, teal ink and every key all stuck, and no welcome on reload. Now a fresh browser in French, taking the "new to typing" path.
+
+<details><summary>3 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const keys = Object.keys(localStorage); keys.map(k => k + '=' + localStorage.getItem(k).slice(0, 120)).join('\\n')"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"const st = JSON.parse(localStorage.getItem('inkling.settings')); st.menuLanguage = 'fr'; localStorage.setItem('inkling.settings', JSON.stringify(st)); await new Promise(r => { const q = indexedDB.deleteDatabase('inkling'); q.onsuccess = q.onerror = q.onblocked = r
+… (31 more characters)`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"wait","duration":2}},{"name":"computer","input":{"action":"key","text":"Return","action_summary":"Submits the name step with the default name"}},{"name":"computer","input":{"action":"wait","duration":1}},{"name":"computer","input":{"action":"screensh
+… (19 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+French guesses AZERTY and French words. Continuing to "Je débute".
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"left_click","coordinate":[676,860],"action_summary":"Goes to the last step"}},{"name":"computer","input":{"action":"wait","duration":1}},{"name":"computer","input":{"action":"screenshot","scale":0.5}}]}`
+
+</details>
+
+### 🤖 Claude
+
+Spotted a problem: "Start with F and J" is wrong on Dvorak or Colemak, where the course starts on other keys. Making it name the chosen keyboard's first keys.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Find the first-lesson key helpers
+
+  ```bash
+  grep -n "newKeysFor\|export function apprenticeKeys" src/core/campaign.ts src/render/hud.ts | head -4; grep -n "keyLabel" src/render/hud.ts | head -2
+  ```
+- **Shell:** Name the layout's first keys in the beginner answer
+
+  ```bash
+  python3 - <<'EOF'
+  import re
+  p='src/ui/welcomeDialog.ts'; s=open(p).read()
+  s=s.replace("""  /** "Bring your progress": open Saves over the welcome, to import a backup. */""","""  /** The keys the first Learn to Type chapter teaches on a layout, for the "I'm new" answer (e.g. "F and J"). */
+    firstKeys(layout: LayoutId): string;
+    /** "Bring your progress": open Saves over the welcome, to import a backup. */""")
+  s=s.replace("""            h('span', { className: 'wl-answer-detail' }, [t(`welcome.${experience}Detail` as MessageKey)]),""","""            h('span', { className: 'wl-answer-detail' }, 
+  … (971 more characters)
+  ```
+- **Shell:** Check i18n helpers and imports
+
+  ```bash
+  grep -n "^export function formatNumber" -A4 src/i18n/index.ts; grep -n "from './core/campaign'" src/main.ts; grep -n "^import.*from './i18n'" src/main.ts
+  ```
+- **Shell:** Add a list formatter and use it
+
+  ```bash
+  cat >> src/i18n/index.ts <<'EOF'
+
+  /** "F and J", "F et J", "F y J": a list joined the menu language's way. */
+  export function formatList(items: readonly string[]): string {
+    return new Intl.ListFormat(activeLocale, { type: 'conjunction' }).format(items);
+  }
+  EOF
+  sed -i '' "s/import { APPRENTICE_CHAPTERS, NEW_KEY_WEIGHT, lessonsFor, apprenticeKeys, apprenticePlan, chapterStars, starsForGrade, totalStars } from '.\/core\/campaign';/import { APPRENTICE_CHAPTERS, NEW_KEY_WEIGHT, lessonsFor, apprenticeKeys, apprenticePlan, chapterStars, newKeysFor, starsForGrade, totalStars } from '.\/core\/campaign
+  … (309 more characters)
+  ```
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"find","input":{"query":"Suivant"}}]}`
+- **computer** `{"action":"screenshot","scale":0.5}`
+
+</details>
+
+### 🤖 Claude
+
+The welcome didn't come back after a reload part-way through. I suspect the game writes the save when the page unloads, which makes the browser look not-new. Checking.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Find save writes on unload
+
+  ```bash
+  grep -n "flush()" src/main.ts | head; grep -n "pagehide\|beforeunload\|visibilitychange" src/main.ts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+It's the unload flush: `pagehide` always writes the save, even when nothing changed. Making `SaveStore.flush` skip the write when there's nothing new.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Read SaveStore write methods
+
+  ```bash
+  sed -n 140,200p src/storage/store.ts
+  ```
+- **Shell:** Only write the save when it changed
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/storage/store.ts'; s=open(p).read()
+  def rep(a,b):
+      global s; assert a in s,a[:50]; s=s.replace(a,b)
+  rep("""  private timer: ReturnType<typeof setTimeout> | null = null;
+    private pending: Promise<void> = Promise.resolve();
+  ""","""  private timer: ReturnType<typeof setTimeout> | null = null;
+    private pending: Promise<void> = Promise.resolve();
+    /** Changed since the last write. A save nobody has changed is never written, so a brand-new browser stays new (M38). */
+    private dirty = false;
+  """)
+  rep("""    change(draft);
+      this.current = draft;
+      this.schedule();"
+  … (923 more characters)
+  ```
+- **Shell:** Test that untouched saves aren't written
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/storage/store.test.ts'; s=open(p).read()
+  s=s.rstrip('\n')+"""
+
+  describe('flushing', () => {
+    it('writes nothing until something changes, so an untouched browser stays new', async () => {
+      const backend = new MemoryBackend();
+      const store = await SaveStore.open(backend);
+      await store.flush();
+      expect(await backend.load(SAVE_KEY_FOR_TEST)).toBeUndefined();
+      store.update((save) => {
+        save.difficulty = 'hard';
+      });
+      await store.flush();
+      expect(await backend.load(SAVE_KEY_FOR_TEST)).toBeDefined();
+    });
+  });
+  """
+  s=s.replace("import { IndexedDbB
+  … (237 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now retesting a reload part-way through the welcome on a fresh browser.
+
+<details><summary>2 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r => { const q = indexedDB.deleteDatabase('inkling'); q.onsuccess = q.onerror = q.onblocked = r; }); location.reload(); 'ok'"}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"wait","duration":2}},{"name":"find","input":{"query":"Bienvenue"}},{"name":"navigate","input":{"url":"http://localhost:5173/"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"find","input":{"query":"Bienvenue"}}]}`
+
+</details>
+
+### 🤖 Claude
+
+Still gone after a reload, so something else writes at startup. Checking which keys exist right after a fresh load.
+
+<details><summary>4 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r => { const q = indexedDB.deleteDatabase('inkling'); q.onsuccess = q.onerror = q.onblocked = r; }); location.reload(); 'ok'"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r => setTimeout(r, 2500)); const db = await new Promise(r => { const q = indexedDB.open('inkling'); q.onsuccess = () => r(q.result); }); const names = [...db.objectStoreNames]; const out = {}; for (const n of names) { const tx = db.transaction(n)
+… (169 more characters)`
+- **Shell:** Look for startup save writes
+
+  ```bash
+  grep -n "const giveStickers" -A25 src/main.ts | grep -n "store.update\|return" | head; grep -n "const refreshPlayerDetails" -A20 src/main.ts | grep "store\.\|update" | head
+  ```
+- **Shell:** Read giveStickers
+
+  ```bash
+  sed -n 1580,1595p src/main.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+`giveStickers` runs at startup and always calls `store.update`, even when nothing changes. I'll make `update` mark the save as changed only when the data actually differs.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Skip writes for updates that change nothing
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/storage/store.ts'; s=open(p).read()
+  a="""  update(change: (draft: SaveData) => void): void {
+      const draft = structuredClone(this.current);
+      change(draft);
+      this.current = draft;
+      this.dirty = true;
+      this.schedule();
+    }"""
+  assert a in s
+  s=s.replace(a,"""  update(change: (draft: SaveData) => void): void {
+      const draft = structuredClone(this.current);
+      change(draft);
+      // A change that changed nothing (stickers checked at startup, say) needs no write.
+      if (!this.dirty && JSON.stringify(draft) === JSON.stringify(this.current)) return;
+      this.cu
+  … (148 more characters)
+  ```
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r => { const q = indexedDB.deleteDatabase('inkling'); q.onsuccess = q.onerror = q.onblocked = r; }); location.reload(); 'ok'"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r => setTimeout(r, 2500)); const db = await new Promise(r => { const q = indexedDB.open('inkling'); q.onsuccess = () => r(q.result); }); const out = {}; for (const n of [...db.objectStoreNames]) { const keys = await new Promise(r => { const q = d
+… (186 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Nothing is written while the welcome is open now. Reloading mid-welcome, then finishing with "Je débute".
+
+<details><summary>3 tool calls</summary>
+
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"find","input":{"query":"Bienvenue"}},{"name":"computer","input":{"action":"key","text":"Return","action_summary":"Goes to the keyboard step"}},{"name":"find","
+… (29 more characters)`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"left_click","ref":"ref_100","action_summary":"Goes to the last step"}},{"name":"find","input":{"query":"Je débute"}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"zoom","region":[40,300,760,900],"scale":0.6}},{"name":"computer","input":{"action":"left_click","ref":"ref_104","action_summary":"Picks I'm new to typing"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"computer","input":{"actio
+… (282 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The beginner path lands on Learn to Type chapter 1 on AZERTY with French words. Last flow check: Escape skips the welcome and keeps the defaults. I'm switching the menu back to English for this one.
+
+<details><summary>2 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const st = JSON.parse(localStorage.getItem('inkling.settings')); st.menuLanguage = 'en'; localStorage.setItem('inkling.settings', JSON.stringify(st)); await new Promise(r => { const q = indexedDB.deleteDatabase('inkling'); q.onsuccess = q.onerror = q.onblocked = r
+… (31 more characters)`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"wait","duration":2}},{"name":"find","input":{"query":"Welcome to Inky Keys"}},{"name":"computer","input":{"action":"key","text":"Escape","action_summary":"Skips the welcome"}},{"name":"computer","input":{"action":"wait","duration":1}},{"name":"naviga
+… (281 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+All three flows work. The snapshot tour starts from a fresh browser, so it now meets the welcome; adding welcome steps to the tour.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Read the start of the snapshot tour
+
+  ```bash
+  grep -n "const TOUR" -A14 scripts/snapshots.ts
+  ```
+- **Shell:** Read the main and holiday tour starts
+
+  ```bash
+  grep -n "const MAIN_TOUR" -A12 scripts/snapshots.ts; grep -n "type Step\b\|type Step =" -A12 scripts/snapshots.ts | head -16; grep -n "HOLIDAY_TOUR: Step\|SOCIAL_TOUR: Step" -A4 scripts/snapshots.ts | head -12
+  ```
+- **Shell:** Add welcome shots and skips to the tour
+
+  ```bash
+  python3 - <<'EOF'
+  p='scripts/snapshots.ts'; s=open(p).read()
+  def rep(a,b):
+      global s; assert s.count(a)==1,a[:60]; s=s.replace(a,b)
+  rep("""const HOLIDAY_TOUR: Step[] = [
+  ""","""/** Close the first-run welcome (M38) if it's showing, keeping the defaults, as Escape does. */
+  const SKIP_WELCOME: Step = {
+    eval: `document.querySelector('.welcome')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`,
+  };
+
+  const HOLIDAY_TOUR: Step[] = [
+    { open: '?season=none' }, SKIP_WELCOME,
+  """)
+  rep("""const SOCIAL_TOUR: Step[] = [
+    { open: '?season=none' },""","""const SOCIAL_TOUR
+  … (477 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Tour updated. Adding the 2.36.0 release entry, then running the full checks.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Add release entry, bump version, run checks
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/releases.ts'; s=open(p).read()
+  s=s.replace("""export const RELEASES: readonly Release[] = [
+  ""","""export const RELEASES: readonly Release[] = [
+    {
+      version: '2.36.0',
+      date: '2026-11-30',
+      notes: ['release.2.36.0.welcome'],
+      fixes: true,
+    },
+  """,1)
+  open(p,'w').write(s)
+  p='src/i18n/en.ts'; s=open(p).read()
+  s=s.replace("""  'release.2.35.0.names':""","""  'release.2.36.0.welcome': 'New players get a short welcome: your name, ink, keyboard, and where to start.',
+    'release.2.35.0.names':""",1)
+  open(p,'w').write(s)
+  EOF
+  sed -i '' 's/"version": "2.35.0"/"
+  … (334 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Checks and build pass. One last look at the welcome at phone width.
+
+<details><summary>4 tool calls</summary>
+
+- **resize_window** `{"preset":"mobile"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r => { const q = indexedDB.deleteDatabase('inkling'); q.onsuccess = q.onerror = q.onblocked = r; }); location.reload(); 'ok'"}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"wait","duration":2}},{"name":"computer","input":{"action":"screenshot","scale":0.5}}]}`
+- **resize_window** `{"preset":"desktop"}`
+
+</details>
+
+### 🤖 Claude
+
+Milestone 38 is built on the branch `feat/m38-onboarding` as version 2.36.0. `npm run check` and `npm run build` pass, and I tested it in the browser in English and French. I'll run the m38 snapshots, update the progression page and commit once you're happy with the look.
+
+**The welcome** only appears on a browser that has never played. It has three steps, and the screenshots above show each one:
+1. **Name and ink:** "What's your name?", with "Player 1" filled in as a placeholder, and the six ink drops. Below them is a line: "Already play somewhere else? Open your transfer link here, or import a backup." The "import a backup" link opens Saves on top.
+2. **Your keyboard:** the layout and the words language, guessed from the browser's language. A French browser gets AZERTY with French words, and a Spanish one gets the Spanish keyboard with Spanish words.
+3. **New to typing?** Picking an answer starts the game straight away:
+   - **I'm new to typing:** Learn to Type, chapter 1. The line under it names the keyboard's first keys, so it isn't "F and J" on Dvorak.
+   - **I know my way around:** Free Play with all the letters, on Relaxed.
+   - **I type quickly:** Free Play with every key, on Normal, with no drip or spacebar tips.
+
+**When it's skipped**
+- **Escape** skips it and keeps the defaults.
+- **Opening a link:** a challenge, transfer or Play together link skips the welcome and shows its own screen. That also applies to a link opened while the welcome is showing.
+- **Existing players:** an existing save never sees the welcome, including one from before multiple players existed.
+
+**Fixed along the way**
+- **Unwanted saves:** the game used to save even when nothing had changed, at startup and when the page closed. That would have made a brand-new browser look old after one reload. It now only saves real changes, and a test checks it.
+- **Stale page counts:** the page heading kept an old page count if the keys changed before a page started. It now redraws.
+
+The snapshot tour takes three new shots of the welcome, then skips it. French and Spanish strings for the welcome need the usual review. At phone width the six ink drops wrap onto two rows; I can tighten that if you'd like.
+
+## 🧑 Prompt
+
+> Looks good
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Take m38 and latest snapshots
+
+  ```bash
+  npm run snapshots -- m38 2>&1 | grep -iE "skip|error|welcome" ; echo ---; npm run snapshots -- latest 2>&1 | grep -iE "skip|error"; echo done
+  ```
+- **Read** `docs/progression/m38/welcome.png`
+- **Read** `docs/progression/m38/welcome-level.png`
+- **Read** `docs/progression/m38/menu.png`
+
+</details>
+
+### 🤖 Claude
+
+Shots look right, and the tour carries on normally after the welcome. Writing the M38 section.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Add the M38 progression section and prune shots
+
+  ```bash
+  python3 - <<'EOF'
+  p='docs/progression/README.md'; s=open(p).read()
+  section="""### M38: First-run onboarding (2.36.0)
+
+  | Step 1: name and ink | Step 2: your keyboard | Step 3: where to start |
+  |---|---|---|
+  | <img src="m38/welcome.png" width="280" alt="Step 1 of 3, Welcome to Inky Keys!: a name field with Player 1 as its placeholder, six ink drops to pick from with the blue-black one chosen, a Next button, and a line: Already play somewhere else? Open your transfer link here, or import a backup"> | <img src="m38/welcome-keyboard.png" width="280" alt="Step 2 of 3, Your keyboard: We guessed these
+  … (2322 more characters)
+  ```
+- **Shell:** Final check, build and status
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && npm run check 2>&1 | grep -E "error|✖|Tests |failed" | head; npm run build 2>&1 | grep -iE "error|built in" | head -3; git status --short | grep -v "progression/latest"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Milestone 38 is finished on `feat/m38-onboarding` as version 2.36.0. `npm run check` and `npm run build` pass, and nothing is committed yet.
+
+- **Snapshots:** the `m38` and `latest` sets ran with nothing skipped. The tour takes the three welcome steps (`welcome`, `welcome-keyboard`, `welcome-level`), closes the welcome, and the rest of the tour runs as before.
+- **Progression page:** [docs/progression/README.md](docs/progression/README.md) has an M38 section showing the three steps side by side. It lists what's new (the welcome and its three answers) and what changed: saves are only written when something changes, and the page heading now redraws. I kept only the three shots the page uses and added the welcome shots to the list in "Keeping this up to date".
+- **Release:** 2.36.0 has one player note ("New players get a short welcome: your name, ink, keyboard, and where to start.") plus bug fixes.
+
+When you want to commit, the transcript export and scan come first, as before.
 
 ## 🧑 Prompt
 
