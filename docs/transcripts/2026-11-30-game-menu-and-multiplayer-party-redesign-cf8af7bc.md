@@ -1,6 +1,6 @@
 # Game menu and multiplayer party redesign
 
-Claude Code session started 2026-11-30. 26 prompts.
+Claude Code session started 2026-11-30. 32 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -4293,12 +4293,1117 @@ Milestone 40 is finished on `feat/m40-ghost` as version 2.38.0, with its snapsho
 
 > Commit and merge
 
-<details><summary>1 tool call</summary>
+<details><summary>3 tool calls</summary>
 
 - **Shell:** Export and scan the transcript
 
   ```bash
   npm run transcript 2>&1 | grep -c Wrote; f=docs/transcripts/2026-11-30-game-menu-and-multiplayer-party-redesign-cf8af7bc.md; grep -noE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" $f | grep -v "noreply@anthropic" | head; grep -noE "/Users/[a-z]+" $f | head -3; grep -noiE "(sk-|ghp_|gho_|xox[bp]-|AKIA)[A-Za-z0-9]{8,}" $f | head -3; grep -noiE "(token|secret|password|apikey)[\"' ]*[:=][\"' ]*[A-Za-z0-9_-]{12,}" $f | head -3; echo scanned; git status --short docs/transcripts
+  ```
+- **Shell:** Commit milestone 40
+
+  ```bash
+  git add -A && git commit -q -F - <<'EOF'
+  Pacing ghost in the Speed Test (2.38.0)
+
+  - After a test, the result card offers Race your ghost (G): the same
+    text again, with a pale caret gliding at the quickest pace on it so
+    far, like a record line in a swimming race
+  - Only a run's length and time are kept (core/ghost.ts), so the ghost
+    moves steadily; the HUD says how far ahead or behind it is and the
+    card whether it was beaten
+  - Not on the menu and not saved: a new passage starts without one
+  - How to play pages and README describe the ghost
+  - Snapshot tour ends with the Speed Test card and 
+  … (192 more characters)
+  ```
+- **Shell:** Fast-forward main, delete branch, tag 2.38.0
+
+  ```bash
+  git switch -q main && git merge --ff-only feat/m40-ghost | tail -1 && git branch -d feat/m40-ghost && npm run release:tag 2>&1 | tail -3; git tag --points-at HEAD; git log --oneline -1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Milestone 40 is committed as `42c77b5`, merged into `main` and tagged `v2.38.0`. I deleted the local `feat/m40-ghost` branch. The commit includes the updated transcript, and the scan found nothing private.
+
+Nothing is pushed yet: `main` and the `v2.35.0` to `v2.38.0` tags are all local. When you're ready:
+
+```bash
+git push origin main
+```
+
+```bash
+git push origin v2.35.0 v2.36.0 v2.37.0 v2.38.0
+```
+
+Next up is milestone 41, L-Ink parties.
+
+## 🧑 Prompt
+
+> Let's push all the work so far, and then wait to start milestone 41 until my tokens reset at 2:50
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Push main and the four release tags
+
+  ```bash
+  git status -sb | head -1 && git push origin main 2>&1 | tail -3 && git push origin v2.35.0 v2.36.0 v2.37.0 v2.38.0 2>&1 | tail -6
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I pushed everything to GitHub. `main` went from `f2f3c21` to `42c77b5` (six commits), and the four release tags `v2.35.0` to `v2.38.0` are up too. If `main` auto-deploys to inkykeys.com, the site will pick up all four releases on its next deploy.
+
+I'll leave milestone 41 alone until you're back after 2:50. Just say "start milestone 41" when you're ready. That one is the biggest of the round, since it replaces Play together with L-Ink parties.
+
+## 🧑 Prompt
+
+> Let's start milestone 41
+
+---
+
+*The conversation grew too long here, so Claude Code summarized the earlier part and carried on from the summary.*
+
+---
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  git checkout -b feat/m41-l-ink && grep -n "ilestone 41" -A 40 docs/REQUIREMENTS.md | head -80 && ls src/net && wc -l src/net/* && grep -rln "net/\|together\|modem\|worklet" src --include=*.ts | grep -v "^src/net"
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "41" docs/REQUIREMENTS.md | head; grep -rln "net/\|modem\|worklet\|together" src | grep -v "^src/net"
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 340,440p docs/REQUIREMENTS.md; wc -l src/core/net/* src/ui/playTogether.* src/raceSession.ts src/main.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  cat src/net/host.ts src/net/guest.ts src/net/peer.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  cat src/net/scan.ts src/net/sound.ts src/net/answerRelay.ts src/core/net/lobby.ts src/core/net/protocol.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  cat src/ui/playTogether.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I'm reading the current Play together code so I can plan the L-Ink rework. Next I'll check how `main.ts`, the menu and the top bar wire it in.
+
+<details><summary>7 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "together\|Together\|raceSession\|RaceSession\|HostGame\|GuestGame\|joinCode\|strayAnswer\|relayAnswer\|topbar\|top-bar\|profileButton\|languageButton" src/main.ts | head -80
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 690,730p src/main.ts; sed -n 800,840p src/main.ts; sed -n 1150,1260p src/main.ts; sed -n 1355,1385p src/main.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "playTogether\|PlayTogether\|together\|topBar\|top-bar\|language\b\|profile" src/ui/menu.ts | head -60; ls src/ui
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 455,540p src/ui/menu.ts; grep -n "menu-player\|menu-language\|menu-top" src/ui/menu.css | head -30
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -rn "handshakeToBytes\|handshakeFromBytes\|crc\b\|from './crc'\|modem\|worklet\|sound\b" src --include=*.ts -l; grep -rn "crc" src/core/net/handshake.ts | head; grep -n "net:" -A 40 src/core/config.ts | head -50; grep -rn "worklet\|microphone\|Microphone" vite.config.ts index.html PRIVACY.md README.md site docs/*.md 2>/dev/null | grep -v transcripts | head -30
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -rln "handshakeToBytes\|handshakeFromBytes\|/crc'\|modem\|worklet" src; grep -n "crc\|Bytes" src/core/net/handshake.ts | head -20; grep -n "  net: {" -A 40 src/core/config.ts | head -50
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -rn -i "worklet\|microphone\|micro\|sound pairing\|modem\|play together\|playTogether\|worker-src" --exclude-dir=node_modules --exclude-dir=transcripts --exclude-dir=dist --exclude-dir=.git . | grep -v "src/net/sound.ts\|modem.ts\|modem.test\|src/ui/playTogether.ts\|words.json" | head -60
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've mapped what has to go (the modem, sound playback and the audio worklet) and what stays (the handshake codes, QR, scan). Now I'm reading the current strings, then I'll write the new party code.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "'together\.\|menu.key.together\|menu.together" src/i18n/en.ts; grep -n "menu.key\." src/i18n/en.ts | head -30
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "PLAYER_KEY\|data-key\|dataset.key" src/ui/menu.ts | head -20; sed -n 359,420p src/ui/menu.css; grep -n "menu-chips" -A 12 src/ui/menu.css
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "^  [a-zA-Z]*:" src/ui/icons.ts | head -40; grep -n "together" src/ui/icons.ts src/ui/menu.css src/ui/dialog.css
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "let fairCopy\|let dialogOpen\|pagehide\|const toast\|showTipToast\|function goToMenu\|const goToMenu" src/main.ts | head; grep -n "together\|Together" src/raceSession.ts src/ui/menu.ts scripts/snapshots.ts src/core/onboarding.ts | head; grep -n "pt-qr\|\.pt-" src/ui/playTogether.css | head -50
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Starting the code changes: removing sound pairing first.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  git rm -q src/net/sound.ts src/net/recorder.worklet.ts src/core/net/modem.ts src/core/net/modem.test.ts && python3 - <<'EOF'
+  import re
+  p='src/core/config.ts'
+  s=open(p).read()
+  start=s.index('    /** Sound pairing (src/core/net/modem.ts)')
+  end=s.index('    },\n  },\n  /** Ink Race',start)
+  s=s[:start]+s[end+len('    },\n'):]
+  s=s.replace("    /** Players in one game, the host included. */\n    maxPlayers: 4,","    /** Players in one L-Ink party, the host included (so up to 3 guests). */\n    maxPlayers: 4,")
+  open(p,'w').write(s)
+  EOF
+  sed -n 605,630p src/core/config.ts; cat src/ui/playTogether.css |
+  … (75 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the party core: the `look` field, guest limits and the protocol bump.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  cat > src/core/net/lobby.ts <<'EOF'
+  /**
+   * Who's in an L-Ink party (REQUIREMENTS §13e, §13f). The host keeps the list
+   * and sends all of it to every guest whenever it changes; guests only show it.
+   */
+  import { GAME_CONFIG } from '../config';
+
+  /**
+   * How a player's ink looks to the others. Versioned so later ink
+   * customization can add fields: a device that doesn't know a version still
+   * shows the player with their badge.
+   */
+  export interface Look {
+    v: number;
+  }
+
+  export const LOOK_VERSION = 1;
+
+  export interface LobbyPlayer {
+    /** Short and local to this party: `host`, `p1`, `p2`… */
+    id:
+  … (4281 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the host and guest classes: removing guests, unsubscribe-able listeners, and the new "removed" end.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/net/host.ts'
+  s=open(p).read()
+  s=s.replace("""/**
+   * The host's side of Play together (REQUIREMENTS §13e): keeps the lobby,
+   * makes one invite at a time, checks every player with pings (round trip and
+   * clock offset), and tells everyone when something changes.
+   */""","""/**
+   * The host's side of an L-Ink party (REQUIREMENTS §13e, §13f): keeps the
+   * party list, adds one player at a time, checks every player with pings
+   * (round trip and clock offset), and tells everyone when something changes.
+   * The party lives in this tab: closing the L-Ink dialog keeps it going.
+   *
+  … (3594 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  cat src/ui/playTogether.css; grep -n "export function qrSvg\|export function encodeQr" -A 5 src/core/qr.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Writing the new L-Ink dialog (it replaces `playTogether.ts`).
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  git mv src/ui/playTogether.ts src/ui/lInk.ts && git mv src/ui/playTogether.css src/ui/lInk.css && cat > src/ui/lInk.ts <<'EOF'
+  /**
+   * L-Ink (REQUIREMENTS §13e, §13f): start or join a party with players on the
+   * same network. There's no server, so joining takes two scans: the guest
+   * scans the host's QR code, then the host scans the guest's answer. Copying
+   * the link or code is the backup for a device with no camera.
+   *
+   * The party lives in the open tab, not this dialog: closing it keeps the
+   * party, and the top-bar button opens it again.
+   */
+  import './dialog.css';
+  import './lInk.css';
+  imp
+  … (21947 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the menu: the L-Ink chip in the top bar replaces the Play together tile.
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/ui/lInk.ts'
+  s=open(p).read()
+  s=s.replace("guests > 0 ? button('start', t('together.start'), () => options.onHostRace(game), true) : null,","""guests > 0
+              ? button('start', t('together.start'), () => {
+                  close();
+                  options.onHostRace(game);
+                }, true)
+              : null,""")
+  s=s.replace("? h('p', { className: 'pt-note' }, [t('together.full', { n: MAX_GUESTS })])","? h('p', { className: 'pt-note' }, [t('together.full')])")
+  open(p,'w').write(s)
+
+  p='src/ui/menu.ts'
+  s=open(p).read()
+  s=s.replace("""  /** Open Play together (
+  … (1866 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "menu-tile-small\|span 2\|span 3" src/ui/menu.css; python3 - <<'EOF'
+  p='src/ui/menu.css'
+  s=open(p).read()
+  s=s.replace(""".menu-tile-small {
+    grid-column: span 2;
+  }""",""".menu-tile-small {
+    grid-column: span 3;
+  }""",1)
+  s=s.replace(""".menu-language-globe {""","""/* L-Ink's button: solid while this tab is in a party. */
+  .menu .menu-link-on {
+    border-style: solid;
+    border-color: var(--tc-ink);
+  }
+
+  .menu-language-globe {""",1)
+  open(p,'w').write(s)
+  EOF
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 905,930p src/ui/menu.css; sed -n 1030,1070p src/ui/menu.css
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "  refresh()" -A 12 src/ui/menu.ts; grep -n "fairCopy = null\|fairCopy?.destroy\|if (fairCopy)" src/main.ts | head
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "  hide()\|  get visible\|  isOpen\|get screen\|  show(" -A 6 src/ui/menu.ts | head -30; sed -n 1250,1285p src/main.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now wiring the party into `main.ts`, so it lives in the tab rather than in the dialog.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/main.ts'
+  s=open(p).read()
+  def rep(a,b):
+      global s
+      assert a in s, a[:80]
+      s=s.replace(a,b,1)
+  rep("import { openPlayTogether } from './ui/playTogether';","import { openLInk, type Party } from './ui/lInk';")
+  rep("""  /**
+     * Play together links: a host's invite (#join=…) opens joining; a reply
+     * (#answer=…) goes to the tab that's hosting, if there is one.
+     */""","""  /**
+     * L-Ink links: a host's invite (#join=…) opens joining; a guest's answer
+     * (#answer=…) goes to the tab that's hosting, if there is one.
+     */""")
+  rep("""  /** Links someone opened: a
+  … (5795 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  npx tsc --noEmit -p . 2>&1 | head -30
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -i '' "s/          if (party?.guest !== guest) return;/          if (!party || !('guest' in party) || party.guest !== guest) return;/" src/main.ts && S=<temp file> head -40 $S/setstr.py; grep -n "'together\.\|menu.together" src/i18n/fr.ts | head -70
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Writing the strings for all three languages (French uses "groupe", Spanish "grupo" for a party).
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  S=<temp file>
+  cat > $S/m41en.json <<'EOF'
+  {"remove":["together.playSound","together.playing","together.played","together.listen","together.stopListening","together.listening","together.error.microphone","together.showQr","together.hideQr","together.qrHint"],
+  "set":{
+  "menu.together":"L-Ink",
+  "together.betaNote":"L-Ink is new and still being tested. If something goes wrong, please tell us (About, then Ideas and bugs).",
+  "together.title":"L-Ink",
+  "together.intro":"Play with friends on the same Wi-Fi,
+  … (9703 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "'together\." src/i18n/fr.ts src/i18n/es.ts | grep -i "ordinat\|ordenador\|partida\|partie\|micro\|juego\b\|game" ; grep -n "'together\..*computer\|'together\..*game" src/i18n/en.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -i '' "s/  'together.joined': '{name} a rejoint la partie !',/  'together.joined': '{name} a rejoint le groupe !',/" src/i18n/fr.ts && grep -n "'together.waitingToStart\|'together.inLobby\|'together.joined" src/i18n/es.ts && npm run check 2>&1 | tail -30
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Typecheck, lint and tests pass. Adding tests for the new protocol pieces (removed message, the versioned `look` field, guest limit).
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 1,70p src/core/net/protocol.test.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/net/protocol.test.ts'
+  s=open(p).read()
+  s=s.replace("import { addPlayer, createLobby, isFull, removePlayer, setRtt } from './lobby';","import { LOOK_VERSION, MAX_GUESTS, addPlayer, createLobby, guestsIn, isFull, removePlayer, setRtt } from './lobby';")
+  s=s.replace("""    expect(readHostMessage(writeMessage({ t: 'leave' }))).toEqual({ t: 'leave' });
+    });
+  ""","""    expect(readHostMessage(writeMessage({ t: 'leave' }))).toEqual({ t: 'leave' });
+      expect(readHostMessage(writeMessage({ t: 'removed' }))).toEqual({ t: 'removed' });
+    });
+
+    it('sends each player\\'s lo
+  … (1622 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Check passes. Now running the game to look at the new dialog and the top-bar button.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  cat .claude/launch.json; grep -n "beta" src/ui/menu.ts
+  ```
+- **preview_start** `{"name":"inky-keys-dev"}`
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"computer","input":{"action":"screenshot","scale":0.5}}]}`
+
+</details>
+
+### 🤖 Claude
+
+The L-Ink button sits in the top bar and Saves and About now share the last row. Opening the dialog:
+
+<details><summary>3 tool calls</summary>
+
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"left_click","coordinate":[400,138],"action_summary":"Opens the L-Ink dialog"}},{"name":"computer","input":{"action":"wait","duration":1}},{"name":"computer","input":{"action":"screenshot","scale":0.6}},{"name":"find","input":{"query":"Start a party"}
+… (3 more characters)`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"screenshot","scale":0.5}},{"name":"find","input":{"query":"L-Ink"}}]}`
+- **browser_batch** `{"actions":[{"name":"javascript_tool","input":{"action":"javascript_exec","text":"document.querySelector('[data-id=together]').click()"}},{"name":"computer","input":{"action":"wait","duration":1}},{"name":"computer","input":{"action":"screenshot","scale":0.6}}]}`
+
+</details>
+
+### 🤖 Claude
+
+Starting a party opens the guided "add a player" step:
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"javascript_tool","input":{"action":"javascript_exec","text":"document.querySelector('[data-id=host]').click()"}},{"name":"computer","input":{"action":"wait","duration":3}},{"name":"computer","input":{"action":"screenshot","scale":0.6}}]}`
+
+</details>
+
+### 🤖 Claude
+
+The host flow works and shows the QR code. I'll put steps 1 and 2 side by side on wide screens so it fits without scrolling. Then I'll test a real join between two tabs.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/ui/lInk.ts'
+  s=open(p).read()
+  old="""        step(1, t('together.hostStep1')),
+          view.code === null ? h('p', { className: 'sd-message' }, [t('together.making')]) : codeBox(view.code, 'join'),
+          step(2, t('together.hostStep2')),
+          readBox('answer', admit),"""
+  new="""        h('div', { className: 'pt-steps' }, [
+            h('section', { className: 'pt-step-box' }, [
+              step(1, t('together.hostStep1')),
+              view.code === null ? h('p', { className: 'sd-message' }, [t('together.making')]) : codeBox(view.code, 'join'),
+            ]),
+          
+  … (1938 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  import re
+  p='src/ui/lInk.css'
+  s=open(p).read()
+  for sel in ['.pt-start {','.pt-start .tc-intro {','.pt-start-btn {']:
+      i=s.index(sel); j=s.index('}\n',i)+2
+      s=s[:i]+s[j:].lstrip('\n')
+  open(p,'w').write(s)
+  EOF
+  grep -n "pt-start\|pt-choice\b" src/ui/lInk.css src/ui/lInk.ts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now an end-to-end test: the host tab makes an invite, and a second tab opens the join link.
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"document.querySelector('[data-id=together]').click(); await new Promise(r=>setTimeout(r,800)); doc
+… (205 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Side by side fits now. Opening the join link in a second tab:
+
+<details><summary>2 tool calls</summary>
+
+- **tabs_create** `{}`
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"tabId":"tab-1","url":"http://localhost:5173/#join=[handshake code removed]"}},{"name":"computer","input":{"tabId":"tab-1","action":"wait","duration":4}},{"name":"javascript_too
+… (264 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The guest side shows its answer QR. Pasting that answer into the host tab, which is the backup path when there's no camera:
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"javascript_tool","input":{"tabId":"seed","action":"javascript_exec","text":"const i=document.querySelector('.pt-paste'); i.value='[handshake code removed]'; document.querySelector('[data-id=connec
+… (506 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+They connected. Next I'll close both dialogs, check the top-bar labels, and start a race while the guest's dialog is closed.
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"javascript_tool","input":{"tabId":"tab-1","action":"javascript_exec","text":"document.querySelector('[data-id=close]').click(); await new Promise(r=>setTimeout(r,300)); document.querySelector('[data-id=together]').textContent"}},{"name":"javascript_tool","input":{"tabId":"seed",
+… (467 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The guest got pulled into the race even with its dialog closed. Now: the host leaves the race, then removes the guest.
+
+<details><summary>2 tool calls</summary>
+
+- **browser_batch** `{"actions":[{"name":"computer","input":{"tabId":"seed","action":"key","text":"Escape","action_summary":"Leaves the race on the host tab"}},{"name":"computer","input":{"tabId":"seed","action":"wait","duration":1}},{"name":"javascript_tool","input":{"tabId":"seed","action":"javascript_exec","text":"({
+… (369 more characters)`
+- **browser_batch** `{"actions":[{"name":"javascript_tool","input":{"tabId":"seed","action":"javascript_exec","text":"document.querySelector('[data-id=remove-p1]').click(); await new Promise(r=>setTimeout(r,1000)); ({status: document.querySelector('.pt-status')?.textContent, players: [...document.querySelectorAll('.pt-p
+… (472 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Removing a guest works on both sides. Next: re-join, then check that a guest busy in Free Play sits the race out, and what happens when the host ends the party.
+
+<details><summary>4 tool calls</summary>
+
+- **javascript_tool** `{"tabId":"seed","action":"javascript_exec","text":"document.querySelector('[data-id=add]').click(); await new Promise(r=>setTimeout(r,3500)); document.querySelector('.pt-code')?.textContent"}`
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"tabId":"tab-1","url":"http://localhost:5173/#join=[handshake code removed]"}},{"name":"computer","input":{"tabId":"tab-1","action":"wait","duration":4}},{"name":"javascript_too
+… (115 more characters)`
+- **browser_batch** `{"actions":[{"name":"javascript_tool","input":{"tabId":"seed","action":"javascript_exec","text":"const i=document.querySelector('.pt-paste'); i.value='[handshake code removed]'; document.querySelector('[data-id=connec
+… (503 more characters)`
+- **browser_batch** `{"actions":[{"name":"javascript_tool","input":{"tabId":"tab-1","action":"javascript_exec","text":"document.querySelector('[data-id=start]').click(); await new Promise(r=>setTimeout(r,1500)); window.inkling.world?.phase ?? document.querySelector('.menu')?.hidden"}},{"name":"javascript_tool","input":{
+… (350 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The busy guest stayed in Free Play, and the host's race shows them greyed out as having left, so nobody is kept waiting. Now ending the party from the host:
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"computer","input":{"tabId":"seed","action":"key","text":"Escape","action_summary":"Leaves the race on the host tab"}},{"name":"javascript_tool","input":{"tabId":"seed","action":"javascript_exec","text":"await new Promise(r=>setTimeout(r,800)); document.querySelector('[data-id=en
+… (435 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Ending the party works too: the guest isn't interrupted mid-game and hears about it the next time they open L-Ink. Now the docs: privacy pages, how-to-play, README, credits and the release entry.
+
+<details><summary>6 tool calls</summary>
+
+- **tabs_close** `{"tabId":"tab-1"}`
+- **Shell:** Ran a command
+
+  ```bash
+  grep -rn -i "play together\|jouer ensemble\|jugar juntos\|micro\|listen\|écouter\|escuchar" README.md PRIVACY.md CREDITS.md site/ index.html docs/RELEASING.md 2>/dev/null | grep -v "^site/.*accents" | cut -c1-220; ls site/*; grep -n "2.38.0" -B2 -A12 src/core/releases.ts | head -30
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 33,44p PRIVACY.md; sed -n 33,44p site/fr/privacy.md; sed -n 33,44p site/es/privacy.md; grep -n "release.2.38.0" src/i18n/*.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  import re
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert a in s, (p,a[:60])
+          s=s.replace(a,b)
+      open(p,'w').write(s)
+  def drop_line(p, start):
+      s=open(p).read()
+      i=s.index(start); j=s.index('\n',i)+1
+      open(p,'w').write(s[:i]+s[j:])
+
+  drop_line('PRIVACY.md','- **Sound and the microphone.**')
+  edit('PRIVACY.md',[
+  ("**Play together** connects your device","**L-Ink** connects your device"),
+  ("the host's invite, then the joiner's reply.","the host's invite, then the guest's answer."),
+  ("after you allow the microphone, they may show","a
+  … (4001 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n -i "ink race\|race\|speed test" README.md site/en/how-to-play.html | head; grep -n "<h2>The creatures\|<h2>Les créatures\|<h2>Las criaturas" site/*/how-to-play.html
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:50]); open(p,'w').write(s.replace(a,b,1))
+  edit('site/en/how-to-play.html','\n<h2>The creatures</h2>','''<h3>L-Ink (beta)</h3>
+  <p>
+    Race friends on the same Wi-Fi, each on your own device. Press <strong>L-Ink</strong> at the top of the menu and start a
+    party, then add up to 3 players one at a time. Joining takes two scans: they scan your QR code, then you scan theirs. No
+    camera? Copy the link or code instead. Nothing goes to the internet, and the party lasts until you close the tab.
+  </p>
+
+  <h2>The creatures</h2>'''
+  … (2249 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the release entry (2.39.0) and the version bump.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "release.2.38.0" src/i18n/fr.ts src/i18n/es.ts; python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:50]); open(p,'w').write(s.replace(a,b,1))
+  edit('src/core/releases.ts',"""  {
+      version: '2.38.0',""","""  {
+      version: '2.39.0',
+      date: '2026-11-30',
+      notes: ['release.2.39.0.lInk', 'release.2.39.0.scan'],
+    },
+    {
+      version: '2.38.0',""")
+  for p,a,b in [('src/i18n/en.ts','Play together is now L-Ink, at the top of the menu. Start a party and add up to 3 friends.','Join with two quick QR scans, or copy the link. Playing codes as sound is gone.'),
+        
+  … (971 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 380,395p scripts/snapshots.ts; python3 - <<'EOF'
+  p='docs/REQUIREMENTS.md'
+  s=open(p).read()
+  a="The QR codes are drawn by the game's own encoder (`src/core/qr.ts`)."
+  assert a in s
+  s=s.replace(a,a+" Milestone 41 removed sound pairing (the modem, its audio worklet and the microphone prompt): QR codes are the main way in, and copying is the backup.",1)
+  open(p,'w').write(s)
+  EOF
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='scripts/snapshots.ts'
+  s=open(p).read()
+  a="""  // Play together (M35) and Ink Race (M36): the dialog, then a race against two bots (`?race=demo`):
+    // the countdown, partway with a mistake to fix, and the race card.
+    { click: 'Play together' }, { shot: 'play-together' }, { key: 'Escape' },"""
+  b="""  // L-Ink (M41): the dialog and the host's first add-a-player step; then Ink Race (M36) against two
+    // bots (`?race=demo`): the countdown, partway with a mistake to fix, and the race card.
+    { click: '[data-id=together]' }, { wait: 300 }, { shot: 'l-ink' },
+    { click: '[data-
+  … (269 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  npm run check > $TMPDIR/c.log 2>&1; echo check $?; grep -n "Tests \|error" $TMPDIR/c.log | head -5; npm run build > $TMPDIR/b.log 2>&1; echo build $?; tail -5 $TMPDIR/b.log
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Check and build both pass. Quick look at a phone-sized screen:
+
+<details><summary>2 tool calls</summary>
+
+- **resize_window** `{"preset":"mobile"}`
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"document.querySelector('.mobile-notice button, [data-id=continue-anyway]')?.click(); document.quer
+… (412 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Escape didn't close it on that pass. Checking where focus is:
+
+<details><summary>3 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"({active: document.activeElement?.outerHTML.slice(0,120), inDialog: document.querySelector('.play-together')?.contains(document.activeElement)})"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"location.reload(); await new Promise(r=>setTimeout(r,2500)); const log=[]; const b=document.querySelector('[data-id=together]'); b.focus(); b.click(); await new Promise(r=>setTimeout(r,600)); log.push(document.activeElement?.dataset.id); document.querySelector('[d
+… (283 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r=>setTimeout(r,1500)); const log=[]; const b=document.querySelector('[data-id=together]'); b.focus(); b.click(); await new Promise(r=>setTimeout(r,600)); log.push(document.activeElement?.dataset.id); document.querySelector('[data-id=host]').focu
+… (264 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Focus behaves in the normal flow; the earlier miss came from my script clicking a phone notice. Escape now:
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"key","text":"Escape","action_summary":"Closes the L-Ink dialog"}},{"name":"computer","input":{"action":"screenshot","scale":0.5}}]}`
+
+</details>
+
+### 🤖 Claude
+
+Escape still didn't close it. Digging in:
+
+<details><summary>1 tool call</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"({n: document.querySelectorAll('.play-together').length, active: document.activeElement?.dataset.id ?? document.activeElement?.tagName, hasFocus: document.hasFocus(), vis: document.visibilityState})"}`
+
+</details>
+
+### 🤖 Claude
+
+The dialog is closed (none in the page); that screenshot was stale. Taking a fresh one:
+
+<details><summary>4 tool calls</summary>
+
+- **computer** `{"action":"screenshot","scale":0.5}`
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "\.menu-link\b" src/ui/*.css | head -3; sed -i '' 's/menu-link-on/menu-l-ink-on/g; s/ menu-link\$/ menu-l-ink$/; s/menu-language menu-link/menu-language menu-l-ink/' src/ui/menu.ts src/ui/menu.css; grep -n "menu-l-ink\|menu-link" src/ui/menu.ts src/ui/menu.css | head; python3 - <<'EOF'
+  p='src/main.ts'
+  s=open(p).read()
+  a="""        onClose: () => {
+            lInkDialog = null;
+            dialogOpen = false;
+            menu.refresh();
+          },"""
+  b="""        onClose: () => {
+            lInkDialog = null;
+            dialogOpen = false;
+            menu.refresh();
+            // The button that
+  … (341 more characters)
+  ```
+- **resize_window** `{"preset":"desktop"}`
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"const b=document.querySelector('[data-id=together]'); b.focus(); b.click(); await new Promise(r=>s
+… (423 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Focus goes back to the chip. Taking a full screenshot to see the chip:
+
+<details><summary>1 tool call</summary>
+
+- **computer** `{"action":"screenshot","scale":0.6}`
+
+</details>
+
+### 🤖 Claude
+
+The chip is solid while in a party, with no underline, and the bottom row now has two tiles. Running the final check and build:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  npm run check > $TMPDIR/c.log 2>&1; echo check $?; grep -n "Tests \| error" $TMPDIR/c.log | head -5; npm run build > $TMPDIR/b.log 2>&1; echo build $?; git status --short
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've built milestone 41 on the `feat/m41-l-ink` branch. Play together is now L-Ink. Check (typecheck, lint, 674 tests) and the build both pass. Nothing is committed yet.
+
+**What changed**
+- **Top-bar button:** it sits next to the player and language buttons and reads **L-Ink** outside a party, or **L-Ink · 2 · Host** / **L-Ink · 2 · Joined** inside one. Its border goes solid while you're in a party, and P still opens it. The old Play together tile is gone, so Saves and About share the bottom row.
+- **Sound pairing removed:** the modem, the audio worklet, the Listen and Play-as-sound buttons and the microphone prompt are all gone.
+- **Adding a player:** the host adds one player at a time, up to 3. Their QR code and "Scan the code on their screen" sit side by side on wide screens and stack on phones, under a line saying it takes two scans. "No camera? Copy the link or code" is a small fold-out underneath.
+- **Party list:** everyone sees it. The host can remove guests and end the party, and guests can leave.
+- **The party lives in the tab, not the dialog:** closing L-Ink keeps the party, and reloading leaves it, telling the others right away. A guest still in the menu with the dialog closed gets pulled into a race the host starts. A guest who's playing something else sits that race out, so the race doesn't hang waiting for them.
+- **Protocol bumped to v3:** each player in the list now carries a versioned `look` field, and there's a new "removed" message.
+- **Docs and release:** PRIVACY.md and the French and Spanish privacy pages no longer mention the microphone. The how-to-play pages in all three languages get a short L-Ink section, and README, CREDITS and REQUIREMENTS are updated. The release entry is 2.39.0.
+
+**How I tested it:** with two tabs in the same browser, joining by pasting the code (the backup path), not by scanning. Joining, the top-bar labels, a race starting with the guest's dialog closed, removing a guest, a busy guest sitting out, and ending the party all worked.
+
+**Not tested:**
+- Scanning with a real camera, or two separate devices on Wi-Fi. That needs real hardware.
+- When the host ends the party while a guest is mid-game, the guest only sees "The host ended the party" the next time they open L-Ink.
+- The new French and Spanish wording (French "groupe", Spanish "grupo" for party) needs a native-speaker review.
+
+I'll run the M41 snapshots and add the progression page section once you've had a look.
+
+## 🧑 Prompt
+
+> Needs changes
+
+### 🤖 Claude
+
+What would you like changed? For example:
+
+- **The adding steps:** the order, the wording, the QR size, or the side-by-side layout.
+- **The top-bar button:** its label, its icon, or whether it shows the P shortcut like "Switch player (U)" does.
+- **The party list:** the Remove, Leave and End party buttons, or where Start a race sits.
+- **What happens to a busy guest:** right now they quietly sit the race out until milestone 42.
+- **Something you saw in play** that didn't behave as you expected.
+
+Tell me what's off and I'll fix it on this branch.
+
+## 🧑 Prompt
+
+> The top bar button looks clunky while in a party. Let's remove the host text and instead add the number of other players in the party as a badge. So the highest it will read as is 3
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "export function tCount" -A 8 src/i18n/index.ts; grep -n "\.one'\|\.other'" src/i18n/en.ts | head -4; grep -n "lInk" src/i18n/*.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I'll keep the button reading just **L-Ink** and add a small number badge for the other players in the party (1 to 3). Screen readers will hear the count in words instead.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  import re
+  vals={'en':("L-Ink: in a party with {count} other player","L-Ink: in a party with {count} other players"),
+        'fr':("L-Ink : dans un groupe avec {count} autre joueur","L-Ink : dans un groupe avec {count} autres joueurs"),
+        'es':("L-Ink: en un grupo con {count} jugador más","L-Ink: en un grupo con {count} jugadores más")}
+  for l,(one,other) in vals.items():
+      p=f'src/i18n/{l}.ts'; s=open(p).read()
+      s=re.sub(r"  'menu\.lInkHost': '[^']*',\n  'menu\.lInkJoined': '[^']*',\n", f"  'menu.lInkParty.one': '{one}',\n  'menu.lInkParty.other': '{other}',\n", s)
+     
+  … (2482 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -i '' "14s/.*/import { formatNumber, getLocale, t, tCount, type MessageKey } from '..\/i18n';/" src/ui/menu.ts && grep -n "null\|undefined" src/ui/dom.ts | head -5; grep -n "formatNumber" src/ui/menu.ts | head -3
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -i '' "s/tCount('menu.lInkParty', others) : null,/tCount('menu.lInkParty', others) : undefined,/" src/ui/menu.ts && npm run check > $TMPDIR/c.log 2>&1; echo check $?; grep -n "Tests \|error TS\| error " $TMPDIR/c.log | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Check passes. Now joining a second tab to see the badge with a real guest:
+
+<details><summary>8 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"location.reload()"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r=>setTimeout(r,1500)); document.querySelector('[data-id=together]').click(); await new Promise(r=>setTimeout(r,600)); document.querySelector('[data-id=host]').click(); await new Promise(r=>setTimeout(r,3500)); document.querySelector('.pt-code')?
+… (14 more characters)`
+- **tabs_create** `{}`
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"tabId":"tab-2","url":"http://localhost:5173/#join=[handshake code removed]"}},{"name":"computer","input":{"tabId":"tab-2","action":"wait","duration":4}},{"name":"javascript_too
+… (115 more characters)`
+- **browser_batch** `{"actions":[{"name":"javascript_tool","input":{"tabId":"seed","action":"javascript_exec","text":"const i=document.querySelector('.pt-paste'); i.value='[handshake code removed]'; document.querySelector('[data-id=connec
+… (642 more characters)`
+- **computer** `{"action":"zoom","region":[250,370,550,460],"scale":0.8}`
+- **tabs_close** `{"tabId":"tab-2"}`
+- **Shell:** Ran a command
+
+  ```bash
+  npm run build > $TMPDIR/b.log 2>&1; echo build $?
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The button now always reads **L-Ink**, and while you're in a party a small red badge shows how many other players there are, so it never goes above 3. Host and guest see the same thing. Screen readers hear "L-Ink: in a party with 1 other player" instead of the bare number.
+
+I joined a second tab to check it: both tabs showed **L-Ink** with a **1** badge, as in the screenshot. Check and build pass.
+
+- **Host on their own:** right after starting a party, with nobody added yet, there's no badge (it would read 0). The button just has a solid border instead of a dashed one.
+- **Docs:** I updated the requirements and README to describe the badge instead of "L-Ink · 3 · Host".
+
+Nothing is committed yet, and the M41 snapshots still wait until you're happy with the look.
+
+## 🧑 Prompt
+
+> Looks good
+
+### 🤖 Claude
+
+I'll run the M41 snapshots and add the progression page section, which CLAUDE.md asks for at the end of a milestone.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "^### \|^## " docs/progression/README.md | tail -12; sed -n "$(grep -n '^### M40' docs/progression/README.md | cut -d: -f1),\$p" docs/progression/README.md
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  (npm run snapshots -- m41 > $TMPDIR/s41.log 2>&1; echo m41 $?; npm run snapshots -- latest > $TMPDIR/sl.log 2>&1; echo latest $?) ; tail -5 $TMPDIR/s41.log; ls docs/progression/m41 | head -80
+  ```
+- **Read** `docs/progression/m41/l-ink-add.png`
+- **Read** `docs/progression/m41/l-ink-chip.png`
+
+</details>
+
+### 🤖 Claude
+
+The add-a-player shot is good. The chip shot only shows a host on their own, with no badge, because the tour can't make a party across two pages, so I'll drop that shot. Writing the section now.
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  git ls-files docs/progression/latest | head -50 | tr '\n' ' '; echo; git ls-files docs/progression/m40; git status --short docs/progression | head
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "play-together\|latest/menu.png\|/menu.png" docs/progression/README.md | head; sed -n "$(grep -n '^## Side by side' docs/progression/README.md | cut -d: -f1),+12p" docs/progression/README.md | cut -c1-300
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='scripts/snapshots.ts'; s=open(p).read()
+  a=", { key: 'Escape' }, { wait: 300 }, { shot: 'l-ink-chip' },"
+  assert a in s; s=s.replace(a,", { key: 'Escape' },"); open(p,'w').write(s)
+  p='docs/progression/README.md'; s=open(p).read()
+  sec='''### M41: L-Ink parties (2.39.0, beta)
+
+  | L-Ink in the top bar | Adding a player |
+  |---|---|
+  | <img src="m41/menu.png" width="420" alt="The main menu: Writing as Player 1 and English at the top, and below them a new L-Ink button with two ink drops; the bottom row now has just Saves and About"> | <img src="m41/l-ink-add.png" width="420" alt="Th
+  … (2415 more characters)
+  ```
+- **Read** `docs/progression/m41/menu.png`
+- **Shell:** Ran a command
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && npm run check > $TMPDIR/c.log 2>&1; echo check $?; grep -n "Tests " $TMPDIR/c.log
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've taken the M41 snapshots and added a section for it to [docs/progression/README.md](docs/progression/README.md). Check still passes, and nothing is committed yet.
+
+- **New section:** "M41: L-Ink parties (2.39.0, beta)" shows two shots: the menu with the new L-Ink button and the two-tile bottom row, and the host's "Adding player 1 of 3" step. Under them it lists what's new and what changed.
+- **Snapshot tour:** the old `play-together` shot is replaced by `l-ink` and `l-ink-add`, and the "Keeping this up to date" steps now say `m41`.
+- **No badge shot:** the badge only appears with a second device in the party, and the tour can't set that up. The page describes it in words instead.
+- **Kept files:** only the two shots the page uses stay in `m41/`. The `latest/` set is refreshed, and its stale `play-together.png` is gone.
+
+When you ask me to commit, I'll also export the transcript, scan it for private details and include it.
+
+## 🧑 Prompt
+
+> Commit and merge
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  npm run transcript > $TMPDIR/t.log 2>&1; echo $?; tail -3 $TMPDIR/t.log; git status --short docs/transcripts; F=$(git status --short docs/transcripts | awk '{print $2}'); grep -nEo "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" $F | grep -v "noreply@anthropic.com" | sort -u | head; grep -nEc "/Users/[a-z]+" $F; grep -nEo "(sk-|ghp_|gho_|AKIA)[A-Za-z0-9_-]{10,}" $F | head -3
+  ```
+
+</details>
+
+### 🤖 Claude
+
+No emails, personal paths or tokens in the export. I'll also check for the handshake codes from the two-tab test, since they hold this machine's local network address.
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  F=docs/transcripts/2026-11-30-game-menu-and-multiplayer-party-redesign-cf8af7bc.md; grep -noE "AQ[AM]E[A-Za-z0-9_-]{60,}" $F | wc -l; grep -noE "\b(192\.168|10\.[0-9]+|172\.(1[6-9]|2[0-9]|3[01]))\.[0-9]+\.[0-9]+" $F | head -3; grep -noE "[0-9a-f-]{36}\.local" $F | head -3
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  ls scripts | grep -i trans; grep -n "REDACT\|redact\|replace(" scripts/transcript*.ts | head -20
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "REDACT\|redact\|scrub\|\.replace(" scripts/export-transcript.ts | head -20
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 86,100p scripts/export-transcript.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='scripts/export-transcript.ts'; s=open(p).read()
+  a="""    .replace(/\\b(?=[A-Z0-9]{0,3}\\d)(?=[A-Z0-9]{0,3}[A-Z])[A-Z0-9]{4}-[A-Z0-9]{4}\\b/g, '[code removed]');"""
+  assert a in s
+  s=s.replace(a,a[:-1]+"""
+      // L-Ink handshake codes (version byte 1, so they start "AQ"): one-time, but they hold this device's local address.
+      .replace(/\\bAQ[A-Za-z0-9_-]{60,}/g, '[handshake code removed]');""")
+  open(p,'w').write(s)
+  EOF
+  npm run transcript > /dev/null 2>&1; F=docs/transcripts/2026-11-30-game-menu-and-multiplayer-party-redesign-cf8af7bc.md; grep -cE "AQ[AM]E[A-Za-z0-9_-]{60,}"
+  … (154 more characters)
   ```
 
 </details>

@@ -1,6 +1,7 @@
 /**
- * A joiner's side of Play together (REQUIREMENTS §13e): says hello, shows the
- * host's lobby, answers pings, and notices when the host goes quiet.
+ * A guest's side of an L-Ink party (REQUIREMENTS §13e, §13f): says hello,
+ * keeps the host's party list, answers pings, and notices when the host goes
+ * quiet. The party lives in this tab: closing the L-Ink dialog keeps it going.
  */
 import { GAME_CONFIG } from '../core/config';
 import type { Lobby } from '../core/net/lobby';
@@ -13,7 +14,7 @@ export type RaceStart = Extract<HostMessage, { t: 'race' }>;
 import type { Peer } from './peer';
 
 /** Why a guest's game ended. */
-export type GuestEnd = 'hostLeft' | 'lost' | 'version' | 'full';
+export type GuestEnd = 'hostLeft' | 'lost' | 'version' | 'full' | 'removed';
 
 export class GuestGame {
   lobby: Lobby | null = null;
@@ -42,12 +43,24 @@ export class GuestGame {
     }, 1000);
   }
 
-  onChange(listener: (lobby: Lobby) => void): void {
+  /** Called with the party whenever it changes (pings too). Returns a function that stops listening. */
+  onChange(listener: (lobby: Lobby) => void): () => void {
     this.changeListeners.push(listener);
+    return () => {
+      this.changeListeners = this.changeListeners.filter((l) => l !== listener);
+    };
   }
 
-  onEnd(listener: (why: GuestEnd) => void): void {
+  /** Called once if the party ends for this guest (not when they leave). Returns a function that stops listening. */
+  onEnd(listener: (why: GuestEnd) => void): () => void {
     this.endListeners.push(listener);
+    return () => {
+      this.endListeners = this.endListeners.filter((l) => l !== listener);
+    };
+  }
+
+  get closed(): boolean {
+    return this.ended;
   }
 
   private hear(data: string): void {
@@ -76,6 +89,9 @@ export class GuestGame {
         break;
       case 'refuse':
         this.refused = message.reason;
+        break;
+      case 'removed':
+        this.end('removed');
         break;
       case 'leave':
         this.end('hostLeft');
@@ -124,7 +140,7 @@ export class GuestGame {
     this.ended = true;
     clearInterval(this.watchdog);
     this.peer.close();
-    for (const l of this.endListeners) l(why);
+    for (const l of [...this.endListeners]) l(why);
   }
 
   leave(): void {

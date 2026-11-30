@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addPlayer, createLobby, isFull, removePlayer, setRtt } from './lobby';
+import { LOOK_VERSION, MAX_GUESTS, addPlayer, createLobby, guestsIn, isFull, removePlayer, setRtt } from './lobby';
 import { PROTOCOL_VERSION, clockSample, readGuestMessage, readHostMessage, writeMessage } from './protocol';
 
 describe('protocol', () => {
@@ -11,6 +11,21 @@ describe('protocol', () => {
     expect(readHostMessage(writeMessage({ t: 'welcome', you: 'p1', lobby }))).toEqual({ t: 'welcome', you: 'p1', lobby });
     expect(readHostMessage(writeMessage({ t: 'refuse', reason: 'full', app: '2.32.0' }))).toEqual({ t: 'refuse', reason: 'full', app: '2.32.0' });
     expect(readHostMessage(writeMessage({ t: 'leave' }))).toEqual({ t: 'leave' });
+    expect(readHostMessage(writeMessage({ t: 'removed' }))).toEqual({ t: 'removed' });
+  });
+
+  it('sends each player\'s look with a version, and still shows a look it does not know', () => {
+    const lobby = addPlayer(createLobby({ name: 'Ada', badge: 'teal' }), { name: 'Sam', badge: 'gold' }).lobby;
+    expect(lobby.players.every((p) => p.look.v === LOOK_VERSION)).toBe(true);
+    const player = (look: unknown) => ({ id: 'host', name: 'A', badge: 'ink', look, host: true, rttMs: null });
+    const read = (look: unknown) => {
+      const m = readHostMessage(JSON.stringify({ t: 'lobby', lobby: { players: [player(look)] } }));
+      return m?.t === 'lobby' ? m.lobby.players[0]!.look : null;
+    };
+    // A newer device's look: its version is kept, its fields are left for a newer reader.
+    expect(read({ v: LOOK_VERSION + 1, pen: 'quill' })).toEqual({ v: LOOK_VERSION + 1 });
+    expect(read(undefined)).toEqual({ v: LOOK_VERSION });
+    expect(read({ v: 'x' })).toEqual({ v: LOOK_VERSION });
   });
 
   it('turns away anything that is not a message', () => {
@@ -58,6 +73,14 @@ describe('lobby', () => {
     lobby = removePlayer(lobby, 'host');
     expect(lobby.players.map((p) => p.id)).toEqual(['host', 'p1', 'p3']);
     expect(addPlayer(lobby, { name: 'D', badge: 'ink' }).id).toBe('p2');
+  });
+
+  it('counts guests, up to three', () => {
+    let lobby = createLobby({ name: 'H', badge: 'ink' });
+    expect(guestsIn(lobby)).toBe(0);
+    for (const name of ['A', 'B', 'C']) lobby = addPlayer(lobby, { name, badge: 'ink' }).lobby;
+    expect(guestsIn(lobby)).toBe(3);
+    expect(MAX_GUESTS).toBe(3);
   });
 
   it('records round trips', () => {

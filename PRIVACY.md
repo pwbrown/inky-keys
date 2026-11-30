@@ -2,7 +2,7 @@
 
 Inky Keys collects **nothing** about you.
 
-- **No analytics, tracking, ads, crash reporting or third-party scripts.** The game's code only talks to the site it was loaded from, plus the optional word download and, when you play together, other devices on your own network (both described below).
+- **No analytics, tracking, ads, crash reporting or third-party scripts.** The game's code only talks to the site it was loaded from, plus the optional word download and, when you're in an L-Ink party, other devices on your own network (both described below).
 - **Your data stays in your browser.** Your chosen keys, presets, progress, best scores and per-key typing stats are stored on your device (IndexedDB) and never sent anywhere. Display and sound settings are kept in the browser's local storage.
 - **Players.** Several people can play on one browser, each with their own save. A player is just a name and an ink-drop color you choose, stored with the saves on your device. There are no accounts, and nothing moves between devices unless you send it yourself (see **Moving to another device** below).
 - **You control it.** In the game, open **Manage saves** (press **B** on the main menu) to export a backup of the current player's save, import one, or erase it. **Switch player** (U) lets you rename or delete players. Clearing your browser's site data for Inky Keys erases everything.
@@ -34,13 +34,12 @@ On the **Daily Challenge** screen you can copy your result. It's made on your de
 
 ## Playing together
 
-**Play together** connects your device directly to your friends' devices on the same network (WebRTC). There's no game server: the game is set up with no STUN, TURN or relay servers, so the connection stays on your network and nothing about it goes to the internet.
+**L-Ink** connects your device directly to your friends' devices on the same network (WebRTC). There's no game server: the game is set up with no STUN, TURN or relay servers, so the connection stays on your network and nothing about it goes to the internet.
 
-- **Codes.** Because there's no server, players swap a short code each way: the host's invite, then the joiner's reply. A code holds what two browsers need to find each other on your network: a one-time key fingerprint, a one-time password, and this device's local network address and port. Browsers usually hide the address behind a random name (`….local`); after you allow the microphone, they may show the real local address (like `192.168.1.23`) instead. A code is only useful on your network, for this one game.
-- **Sending codes.** You choose how a code travels: copy it, send it as a link (it goes after a `#`, which browsers never send to the website), **play it as sound**, or show it as a **QR code** (of the link). When you send a code through a messaging app or email, that service carries it like any other message.
-- **Sound and the microphone.** **Listen** turns the microphone on to hear a code played by the other device, and **Stop listening**, connecting, or closing Play together turns it off. Audio is decoded on your device and thrown away straight after; nothing is recorded or sent.
-- **QR codes and the camera.** **Scan QR code** turns the camera on to read a QR code shown by the other device, and **Stop scanning**, reading a code, or closing Play together turns it off. Pictures are read on your device and thrown away straight after; nothing is recorded or sent.
-- **What players share.** Your player name and ink-drop color go to the host, who shows them to everyone in the game. The host checks names with the same word filter as challenge links. Nothing is saved on the other devices.
+- **Codes.** Because there's no server, players swap a short code each way: the host's invite, then the guest's answer. A code holds what two browsers need to find each other on your network: a one-time key fingerprint, a one-time password, and this device's local network address and port. Browsers usually hide the address behind a random name (`….local`); after you allow the camera, they may show the real local address (like `192.168.1.23`) instead. A code is only useful on your network, for this one party.
+- **Sending codes.** A code travels as a **QR code** of a link, scanned by the other device's camera, or you can copy the link or the code itself (the code goes after a `#`, which browsers never send to the website). When you send a code through a messaging app or email, that service carries it like any other message.
+- **QR codes and the camera.** **Scan QR code** turns the camera on to read a QR code shown by the other device, and **Stop scanning**, reading a code, or closing L-Ink turns it off. Pictures are read on your device and thrown away straight after; nothing is recorded or sent.
+- **What players share.** Your player name and ink-drop color go to the host, who shows them to everyone in the party. The host checks names with the same word filter as challenge links. Nothing is saved on the other devices, and a party ends when its tab is closed or reloaded.
 
 ## Links to GitHub
 

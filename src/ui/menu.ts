@@ -11,7 +11,7 @@ import { DAILY_PAGES, type PageMark, type StreakDay } from '../core/daily';
 import type { Grade } from '../core/grade';
 import type { MechanicId } from '../core/mechanics';
 import { UNLOCKS, isUnlocked, type CosmeticSlot, type Cosmetics, type Unlock } from '../core/rewards';
-import { getLocale, t, type MessageKey } from '../i18n';
+import { formatNumber, getLocale, t, tCount, type MessageKey } from '../i18n';
 import { LANGUAGE_NAMES } from '../core/languages';
 import { BADGES, MAX_NAME_LENGTH, type Badge } from '../storage/profiles';
 import { iconSvg, type IconId } from './icons';
@@ -183,8 +183,10 @@ export interface MenuHooks {
   /** Settings, open on the language tab. */
   onLanguage(): void;
   onSaveData(): void;
-  /** Open Play together (host or join a game on the same network). */
-  onPlayTogether(): void;
+  /** Open L-Ink (start or join a party on the same network). */
+  onLInk(): void;
+  /** The L-Ink party this tab is in, for the top-bar button. */
+  party(): { size: number; host: boolean } | null;
   onResume(): void;
   onRestart(): void;
   onQuit(): void;
@@ -493,6 +495,7 @@ export class Menu {
           },
           [globe, h('span', { className: 'menu-player-name' }, [LANGUAGE_NAMES[getLocale()]])],
         ),
+        this.lInkChip(),
       ]),
       h('nav', { className: 'menu-tiles', 'aria-label': t('menu.nav') }, [
         cont ? this.tile('continue', 'full', t('menu.continue'), () => this.hooks.onContinue(), { detail: cont, key: t('menu.key.continue'), primary: true }) : null,
@@ -521,12 +524,37 @@ export class Menu {
         this.tile('words', 'third', t('menu.wordLists'), () => this.hooks.onWordLists(), { key: t('menu.key.wordLists') }),
         this.tile('how', 'third', t('menu.howToPlay'), () => this.show('howToPlay'), { key: t('menu.key.howToPlay') }),
         this.tile('settings', 'third', t('menu.settings'), () => this.hooks.onSettings(), { key: t('menu.key.settings') }),
-        this.tile('together', 'small', t('menu.together'), () => this.hooks.onPlayTogether(), { key: t('menu.key.together'), beta: true }),
         this.tile('saves', 'small', t('menu.saveData'), () => this.hooks.onSaveData(), { key: t('menu.key.saveData') }),
         this.tile('about', 'small', t('menu.about'), () => this.show('about'), { key: t('menu.key.about') }),
       ]),
       h('p', { className: 'menu-best' }, [this.hooks.rankLine(), best ? h('br') : null, best]),
     ];
+  }
+
+  /** L-Ink's top-bar button, with a badge counting the other players while this tab is in a party. */
+  private lInkChip(): HTMLElement {
+    const icon = h('span', { className: 'menu-language-globe', 'aria-hidden': 'true' });
+    icon.innerHTML = iconSvg('together');
+    const party = this.hooks.party();
+    const others = party ? party.size - 1 : 0;
+    const key = t('menu.key.together');
+    return h(
+      'button',
+      {
+        type: 'button',
+        className: `menu-player menu-language menu-l-ink${party ? ' menu-l-ink-on' : ''}`,
+        'data-id': 'together',
+        'data-key': key,
+        'aria-keyshortcuts': key.toUpperCase(),
+        'aria-label': party ? tCount('menu.lInkParty', others) : undefined,
+        onClick: () => this.hooks.onLInk(),
+      },
+      [
+        icon,
+        h('span', { className: 'menu-player-name' }, [t('menu.together')]),
+        others > 0 ? h('span', { className: 'menu-l-ink-count', 'aria-hidden': 'true' }, [formatNumber(others)]) : null,
+      ],
+    );
   }
 
   /** The Desk: rank, level progress, and cosmetics to equip. */

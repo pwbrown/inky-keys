@@ -573,15 +573,29 @@ Stickers arrive the moment they're earned, with a toast in the corner that doesn
 
 **Changed:** the snapshot tour ends with the Speed Test card and a ghost race (`speed-test-card`, `speed-test-ghost`), through the `?fairCopy=passage` dev link.
 
+### M41: L-Ink parties (2.39.0, beta)
+
+| L-Ink in the top bar | Adding a player |
+|---|---|
+| <img src="m41/menu.png" width="420" alt="The main menu: Writing as Player 1 and English at the top, and below them a new L-Ink button with two ink drops; the bottom row now has just Saves and About"> | <img src="m41/l-ink-add.png" width="420" alt="The L-Ink dialog while hosting: Adding player 1 of 3, Two scans: they scan your code, then you scan theirs; step 1, They scan this with their camera, over a large QR code with a No camera? Copy the link or code fold-out; step 2 beside it, Scan the code on their screen, with a Scan QR code button and a box to paste their code; Cancel and Close below"> |
+| Play together leaves the tiles for a button beside the player and language; in a party it gets a badge counting the others (1–3). | The host adds one player at a time, the two scans side by side. |
+
+**New:**
+- **L-Ink parties.** Play together becomes L-Ink, opened from the top bar (P). The host starts a party and adds up to 3 guests one at a time: the guest scans the host's QR code (a phone's camera app opens its link), then the host scans the guest's answer with **Scan QR code**. Copying the link or code is the backup. Everyone sees the party list; guests can **Leave party** and the host can **Remove** a guest or **End party**.
+- **The party lives in the tab, not the dialog.** Closing L-Ink keeps the party going, and the top-bar button gets a red badge with the number of other players. Reloading or closing the tab leaves it, telling the others straight away. A guest who's busy playing when the host starts a race sits it out instead of holding everyone up (milestone 42 lets them join when they're free).
+- The party list carries a versioned `look` field for each player, for ink customization later (protocol version 3).
+
+**Changed:** sound pairing is gone (the modem, its audio worklet and the microphone prompt), and the privacy pages no longer mention the microphone. The bottom row of the menu has two tiles, Saves and About. The snapshot tour's `play-together` shot is now `l-ink` and `l-ink-add`.
+
 ## Keeping this up to date
 
 At the end of each milestone, run:
 
 ```bash
-npm run snapshots -- m40
+npm run snapshots -- m41
 ```
 
-That writes a standard set of shots to `docs/progression/m40/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, play-together, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, pause, contents, chapter-intro, play, page-done, speed-test-card, speed-test-ghost, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m40 holidays` takes only the holiday shots. Then:
+That writes a standard set of shots to `docs/progression/m41/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, pause, contents, chapter-intro, play, page-done, speed-test-card, speed-test-ghost, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m41 holidays` takes only the holiday shots. Then:
 
 1. Run `npm run snapshots -- latest` too, so the "Latest" column matches.
 2. Add a section under **Milestone by milestone** with one or two shots and what's **New** or **Changed**.

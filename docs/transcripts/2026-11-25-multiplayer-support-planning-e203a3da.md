@@ -765,7 +765,7 @@ The host screen works. Now a second tab opens the invite link, as a joiner would
 
 - **javascript_tool** `{"action":"javascript_exec","text":"document.querySelector('.pt-code').textContent","tabId":"seed"}`
 - **tabs_create** `{}`
-- **browser_batch** `{"actions":[{"name":"navigate","input":{"tabId":"tab-1","url":"http://localhost:5173/#join=AQAEe-vxGIqkhsLQ9D1Js0aahzCTAqixuQDtUKS565lA9WFubNzEN3zafYGcpV4xI-SfC61WpPukMQIA7kbvvJahR9CHkPgORo8O2v7HACPYVfb2FESBrP22Rq5jrXjydU5_"}},{"name":"computer","input":{"tabId":"tab-1","action":"wait","duration":4}
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"tabId":"tab-1","url":"http://localhost:5173/#join=[handshake code removed]"}},{"name":"computer","input":{"tabId":"tab-1","action":"wait","duration":4}
 … (287 more characters)`
 
 </details>
@@ -777,7 +777,7 @@ The joiner tab read the link, cleared it from the address bar and made its reply
 <details><summary>2 tool calls</summary>
 
 - **tabs_create** `{}`
-- **browser_batch** `{"actions":[{"name":"navigate","input":{"tabId":"tab-2","url":"http://localhost:5173/#answer=AQMETlBWGHmsQWqfEB_wfMH0-OUyH9X8NADgX8Zpv42JL5_bZayTcGXGFnQi95LAz-sEvuBgI9dMOQIAiuZWgRGiSsKycucrp49AtsgFAMbrfjuYM0Fsixn2ZSeSAyj-Oj5Y"}},{"name":"computer","input":{"tabId":"tab-2","action":"wait","duration":
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"tabId":"tab-2","url":"http://localhost:5173/#answer=[handshake code removed]"}},{"name":"computer","input":{"tabId":"tab-2","action":"wait","duration":
 … (748 more characters)`
 
 </details>
@@ -813,7 +813,7 @@ Leaving drops the player from the host's lobby. One more path: the host closes w
 <details><summary>2 tool calls</summary>
 
 - **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"document.querySelector('.pt-code').textContent"}`
-- **browser_batch** `{"actions":[{"name":"navigate","input":{"tabId":"tab-1","url":"http://localhost:5173/#join=AQAEm0LQGLt9LNzZxsYFxchziGQpiH2gkQAAPAfuJ8eaGbK8db40cTI7oHgBLLer9DcMp0TloJQL8AIA7kbvvJahR9CHkPgORo8O2v9eACPYVfb2FESBrP22Rq5jrXjcaq6p"}},{"name":"computer","input":{"tabId":"tab-1","action":"wait","duration":4}
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"tabId":"tab-1","url":"http://localhost:5173/#join=[handshake code removed]"}},{"name":"computer","input":{"tabId":"tab-1","action":"wait","duration":4}
 … (140 more characters)`
 
 </details>
@@ -824,7 +824,7 @@ This time the reply goes in through the paste box (the other way in), then the h
 
 <details><summary>3 tool calls</summary>
 
-- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"const input = document.querySelector('.pt-paste'); input.value = 'AQME_nbNGGCCAqSpgU7H1JbL4Azr9OW4CgDya-_eOdFho0Ivlz-v3fF0z3aoBGPZuYFGbZ6oqRgskQIAiuZWgRGiSsKycucrp49AttGbAMbrfjuYM0Fsixn2ZSeSAyjgjSzV';\ndocument.querySelector('[data-id=\"connect\"]')
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"const input = document.querySelector('.pt-paste'); input.value = '[handshake code removed]';\ndocument.querySelector('[data-id=\"connect\"]')
 … (187 more characters)`
 - **javascript_tool** `{"action":"javascript_exec","tabId":"tab-1","text":"await new Promise(r => setTimeout(r, 1000)); document.querySelector('.pt-body')?.textContent"}`
 - **read_console_messages** `{"onlyErrors":true,"tabId":"seed"}`
@@ -1987,9 +1987,9 @@ The race card works: places, ink drops, speed, accuracy, time, and the host's Ra
 - **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"computer","input":{"action":"key","text":"p","action_summary":"Opens Play together"}},{"name":"computer","input":{"action":"wait","duration":1}},{"name":"compu
 … (267 more characters)`
 - **tabs_create** `{}`
-- **browser_batch** `{"actions":[{"name":"navigate","input":{"tabId":"tab-1","url":"http://localhost:5173/#join=AQAEKFKTGGS_Q9iiKDwGC9qVtlAteXJT1QD8WQgO3A_KVg24dRAU_u0faXrtAhgMNbWnnIoB2dOf_AIAd1fGft0pSZitFYP7XfJmAOdgACV2ltAbuU8vu-BrjyDN-PzO6Kz1"}},{"name":"computer","input":{"tabId":"tab-1","action":"wait","duration":4}
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"tabId":"tab-1","url":"http://localhost:5173/#join=[handshake code removed]"}},{"name":"computer","input":{"tabId":"tab-1","action":"wait","duration":4}
 … (140 more characters)`
-- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"const input = document.querySelector('.pt-paste'); input.value = 'AQMEdJeLGARN976js0tj-E0IFoNbt-3tHgDxxBku0_s_dNKocRuHmnOjPqYKxwKJwXWkd60rHZe_xAIAeS1BVXK6Rr6jF7mkOqoifcC-ALivB1XvMUkRppUZgzY6tzzce8Nj';\ndocument.querySelector('[data-id=\"connect\"]')
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"const input = document.querySelector('.pt-paste'); input.value = '[handshake code removed]';\ndocument.querySelector('[data-id=\"connect\"]')
 … (177 more characters)`
 
 </details>

@@ -1,7 +1,8 @@
 /**
- * The host's side of Play together (REQUIREMENTS §13e): keeps the lobby,
- * makes one invite at a time, checks every player with pings (round trip and
- * clock offset), and tells everyone when something changes.
+ * The host's side of an L-Ink party (REQUIREMENTS §13e, §13f): keeps the
+ * party list, adds one player at a time, checks every player with pings
+ * (round trip and clock offset), and tells everyone when something changes.
+ * The party lives in this tab: closing the L-Ink dialog keeps it going.
  */
 import { GAME_CONFIG } from '../core/config';
 import { HOST_ID, addPlayer, createLobby, isFull, removePlayer, setRtt, type Lobby } from '../core/net/lobby';
@@ -45,14 +46,23 @@ export class HostGame {
   race: Race | null = null;
   private raceListeners: ((race: Race, over: boolean) => void)[] = [];
   private standingsTimer: ReturnType<typeof setInterval> | null = null;
+  private ended = false;
 
   constructor(private readonly options: HostOptions) {
     this.lobby = createLobby(options.me);
     this.pinger = setInterval(() => this.ping(), GAME_CONFIG.net.pingIntervalMs);
   }
 
-  onChange(listener: (lobby: Lobby) => void): void {
+  /** Called with the party whenever it changes (pings too). Returns a function that stops listening. */
+  onChange(listener: (lobby: Lobby) => void): () => void {
     this.listeners.push(listener);
+    return () => {
+      this.listeners = this.listeners.filter((l) => l !== listener);
+    };
+  }
+
+  get closed(): boolean {
+    return this.ended;
   }
 
   get full(): boolean {
@@ -62,6 +72,22 @@ export class HostGame {
   /** How far a player's clock is ahead of the host's (for countdowns). */
   offsetFor(id: string): number {
     return this.seats.get(id)?.offsetMs ?? 0;
+  }
+
+  /** Drops the open invite, if any (the host stopped adding a player). */
+  cancelInvite(): void {
+    this.openInvite?.cancel();
+    this.openInvite = null;
+  }
+
+  /** Takes a guest out of the party. They're told why before the connection closes. */
+  remove(id: string): void {
+    const seat = this.seats.get(id);
+    if (!seat) return;
+    seat.peer.send(writeMessage({ t: 'removed' }));
+    this.drop(id);
+    // Give the message a moment to go out.
+    setTimeout(() => seat.peer.close(), 200);
   }
 
   /** A fresh invite code (cancelling any unused one). */
@@ -226,8 +252,10 @@ export class HostGame {
     for (const seat of this.seats.values()) seat.peer.send(data);
   }
 
-  /** Ends the game for everyone. */
+  /** Ends the party for everyone. */
   close(): void {
+    if (this.ended) return;
+    this.ended = true;
     clearInterval(this.pinger);
     this.stopStandings();
     this.raceListeners = [];

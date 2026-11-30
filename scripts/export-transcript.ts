@@ -96,7 +96,9 @@ export function redact(text: string): string {
     .replace(/~\/Library\/Application Support\/Claude\/scratch-workspaces\/[^\s"'`)]*/g, '<scratch folder>')
     .replace(/\/private\/tmp\/claude-\d+\/[^\s"'`)]*/g, '<temp file>')
     // One-time sign-in codes (e.g. GitHub's device codes). Long expired, but no need to publish them.
-    .replace(/\b(?=[A-Z0-9]{0,3}\d)(?=[A-Z0-9]{0,3}[A-Z])[A-Z0-9]{4}-[A-Z0-9]{4}\b/g, '[code removed]');
+    .replace(/\b(?=[A-Z0-9]{0,3}\d)(?=[A-Z0-9]{0,3}[A-Z])[A-Z0-9]{4}-[A-Z0-9]{4}\b/g, '[code removed]')
+    // L-Ink handshake codes (version byte 1, so they start "AQ"): one-time, but they hold this device's local address.
+    .replace(/\bAQ[A-Za-z0-9_-]{60,}/g, '[handshake code removed]');
 }
 
 /** Strips the app's injected context, leaving only what the person typed. */

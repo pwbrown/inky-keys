@@ -386,6 +386,28 @@
   padding: 6px 14px 6px 10px;
 }
 
+/* L-Ink's button: solid while this tab is in a party. */
+.menu .menu-l-ink-on {
+  border-style: solid;
+  border-color: var(--tc-ink);
+}
+
+/* How many others are in the party (1–3). */
+.menu-l-ink-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  margin-left: -2px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--tc-margin);
+  color: var(--tc-paper);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .menu-language-globe {
   display: inline-block;
   flex: none;
@@ -920,7 +942,7 @@
 }
 
 .menu-tile-small {
-  grid-column: span 2;
+  grid-column: span 3;
 }
 
 .menu .menu-tile .menu-tile-beta {

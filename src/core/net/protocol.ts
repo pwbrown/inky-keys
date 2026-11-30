@@ -1,5 +1,5 @@
 /**
- * Messages between devices playing together (REQUIREMENTS §13e), sent as
+ * Messages between devices in an L-Ink party (REQUIREMENTS §13e), sent as
  * JSON over one WebRTC data channel. The host runs the game: guests talk only
  * to the host, and the host tells everyone what changed.
  *
@@ -7,13 +7,13 @@
  * challenge and transfer links are: another device could be running a
  * different version, or not be the game at all.
  */
-import type { Lobby, LobbyPlayer } from './lobby';
+import { LOOK_VERSION, type Lobby, type LobbyPlayer, type Look } from './lobby';
 import type { Racer, RacerResult } from '../race';
 import { LANGUAGES, type Language } from '../languages';
 import { isPassageId } from '../fairCopy';
 
 /** Bump when a message changes shape. Devices on different protocols can't play together. */
-export const PROTOCOL_VERSION = 2;
+export const PROTOCOL_VERSION = 3;
 
 /** Why a host turned a player away. */
 export type RefuseReason = 'version' | 'full';
@@ -35,6 +35,8 @@ export type HostMessage =
   | { t: 'race'; passageId: string; lang: Language; startAt: number; ids: string[] }
   | { t: 'standings'; racers: Racer[]; over: boolean }
   | { t: 'toLobby' }
+  /** The host took this guest out of the party. */
+  | { t: 'removed' }
   | { t: 'leave' };
 
 /** The longest message accepted; a lobby of four is well under 1 KB. */
@@ -79,6 +81,12 @@ function readRacers(v: unknown): Racer[] | null {
   return out;
 }
 
+/** Only the version is read for now; anything newer still shows, with the player's badge. */
+function readLook(v: unknown): Look {
+  const version = v !== null && typeof v === 'object' ? (v as Fields).v : undefined;
+  return { v: isNumber(version) && Number.isInteger(version) && version >= 1 ? version : LOOK_VERSION };
+}
+
 function readLobby(v: unknown): Lobby | null {
   if (v === null || typeof v !== 'object') return null;
   const players = (v as Fields).players;
@@ -86,10 +94,10 @@ function readLobby(v: unknown): Lobby | null {
   const out: LobbyPlayer[] = [];
   for (const p of players as unknown[]) {
     if (p === null || typeof p !== 'object') return null;
-    const { id, name, badge, host, rttMs } = p as Fields;
+    const { id, name, badge, look, host, rttMs } = p as Fields;
     if (!isId(id) || !isText(name, 40) || !isBadge(badge) || typeof host !== 'boolean') return null;
     if (rttMs !== null && !isNumber(rttMs)) return null;
-    out.push({ id, name, badge, host, rttMs });
+    out.push({ id, name, badge, look: readLook(look), host, rttMs });
   }
   return { players: out };
 }
@@ -154,6 +162,8 @@ export function readHostMessage(data: unknown): HostMessage | null {
     }
     case 'toLobby':
       return { t: 'toLobby' };
+    case 'removed':
+      return { t: 'removed' };
     case 'leave':
       return { t: 'leave' };
     default:

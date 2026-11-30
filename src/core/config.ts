@@ -608,7 +608,7 @@ export const GAME_CONFIG = {
   },
   /** Playing together over the local network (src/core/net/, src/net/; REQUIREMENTS §13e). */
   net: {
-    /** Players in one game, the host included. */
+    /** Players in one L-Ink party, the host included (so up to 3 guests). */
     maxPlayers: 4,
     /** Local addresses kept in a handshake code. Each costs about 25 characters; two covers IPv4 and IPv6. */
     maxCandidates: 2,
@@ -624,20 +624,6 @@ export const GAME_CONFIG = {
     silentTimeoutMs: 8000,
     /** QR pairing (src/net/scan.ts): the camera is checked for a code this often. */
     scanIntervalMs: 150,
-    /** Sound pairing (src/core/net/modem.ts): each symbol is one byte as two tones, one per band. */
-    sound: {
-      symbolMs: 40,
-      /** The two bands' lowest tones; each band has 16 tones `toneSpacingHz` apart. Laptop speakers and mics do well here. */
-      bandHz: [1800, 2800],
-      toneSpacingHz: 50,
-      /** Each tone's loudness, 0..1 (two play at once). */
-      amplitude: 0.35,
-      /** A code is played this many times, with a pause between, so a listener can catch any copy. */
-      repeats: 3,
-      gapMs: 600,
-      /** A symbol counts as heard when its loudest tone holds at least this share of its band's energy. */
-      minDominance: 0.35,
-    },
   },
   /** Ink Race (src/core/race.ts, src/raceSession.ts; REQUIREMENTS §13e). */
   race: {

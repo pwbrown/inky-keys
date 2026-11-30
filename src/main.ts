@@ -87,7 +87,7 @@ import { openTypeCase, presetName } from './ui/typeCase';
 import { openBriefingDialog } from './ui/briefingDialog';
 import { openUnlockDialog, type UnlockedItem } from './ui/unlockDialog';
 import { openWordLists } from './ui/wordLists';
-import { openPlayTogether } from './ui/playTogether';
+import { openLInk, type Party } from './ui/lInk';
 import { relayAnswer } from './net/answerRelay';
 import { RaceSession, type RaceSessionOptions } from './raceSession';
 import type { RaceLane } from './render/raceView';
@@ -701,7 +701,7 @@ async function main(): Promise<void> {
   };
 
   /**
-   * Play together links: a host's invite (#join=…) opens joining; a reply
+   * L-Ink links: a host's invite (#join=…) opens joining; a guest's answer
    * (#answer=…) goes to the tab that's hosting, if there is one.
    */
   const readTogether = async () => {
@@ -709,14 +709,14 @@ async function main(): Promise<void> {
     if (!match) return;
     history.replaceState(null, '', `${location.pathname}${location.search}`);
     const [, kind, code = ''] = match;
-    if (kind === 'join') return openTogether({ joinCode: code });
-    openTogether({ strayAnswer: code, answerRelayed: await relayAnswer(code) });
+    if (kind === 'join') return openLInkDialog({ joinCode: code });
+    openLInkDialog({ strayAnswer: code, answerRelayed: await relayAnswer(code) });
   };
 
   /** The first-run welcome, while it's open (M38). */
   let welcome: { close(): void } | null = null;
 
-  /** Links someone opened: a challenge, a transfer, or Play together. */
+  /** Links someone opened: a challenge, a transfer, or L-Ink. */
   const readLinks = () => {
     // A link opened during the welcome brings its own first screen instead.
     if (welcome && opensFromLink(location.hash)) endWelcome();
@@ -805,14 +805,77 @@ async function main(): Promise<void> {
     });
   });
 
-  /** Play together (REQUIREMENTS §13e). Names from other devices go through the word filter, so it waits for the word pack. */
-  const openTogether = (
-    link: { joinCode?: string; strayAnswer?: string; answerRelayed?: boolean; resume?: { host: HostGame } | { guest: GuestGame }; ended?: GuestEnd } = {},
-  ) => {
+  // ---- L-Ink parties (M41) ---------------------------------------------
+
+  /** The party this tab is in. It lives as long as the tab (REQUIREMENTS §13f), not the dialog. */
+  let party: Party | null = null;
+  let lInkDialog: { close(): void } | null = null;
+  /** Why the party ended while the dialog was closed, told the next time it opens. */
+  let partyEnded: GuestEnd | null = null;
+  let partyUnlisten: (() => void)[] = [];
+  let partySize = 0;
+
+  const partyLobby = (): Lobby | null => (party ? ('host' in party ? party.host.lobby : party.guest.lobby) : null);
+
+  /** The top-bar button shows the party's size, so redraw the menu when it changes (not on every ping). */
+  const watchPartySize = (lobby: Lobby) => {
+    if (lobby.players.length === partySize) return;
+    partySize = lobby.players.length;
+    menu.refresh();
+  };
+
+  /** A guest's party ended (the host left, the connection dropped, or they were removed). */
+  const partyGone = (why: GuestEnd) => {
+    setParty(null);
+    if (race) {
+      endRace();
+      openLInkDialog({ ended: why });
+    } else if (!lInkDialog) {
+      partyEnded = why;
+      if (menu.visible && game.phase === 'ready' && !dialogOpen) openLInkDialog();
+    }
+  };
+
+  /** Whether a guest can be pulled into a race the host just started: in the menu, with nothing else open. */
+  const freeToRace = () => menu.visible && game.phase === 'ready' && !fairCopy && !race && (!dialogOpen || lInkDialog !== null);
+
+  function setParty(next: Party | null): void {
+    for (const stop of partyUnlisten) stop();
+    partyUnlisten = [];
+    party = next;
+    partySize = partyLobby()?.players.length ?? 0;
+    if (next && 'host' in next) {
+      partyUnlisten.push(next.host.onChange(watchPartySize));
+    } else if (next) {
+      const guest = next.guest;
+      partyUnlisten.push(guest.onChange(watchPartySize), guest.onEnd(partyGone));
+      if (!wiredGuests.has(guest)) {
+        wiredGuests.add(guest);
+        guest.onRace((start) => {
+          if (!party || !('guest' in party) || party.guest !== guest) return;
+          // Busy playing something else: sit this race out, so the others aren't kept waiting.
+          if (!race && !freeToRace()) return guest.leaveRace();
+          lInkDialog?.close();
+          startGuestRace(guest, start);
+        });
+        guest.onToLobby(() => {
+          if (!race) return;
+          endRace();
+          openLInkDialog();
+        });
+      }
+    }
+    menu.refresh();
+  }
+
+  /** L-Ink (REQUIREMENTS §13e, §13f). Names from other devices go through the word filter, so it waits for the word pack. */
+  function openLInkDialog(link: { joinCode?: string; strayAnswer?: string; answerRelayed?: boolean; ended?: GuestEnd } = {}): void {
     if (dialogOpen || game.phase !== 'ready') return;
     dialogOpen = true;
+    const ended = link.ended ?? partyEnded ?? undefined;
+    partyEnded = null;
     void packReady().then(({ blocklist }) => {
-      openPlayTogether(document.body, {
+      lInkDialog = openLInk(document.body, {
         me: { name: players.active.name, badge: players.active.badge },
         app: APP_VERSION,
         nameFor: (sent, seat) => {
@@ -820,16 +883,28 @@ async function main(): Promise<void> {
           return name && !blocklist.blocksString(name) ? name : t('together.playerN', { n: seat });
         },
         linkFor: (kind, code) => `${location.origin}${location.pathname}#${kind}=${code}`,
+        party,
         ...link,
+        ended,
+        onParty: (next) => setParty(next),
         onHostRace: (host) => startHostRace(host),
-        onGuestRace: (guest, start) => startGuestRace(guest, start),
         onClose: () => {
+          lInkDialog = null;
           dialogOpen = false;
           menu.refresh();
+          // The button that opened it was just redrawn: put focus back on the new one.
+          if (menu.visible && (document.activeElement === document.body || !document.activeElement))
+            document.querySelector<HTMLElement>('.menu [data-id="together"]')?.focus({ preventScroll: true });
         },
       });
     });
-  };
+  }
+
+  // Reloading or closing the tab leaves the party: say goodbye so the others hear at once.
+  window.addEventListener('pagehide', () => {
+    if (party && 'host' in party) party.host.close();
+    else party?.guest.leave();
+  });
 
   const openSaves = () => {
     if (dialogOpen || game.phase !== 'ready') return;
@@ -1209,30 +1284,18 @@ async function main(): Promise<void> {
       onLobby: () => {
         host.toLobby();
         endRace();
-        openTogether({ resume: { host } });
+        openLInkDialog();
       },
     });
     host.onRace((r, over) => race?.setStandings(r.racers, over));
   }
 
-  /** The host started a race (from the lobby dialog, or again from the race card). */
+  /** The host started a race (from the L-Ink dialog, or again from the race card). */
   function startGuestRace(guest: GuestGame, start: RaceStart): void {
     const passage = PASSAGES.find((p) => p.id === start.passageId);
-    if (!passage || !guest.lobby || !guest.you) return openTogether({ resume: { guest } });
-    if (!wiredGuests.has(guest)) {
-      wiredGuests.add(guest);
-      // While a race has the screen, main.ts follows the host; in the lobby the dialog does.
-      guest.onRace((next) => race && startGuestRace(guest, next));
-      guest.onToLobby(() => {
-        if (!race) return;
-        endRace();
-        openTogether({ resume: { guest } });
-      });
-      guest.onEnd((why) => {
-        if (!race) return;
-        endRace();
-        openTogether({ ended: why });
-      });
+    if (!passage || !guest.lobby || !guest.you) {
+      guest.leaveRace();
+      return;
     }
     guest.clearRaceListeners();
     openRace({
@@ -1246,7 +1309,7 @@ async function main(): Promise<void> {
       onLobby: () => {
         guest.leaveRace();
         endRace();
-        openTogether({ resume: { guest } });
+        openLInkDialog();
       },
     });
     guest.onStandings((racers, over) => race?.setStandings(racers, over));
@@ -1370,7 +1433,11 @@ async function main(): Promise<void> {
     onSettings: () => openSettingsDialog(),
     onLanguage: () => openSettingsDialog('language'),
     onSaveData: () => openSaves(),
-    onPlayTogether: () => openTogether(),
+    onLInk: () => openLInkDialog(),
+    party: () => {
+      const lobby = partyLobby();
+      return party && lobby ? { size: lobby.players.length, host: 'host' in party } : null;
+    },
     onResume: () =>
       after(() => {
         if (game.phase === 'paused') togglePause(game);

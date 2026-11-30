@@ -1,6 +1,73 @@
-/* Play together (src/ui/playTogether.ts). */
+/* L-Ink (src/ui/lInk.ts). */
 .pt-panel {
   width: min(620px, 100%);
+}
+
+/* Adding a player: the two scans side by side when there's room. */
+.pt-panel:has(.pt-steps) {
+  width: min(820px, 100%);
+}
+
+.pt-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 8px 24px;
+  align-items: start;
+}
+
+.pt-adding {
+  margin: 4px 0 0;
+  font-size: 18px;
+}
+
+.pt-backup summary {
+  cursor: pointer;
+  font-size: 14px;
+  text-decoration: underline;
+}
+
+.pt-backup[open] summary {
+  margin-bottom: 6px;
+}
+
+.pt-scan-row {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.pt-or {
+  margin: 10px 0 4px;
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+.pt-party-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.pt-leave {
+  margin: 14px 0 0;
+}
+
+.pt-remove {
+  margin-left: 8px;
+  padding: 2px 10px;
+  border: 1.5px solid var(--tc-ink-light);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tc-ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.pt-remove:hover,
+.pt-remove:focus-visible {
+  background: rgb(255 224 102 / 0.35);
 }
 
 .pt-choices {
@@ -113,24 +180,6 @@
   display: none;
 }
 
-.pt-start {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-}
-
-.pt-start .tc-intro {
-  margin: 0;
-}
-
-.pt-start-btn {
-  font-size: 18px;
-  padding: 10px 22px;
-}
-
 .pt-qr {
   display: grid;
   justify-items: center;
@@ -152,7 +201,7 @@
 .pt-qr-code svg {
   display: block;
   /* Big enough for a webcam across a table: about 6 px a module. */
-  width: min(360px, 100%, 60vh);
+  width: min(320px, 100%, 50vh);
   height: auto;
   aspect-ratio: 1;
   border-radius: 6px;

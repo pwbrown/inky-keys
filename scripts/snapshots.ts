@@ -383,9 +383,10 @@ const MAIN_TOUR: Step[] = [
   { eval: ENGLISH }, { open: '?season=none' },
   { click: 'How to play' }, { eval: SCROLL_TOP }, { shot: 'how-to-play' },
   { eval: SHOW_BOSSES }, { wait: 300 }, { shot: 'how-to-play-bosses' }, { key: 'Escape' },
-  // Play together (M35) and Ink Race (M36): the dialog, then a race against two bots (`?race=demo`):
-  // the countdown, partway with a mistake to fix, and the race card.
-  { click: 'Play together' }, { shot: 'play-together' }, { key: 'Escape' },
+  // L-Ink (M41): the dialog and the host's first add-a-player step; then Ink Race (M36) against two
+  // bots (`?race=demo`): the countdown, partway with a mistake to fix, and the race card.
+  { click: '[data-id=together]' }, { wait: 300 }, { shot: 'l-ink' },
+  { click: '[data-id=host]' }, { wait: 3500 }, { shot: 'l-ink-add' }, { key: 'Escape' },
   { open: '?season=none&race=demo&passage=twain-huck&bots=40,30' }, { wait: 1200 }, { shot: 'race-countdown' },
   { wait: 2600 }, { eval: RACE_TYPE_SOME }, { wait: 6000 }, { shot: 'race' },
   { open: '?season=none&race=demo&passage=twain-huck&bots=2000,1500' }, { wait: 4200 }, { eval: RACE_FINISH }, { wait: 1500 }, { shot: 'race-card' },

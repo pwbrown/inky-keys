@@ -1,15 +1,27 @@
 /**
- * Who's in a game of Play together (REQUIREMENTS §13e). The host keeps the
- * lobby and sends a copy to every guest when it changes; guests only show it.
+ * Who's in an L-Ink party (REQUIREMENTS §13e, §13f). The host keeps the list
+ * and sends all of it to every guest whenever it changes; guests only show it.
  */
 import { GAME_CONFIG } from '../config';
 
+/**
+ * How a player's ink looks to the others. Versioned so later ink
+ * customization can add fields: a device that doesn't know a version still
+ * shows the player with their badge.
+ */
+export interface Look {
+  v: number;
+}
+
+export const LOOK_VERSION = 1;
+
 export interface LobbyPlayer {
-  /** Short and local to this game: `host`, `p1`, `p2`… */
+  /** Short and local to this party: `host`, `p1`, `p2`… */
   id: string;
   name: string;
   /** Ink-drop color (storage/profiles.ts `Badge`). */
   badge: string;
+  look: Look;
   host: boolean;
   /** The last round trip to the host, or null before the first. Always null for the host. */
   rttMs: number | null;
@@ -21,13 +33,18 @@ export interface Lobby {
 
 export const HOST_ID = 'host';
 
+/** Guests a host can add, on top of themselves. */
+export const MAX_GUESTS = GAME_CONFIG.net.maxPlayers - 1;
+
 export function createLobby(host: { name: string; badge: string }): Lobby {
-  return { players: [{ id: HOST_ID, name: host.name, badge: host.badge, host: true, rttMs: null }] };
+  return { players: [{ id: HOST_ID, name: host.name, badge: host.badge, look: { v: LOOK_VERSION }, host: true, rttMs: null }] };
 }
 
 export const isFull = (lobby: Lobby): boolean => lobby.players.length >= GAME_CONFIG.net.maxPlayers;
 
-/** A name nobody else in the lobby has: "Sam", then "Sam 2". */
+export const guestsIn = (lobby: Lobby): number => lobby.players.filter((p) => !p.host).length;
+
+/** A name nobody else in the party has: "Sam", then "Sam 2". */
 function freeName(name: string, taken: readonly string[]): string {
   const lower = new Set(taken.map((n) => n.toLowerCase()));
   if (!lower.has(name.toLowerCase())) return name;
@@ -40,9 +57,11 @@ export function addPlayer(lobby: Lobby, guest: { name: string; badge: string }):
   while (lobby.players.some((p) => p.id === `p${n}`)) n++;
   const id = `p${n}`;
   const name = freeName(guest.name, lobby.players.map((p) => p.name));
-  return { lobby: { players: [...lobby.players, { id, name, badge: guest.badge, host: false, rttMs: null }] }, id };
+  const player: LobbyPlayer = { id, name, badge: guest.badge, look: { v: LOOK_VERSION }, host: false, rttMs: null };
+  return { lobby: { players: [...lobby.players, player] }, id };
 }
 
+/** Takes a guest out (the host stays whatever the id). */
 export function removePlayer(lobby: Lobby, id: string): Lobby {
   return { players: lobby.players.filter((p) => p.id !== id || p.host) };
 }
