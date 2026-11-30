@@ -191,6 +191,18 @@ export class Effects {
     this.addStain(mark);
   }
 
+  /** A creature sliding back (M39): a few soft dabs of ink along its path, fading behind it. */
+  trail(fromX: number, toX: number, y: number): void {
+    const dabs = 4;
+    for (let i = 0; i < dabs; i++) {
+      const k = i / (dabs - 1);
+      const r = 3 + (1 - k) * 3;
+      const dab = new Graphics().ellipse(0, 0, r * 1.6, r).fill({ color: this.splatterColor, alpha: 0.55 });
+      dab.position.set(fromX + (toX - fromX) * k, y + (i % 2 ? 4 : -4));
+      this.add(dab, 520 + i * 90, { scaleTo: 0.3, hold: 0.3 });
+    }
+  }
+
   /** A faint mistake smudge that stays on the page. */
   smudge(x: number, y: number): void {
     const g = new Graphics()

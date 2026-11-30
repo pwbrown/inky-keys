@@ -1,24 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { createContentSource } from '../content/contentSource';
 import { GAME_CONFIG } from './config';
-import {
-  MARGIN_X,
-  accentPaced,
-  SPAWN_X,
-  WORLD_HEIGHT,
-  WORLD_WIDTH,
-  createPage,
-  createWorld,
-  estimateWidth,
-  laneCount,
-  laneY,
-  renderX,
-  setContent,
-  switchKeys,
-  spawnTarget,
-  stepWorld,
-  type World,
-} from './world';
+import { MARGIN_X, accentPaced, SPAWN_X, WORLD_HEIGHT, WORLD_WIDTH, createPage, createWorld, estimateWidth, laneCount, laneY, renderX, setContent, switchKeys, spawnTarget, stepWorld, type World, type Target } from './world';
+
+/** Put a target just short of having crossed the margin: one more step takes all of it past (M39). */
+const atMargin = <T extends Target>(world: World, t: T): T => {
+  t.x = MARGIN_X + 0.5 - estimateWidth(t, world.targetScale);
+  return t;
+};
+
 
 /** Deterministic stand-in for Math.random. */
 const fixedRandom = (value: number) => () => value;
@@ -132,7 +122,7 @@ describe('world', () => {
 
   it('counts targets that reach the margin', () => {
     const world = playingWorld();
-    spawnTarget(world, { x: MARGIN_X + 1, speed: 1000 });
+    atMargin(world, spawnTarget(world, { speed: 1000 })!);
     stepWorld(world, 16);
     expect(world.stats.leaks).toBe(1);
     expect(world.pageStats.leaks).toBe(1);
@@ -140,7 +130,7 @@ describe('world', () => {
 
   it('drains ink, breaks the combo and drops the lock when a target reaches the margin', () => {
     const world = playingWorld();
-    const target = spawnTarget(world, { x: MARGIN_X + 1, speed: 1000 })!;
+    const target = atMargin(world, spawnTarget(world, { speed: 1000 })!);
     world.lockedId = target.id;
     world.stats.combo = 7;
 
@@ -156,7 +146,7 @@ describe('world', () => {
   it('ends the game when the ink runs out', () => {
     const world = playingWorld();
     world.ink = 5;
-    spawnTarget(world, { x: MARGIN_X + 1, speed: 1000 });
+    atMargin(world, spawnTarget(world, { speed: 1000 })!);
     stepWorld(world, 16);
     expect(world.ink).toBe(0);
     expect(world.phase).toBe('gameOver');

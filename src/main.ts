@@ -2017,8 +2017,8 @@ async function main(): Promise<void> {
         const lost = 'inkLost' in event ? (event.inkLost ?? 0) : 0;
         if (game.ink > 0 && game.ink < low && game.ink + lost >= low) sfx.play('lowInk');
       }
-      if (event.type === 'guide') {
-        announcer.textContent = t(`tutorial.${event.id}.hint` as MessageKey);
+      if (event.type === 'guide' || event.type === 'marginNote') {
+        announcer.textContent = t(event.type === 'guide' ? (`tutorial.${event.id}.hint` as MessageKey) : 'tutorial.margin.hint');
         // A creature taught by its note alone was marked as seen when the page began.
         store.update((save) => {
           save.tutorials.seen = [...game.seenMechanics];

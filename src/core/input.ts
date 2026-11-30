@@ -13,6 +13,7 @@ import { DIFFICULTIES, GAME_CONFIG, mistakeInk, streakKeys, type Difficulty } fr
 import { applyEdit, correctPrefix, isTextEdit, type EditAction } from './editing';
 import { canStart, onBossPartDone } from './bosses';
 import { applyBriefings } from './mechanics';
+import { knockBack, stall } from './pushBack';
 import { createStats, earnPoints, type Stats } from './stats';
 import { charAt, charCount } from './text';
 import { needsKeySteps, plainLetter } from './accents';
@@ -213,6 +214,7 @@ function destroyTarget(world: World, target: Target, scoreBefore: number): void 
     // (typing this one's next first letter picks it up again).
     world.lockedId = null;
     world.events.push({ type: 'hit', target, points: world.stats.score - scoreBefore });
+    knockBack(world, target);
     return;
   }
   world.targets = world.targets.filter((t) => t !== target);
@@ -290,7 +292,10 @@ function editBuffer(world: World, target: Target, action: EditAction): void {
   const correct = action.type === 'insert' ? prefix === [...before].length && char === expected : prefix < [...before].length;
 
   if (correct) {
-    if (char) registerHit(world, char);
+    if (char) {
+      registerHit(world, char);
+      stall(world, target);
+    }
     else
       bothStats(world, (s) => {
         earnPoints(s, GAME_CONFIG.points.perChar, multiplier(s.combo), pointsFactor(world));
@@ -354,6 +359,7 @@ export function typeChar(world: World, key: string): void {
 
   target.typed++;
   registerHit(world, key);
+  stall(world, target);
 
   if (target.typed < charCount(target.text)) {
     world.events.push({ type: 'progress', targetId: target.id, shot: true });

@@ -32,6 +32,7 @@ import {
 import { bossNextLife, costsBossInk, spawnBoss as spawnBossOf, stepBosses } from './bosses';
 import { ABILITIES, type AbilityId, type ActiveAbility } from './abilities';
 import { guidedSpawn, pendingBriefings, pendingNote, type MechanicId } from './mechanics';
+import { heldBack } from './pushBack';
 import { seeded } from './rng';
 import { createStats, type Stats } from './stats';
 import { charAt } from './text';
@@ -98,6 +99,10 @@ export interface Target {
   head?: boolean;
   /** Squid tentacle: how far right of the body it holds, so it stays attached as the body moves. */
   partDx?: number;
+  /** Held still this much longer by the last correct key (M39, core/pushBack.ts). */
+  stallMs?: number;
+  /** Still to slide back to the right after a word was finished on it (crimson, violet). */
+  knockPx?: number;
   /** Squid body: how many tentacles it started with (one bubble segment each). */
   guards?: number;
   /** Shuffler: time to the next reshuffle. Squid tentacle: to the next squirt. Quill: before it starts writing (ms). */
@@ -134,6 +139,10 @@ export type GameEvent =
   | { type: 'destroyed'; target: Target; points: number; blotted?: boolean }
   /** A crimson or violet creature lost a life and got a new payload. */
   | { type: 'hit'; target: Target; points: number }
+  /** The first creature to come close to the margin got the margin note (M39). */
+  | { type: 'marginNote'; target: Target }
+  /** A crimson or violet creature started sliding back (M39), from `fromX`. */
+  | { type: 'knockback'; target: Target; fromX: number }
   /** A boss appeared (its main target). */
   | { type: 'boss'; target: Target }
   /** The Spill was blotted and split into smaller creatures. */
@@ -264,6 +273,8 @@ export interface World {
    * nothing else spawns until it has been dealt with.
    */
   guide: { id: MechanicId; targetId: number | null; spawned: boolean } | null;
+  /** The creature carrying the margin note (M39), shown once ever, or null. */
+  marginNote: number | null;
   /** Correct keys since the last mistake, leak or streak refill (GAME_CONFIG.recovery.streak). */
   cleanRun: number;
   /** Abilities this player has unlocked (see abilities.ts). Everything, unless the app says otherwise. */
@@ -459,6 +470,7 @@ export function createWorld(options: WorldOptions = {}): World {
     seenMechanics: [],
     briefing: [],
     guide: null,
+    marginNote: null,
     cleanRun: 0,
     abilities: options.abilities ?? ABILITIES,
     charges: 0,
@@ -546,6 +558,7 @@ export function setPhase(world: World, phase: GamePhase): void {
  */
 export function beginPage(world: World): void {
   world.guide = null;
+  world.marginNote = null;
   world.eraserGraceMs = 0;
   world.smudges = [];
   world.briefing = world.tips ? pendingBriefings(world, world.seenMechanics) : [];
@@ -600,6 +613,24 @@ export function estimateWidth(
   if (target.kind === 'drip') return 58 * scale;
   const length = Math.max([...target.text].length, [...(target.buffer ?? '')].length);
   return (36 + 17 * length) * scale;
+}
+
+/**
+ * The first time any creature comes close to the margin, it carries a note
+ * saying not to let it cross (M39). Once ever, like the other tips.
+ */
+function noteTheMargin(world: World): void {
+  if (!world.tips || world.marginNote !== null || world.seenMechanics.includes('margin')) return;
+  const near = world.targets.find((t) => !t.bottle && !t.entering && t.x < MARGIN_X + GAME_CONFIG.marginNotePx);
+  if (!near) return;
+  world.marginNote = near.id;
+  world.seenMechanics = [...world.seenMechanics, 'margin'];
+  world.events.push({ type: 'marginNote', target: near });
+}
+
+/** The whole creature has crossed the red margin: its right edge is past the line. */
+export function pastMargin(target: Pick<Target, 'x' | 'kind' | 'text' | 'buffer'> & Partial<Pick<Target, 'boss' | 'bossKind' | 'partOf'>>, baseScale = 1): boolean {
+  return target.x + estimateWidth(target, baseScale) <= MARGIN_X;
 }
 
 /**
@@ -797,6 +828,8 @@ function updateSpawner(world: World, stepMs: number): void {
     if (world.targets.some((t) => t.id === guide.targetId)) return;
     world.guide = null;
   }
+  // An empty page doesn't keep the player waiting (M39): the next creature comes soon after the last one goes.
+  if (!world.targets.some((t) => !t.bottle)) page.spawnTimerMs = Math.min(page.spawnTimerMs, GAME_CONFIG.emptyPageSpawnMs);
   page.spawnTimerMs -= stepMs;
 
   if (page.spawnTimerMs > 0 || page.spawned >= size || world.targets.length >= maxOnScreen) return;
@@ -935,9 +968,10 @@ export function stepWorld(world: World, stepMs: number): void {
       target.x = anchor.x + target.partDx!;
       target.entering = false;
     } else if (target.entering) enter(world, target, dt);
-    else target.x -= target.speed * slow * dt;
+    else if (!heldBack(world, target, stepMs)) target.x -= target.speed * slow * dt;
 
-    if (target.x > MARGIN_X) {
+    // It only counts once all of it is past the red margin (M39).
+    if (!pastMargin(target, world.targetScale)) {
       survivors.push(target);
       continue;
     }
@@ -970,6 +1004,7 @@ export function stepWorld(world: World, stepMs: number): void {
   }
 
   world.targets = survivors;
+  noteTheMargin(world);
 
   if (world.ink <= 0) {
     world.lockedId = null;

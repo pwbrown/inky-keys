@@ -512,6 +512,34 @@ export const GAME_CONFIG = {
   },
 
   /**
+   * Holding creatures back (M39, core/pushBack.ts). Each correct key stops the
+   * creature it lands on for `stallMs` (restarted by every key, never added
+   * up), so typing faster than that holds it still; a boss stops for a
+   * `bossStallFactor` share of it, all of its parts together. Each word
+   * finished on a crimson or violet creature, before its last, slides it back
+   * `knockbackPx` towards the right, easing out at `knockbackEase` per second.
+   * Near the right edge there may be no room to slide: the distance left over
+   * becomes a hold instead (the time it would take to walk it back), up to
+   * `knockbackMaxHoldMs`.
+   */
+  /**
+   * With no creature on the page (an ink bottle doesn't count), the next one
+   * comes within this long, however long the page's spawn interval is (M39).
+   */
+  emptyPageSpawnMs: 400,
+
+  /** The margin note (M39) goes on the first creature to come this close to the red margin. */
+  marginNotePx: 260,
+
+  pushBack: {
+    stallMs: { relaxed: 220, normal: 150, hard: 120, expert: 90 } as Record<Difficulty, number>,
+    bossStallFactor: 0.5,
+    knockbackPx: 90,
+    knockbackEase: 8,
+    knockbackMaxHoldMs: 1500,
+  },
+
+  /**
    * Where a brand-new player starts, by their answer to "New to typing?"
    * (M38, core/onboarding.ts). `keys`: the default letters, or the
    * Everything preset. `skipTips`: tips someone who types quickly doesn't need.

@@ -77,6 +77,29 @@ const LINEUP = `(() => {
 })()`;
 
 /**
+ * The margin (M39): a drip crossing the red line with the margin note on it,
+ * and a crimson creature just after its first word, caught sliding back.
+ */
+const MARGIN = `(() => {
+  const w = window.inkling.world;
+  const base = w.targets[0];
+  if (!base) return 'no targets yet';
+  const make = (o) => ({ ...base, typed: 0, buffer: undefined, cursor: undefined, lives: 1, maxLives: undefined,
+    ghost: false, boss: false, entering: false, stallMs: 0, knockPx: 0, speed: 4, ...o, y: 120 + o.lane * 48, prevX: o.x, id: w.nextId++ });
+  const crossing = make({ kind: 'drip', text: 'k', x: 115, lane: 2 });
+  const sliding = make({ kind: 'blotling', text: 'paper', x: 560, lane: 5, lives: 1, maxLives: 2, knockPx: 70 });
+  w.page.spawned += 2 - w.targets.length;
+  w.targets = [crossing, sliding];
+  w.lockedId = null;
+  w.tips = true;
+  w.marginNote = crossing.id;
+  // Nothing new arrives while the shot is taken.
+  w.page.spawnTimerMs = 60000;
+  w.events.push({ type: 'knockback', target: sliding, fromX: sliding.x });
+  return 'ok';
+})()`;
+
+/**
  * The lineup again with capitals beside their lowercase twins (M30: capitals
  * get a bar underneath), one word part typed.
  */
@@ -379,6 +402,7 @@ const MAIN_TOUR: Step[] = [
   { click: 'Start writing' }, { wait: 800 }, { shot: 'briefing' }, { key: 'Enter' },
   { wait: 4000 }, { eval: LINEUP }, { wait: 700 }, { shot: 'lineup' },
   { eval: CAPITALS }, { wait: 700 }, { shot: 'capitals' },
+  { eval: MARGIN }, { wait: 150 }, { shot: 'margin' },
   { key: 'Escape' }, { click: 'Quit to menu' },
   { click: '[data-id=apprentice]|Apprentice' }, { shot: 'contents' },
   { click: 'Chapter 1' }, { shot: 'chapter-intro' }, { key: 'Enter' },

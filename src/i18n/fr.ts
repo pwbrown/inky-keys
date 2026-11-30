@@ -134,6 +134,8 @@ export const fr: Messages = {
   'tutorial.recovery.body': 'Les séries sans faute remplissent ton encrier.',
   'tutorial.bottle.title': 'Flacon d’encre',
   'tutorial.bottle.body': 'Tape-le pour remplir ton encrier.',
+  'tutorial.margin.title': 'La marge rouge',
+  'tutorial.margin.hint': 'Ne la laisse pas passer la ligne rouge !',
   'tutorial.crimson.title': 'L’encre pourpre',
   'tutorial.crimson.hint': 'Deux mots pour la battre',
   'tutorial.violet.title': 'L’encre violette',

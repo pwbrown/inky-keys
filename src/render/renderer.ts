@@ -543,6 +543,15 @@ export async function createRenderer(
         });
         break;
       }
+      case 'knockback': {
+        // Sliding back (M39): a few drops left behind where it was, no shake.
+        // From its left edge now to where that edge will be, so the dabs are left behind as it goes.
+        const view = views.get(event.target.id);
+        const at = center(event.target, view);
+        const left = at.x - (view?.width ?? 60) / 2;
+        effects.trail(left, left + GAME_CONFIG.pushBack.knockbackPx, at.y);
+        break;
+      }
       case 'hit': {
         // A crimson or violet creature lost a life: the ink lands on its last letter, then it carries on.
         const view = views.get(event.target.id);
@@ -1131,14 +1140,16 @@ export async function createRenderer(
       const hint = world.accentHint;
       const hinted = playing && !world.guide && hint ? world.targets.find((g) => g.id === hint.targetId) : undefined;
       const hintNote = hinted && hint && charAt(hinted.text, hinted.typed) === hint.char ? display().accentNote?.(hint.char, hint.key) : null;
-      const guided = playing && world.guide ? world.targets.find((g) => g.id === world.guide?.targetId) : hintNote ? hinted : undefined;
+      // The margin note (M39) goes on the first creature to come close to the margin, while nothing else has a note.
+      const marginNoted = playing && !world.guide && !hintNote && world.marginNote !== null ? world.targets.find((g) => g.id === world.marginNote) : undefined;
+      const guided = playing && world.guide ? world.targets.find((g) => g.id === world.guide?.targetId) : hintNote ? hinted : marginNoted;
       const guidedView = guided && views.get(guided.id);
       callout.visible = Boolean(guided && guidedView);
-      const noteId = world.guide ? world.guide.id : hintNote ? `accent:${hintNote}` : null;
+      const noteId = world.guide ? world.guide.id : hintNote ? `accent:${hintNote}` : marginNoted ? 'margin' : null;
       if (guided && guidedView && noteId) {
         if (calloutId !== noteId) {
           calloutId = noteId;
-          calloutText.text = world.guide ? t(`tutorial.${world.guide.id}.hint` as MessageKey) : (hintNote ?? '');
+          calloutText.text = world.guide ? t(`tutorial.${world.guide.id}.hint` as MessageKey) : hintNote ?? t('tutorial.margin.hint');
         }
         // The note sits above the creature (kept on the page), with a short pen stroke
         // down to it. The arrow ends clear of eyes, horns and crowns, and its head

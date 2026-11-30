@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ABILITIES, abilityCost, abilityUnlockedAt, chargeKeys, eraserKeys, unlockedAbilities } from './abilities';
 import { GAME_CONFIG } from './config';
 import { restartPage, typeChar, useAbility } from './input';
-import { MARGIN_X, WORLD_WIDTH, createWorld, isRevealed, markPageStart, spawnTarget, stepWorld, type World } from './world';
+import { estimateWidth, MARGIN_X, WORLD_WIDTH, createWorld, isRevealed, markPageStart, spawnTarget, stepWorld, type World } from './world';
 
 const A = GAME_CONFIG.abilities;
 
@@ -199,7 +199,7 @@ describe('Blotting paper', () => {
     world.phase = 'playing';
     world.page.spawned = 0;
     world.stats.combo = 5;
-    drip(world, MARGIN_X + 0.1);
+    drip(world, MARGIN_X + 0.1 - estimateWidth({ kind: 'drip', text: 'a' }, world.targetScale));
     const ink = world.ink;
     stepWorld(world, 16);
     expect(world.ink).toBe(ink);
@@ -208,7 +208,7 @@ describe('Blotting paper', () => {
     expect(world.shield).toBe(false);
     expect(world.events.some((e) => e.type === 'shieldUsed')).toBe(true);
 
-    drip(world, MARGIN_X + 0.1);
+    drip(world, MARGIN_X + 0.1 - estimateWidth({ kind: 'drip', text: 'a' }, world.targetScale));
     stepWorld(world, 16);
     expect(world.ink).toBeLessThan(ink);
   });

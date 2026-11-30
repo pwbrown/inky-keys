@@ -543,15 +543,32 @@ Stickers arrive the moment they're earned, with a toast in the corner that doesn
 - The page heading is redrawn when a chapter's page count changes before the page starts (new keys can add a page).
 - The snapshot tour takes the three welcome steps, then closes the welcome.
 
+### M39: The margin and push-back (2.37.0)
+
+| Crossing the margin, and sliding back |
+|---|
+| <img src="m39/margin.png" width="560" alt="A Free Play page: a drip carrying k straddles the red margin, half past it, with a red-pen note above saying Don't let it cross the red line! and an arrow down to it; in the middle of the page a Scrawler carrying paper, just after its first word, has a few small ink dabs trailing to its left as it slides back towards the right"> |
+| A drip half over the line hasn't leaked yet, and carries the one-time margin note. The Scrawler (crimson, now on its second word) slides back, leaving a few dabs. |
+
+**New:**
+- **Creatures count only once they're all the way past the red margin**, not when they first touch it, and can still be typed while crossing.
+- **Typing push-back:** every correct key holds the creature it lands on still for a moment (220, 150, 120 and 90 ms from Relaxed to Expert; half that for a boss, all of its parts together). Each key restarts the hold rather than adding to it, so typing faster than that keeps a creature in place. Nothing shakes.
+- **Word knockback:** each word finished on a crimson or violet creature, before its last, slides it about 90 px back towards the right, easing out, with a few ink dabs left behind. It never goes off the page or into the creature behind it; with no room (the slowed first crimson creature is often still by the edge), the push becomes a hold as long as walking it back would take, up to 1.5 s.
+- **The margin note:** the first creature ever to come close to the margin carries a red-pen note, "Don't let it cross the red line!".
+- **No waiting on an empty page:** with no creature on the page, the next one comes within 0.4 s, whatever the page's usual gap.
+- Every creature mode plays by these rules (Free Play, Learn to Type, the Daily Challenge). Tuning in `GAME_CONFIG.pushBack`, `marginNotePx` and `emptyPageSpawnMs`.
+
+**Changed:** How to play and the README say "crosses the margin" and explain holding creatures back. The release notes say scores can run higher, so older bests may be easier to beat. The snapshot tour has a new `margin` shot.
+
 ## Keeping this up to date
 
 At the end of each milestone, run:
 
 ```bash
-npm run snapshots -- m38
+npm run snapshots -- m39
 ```
 
-That writes a standard set of shots to `docs/progression/m38/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, play-together, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, pause, contents, chapter-intro, play, page-done, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m38 holidays` takes only the holiday shots. Then:
+That writes a standard set of shots to `docs/progression/m39/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, play-together, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, pause, contents, chapter-intro, play, page-done, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m39 holidays` takes only the holiday shots. Then:
 
 1. Run `npm run snapshots -- latest` too, so the "Latest" column matches.
 2. Add a section under **Milestone by milestone** with one or two shots and what's **New** or **Changed**.

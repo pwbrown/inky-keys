@@ -3,7 +3,14 @@ import { createContentSource } from '../content/contentSource';
 import { abilityCost, chargeKeys } from './abilities';
 import { GAME_CONFIG } from './config';
 import { confirm, startApprentice, typeChar, useBlotter } from './input';
-import { MARGIN_X, createPage, createWorld, spawnBoss, spawnTarget, stepWorld, type World } from './world';
+import { MARGIN_X, createPage, createWorld, spawnBoss, spawnTarget, stepWorld, type World, estimateWidth, type Target } from './world';
+
+/** Put a target just short of having crossed the margin: one more step takes all of it past (M39). */
+const atMargin = <T extends Target>(world: World, t: T): T => {
+  t.x = MARGIN_X + 0.5 - estimateWidth(t, world.targetScale);
+  return t;
+};
+
 
 function playingWorld(): World {
   const world = createWorld({ random: () => 0.5, keys: [...'abcdefghijklmnopqrstuvwxyz'] });
@@ -104,7 +111,7 @@ describe('the Spill', () => {
   it('costs extra ink if it reaches the margin', () => {
     const world = playingWorld();
     const boss = spawnBoss(world);
-    boss.x = MARGIN_X + 1;
+    atMargin(world, boss);
     boss.speed = 1000;
     const before = world.ink;
     stepWorld(world, 16);

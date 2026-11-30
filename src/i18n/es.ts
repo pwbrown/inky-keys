@@ -134,6 +134,8 @@ export const es: Messages = {
   'tutorial.recovery.body': 'Las rachas sin fallos rellenan tu tintero.',
   'tutorial.bottle.title': 'Frasco de tinta',
   'tutorial.bottle.body': 'Escríbelo para rellenar tu tintero.',
+  'tutorial.margin.title': 'El margen rojo',
+  'tutorial.margin.hint': '¡Que no cruce la línea roja!',
   'tutorial.crimson.title': 'La tinta carmesí',
   'tutorial.crimson.hint': 'Dos palabras para vencerla',
   'tutorial.violet.title': 'La tinta violeta',

@@ -17,7 +17,7 @@ No servers and no analytics. Everything stays on your device (see [PRIVACY.md](P
 
 Inky Keys is made for a physical keyboard. On a phone or tablet with no mouse or trackpad, it says so once (**Made for a keyboard**), but you can still play.
 
-Type the character on each ink drip before it reaches the red margin. Each drip that gets through drains your ink well, and the game ends when it runs dry. Correct keys in a row build a score multiplier, up to ×4.
+Type the character on each ink drip before it crosses the red margin: a creature only counts once all of it is past the line. Each one that gets through drains your ink well, and the game ends when it runs dry. Every correct key holds the creature it lands on still for a moment (longer on easier difficulties, shorter for bosses, `GAME_CONFIG.pushBack`), so fast typing keeps it in place. Correct keys in a row build a score multiplier, up to ×4.
 
 | Key | Action |
 |---|---|
@@ -89,7 +89,7 @@ Every correct key flicks a drop of ink from your pen at the letter you typed. Th
 - **Drips:** a single character.
 - **Scrawlers:** a word.
 - **Run-ons** (sprinkled in from chapter 4): a phrase. Mistakes stay, struck through in red, until you erase them with Backspace. They need the space key, so without it they don't appear.
-- **Tougher ink:** some drips and Scrawlers come in **crimson**, which need two words (or characters), or **violet**, which need three. Their words are shorter to make up for it, and each has its own look: crimson ones are spiky with horns, violet ones are lumpy with a crown and a third eye. Dots above them show how many are left. You can switch to other creatures between words, and they never repeat a word back to back. **Ghosts** in invisible ink hide their text until they're a quarter to half of the way in from the right edge. In Practice crimson starts in chapter 2, ghosts in 3 and violet in 5; in Learn to Type they start later.
+- **Tougher ink:** some drips and Scrawlers come in **crimson**, which need two words (or characters), or **violet**, which need three. Each word finished before the last slides the creature back towards the right. Their words are shorter to make up for it, and each has its own look: crimson ones are spiky with horns, violet ones are lumpy with a crown and a third eye. Dots above them show how many are left. You can switch to other creatures between words, and they never repeat a word back to back. **Ghosts** in invisible ink hide their text until they're a quarter to half of the way in from the right edge. In Practice crimson starts in chapter 2, ghosts in 3 and violet in 5; in Learn to Type they start later.
 
 ### Word lists
 

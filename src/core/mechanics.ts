@@ -28,6 +28,7 @@ export type MechanicId =
   | 'runon'
   | 'violet'
   | 'bottle'
+  | 'margin'
   | AbilityId;
 
 /** In teaching order: when several are new at once, the earlier ones are shown first. */
@@ -40,6 +41,7 @@ export const MECHANICS: readonly MechanicId[] = [
   'mistakes',
   'recovery',
   'bottle',
+  'margin',
   'crimson',
   'spill',
   'bookworm',
@@ -72,6 +74,8 @@ export const TIP_STYLE: Record<MechanicId, TipStyle> = {
   mistakes: 'toast',
   recovery: 'toast',
   bottle: 'toast',
+  // A note on the first creature to come close to the margin (stepWorld), not before a page.
+  margin: 'note',
   crimson: 'note',
   violet: 'note',
   ghost: 'note',
@@ -112,6 +116,7 @@ export function mechanicsForPage(world: PageWorld): MechanicId[] {
     recovery: page.index > 0 || page.chapter > 0,
     // Bottles only come when the well runs low, so this is taught when one appears.
     bottle: false,
+    margin: false,
     crimson: plain && variants.crimson > 0,
     violet: plain && variants.violet > 0,
     ghost: plain && variants.ghost > 0,

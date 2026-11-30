@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { abilityCost } from './abilities';
 import { GAME_CONFIG, bottleParams, mistakeInk, streakKeys } from './config';
 import { typeChar, useBlotter } from './input';
-import { MARGIN_X, createPage, createWorld, spawnBottle, spawnTarget, stepWorld, type World } from './world';
+import { MARGIN_X, createPage, createWorld, spawnBottle, spawnTarget, stepWorld, type World, estimateWidth, type Target } from './world';
+
+/** Put a target just short of having crossed the margin: one more step takes all of it past (M39). */
+const atMargin = <T extends Target>(world: World, t: T): T => {
+  t.x = MARGIN_X + 0.5 - estimateWidth(t, world.targetScale);
+  return t;
+};
+
 
 function playingWorld(difficulty: 'relaxed' | 'normal' | 'hard' | 'expert' = 'normal'): World {
   const world = createWorld({ random: () => 0.5, keys: ['a', 's', 'd', 'f'], difficulty });
@@ -128,7 +135,7 @@ describe('ink bottle', () => {
     world.ink = 40;
     world.page.spawned = world.page.params.size;
     const bottle = spawnBottle(world)!;
-    bottle.x = MARGIN_X + 0.1;
+    atMargin(world, bottle);
     stepWorld(world, 16);
     expect(world.ink).toBe(40);
     expect(world.stats.leaks).toBe(0);
