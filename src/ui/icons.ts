@@ -20,7 +20,15 @@ export type IconId =
   | 'margin'
   | 'pageDone'
   | 'globe'
-  | 'together';
+  | 'together'
+  | 'next'
+  | 'retry'
+  | 'home'
+  | 'ghost'
+  | 'play'
+  | 'pause'
+  | 'flag'
+  | 'leave';
 
 const PATHS: Record<IconId, string> = {
   // A written page with a stopwatch: the typing-speed test.
@@ -60,7 +68,36 @@ const PATHS: Record<IconId, string> = {
   together:
     '<path d="M9 5c-3.5 5-5.5 8-5.5 11a5.5 5.5 0 0 0 11 0C14.5 13 12.5 10 9 5z"/><path d="M23 11c-3 4.2-4.6 6.7-4.6 9.3a4.6 4.6 0 0 0 9.2 0c0-2.6-1.6-5.1-4.6-9.3z"/><path class="ico-a" stroke-dasharray="1.5 2.5" d="M8 25c3 3 9 4 13 1"/>',
   about: '<circle cx="16" cy="16" r="12"/><path d="M16 14.5v8"/><path class="ico-a ico-dot" d="M16 9.5h.01"/>',
+  // Card and HUD buttons (M44): pictures for players still learning to read.
+  // An arrow pointing on: the next page, passage or chapter.
+  next: '<path d="M5 16h19"/><path class="ico-a" d="M17 9l7 7-7 7"/>',
+  // A circling arrow: try again.
+  retry: '<path d="M25.5 16A9.5 9.5 0 1 1 22.6 9.2"/><path class="ico-a" d="M24 3.5v6.5h-6.5"/>',
+  // A house: the main menu.
+  home: '<path d="M4.5 15.5L16 6l11.5 9.5"/><path d="M8 13v14h16V13"/><path class="ico-a" d="M13.5 27v-7h5v7"/>',
+  // A little ghost: race your pacing ghost.
+  ghost: '<path d="M8 27V14a8 8 0 0 1 16 0v13l-2.7-2.3-2.6 2.3-2.7-2.3-2.7 2.3-2.6-2.3z"/><path class="ico-a ico-dot" d="M13 14h.01M19 14h.01"/>',
+  // A play triangle: begin.
+  play: '<path class="ico-a" d="M10 6.5l15 9.5-15 9.5z"/>',
+  // Two bars: pause.
+  pause: '<path d="M11 7v18M21 7v18"/>',
+  // A finish flag: race again.
+  flag: '<path d="M8 28V4"/><path class="ico-a" d="M8 5h15l-3.5 5L23 15H8"/>',
+  // A doorway with an arrow out: leave.
+  leave: '<path d="M15 5H6v22h9"/><path class="ico-a" d="M12 16h15m-5-5 5 5-5 5"/>',
 };
+
+/**
+ * An icon as a standalone SVG file, with its colours written in (for drawing
+ * into the game's canvas, where page CSS doesn't reach).
+ */
+export function iconSvgFile(id: IconId, ink: string, accent: string, size: number): string {
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="${size}" height="${size}" fill="none" stroke="${ink}" ` +
+    `stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><style>.ico-a{stroke:${accent}}.ico-dot{stroke-width:3.6}</style>` +
+    `${PATHS[id]}</svg>`
+  );
+}
 
 /** An icon as an inline SVG string (decorative: the tile's label names it). */
 export function iconSvg(id: IconId): string {

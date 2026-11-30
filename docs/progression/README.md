@@ -614,15 +614,28 @@ Stickers arrive the moment they're earned, with a toast in the corner that doesn
 
 **Changed:** nothing in play yet. The retune itself (part 2) waits for testers' logs.
 
+### M44: Buttons you can see, and pausing without Escape (2.42.0)
+
+| Pause in the corner | A card's buttons | The Speed Test's card |
+|---|---|---|
+| <img src="m44/play.png" width="280" alt="A Learn to Type page being played, with a small outlined Pause button with a two-bar icon in the bottom-right corner"> | <img src="m44/page-done.png" width="280" alt="The Page 1 complete card with three stars and an A+; at the bottom a solid Next page (Enter) button with an arrow, and an outlined Main menu (M) button with a house"> | <img src="m44/speed-test-card.png" width="280" alt="The Speed Test card: a solid Next passage (Enter) button with an arrow and Try this one again (R) with a circling arrow on one row, Race your ghost (G) with a little ghost and Main menu (M) with a house on the next"> |
+| **Pause** while playing (**Menu** in the Speed Test, **Leave** in a race). | Text links became buttons with icons; the Enter action is solid. | They wrap onto a second row when they don't fit. |
+
+**New:**
+- **Pausing without Escape**, for an iPad's Magic Keyboard and other keyboards with no Escape key: a button in the corner while typing, and **⌘.** (Ctrl+. off Apple devices) as Escape everywhere: pausing, resuming, leaving a race, closing any dialog.
+- **Card actions are buttons.** Every card's text links (and its "Press Enter to…" line) are now outlined buttons, each with a small line icon for players still learning to read: an arrow for next, a circling arrow for try again, a house for the main menu, a ghost, a play triangle and a finish flag. The Enter action is drawn solid and comes first; the shortcut keys stay in the labels.
+
+**Changed:** the out-of-ink card's "Retry chapter (R)" and "Press Enter to retry the chapter" are one button. How to play mentions the Pause button and ⌘. / Ctrl+.
+
 ## Keeping this up to date
 
 At the end of each milestone, run:
 
 ```bash
-npm run snapshots -- m43
+npm run snapshots -- m44
 ```
 
-That writes a standard set of shots to `docs/progression/m43/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, l-ink-waiting, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m43 holidays` takes only the holiday shots. Then:
+That writes a standard set of shots to `docs/progression/m44/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, l-ink-waiting, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m44 holidays` takes only the holiday shots. Then:
 
 1. Run `npm run snapshots -- latest` too, so the "Latest" column matches.
 2. Add a section under **Milestone by milestone** with one or two shots and what's **New** or **Changed**.

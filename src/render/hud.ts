@@ -7,6 +7,7 @@ import { multiplier } from '../core/input';
 import { WORLD_HEIGHT, WORLD_WIDTH, type World } from '../core/world';
 import { formatNumber, t, type MessageKey } from '../i18n';
 import { COLORS, TEXT_FONT, keyLabel } from './theme';
+import { cornerButton } from './cardButton';
 import { Punch, approach } from './tween';
 
 const BAR_X = 70;
@@ -50,7 +51,10 @@ export class Hud {
   private slots: { id: AbilityId; text: Text; pulse: Punch }[] = [];
   private slotsKey = '';
 
-  constructor() {
+  /** Pause, in the bottom-right corner while a page is being played (M44). */
+  private readonly pause: Container;
+
+  constructor(onPause: () => void = () => undefined) {
     const label = new Text({ text: t('hud.ink'), style: { fontFamily: TEXT_FONT, fontSize: 16, fontWeight: '600', fill: COLORS.ink } });
     label.position.set(24, 18);
 
@@ -79,7 +83,8 @@ export class Hud {
     this.page.anchor.set(0.5, 1);
     this.page.position.set(WORLD_WIDTH / 2, WORLD_HEIGHT - 12);
 
-    this.root.addChild(label, this.inkFill, frame, this.chargeDrops, this.abilityLayer, this.timers, this.score, this.target, this.comboBar, this.comboLost, this.combo, this.page);
+    this.pause = cornerButton({ label: t('hud.pause'), icon: 'pause', onTap: onPause }, WORLD_WIDTH - 16, WORLD_HEIGHT - 8);
+    this.root.addChild(label, this.inkFill, frame, this.chargeDrops, this.abilityLayer, this.timers, this.score, this.target, this.comboBar, this.comboLost, this.combo, this.page, this.pause);
   }
 
   /** Where charge drop `index` is drawn, for effects that land on it. */
@@ -93,6 +98,7 @@ export class Hud {
   }
 
   update(world: World, dtMs = 0, reducedMotion = true): void {
+    this.pause.visible = world.phase === 'playing';
     this.updateAbilities(world, dtMs, reducedMotion);
 
     this.updateInk(world, dtMs, reducedMotion);

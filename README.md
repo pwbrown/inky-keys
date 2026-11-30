@@ -24,7 +24,7 @@ Type the character on each ink drip before it crosses the red margin: a creature
 | Characters | Hit the matching target closest to the margin |
 | Backspace | Erase mistakes in a Run-on |
 | Tab | Switch to the next target (nearest the margin first) |
-| Esc | Pause: **Resume**, **Restart page**, **Settings** or **Quit to menu** (the game also pauses when the window loses focus) |
+| Esc, ⌘. or Ctrl+. | Pause: **Resume**, **Restart page**, **Settings** or **Quit to menu** (the game also pauses when the window loses focus). ⌘. / Ctrl+. works as Escape everywhere, for keyboards without one (M44), and a **Pause** button sits in the corner while playing (**Menu** in the Speed Test, **Leave** in a race) |
 | Enter | While playing: fire the **Blotter** (when charged). On a card: begin, turn the page, or retry the chapter after running out of ink |
 | R / M | After running out of ink: **Retry chapter** or go to the **Main menu** |
 

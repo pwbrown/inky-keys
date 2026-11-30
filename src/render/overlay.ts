@@ -14,6 +14,8 @@ import { formatNumber, t, type MessageKey } from '../i18n';
 import { handsArt, type HandsArt, type HandsOptions } from './handsArt';
 import { COLORS, DISPLAY_FONT, DISPLAY_PADDING, TEXT_FONT, keyLabel } from './theme';
 import { outBack, outCubic } from './tween';
+import { layoutButtons } from './cardButton';
+import type { IconId } from '../ui/icons';
 
 const CARD_WIDTH = 620;
 /** Drawn width of the hands-on-keyboard picture on a chapter's first card. */
@@ -43,9 +45,11 @@ export function themedHandsArt(layout: KeyboardLayout, keys: readonly string[], 
 const PAD = 32;
 export type OverlayLinkId = 'retry' | 'mainMenu';
 
-export interface OverlayLink {
-  id: OverlayLinkId;
+/** A button on the card (M44). `confirm` is the Enter action. */
+export interface OverlayButton {
+  id: OverlayLinkId | 'confirm';
   label: string;
+  icon: IconId;
 }
 
 export interface OverlayContent {
@@ -68,9 +72,8 @@ export interface OverlayContent {
   note?: string;
   /** Keys to show on the hands-on-keyboard picture (an Apprentice chapter's new keys), and the layout they're on. */
   hands?: { layout: LayoutId; keys: string[] };
-  /** Clickable links above the prompt (e.g. "Main menu"). */
-  links?: OverlayLink[];
-  prompt: string;
+  /** The card's buttons, the Enter action first (drawn solid). */
+  buttons: OverlayButton[];
 }
 
 /** One labelled number on the card. */
@@ -89,7 +92,12 @@ export interface OverlayContext {
 export interface OverlayActions extends OverlayContext {
   onConfirm(): void;
   onLink(id: OverlayLinkId): void;
+  /** The HUD's Pause button (M44). */
+  onPause(): void;
 }
+
+/** Main menu (M), on most cards. */
+const mainMenu = (): OverlayButton => ({ id: 'mainMenu', label: t('overlay.gameOver.mainMenu'), icon: 'home' });
 
 const NO_CONTEXT: OverlayContext = {
   extraLines: () => [],
@@ -156,13 +164,14 @@ export function overlayContent(world: World, context: OverlayContext = NO_CONTEX
         chips,
         circled: topMissedKeys(stats),
         note: t(`note.${note.kind}` as MessageKey, { key: note.key ? keyLabel(note.key) : '' }),
-        links: [{ id: 'mainMenu', label: t('overlay.gameOver.mainMenu') }],
-        prompt:
+        buttons: [
           daily && lastPage
-            ? t('overlay.daily.finishPrompt')
+            ? { id: 'confirm', label: t('overlay.button.finish'), icon: 'pageDone' }
             : lastPage
-              ? t('overlay.chapterCleared.prompt', { next: chapter + 1 })
-              : t('overlay.pageCleared.prompt'),
+              ? { id: 'confirm', label: t('overlay.button.nextChapter', { next: chapter + 1 }), icon: 'next' }
+              : { id: 'confirm', label: t('overlay.button.nextPage'), icon: 'next' },
+          mainMenu(),
+        ],
       };
     }
     case 'gameOver':
@@ -173,11 +182,7 @@ export function overlayContent(world: World, context: OverlayContext = NO_CONTEX
           tiles: statTiles(world.stats),
           chips: extra,
           circled: topMissedKeys(world.stats),
-          links: [
-            { id: 'retry', label: t('overlay.daily.retry') },
-            { id: 'mainMenu', label: t('overlay.gameOver.mainMenu') },
-          ],
-          prompt: t('overlay.daily.retryPrompt'),
+          buttons: [{ id: 'confirm', label: t('overlay.button.practice'), icon: 'retry' }, mainMenu()],
         };
       }
       return {
@@ -186,11 +191,7 @@ export function overlayContent(world: World, context: OverlayContext = NO_CONTEX
         tiles: statTiles(world.stats),
         chips: extra,
         circled: topMissedKeys(world.stats),
-        links: [
-          { id: 'retry', label: t('overlay.gameOver.retry') },
-          { id: 'mainMenu', label: t('overlay.gameOver.mainMenu') },
-        ],
-        prompt: t('overlay.gameOver.prompt'),
+        buttons: [{ id: 'confirm', label: t('overlay.button.retry'), icon: 'retry' }, mainMenu()],
       };
     case 'intro': {
       const keys = newKeysFor(world.layout, world.page.chapter);
@@ -214,7 +215,10 @@ export function overlayContent(world: World, context: OverlayContext = NO_CONTEX
         circled: keys,
         circledLabel: t('overlay.intro.newKeys'),
         hands: { layout: world.layout.id, keys },
-        prompt: t('overlay.intro.prompt'),
+        buttons: [
+          { id: 'confirm', label: t('overlay.button.begin'), icon: 'play' },
+          { id: 'mainMenu', label: t('overlay.button.menuEsc'), icon: 'home' },
+        ],
       };
     }
     case 'notebookComplete':
@@ -224,7 +228,7 @@ export function overlayContent(world: World, context: OverlayContext = NO_CONTEX
           lines: [],
           tiles: statTiles(world.stats),
           chips: extra,
-          prompt: t('overlay.daily.donePrompt'),
+          buttons: [{ id: 'confirm', label: t('overlay.button.result'), icon: 'daily' }],
         };
       }
       if (world.mode === 'accents') {
@@ -233,7 +237,7 @@ export function overlayContent(world: World, context: OverlayContext = NO_CONTEX
           lines: [t('overlay.accents.body')],
           tiles: statTiles(world.stats).slice(0, 3),
           chips: extra,
-          prompt: t('overlay.accents.prompt'),
+          buttons: [{ id: 'confirm', label: t('overlay.button.contents'), icon: 'apprentice' }],
         };
       }
       return {
@@ -241,7 +245,7 @@ export function overlayContent(world: World, context: OverlayContext = NO_CONTEX
         lines: [t('overlay.complete.body')],
         tiles: statTiles(world.stats).slice(0, 3),
         chips: extra,
-        prompt: t('overlay.complete.prompt'),
+        buttons: [{ id: 'confirm', label: t('overlay.button.menuEnter'), icon: 'home' }],
       };
     // (The briefing is a DOM dialog, ui/briefingDialog.ts, so screen readers can read it.)
     case 'ready':
@@ -257,8 +261,7 @@ export class Overlay {
   private readonly card = new Graphics();
   private readonly title: Text;
   private readonly body: Text;
-  private readonly prompt: Text;
-  private readonly linksLayer = new Container();
+  private readonly buttonsLayer = new Container();
   private readonly gradeText: Text;
   private readonly circledLayer = new Container();
   private readonly tilesLayer = new Container();
@@ -299,11 +302,7 @@ export class Overlay {
         lineHeight: 28,
       },
     });
-    this.prompt = new Text({ text: '', style: { fontFamily: TEXT_FONT, fontSize: 18, fontWeight: '700', fill: COLORS.margin } });
-    this.prompt.eventMode = 'static';
-    this.prompt.cursor = 'pointer';
-    this.prompt.on('pointertap', () => this.actions.onConfirm());
-    for (const node of [this.title, this.body, this.prompt]) node.anchor.set(0.5, 0);
+    for (const node of [this.title, this.body]) node.anchor.set(0.5, 0);
     // The red-pen grade, scrawled at an angle in the card's corner.
     this.gradeText = new Text({
       text: '',
@@ -330,8 +329,7 @@ export class Overlay {
       this.circledLayer,
       this.hands,
       this.note,
-      this.linksLayer,
-      this.prompt,
+      this.buttonsLayer,
     );
     this.root.visible = false;
   }
@@ -416,9 +414,16 @@ export class Overlay {
     const bodyHeight = this.body.visible ? this.body.height + 12 : 0;
     const tilesHeight = this.layoutTiles(content.tiles ?? []);
     const chipsHeight = this.layoutChips(content.chips ?? []);
-    this.prompt.text = content.prompt;
-
-    const linksHeight = this.layoutLinks(content.links ?? []);
+    const buttonsHeight = layoutButtons(
+      this.buttonsLayer,
+      content.buttons.map((b, i) => ({
+        label: b.label,
+        icon: b.icon,
+        primary: i === 0 && b.id === 'confirm',
+        onTap: () => (b.id === 'confirm' ? this.actions.onConfirm() : this.actions.onLink(b.id)),
+      })),
+      CARD_WIDTH - PAD * 2,
+    );
     const circledHeight = this.layoutCircled(content.circled ?? [], content.circledLabel ?? t('overlay.circled'));
     this.note.text = content.note ?? '';
     this.note.visible = Boolean(content.note);
@@ -439,9 +444,8 @@ export class Overlay {
       circledHeight +
       handsHeight +
       noteHeight +
-      linksHeight +
-      16 +
-      this.prompt.height +
+      8 +
+      buttonsHeight +
       PAD;
     const left = (WORLD_WIDTH - CARD_WIDTH) / 2;
     const top = (WORLD_HEIGHT - height) / 2;
@@ -466,9 +470,7 @@ export class Overlay {
     this.hands.position.set(cx, this.circledLayer.y + circledHeight);
     this.note.position.set(cx, this.hands.y + handsHeight);
 
-    const linksTop = this.circledLayer.y + 4 + circledHeight + handsHeight + noteHeight;
-    this.linksLayer.position.set(cx, linksTop);
-    this.prompt.position.set(cx, linksTop + linksHeight);
+    this.buttonsLayer.position.set(cx, this.circledLayer.y + 12 + circledHeight + handsHeight + noteHeight);
   }
 
   /**
@@ -624,41 +626,5 @@ export class Overlay {
     return 52;
   }
 
-  /**
-   * Lay links out centered on x = 0: in a row if they fit the card, else
-   * stacked. Returns the height they need.
-   */
-  private layoutLinks(links: OverlayLink[]): number {
-    for (const child of this.linksLayer.removeChildren()) child.destroy();
-    const texts = links.map((link) => {
-      const text = new Text({
-        text: link.label,
-        style: { fontFamily: TEXT_FONT, fontSize: 17, fontWeight: '600', fill: COLORS.inkLight, fontStyle: 'italic' },
-      });
-      text.eventMode = 'static';
-      text.cursor = 'pointer';
-      text.on('pointertap', () => this.actions.onLink(link.id));
-      this.linksLayer.addChild(text);
-      return text;
-    });
-    if (texts.length === 0) return 0;
-
-    const gap = 30;
-    const rowWidth = texts.reduce((sum, text) => sum + text.width, 0) + gap * (texts.length - 1);
-    if (rowWidth <= CARD_WIDTH - PAD * 2) {
-      let x = -rowWidth / 2;
-      for (const text of texts) {
-        text.position.set(x, 0);
-        x += text.width + gap;
-      }
-      return (texts[0]?.height ?? 0) + 14;
-    }
-    let y = 0;
-    for (const text of texts) {
-      text.position.set(-text.width / 2, y);
-      y += text.height + 6;
-    }
-    return y + 8;
-  }
 
 }

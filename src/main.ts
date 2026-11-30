@@ -53,6 +53,7 @@ import { SaveFormatError, defaultSave, fairCopyKey, migrate, type SaveData } fro
 import { MAX_TRANSFER_LENGTH, canTransfer, decodeTransfer, encodeTransfer, hasTransfer, type Transfer } from './storage/transfer';
 import { PlayerStore, cleanName, saveKeyFor, uniqueName, type Player } from './storage/profiles';
 import { bindKeyboard, setKeyboardPlatform, setTypingFieldLabel, type SpecialKey } from './input/keyboard';
+import { listenForCancelShortcut } from './input/cancelShortcut';
 import { PASSAGES, PassageDeck, type Passage } from './core/fairCopy';
 import { FairCopySession, fairCopyMode } from './fairCopySession';
 import { loadFonts } from './fonts';
@@ -210,7 +211,7 @@ async function main(): Promise<void> {
   };
 
   // The overlay's handlers only run once the game exists, after the word pack loads.
-  const actions: { onLink: (id: OverlayLinkId) => void; start: () => void } = { onLink: () => {}, start: () => {} };
+  const actions: { onLink: (id: OverlayLinkId) => void; start: () => void; pause: () => void } = { onLink: () => {}, start: () => {}, pause: () => {} };
 
   /**
    * The word pack (~160 kB) loads in the background (M29). Its download
@@ -285,6 +286,7 @@ async function main(): Promise<void> {
     createRenderer(host, {
       onConfirm: () => actions.start(),
       onLink: (id) => actions.onLink(id),
+      onPause: () => actions.pause(),
       extraLines: (w) => [...cardLines(w), ...stickerLines(w)],
     }, () => ({
       textScale: TEXT_SCALE[settings.textSize],
@@ -1280,6 +1282,14 @@ async function main(): Promise<void> {
     game.challenge = null;
   };
 
+  // The HUD's Pause button (M44), as Escape does mid-page.
+  actions.pause = () =>
+    after(() => {
+      if (game.phase !== 'playing') return;
+      togglePause(game);
+      loop.reset();
+    });
+
   // Game-over card links.
   actions.onLink = (id) =>
     after(() => {
@@ -2077,6 +2087,8 @@ async function main(): Promise<void> {
     return true;
   };
 
+  // ⌘. or Ctrl+. works as Escape everywhere, for keyboards without one (M44).
+  listenForCancelShortcut(window);
   bindKeyboard(
     window,
     {

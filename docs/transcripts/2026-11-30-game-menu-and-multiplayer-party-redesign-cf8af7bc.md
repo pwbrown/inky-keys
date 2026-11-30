@@ -1,6 +1,6 @@
 # Game menu and multiplayer party redesign
 
-Claude Code session started 2026-11-30. 39 prompts.
+Claude Code session started 2026-11-30. 43 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -6477,6 +6477,709 @@ I've taken the M43 snapshot and added a section for it to [docs/progression/READ
 - **Files:** only `save-data.png` stays in `m43/`. The `latest/` set is refreshed, and the "Keeping this up to date" steps now say `m43`.
 
 Say "ship it" again when you want this one committed, merged, tagged as v2.41.0 and pushed, the same as last time.
+
+## 🧑 Prompt
+
+> ship it
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  npm run transcript > /dev/null 2>&1; echo $?; for F in $(git status --short docs/transcripts | awk '{print $2}'); do echo "== $F"; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" $F | grep -v "noreply@anthropic.com" | sort -u | head -3; grep -cE "/Users/[a-z]+" $F; grep -cE "\bAQ[A-Za-z0-9_-]{60,}" $F; grep -oE "(sk-|ghp_|gho_|AKIA)[A-Za-z0-9_-]{10,}" $F | head -2; done
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The transcript is clean. Committing, merging, tagging and pushing:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  git add -A && git commit -q -F - <<'EOF'
+  Where runs end (2.41.0)
+
+  - Each player's save keeps their last 50 run endings (mode, difficulty, chapter and page, out of ink / quit / done, WPM, accuracy, keys in play, day, game version) for the difficulty pass; leaving before typing a key isn't counted
+  - Copy my runs in Manage saves copies the log as plain text with a per-mode summary, for testers to send themselves; nothing is sent automatically
+  - Save version 17 with a migration; transfer links leave the log out
+  - Strings in English, French and Spanish; a "Helping test the game" section on the priv
+  … (448 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The run log is live as 2.41.0.
+
+- **Committed:** `6c7dbe2` "Where runs end (2.41.0)", fast-forward merged into `main`. The `feat/m43-run-log` branch is deleted.
+- **Transcript:** included in the commit. The scan found no emails, personal paths, handshake codes or tokens.
+- **Pushed:** `main` (from `bc6f383` to `6c7dbe2`) and the tag v2.41.0.
+
+The retune half of milestone 43 waits until testers have played a while. They copy their runs from Manage saves, then Copy my runs, and send the text to you. When the logs come back, paste them in and I'll start the retune from where runs actually end.
+
+Meanwhile, milestone 44 (pause without Escape, for the iPad keyboard) is the next one on the list. It's still marked as one to brainstorm first.
+
+## 🧑 Prompt
+
+> Let's start milestone 44
+
+### 🤖 Claude
+
+Milestone 44 is marked "to brainstorm", so I'll check every place Escape is currently the way out, then propose a plan before building.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -rln "'Escape'" src | sort; grep -n "onPause\|'Escape'" src/input/*.ts | head
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "Esc" src/i18n/en.ts | grep -v "'release\." | cut -c1-160 | head -30
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I checked every place Escape is the way out. The gap is smaller than it sounds. Every dialog and every menu screen, including the pause menu, already has a button to close or go back. Escape is the *only* way out on four play screens:
+
+- a page being played (to pause)
+- a chapter's new-keys card ("Esc for the menu")
+- the Speed Test ("Esc: menu")
+- a race ("Esc leaves the race")
+
+**What I'd build:**
+
+1. **A pause button on the HUD** during play, in the top corner. It's a real button (so it works with a trackpad, mouse, touch and screen readers), and it shows players who don't know about Escape that pausing exists. In the Speed Test and a race it reads **Menu** and **Leave** instead, since those can't pause. It's skipped on the new-keys card, which is a full-screen card where a "Back to menu" link fits better.
+2. **⌘. as a second shortcut** (Ctrl+. on Windows and Chromebooks), doing exactly what Escape does everywhere, dialogs included. iPadOS and macOS already treat ⌘. as Cancel, and it can never be a typed character. I'd make it one small key handler that passes the shortcut on as an Escape press, so every screen gets it at once.
+3. **Hints:** where the game says "Esc", it would say "Esc or ⌘." on Apple devices and "Esc or Ctrl+." elsewhere, using the same check for Apple devices the keyboard code already makes.
+
+The thing I can't check here is whether Safari on an iPad passes ⌘. through to the page or keeps it for itself. The button covers that either way, and it's worth a quick try on your iPad once it's built.
+
+## 🧑 Prompt
+
+> Yes let's build that and while we're at it let's look at all the UI elements especially in the popup menus that are supposed to be buttons but are only text right now. I'm think about after each page where there are keyboard shortcuts but there is nothing about the UI to indicate that they can be clicked. It would also be nice if the buttons had little icons as well for players that can't read as well. So retry might be a retry symbol, play against a ghost could be a ghost icon, and main menu could be a home icon. Doesn't need to be those specifically but let's spruce it up a bit.
+
+### 🤖 Claude
+
+I'll build the pause button and the ⌘. shortcut, then turn the cards' text links into real-looking buttons with icons. First I'll find how those card links are drawn.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  git checkout -q -b feat/m44-buttons; grep -rn "onLink\|links\b\|link(" src/render/*.ts | grep -v test | head -40
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 55,100p src/render/overlay.ts; sed -n 140,215p src/render/overlay.ts; sed -n 400,440p src/render/overlay.ts; sed -n 620,680p src/render/overlay.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -rn "\.svg(\|Assets.load\|Texture.from\|svg" src/render/*.ts | grep -v test | head -15; sed -n 1,30p src/ui/icons.ts; grep -n "export function iconSvg" -A 12 src/ui/icons.ts; grep -n '"pixi.js"' package.json
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -rn "export const COLORS\|export function setPalette\|applyTheme\|COLORS\[" src/render/*.ts | head; sed -n 30,66p src/ui/icons.ts; grep -n "prompt" src/render/overlay.ts | head -20
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "'overlay\.[a-zA-Z.]*[pP]rompt'\|'overlay.gameOver.retry'\|'overlay.gameOver.mainMenu'\|'overlay.daily.retry'\|fairCopy.card\.\|'race.card\." src/i18n/en.ts | cut -c1-170; sed -n 215,250p src/render/overlay.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "^\.ico\b\|\.ico \|\.ico-a\|\.ico-dot" -A 8 src/ui/menu.css | head -40; sed -n 80,110p src/render/theme.ts; sed -n 636,690p src/render/fairCopyView.ts; sed -n 236,275p src/render/raceView.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've found every text-only action. They sit on three Pixi-drawn cards: page and chapter cards, the Speed Test result and the race result. Now I'm writing a shared button with icons for all of them.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "'fairCopy.result.prompt'\|'fairCopy.link\." src/i18n/en.ts; grep -n "OverlayLinkId\|export interface OverlayLink" -A3 src/render/overlay.ts | head -12; grep -rn "overlay.*prompt\|Press Enter" scripts/snapshots.ts | head
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 252,345p src/render/overlay.ts; sed -n 436,480p src/render/overlay.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/ui/icons.ts'; s=open(p).read()
+  s=s.replace("""  | 'together';""","""  | 'together'
+    | 'next'
+    | 'retry'
+    | 'home'
+    | 'ghost'
+    | 'play'
+    | 'pause'
+    | 'flag'
+    | 'leave';""")
+  s=s.replace("""  about: '<circle cx="16" cy="16" r="12"/><path d="M16 14.5v8"/><path class="ico-a ico-dot" d="M16 9.5h.01"/>',
+  };""","""  about: '<circle cx="16" cy="16" r="12"/><path d="M16 14.5v8"/><path class="ico-a ico-dot" d="M16 9.5h.01"/>',
+    // Card and HUD buttons (M44): pictures for players still learning to read.
+    // An arrow pointing on: the next page, passage or chapter.
+    next:
+  … (5653 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 3,30p src/render/theme.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/render/cardButton.ts'; s=open(p).read()
+  s=s.replace(""".fill(spec.primary ? (hover ? COLORS.inkLight : COLORS.ink) : hover ? COLORS.desk : COLORS.paper)""",""".fill(spec.primary ? (hover ? COLORS.inkLight : COLORS.ink) : hover ? COLORS.highlighter : COLORS.paper)""")
+  s=s.replace("""  const bg = new Graphics();
+    if (!spec.primary) bg.alpha = 1;
+    draw(false);""","""  const bg = new Graphics();
+    draw(false);""")
+  open(p,'w').write(s)
+
+  # overlay
+  p='src/render/overlay.ts'; s=open(p).read()
+  def rep(a,b):
+      global s
+      assert a in s, a[:80]; s=s.replace(a,b,1)
+  rep("""exp
+  … (4755 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/render/overlay.ts'; s=open(p).read()
+  s=s.replace("const MAIN_MENU: OverlayButton = { id: 'mainMenu', label: '', icon: 'home' };","/** Main menu (M), on most cards. */\nconst mainMenu = (): OverlayButton => ({ id: 'mainMenu', label: t('overlay.gameOver.mainMenu'), icon: 'home' });")
+  s=s.replace("MAIN_MENU]","mainMenu()]").replace("          MAIN_MENU,\n","          mainMenu(),\n")
+  s=s.replace("import { outBack, outCubic } from './tween';","import { outBack, outCubic } from './tween';\nimport { layoutButtons } from './cardButton';\nimport type { IconId } from '../ui/icon
+  … (159 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The game's own cards now use the new buttons. Next I'm switching the Speed Test and race result cards over, then adding the strings.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/render/fairCopyView.ts'; s=open(p).read()
+  a=s[s.index("    // Enter goes on; the links below say so and can be clicked, like the game's cards."):s.index("    y += (links[0]?.height ?? 0) + PAD;\n")+len("    y += (links[0]?.height ?? 0) + PAD;\n")]
+  b="""    // Enter goes on; every action is a button, with its key, like the game's cards (M44).
+      const buttons = new Container();
+      const buttonsHeight = layoutButtons(
+        buttons,
+        [
+          { label: t('fairCopy.button.next'), icon: 'next', primary: true, onTap: () => this.actions.onNext() },
+          { label: t(
+  … (1823 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Next the strings, then the HUD pause button. First I'll check how the canvas sits in the page, to place the button.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "<main\|id=\"app\"\|<canvas" index.html; grep -rn "resizeTo\|getBoundingClientRect\|#app" src/render/renderer.ts src/main.ts src/style.css 2>/dev/null | head -10; ls src/*.css src/render | head -30
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 10,40p src/style.css; sed -n 245,300p src/render/renderer.ts | grep -n "scale\|fit\|WORLD_WIDTH\|stage" | head -12; grep -n "score\b\|this.score\|scoreText" src/render/hud.ts | head -8
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 262,300p src/render/renderer.ts; sed -n 55,80p src/render/hud.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "new Hud\|new Overlay\|OverlayActions\|export async function createRenderer\|export interface RendererOptions" -A 3 src/render/renderer.ts | head -30; grep -n "constructor" -A 3 src/render/hud.ts; grep -n "createRenderer(" -A 12 src/main.ts | head -20
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "export const WORLD_WIDTH\|export const WORLD_HEIGHT" src/core/world.ts; grep -n "footer\|hint" src/render/fairCopyView.ts | head -8; grep -n "footer" src/render/raceView.ts | head -5; grep -n "this.page.text\|update(world" src/render/hud.ts | head
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "onMenu\|onExit\|Escape\|onPause" src/fairCopySession.ts src/raceSession.ts | head -20; grep -n "export interface FairCopyActions" -A 10 src/render/fairCopyView.ts; grep -n "export interface RaceActions\|interface RaceViewActions" -A 8 src/render/raceView.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I'm adding the corner button: Pause during a page, Menu in the Speed Test, Leave in a race.
+
+<details><summary>7 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/render/cardButton.ts'; s=open(p).read()
+  s=s.replace("""export function cardButton(spec: ButtonSpec): Container {
+    const button = new Container();
+    const fg = spec.primary ? COLORS.paper : COLORS.ink;
+    const label = new Text({ text: spec.label, style: { fontFamily: TEXT_FONT, fontSize: 17, fontWeight: '700', fill: fg } });
+    const width = PAD_X + ICON + GAP + label.width + PAD_X;""","""export function cardButton(spec: ButtonSpec, small = false): Container {
+    const button = new Container();
+    const fg = spec.primary ? COLORS.paper : COLORS.ink;
+    const HEIGHT = small
+  … (2100 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -i '' "s#^import { COLORS, TEXT_FONT, keyLabel } from './theme';#import { COLORS, TEXT_FONT, keyLabel } from './theme';\nimport { cornerButton } from './cardButton';#" src/render/hud.ts && grep -n "const actions\b\|const actions =\|actions: {" src/main.ts | head -3; grep -n "const after = \|function after" src/main.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert a in s,(p,a[:70]); s=s.replace(a,b,1)
+      open(p,'w').write(s)
+  edit('src/main.ts',[
+  ("  const actions: { onLink: (id: OverlayLinkId) => void; start: () => void } = { onLink: () => {}, start: () => {} };",
+   "  const actions: { onLink: (id: OverlayLinkId) => void; start: () => void; pause: () => void } = { onLink: () => {}, start: () => {}, pause: () => {} };"),
+  ("""      onLink: (id) => actions.onLink(id),
+        extraLines:""","""      onLink: (id) => actions.onLink(id),
+        onPause: () => actions.p
+  … (772 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 225,240p src/render/fairCopyView.ts; grep -n "constructor(" -A 6 src/render/fairCopyView.ts src/render/raceView.ts; sed -n 175,190p src/render/raceView.ts; grep -n "this.root.addChild\|this.waiting = " src/render/raceView.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 122,150p src/render/raceView.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert a in s,(p,a[:70]); s=s.replace(a,b,1)
+      open(p,'w').write(s)
+  edit('src/render/raceView.ts',[
+  ("""    this.root.addChild(this.page.root, track, this.countdown, this.waiting, this.result);
+    }""","""    // Leave, in the corner while racing (M44), as Escape does.
+      this.leave = cornerButton({ label: t('race.leave'), icon: 'leave', onTap: () => this.actions.onLobby() }, WORLD_WIDTH - 16, WORLD_HEIGHT - 8);
+      this.root.addChild(this.page.root, track, this.countdown, this.waiting, this.result, this.l
+  … (1823 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -i '' 's/  const buttons = specs.map(cardButton);/  const buttons = specs.map((spec) => cardButton(spec));/' src/render/cardButton.ts && npx tsc --noEmit -p . 2>&1 | grep error | grep -oE "Argument of type '\"[a-zA-Z.]+\"" | sort -u
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Strings come next. First the ⌘. / Ctrl+. shortcut, so I'm checking how the game's key handler listens.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 80,100p src/input/keyboard.ts; sed -n 180,240p src/input/keyboard.ts | grep -n "addEventListener\|isTrusted\|defaultPrevented\|target" 
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  cat > src/input/cancelShortcut.ts <<'EOF'
+  /**
+   * ⌘. (Ctrl+. off Apple devices) does whatever Escape does (M44). An iPad's
+   * Magic Keyboard and some compact keyboards have no Escape key, and iPadOS and
+   * macOS already treat ⌘. as Cancel. It can never be a typed character.
+   *
+   * Rather than teach every dialog a second key, the shortcut is caught first
+   * and handed on as an Escape press to whatever has focus, so the game, the
+   * menus and every dialog react to it as they already do to Escape.
+   */
+  export interface CancelKeyLike {
+    key: string;
+    metaKey: boolean;
+    ctrlKey: boolean;
+    altKey: 
+  … (1823 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "from './input/keyboard'" src/main.ts; grep -n "^export function" src/input/keyboard.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "bindKeyboard(" src/main.ts | head -2 && python3 - <<'EOF'
+  p='src/main.ts'; s=open(p).read()
+  s=s.replace("import { bindKeyboard, setKeyboardPlatform, setTypingFieldLabel, type SpecialKey } from './input/keyboard';","import { bindKeyboard, setKeyboardPlatform, setTypingFieldLabel, type SpecialKey } from './input/keyboard';\nimport { listenForCancelShortcut } from './input/cancelShortcut';",1)
+  i=s.index("bindKeyboard(")
+  # find start of the statement line
+  ls=s.rfind("\n",0,i)+1
+  s=s[:ls]+"  // ⌘. or Ctrl+. works as Escape everywhere, for keyboards without one (M44).\n  listenForCancelShort
+  … (106 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the strings. First I'll check that the old prompt strings aren't used anywhere else before removing them.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  for k in overlay.pageCleared.prompt overlay.chapterCleared.prompt overlay.gameOver.prompt overlay.gameOver.retry overlay.daily.finishPrompt overlay.daily.donePrompt overlay.daily.retry overlay.daily.retryPrompt overlay.intro.prompt overlay.complete.prompt overlay.accents.prompt fairCopy.result.prompt; do echo "$k: $(grep -rln "'$k'" src scripts | grep -v i18n/ | tr '\n' ' ')"; done; grep -n "'overlay.gameOver.mainMenu'\|'fairCopy.link\.\|'race.card.again'\|'race.card.lobby'\|'race.card.leave'" src/i18n/fr.ts src/i18n/es.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  S=<temp file> python3 - <<EOF
+  import json
+  rm=["overlay.pageCleared.prompt","overlay.chapterCleared.prompt","overlay.gameOver.prompt","overlay.gameOver.retry","overlay.daily.finishPrompt","overlay.daily.donePrompt","overlay.daily.retry","overlay.daily.retryPrompt","overlay.intro.prompt","overlay.complete.prompt","overlay.accents.prompt","fairCopy.result.prompt"]
+  L={
+  'en':{"overlay.button.nextPage":"Next page (Enter)","overlay.button.nextChapter":"Chapter {next} (Enter)","overlay.button.finish":"Fi
+  … (1981 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Strings are in for all three languages. Running check:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  npm run check > $TMPDIR/c.log 2>&1; echo check $?; grep -n "Tests \|FAIL\|error" $TMPDIR/c.log | head -10
+  ```
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"document.querySelector('[data-id=practice]').click(); await new Promise(r=>setTimeout(r,400)); doc
+… (348 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The game paused itself because the browser pane lost focus. Resuming to see the Pause button:
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"key","text":"Escape","action_summary":"Resumes the game"}},{"name":"computer","input":{"action":"wait","duration":1}},{"name":"computer","input":{"action":"screenshot","scale":0.6}}]}`
+
+</details>
+
+### 🤖 Claude
+
+The Pause button sits in the bottom-right corner. Clicking it, then resuming with ⌘.:
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"left_click","coordinate":[755,508],"action_summary":"Clicks the Pause button"}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"await new Promise(r=>setTimeout(r,300)); const a = window.inkling.world.phase; window.dispatchEvent(
+… (168 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Both work: clicking Pause paused the game, and ⌘. resumed it. Now finishing the page to see the card's new buttons:
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"javascript_tool","input":{"action":"javascript_exec","text":"const w=window.inkling.world; w.targets.length=0; w.page.spawned=w.page.params.size; await new Promise(r=>setTimeout(r,2500)); document.querySelectorAll('.sticker-toast').forEach(e=>e.remove()); w.phase"}},{"name":"com
+… (41 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The card now has real buttons with icons. Zooming in to check the icons:
+
+<details><summary>1 tool call</summary>
+
+- **computer** `{"action":"zoom","region":[260,360,540,410]}`
+
+</details>
+
+### 🤖 Claude
+
+Now the Speed Test result card:
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/?season=none&fairCopy=passage&passage=0"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"computer","input":{"action":"screenshot","scale":0.6}},{"name":"javascript_tool","input":{"action":"javascript_exec","te
+… (244 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Four buttons don't fit one row, so they stacked into a tall column. I'll lay them out in two rows instead: the Enter button on its own, then the rest side by side.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/render/cardButton.ts'; s=open(p).read()
+  i=s.index("/**\n * Lays buttons out centred")
+  j=s.index("/**\n * The small button in the bottom-right")
+  s=s[:i]+'''/**
+   * Lays buttons out centred on x = 0 in `layer`: one row if they fit
+   * `maxWidth`; else the Enter action on its own row and the rest beside each
+   * other under it; else one per row. Returns the height they take.
+   */
+  export function layoutButtons(layer: Container, specs: readonly ButtonSpec[], maxWidth: number): number {
+    for (const child of layer.removeChildren()) child.destroy({ children: true });
+    const butt
+  … (752 more characters)
+  ```
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/?season=none&fairCopy=passage&passage=0"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"const f = window.fairCopy; f.play(f.test().text, 200); f.se
+… (213 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Still stacked, so the three don't fit the Speed Test card's width. Checking how wide that card is:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "const CARD_WIDTH\|const PAD\b\|const PAD =" src/render/fairCopyView.ts src/render/overlay.ts src/render/raceView.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The card leaves 556 units for buttons, and the three secondary ones need about 640. I'll switch to a simple wrap that fills each row in order, which gives two rows of two here.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/render/cardButton.ts'; s=open(p).read()
+  a=s[s.index("/**\n * Lays buttons out centred"):s.index("/**\n * The small button in the bottom-right")]
+  b='''/**
+   * Lays buttons out centred on x = 0 in `layer`, in order, wrapping onto a new
+   * row when the next one wouldn't fit `maxWidth`. Returns the height they take.
+   */
+  export function layoutButtons(layer: Container, specs: readonly ButtonSpec[], maxWidth: number): number {
+    for (const child of layer.removeChildren()) child.destroy({ children: true });
+    const buttons = specs.map((spec) => cardButton(spec));
+    if (buttons.
+  … (688 more characters)
+  ```
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/?season=none&fairCopy=passage&passage=0"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"const f = window.fairCopy; f.play(f.test().text, 200); f.se
+… (180 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Two tidy rows now. Next, checking that ⌘. closes a dialog too:
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"document.querySelector('[data-id=settings]').click(); await new Promise(r=>setTimeout(r,600)); con
+… (252 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+It didn't close the Settings dialog. Checking where focus was:
+
+<details><summary>1 tool call</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const d=document.querySelector('.dialog'); ({cls: d?.className, focusIn: d?.contains(document.activeElement), active: document.activeElement?.tagName + ' ' + (document.activeElement?.className||'')})"}`
+
+</details>
+
+### 🤖 Claude
+
+That `.dialog` was the main menu itself, which uses the same class. Checking for the Settings dialog by its own class:
+
+<details><summary>1 tool call</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"document.querySelector('[data-id=settings]').click(); await new Promise(r=>setTimeout(r,800)); const open = () => [...document.querySelectorAll('[role=dialog]')].map(d=>d.className); const before = open(); window.dispatchEvent(new KeyboardEvent('keydown', {key: '.
+… (165 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+⌘. closed Settings as Escape does. The earlier result just matched the main menu's own class. Now the docs and the 2.42.0 release.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "<kbd>Esc" site/en/how-to-play.html; grep -n "kbd>Échap\|kbd>Esc" site/fr/how-to-play.html site/es/how-to-play.html; grep -n "Esc\b" README.md | head -5
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:60]); open(p,'w').write(s.replace(a,b,1))
+  edit('site/en/how-to-play.html',"<li><kbd>Esc</kbd> pauses. The game also pauses by itself if you switch to another window.</li>","<li><kbd>Esc</kbd> pauses, and so does the <strong>Pause</strong> button in the corner. No Esc key (like an iPad’s keyboard)? <kbd>⌘</kbd> <kbd>.</kbd> (or <kbd>Ctrl</kbd> <kbd>.</kbd>) does the same everywhere. The game also pauses by itself if you switch to another window.</li>")
+  edit('site/fr/how-to-play.html',"<li><kbd>Échap</kbd> met en pause.
+  … (2642 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Check and build pass. One last look, at the chapter's new-keys card in Learn to Type:
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"document.querySelector('[data-id=apprentice]').click(); await new Promise(r=>setTimeout(r,500)); [
+… (225 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+I've built milestone 44 on the `feat/m44-buttons` branch. Check (683 tests) and build pass. Nothing is committed yet.
+
+**Card buttons with icons.** Every text link on the game's cards is now a real button: an outline, a small line icon, and its label with the shortcut key. The Enter action is drawn solid and comes first. Buttons wrap onto a second row when they don't fit.
+
+| Card | Buttons |
+|---|---|
+| Page and chapter done | → Next page / Chapter N (Enter), ⌂ Main menu (M) |
+| Out of ink | ↻ Retry chapter (Enter), ⌂ Main menu (M) |
+| Chapter's new keys | ▷ Begin (Enter), ⌂ Main menu (Esc) |
+| Speed Test result | → Next passage (Enter), ↻ Try this one again (R), 👻 Race your ghost (G), ⌂ Main menu (M) |
+| Race result | ⚑ Race again (Enter), L-Ink drops for Back to the party (Esc) |
+| Daily Challenge, accent chapters, notebook done | See your result, Contents, Main menu (all Enter) |
+
+The old "Press Enter to…" lines are gone; each card's main button replaces them. Out of ink, "Retry chapter (R)" and "Press Enter to retry the chapter" were two ways to do the same thing, so they're now one button.
+
+**Pause without Escape**
+- **Corner button:** a small button in the bottom-right corner while typing. It reads ‖ **Pause** on a page, ⌂ **Menu** in the Speed Test and a door icon with **Leave** in a race, and it hides when a card is up.
+- **⌘. / Ctrl+.:** works as Escape everywhere: pausing, resuming, leaving a race and closing any dialog. It's caught first and passed on as an Escape press, so every screen reacts the same way.
+
+**Checked in the browser:**
+- The Pause button paused the game and ⌘. resumed it.
+- Ctrl+. closed Settings.
+- The page card, the Speed Test card (two rows of two) and the new-keys card show their buttons and icons.
+
+**Not checked:**
+- Whether Safari on your iPad passes ⌘. through to the page; please try it there. The Pause button works either way.
+- The race card and the Out of ink card.
+
+The how-to-play pages (all three languages), README, requirements and the 2.42.0 release entry are updated. I haven't run the M44 snapshots yet; I'll do that once you've looked.
+
+## 🧑 Prompt
+
+> Looks good
+
+### 🤖 Claude
+
+I'll run the M44 snapshots and add the progression section.
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  npm run snapshots -- m44 > $TMPDIR/s44.log 2>&1; echo m44 $?; npm run snapshots -- latest > $TMPDIR/sl.log 2>&1; echo latest $?
+  ```
+- **Read** `docs/progression/m44/page-done.png`
+- **Read** `docs/progression/m44/play.png`
+- **Read** `docs/progression/m44/speed-test-card.png`
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='docs/progression/README.md'; s=open(p).read()
+  sec='''### M44: Buttons you can see, and pausing without Escape (2.42.0)
+
+  | Pause in the corner | A card's buttons | The Speed Test's card |
+  |---|---|---|
+  | <img src="m44/play.png" width="280" alt="A Learn to Type page being played, with a small outlined Pause button with a two-bar icon in the bottom-right corner"> | <img src="m44/page-done.png" width="280" alt="The Page 1 complete card with three stars and an A+; at the bottom a solid Next page (Enter) button with an arrow, and an outlined Main menu (M) button with a house"> |
+  … (1789 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've taken the M44 snapshots and added a section for it to [docs/progression/README.md](docs/progression/README.md). Check passes, and nothing is committed yet.
+
+- **New section:** "M44: Buttons you can see, and pausing without Escape (2.42.0)" has three shots:
+  - A page being played, with **Pause** in the corner.
+  - The Page 1 complete card's solid **Next page (Enter)** and outlined **Main menu (M)**, each with its icon.
+  - The Speed Test card's four buttons in two rows.
+- **Text:** it covers ⌘. / Ctrl+., the new card buttons, and the one Retry button on the out-of-ink card.
+- **Files:** only those three shots stay in `m44/`. The `latest/` set is refreshed, and the "Keeping this up to date" steps now say `m44`.
+
+Say "ship it" when you want it committed, merged, tagged as v2.42.0 and pushed.
 
 ## 🧑 Prompt
 

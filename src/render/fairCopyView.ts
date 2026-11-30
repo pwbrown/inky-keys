@@ -21,6 +21,7 @@ import { Effects } from './effects';
 import { drawPage, splatterColor } from './renderer';
 import { SeasonDecor } from './seasonDecor';
 import { Scribe } from './scribe';
+import { cornerButton, layoutButtons } from './cardButton';
 import { COLORS, DISPLAY_FONT, DISPLAY_PADDING, TEXT_FONT, glyph, keyLabel } from './theme';
 import { outCubic } from './tween';
 
@@ -222,6 +223,7 @@ export class FairCopyView {
   private readonly decor: SeasonDecor;
   private timeMs = 0;
   private readonly result = new Container();
+  private readonly corner: Container;
   private readonly ascent: number;
   private firstLine = 0;
   private caretBlinkMs = 0;
@@ -301,7 +303,10 @@ export class FairCopyView {
     this.scribe.start('', true);
     this.scribe.setSeason(setup.season);
     this.effects = new Effects(reducedMotion, splatterColor(setup.cosmetics.splatter));
-    this.root.addChild(textLayer, this.ghostCaret, this.caret, this.breakNote, this.scribe.root, this.effects.stainLayer, this.effects.particleLayer, this.hudLeft, this.hudRight, this.ghostLabel, this.footer, this.result);
+    // Menu, in the corner while copying (M44), as Escape does. A race has its own Leave.
+    this.corner = cornerButton({ label: t('fairCopy.corner'), icon: 'home', onTap: () => this.actions.onMenu() }, WORLD_WIDTH - 16, WORLD_HEIGHT - 8);
+    this.corner.visible = !setup.race;
+    this.root.addChild(textLayer, this.ghostCaret, this.caret, this.breakNote, this.scribe.root, this.effects.stainLayer, this.effects.particleLayer, this.hudLeft, this.hudRight, this.ghostLabel, this.footer, this.result, this.corner);
     this.scroll(0);
     this.scribeY = this.scribeSpot(0)[1];
   }
@@ -440,6 +445,7 @@ export class FairCopyView {
       ? t('fairCopy.hudLeft', { accuracy: formatNumber(Math.round(live.accuracy * 100)), streak: formatNumber(test.streak) })
       : '';
     const seconds = this.setup.seconds;
+    this.corner.visible = test.finishedAt === null && !this.setup.race;
     this.footer.text = test.finishedAt !== null || this.setup.race ? '' : started ? t('fairCopy.footer') : seconds === null ? t('fairCopy.hint') : t('fairCopy.hintTimed', { seconds });
   }
 
@@ -647,31 +653,22 @@ export class FairCopyView {
     const note =
       grade === 'A+' && r.mistakesLeft === 0 ? t('fairCopy.note.neat') : r.mistakesLeft > 2 ? t('fairCopy.note.leftIn') : slowest ? t('fairCopy.note.slowKey', { key: keyLabel(slowest.key) }) : t('fairCopy.note.good');
     centred(new Text({ text: note, style: { fontFamily: DISPLAY_FONT, padding: DISPLAY_PADDING, fontSize: 28, fontWeight: '700', fill: COLORS.margin } }), 10);
-    // Enter goes on; the links below say so and can be clicked, like the game's cards.
-    const prompt = new Text({ text: t('fairCopy.result.prompt'), style: { fontFamily: TEXT_FONT, fontSize: 18, fontWeight: '700', fill: COLORS.margin } });
-    prompt.eventMode = 'static';
-    prompt.cursor = 'pointer';
-    prompt.on('pointertap', () => this.actions.onNext());
-    centred(prompt, 10);
-    const links = [
-      { label: t('fairCopy.link.again'), act: () => this.actions.onAgain() },
-      { label: t('fairCopy.link.ghost'), act: () => this.actions.onGhost() },
-      { label: t('fairCopy.link.menu'), act: () => this.actions.onMenu() },
-    ].map(({ label, act }) => {
-      const link = new Text({ text: label, style: { fontFamily: TEXT_FONT, fontSize: 17, fontWeight: '600', fontStyle: 'italic', fill: COLORS.inkLight } });
-      link.eventMode = 'static';
-      link.cursor = 'pointer';
-      link.on('pointertap', act);
-      return link;
-    });
-    const linkGap = 30;
-    let lx = cx - (links.reduce((sum, l) => sum + l.width, 0) + linkGap * (links.length - 1)) / 2;
-    for (const link of links) {
-      link.position.set(lx, y);
-      lx += link.width + linkGap;
-      parts.push(link);
-    }
-    y += (links[0]?.height ?? 0) + PAD;
+    // Enter goes on; every action is a button, with its key, like the game's cards (M44).
+    const buttons = new Container();
+    const buttonsHeight = layoutButtons(
+      buttons,
+      [
+        { label: t('fairCopy.button.next'), icon: 'next', primary: true, onTap: () => this.actions.onNext() },
+        { label: t('fairCopy.link.again'), icon: 'retry', onTap: () => this.actions.onAgain() },
+        { label: t('fairCopy.link.ghost'), icon: 'ghost', onTap: () => this.actions.onGhost() },
+        { label: t('fairCopy.link.menu'), icon: 'home', onTap: () => this.actions.onMenu() },
+      ],
+      CARD_WIDTH - PAD * 2,
+    );
+    y += 6;
+    buttons.position.set(cx, y);
+    parts.push(buttons);
+    y += buttonsHeight + PAD;
 
     const top = (WORLD_HEIGHT - y) / 2;
     const left = (WORLD_WIDTH - CARD_WIDTH) / 2;

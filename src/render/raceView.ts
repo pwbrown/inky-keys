@@ -13,6 +13,7 @@ import type { SeasonId } from '../core/seasons';
 import { MARGIN_X, WORLD_HEIGHT, WORLD_WIDTH } from '../core/world';
 import { formatNumber, t, type MessageKey } from '../i18n';
 import { FairCopyView, formatClock } from './fairCopyView';
+import { cornerButton, layoutButtons } from './cardButton';
 import { COLORS, DISPLAY_FONT, DISPLAY_PADDING, TEXT_FONT } from './theme';
 import { outCubic } from './tween';
 
@@ -145,8 +146,12 @@ export class RaceView {
     this.waiting = new Text({ text: '', style: { fontFamily: TEXT_FONT, fontSize: 16, fill: COLORS.inkLight } });
     this.waiting.anchor.set(0.5, 1);
     this.waiting.position.set(WORLD_WIDTH / 2, WORLD_HEIGHT - 8);
-    this.root.addChild(this.page.root, track, this.countdown, this.waiting, this.result);
+    // Leave, in the corner while racing (M44), as Escape does.
+    this.leave = cornerButton({ label: t('race.leave'), icon: 'leave', onTap: () => this.actions.onLobby() }, WORLD_WIDTH - 16, WORLD_HEIGHT - 8);
+    this.root.addChild(this.page.root, track, this.countdown, this.waiting, this.result, this.leave);
   }
+
+  private readonly leave: Container;
 
   react(test: FairCopy, events: FairCopyEvent[]): void {
     this.page.react(test, events);
@@ -179,6 +184,7 @@ export class RaceView {
     }
 
     const done = test.finishedAt !== null;
+    this.leave.visible = !over;
     this.waiting.text = untilStart > 0 ? t('race.getReady') : done && !over ? t('race.waitingForOthers') : over ? '' : t('race.footer');
 
     if (over) {
@@ -241,30 +247,21 @@ export class RaceView {
     });
     y += 18;
 
-    const links = (this.isHost
-      ? [
-          { label: t('race.card.again'), act: () => this.actions.onAgain?.() },
-          { label: t('race.card.lobby'), act: () => this.actions.onLobby() },
-        ]
-      : [{ label: t('race.card.leave'), act: () => this.actions.onLobby() }]
-    ).map(({ label, act }, i) => {
-      const link = new Text({
-        text: label,
-        style: { fontFamily: TEXT_FONT, fontSize: 18, fontWeight: '700', fontStyle: i === 0 && this.isHost ? 'normal' : 'italic', fill: i === 0 && this.isHost ? COLORS.margin : COLORS.inkLight },
-      });
-      link.eventMode = 'static';
-      link.cursor = 'pointer';
-      link.on('pointertap', act);
-      return link;
-    });
-    const gap = 30;
-    let lx = cx - (links.reduce((sum, l) => sum + l.width, 0) + gap * (links.length - 1)) / 2;
-    for (const link of links) {
-      link.position.set(lx, y);
-      lx += link.width + gap;
-      parts.push(link);
-    }
-    y += (links[0]?.height ?? 0) + 8;
+    // Every action is a button, with its key, like the game's cards (M44).
+    const buttons = new Container();
+    const buttonsHeight = layoutButtons(
+      buttons,
+      this.isHost
+        ? [
+            { label: t('race.card.again'), icon: 'flag', primary: true, onTap: () => this.actions.onAgain?.() },
+            { label: t('race.card.lobby'), icon: 'together', onTap: () => this.actions.onLobby() },
+          ]
+        : [{ label: t('race.card.leave'), icon: 'together', onTap: () => this.actions.onLobby() }],
+      CARD_WIDTH - PAD * 2,
+    );
+    buttons.position.set(cx, y);
+    parts.push(buttons);
+    y += buttonsHeight + 10;
     if (!this.isHost) {
       const note = new Text({ text: t('race.card.waitingForHost'), style: { fontFamily: TEXT_FONT, fontSize: 15, fill: COLORS.pencil } });
       note.anchor.set(0.5, 0);

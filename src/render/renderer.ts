@@ -357,7 +357,7 @@ export async function createRenderer(
     accentMark = new Text({ text: '', style: { fontFamily: TEXT_FONT, fontSize: 40, fontWeight: '700', fill: COLORS.ink } });
     accentMark.anchor.set(0.5);
     accentMark.visible = false;
-    hud = new Hud();
+    hud = new Hud(() => actions.onPause());
     if (kept) {
       ({ overlay, manuscript, scribe } = kept);
     } else {
