@@ -10,8 +10,8 @@
 import './dialog.css';
 import './lInk.css';
 import { HandshakeError, decodeHandshake, type HandshakeKind } from '../core/net/handshake';
-import { MAX_GUESTS, guestsIn, type Lobby } from '../core/net/lobby';
-import { t, type MessageKey } from '../i18n';
+import { MAX_GUESTS, busyGuests, guestsIn, type Activity, type Lobby, type PlayerStatus } from '../core/net/lobby';
+import { formatList, formatNumber, t, type MessageKey } from '../i18n';
 import type { Badge } from '../storage/profiles';
 import { BADGES } from '../storage/profiles';
 import { takeRelayedAnswers } from '../net/answerRelay';
@@ -53,6 +53,8 @@ export interface LInkOptions {
 type View =
   | { v: 'choose' }
   | { v: 'party' }
+  /** The host pressed Start while someone was busy: the race starts once everyone's free. */
+  | { v: 'waiting' }
   | { v: 'adding'; code: string | null }
   | { v: 'joinScan' }
   | { v: 'joinAnswer'; code: string }
@@ -67,6 +69,25 @@ const END_MESSAGES: Record<GuestEnd, MessageKey> = {
   full: 'together.end.full',
   removed: 'together.end.removed',
 };
+
+const ACTIVITY_NAMES: Record<Activity, MessageKey> = {
+  practice: 'menu.practice',
+  apprentice: 'menu.apprentice',
+  accents: 'menu.apprentice',
+  daily: 'menu.daily',
+  speedTest: 'menu.fairCopy',
+};
+
+/** What a player is doing, as the party list shows it (M42). */
+export function statusText(status: PlayerStatus): string {
+  if (status.s === 'racing') return t('together.status.racing');
+  if (status.s === 'menu') return t(status.free ? 'together.status.menu' : 'together.status.busyMenu');
+  const mode = t(ACTIVITY_NAMES[status.mode]);
+  return status.page === null ? mode : t('together.status.page', { mode, page: formatNumber(status.page) });
+}
+
+/** Changes worth redrawing a screen for: who's in and what they're doing (not ping times). */
+const partyKey = (lobby: Lobby) => lobby.players.map((p) => `${p.id}:${JSON.stringify(p.status)}`).join('|');
 
 /** What to tell the player about a failed step. */
 function problemMessage(error: unknown, expecting: HandshakeKind): string {
@@ -103,7 +124,7 @@ export function openLInk(host: HTMLElement, options: LInkOptions): { close(): vo
   /** Listeners on the party, dropped when the dialog closes (the party carries on). */
   let unlisten: (() => void)[] = [];
   let closed = false;
-  let partySize = 0;
+  let partyShape = '';
 
   const body = h('div', { className: 'pt-body' });
   const status = h('p', { className: 'sd-status pt-status', role: 'status', 'aria-live': 'polite' });
@@ -270,6 +291,7 @@ export function openLInk(host: HTMLElement, options: LInkOptions): { close(): vo
           artElement(badgeSvg(badge), 'pt-badge'),
           h('span', { className: 'pt-name' }, [p.name]),
           notes ? h('span', { className: 'pt-note' }, [notes]) : null,
+          h('span', { className: `pt-status-tag${p.host || p.status.s === 'menu' && p.status.free ? '' : ' pt-busy'}` }, [statusText(p.status)]),
           p.rttMs !== null ? h('span', { className: 'pt-rtt' }, [t('together.rtt', { ms: p.rttMs })]) : null,
           canRemove && !p.host
             ? h('button', {
@@ -304,21 +326,58 @@ export function openLInk(host: HTMLElement, options: LInkOptions): { close(): vo
   // ---- Hosting ---------------------------------------------------------
 
   const listenToHost = (game: HostGame) => {
-    partySize = game.lobby.players.length;
+    partyShape = partyKey(game.lobby);
     unlisten.push(
       game.onChange((lobby) => {
         if (closed) return;
-        // Someone joining or leaving changes what's offered; a ping only changes the list.
-        if (lobby.players.length !== partySize) {
-          partySize = lobby.players.length;
-          if (view.v === 'party') render(false);
-          else refreshList();
+        if (view.v === 'waiting') return checkWaiting();
+        // Someone joining, leaving or getting busy changes what's offered; a ping only changes the list.
+        const shape = partyKey(lobby);
+        if (shape !== partyShape && view.v === 'party') {
+          partyShape = shape;
+          render(false);
         } else {
+          partyShape = shape;
           refreshList();
         }
       }),
     );
   };
+
+  const startRace = (game: HostGame) => {
+    close();
+    options.onHostRace(game);
+  };
+
+  /** Start when everyone's free: wait (busy guests are asked to join when their page ends), then go. */
+  const waitForEveryone = () => {
+    const game = hostGame();
+    if (!game) return;
+    game.setWaiting(true);
+    show({ v: 'waiting' });
+    checkWaiting();
+  };
+
+  const stopWaiting = () => {
+    hostGame()?.setWaiting(false);
+    show({ v: 'party' });
+  };
+
+  const checkWaiting = () => {
+    const game = hostGame();
+    if (!game || view.v !== 'waiting') return;
+    if (guestsIn(game.lobby) === 0) return stopWaiting();
+    if (busyGuests(game.lobby).length === 0) return startRace(game);
+    // Who's still busy may have changed.
+    const keep = body.querySelector('.pt-waiting');
+    keep?.replaceWith(waitingLine(game.lobby));
+    refreshList();
+  };
+
+  const waitingLine = (lobby: Lobby) =>
+    h('p', { className: 'tc-intro pt-waiting', role: 'status' }, [
+      t('together.waitingFor', { names: formatList(busyGuests(lobby).map((p) => p.name)) }),
+    ]);
 
   const startParty = () => {
     const game = new HostGame({ me: options.me, app: options.app, nameFor: options.nameFor });
@@ -380,17 +439,14 @@ export function openLInk(host: HTMLElement, options: LInkOptions): { close(): vo
   // ---- Joining ---------------------------------------------------------
 
   const listenToGuest = (game: GuestGame) => {
-    partySize = game.lobby?.players.length ?? 0;
     unlisten.push(
-      game.onChange((lobby) => {
+      game.onChange(() => {
         if (closed) return;
         if (view.v !== 'joined') {
           show({ v: 'joined' });
           say(t('together.inLobby'));
-        } else if (lobby.players.length !== partySize) {
-          partySize = lobby.players.length;
-          render(false);
         } else {
+          // The joined screen is just the list, so redrawing that covers joins, leaves and statuses.
           refreshList();
         }
       }),
@@ -462,15 +518,28 @@ export function openLInk(host: HTMLElement, options: LInkOptions): { close(): vo
           game.full
             ? h('p', { className: 'pt-note' }, [t('together.full')])
             : button('add', t('together.add'), () => void addPlayer(), guests === 0),
-          guests > 0
-            ? button('start', t('together.start'), () => {
-                close();
-                options.onHostRace(game);
-              }, true)
-            : null,
+          guests > 0 && busyGuests(game.lobby).length === 0 ? button('start', t('together.start'), () => startRace(game), true) : null,
+          guests > 0 && busyGuests(game.lobby).length > 0 ? button('start-when-free', t('together.startWhenFree'), waitForEveryone, true) : null,
+          guests > 0 && busyGuests(game.lobby).length > 0 ? button('start-anyway', t('together.startAnyway'), () => startRace(game)) : null,
         ]),
-        h('p', { className: 'tc-intro' }, [t(guests > 0 ? 'together.readyToRace' : 'together.needPlayers')]),
+        h('p', { className: 'tc-intro' }, [
+          t(guests === 0 ? 'together.needPlayers' : busyGuests(game.lobby).length > 0 ? 'together.someBusy' : 'together.readyToRace'),
+        ]),
         h('p', { className: 'pt-leave' }, [button('end', t('together.end'), endParty)]),
+      ];
+    },
+
+    waiting: () => {
+      const game = hostGame();
+      if (!game) return [];
+      return [
+        partyList(game.lobby, 'host', true),
+        waitingLine(game.lobby),
+        h('p', { className: 'tc-intro' }, [t('together.waitingNote')]),
+        h('div', { className: 'pt-party-actions' }, [
+          button('start-anyway', t('together.startAnyway'), () => startRace(game), true),
+          button('cancel-wait', t('together.cancelAdd'), stopWaiting),
+        ]),
       ];
     },
 
@@ -569,6 +638,7 @@ export function openLInk(host: HTMLElement, options: LInkOptions): { close(): vo
     closed = true;
     stopScanning();
     stopAdding();
+    if (view.v === 'waiting') hostGame()?.setWaiting(false);
     cancelJoin?.();
     for (const stop of unlisten) stop();
     unlisten = [];

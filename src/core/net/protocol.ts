@@ -7,13 +7,13 @@
  * challenge and transfer links are: another device could be running a
  * different version, or not be the game at all.
  */
-import { LOOK_VERSION, type Lobby, type LobbyPlayer, type Look } from './lobby';
+import { ACTIVITIES, IN_MENU, LOOK_VERSION, type Activity, type Lobby, type LobbyPlayer, type Look, type PlayerStatus } from './lobby';
 import type { Racer, RacerResult } from '../race';
 import { LANGUAGES, type Language } from '../languages';
 import { isPassageId } from '../fairCopy';
 
 /** Bump when a message changes shape. Devices on different protocols can't play together. */
-export const PROTOCOL_VERSION = 3;
+export const PROTOCOL_VERSION = 4;
 
 /** Why a host turned a player away. */
 export type RefuseReason = 'version' | 'full';
@@ -24,6 +24,8 @@ export type GuestMessage =
   | { t: 'progress'; at: number }
   | { t: 'finish'; result: RacerResult }
   | { t: 'leaveRace' }
+  /** What this guest is doing now (milestone 42). */
+  | { t: 'status'; status: PlayerStatus }
   | { t: 'leave' };
 
 export type HostMessage =
@@ -35,6 +37,8 @@ export type HostMessage =
   | { t: 'race'; passageId: string; lang: Language; startAt: number; ids: string[] }
   | { t: 'standings'; racers: Racer[]; over: boolean }
   | { t: 'toLobby' }
+  /** The host is waiting for busy players before starting a race (or stopped waiting). */
+  | { t: 'waiting'; on: boolean }
   /** The host took this guest out of the party. */
   | { t: 'removed' }
   | { t: 'leave' };
@@ -81,6 +85,16 @@ function readRacers(v: unknown): Racer[] | null {
   return out;
 }
 
+function readStatus(v: unknown): PlayerStatus | null {
+  if (v === null || typeof v !== 'object') return null;
+  const { s, free, mode, page } = v as Fields;
+  if (s === 'menu') return typeof free === 'boolean' ? { s, free } : null;
+  if (s === 'racing') return { s };
+  if (s !== 'playing' || !ACTIVITIES.includes(mode as Activity)) return null;
+  if (page !== null && !(isNumber(page) && Number.isInteger(page) && page >= 1 && page < 1000)) return null;
+  return { s, mode: mode as Activity, page };
+}
+
 /** Only the version is read for now; anything newer still shows, with the player's badge. */
 function readLook(v: unknown): Look {
   const version = v !== null && typeof v === 'object' ? (v as Fields).v : undefined;
@@ -94,10 +108,10 @@ function readLobby(v: unknown): Lobby | null {
   const out: LobbyPlayer[] = [];
   for (const p of players as unknown[]) {
     if (p === null || typeof p !== 'object') return null;
-    const { id, name, badge, look, host, rttMs } = p as Fields;
+    const { id, name, badge, look, host, status, rttMs } = p as Fields;
     if (!isId(id) || !isText(name, 40) || !isBadge(badge) || typeof host !== 'boolean') return null;
     if (rttMs !== null && !isNumber(rttMs)) return null;
-    out.push({ id, name, badge, look: readLook(look), host, rttMs });
+    out.push({ id, name, badge, look: readLook(look), host, status: readStatus(status) ?? IN_MENU, rttMs });
   }
   return { players: out };
 }
@@ -127,6 +141,10 @@ export function readGuestMessage(data: unknown): GuestMessage | null {
     }
     case 'leaveRace':
       return { t: 'leaveRace' };
+    case 'status': {
+      const status = readStatus(m.status);
+      return status ? { t: 'status', status } : null;
+    }
     case 'leave':
       return { t: 'leave' };
     default:
@@ -162,6 +180,8 @@ export function readHostMessage(data: unknown): HostMessage | null {
     }
     case 'toLobby':
       return { t: 'toLobby' };
+    case 'waiting':
+      return typeof m.on === 'boolean' ? { t: 'waiting', on: m.on } : null;
     case 'removed':
       return { t: 'removed' };
     case 'leave':

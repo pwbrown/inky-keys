@@ -587,15 +587,29 @@ Stickers arrive the moment they're earned, with a toast in the corner that doesn
 
 **Changed:** sound pairing is gone (the modem, its audio worklet and the microphone prompt), and the privacy pages no longer mention the microphone. The bottom row of the menu has two tiles, Saves and About. The snapshot tour's `play-together` shot is now `l-ink` and `l-ink-add`.
 
+### M42: L-Ink, roam together (2.40.0, beta)
+
+| What everyone's doing | Waiting for the busy ones | Asked to join |
+|---|---|---|
+| <img src="m42/l-ink-party.png" width="280" alt="The L-Ink party list hosted by Ada: Ada and Sam In the menu, Noor with a yellow Free Play · page 3 tag and Leo with a yellow Speed Test tag; below, Start when everyone's free and Start anyway, and the line Some players are busy. Wait for them, or start without them"> | <img src="m42/l-ink-waiting.png" width="280" alt="The same list, now with Waiting for Noor and Leo… in bold, the note They're asked to join when their page ends. The race starts once everyone's free, and Start anyway and Cancel buttons"> | <img src="m42/join-prompt.png" width="280" alt="A finished Learn to Type page card with three stars, and at the top of the screen a small panel: Race starting. Join? with Join (M) and Not now buttons"> |
+| Each player's status; busy ones get a yellow tag. | **Start when everyone's free** waits, then starts by itself. | A busy guest is asked only when their page ends. |
+
+**New:**
+- **Guests stay in the party while they play on their own.** Each device reports what its player is doing (in the menu, playing which mode and page, or racing) whenever it changes, and the party list shows it for everyone.
+- **The host's Start waits for busy players.** With someone busy, Start becomes **Start when everyone's free** (it waits, then starts the race the moment everyone's in the menu) or **Start anyway** (busy guests sit that race out).
+- **"Race starting. Join?"** A guest who was busy while the host waited is asked quietly at the top of the screen, only between pages or on the Speed Test's card. Joining just goes to the menu, as M on those cards already does, and the waiting race picks them up. **Not now** holds until their next page ends.
+
+**Changed:** the race card's "Back to the lobby" is "Back to the party". Protocol version 4 adds each player's status and the host's waiting message. The snapshot tour stages the party list with a stand-in host (a real party needs a second device), adding `l-ink-party`, `l-ink-waiting` and `join-prompt`.
+
 ## Keeping this up to date
 
 At the end of each milestone, run:
 
 ```bash
-npm run snapshots -- m41
+npm run snapshots -- m42
 ```
 
-That writes a standard set of shots to `docs/progression/m41/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, pause, contents, chapter-intro, play, page-done, speed-test-card, speed-test-ghost, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m41 holidays` takes only the holiday shots. Then:
+That writes a standard set of shots to `docs/progression/m42/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, l-ink-waiting, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m42 holidays` takes only the holiday shots. Then:
 
 1. Run `npm run snapshots -- latest` too, so the "Latest" column matches.
 2. Add a section under **Milestone by milestone** with one or two shots and what's **New** or **Changed**.

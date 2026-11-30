@@ -196,6 +196,11 @@ export class FairCopySession {
     this.root.addChild(this.view.root);
   }
 
+  /** The test is over and its card is showing (an L-Ink guest can be asked to join a race then). */
+  get finished(): boolean {
+    return this.test.finishedAt !== null;
+  }
+
   private react(events: FairCopyEvent[]): void {
     if (events.length === 0) return;
     this.view.react(this.test, events);

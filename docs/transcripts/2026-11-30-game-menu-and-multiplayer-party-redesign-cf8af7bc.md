@@ -1,6 +1,6 @@
 # Game menu and multiplayer party redesign
 
-Claude Code session started 2026-11-30. 32 prompts.
+Claude Code session started 2026-11-30. 36 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -5404,6 +5404,582 @@ No emails, personal paths or tokens in the export. I'll also check for the hands
   EOF
   npm run transcript > /dev/null 2>&1; F=docs/transcripts/2026-11-30-game-menu-and-multiplayer-party-redesign-cf8af7bc.md; grep -cE "AQ[AM]E[A-Za-z0-9_-]{60,}"
   … (154 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The export now strips handshake codes. It also redacted codes in an earlier, already-committed transcript (the multiplayer planning one). Checking that diff is only redactions:
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  git diff --stat docs/transcripts/2026-11-25-multiplayer-support-planning-e203a3da.md; git diff -U0 docs/transcripts/2026-11-25-multiplayer-support-planning-e203a3da.md | grep "^+" | grep -v "^+++" | grep -vc "handshake code removed"
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  npm run check > $TMPDIR/c.log 2>&1; echo check $?; git add -A && git status --short | grep -v "docs/progression/latest" | head -50
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  git commit -q -F - <<'EOF'
+  L-Ink parties (2.39.0)
+
+  - Play together becomes L-Ink, opened from a top-bar button beside the player and language (P); a red badge counts the other players while in a party
+  - Guided host flow adds up to 3 guests one at a time: the guest scans the host's QR code, then the host scans the guest's answer; copying the link or code is the backup
+  - Party list for everyone: guests can leave, the host can remove a guest or end the party
+  - The party lives in the tab, not the dialog: closing L-Ink keeps it, reloading leaves it (with a goodbye to the others); a guest busy playi
+  … (686 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Milestone 41 is committed as `1e13138` "L-Ink parties (2.39.0)" and fast-forward merged into `main`. The `feat/m41-l-ink` branch is deleted. Check passed before the commit.
+
+The commit includes the updated transcripts. When I scanned the export, I found no emails, personal paths or tokens. It did contain six one-time handshake codes from the two-tab test, which hold this machine's local network address. They had already expired, but I added a pattern to `scripts/export-transcript.ts` so exports now strip any handshake code. That also redacted six codes in the earlier, already-committed multiplayer planning transcript; the redactions are the only change to that file.
+
+It isn't tagged as v2.39.0 or pushed yet.
+
+## 🧑 Prompt
+
+> Tag it
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  npm run release:tag 2>&1 | tail -3; git tag --points-at HEAD
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've tagged v2.39.0 on `main` (commit `1e13138`). Neither `main` nor the tag is on GitHub yet; I'll push both when you ask.
+
+The next milestone is 42, L-Ink roam together. In it, guests report what they're doing while they browse or play, and the host's Start can wait until everyone is free.
+
+## 🧑 Prompt
+
+> Let's start milestone 42
+
+### 🤖 Claude
+
+Starting milestone 42. First I'll check what the spec says and how the game tracks the current mode and page, so guests can report what they're doing.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  git checkout -q -b feat/m42-l-ink-roam && grep -n "Ink Race\|lobby\|Lobby" src/i18n/en.ts | head -20; grep -n "game.phase ===\|phase: \|export type GamePhase\|type Phase" src/main.ts src/core/*.ts | head -20
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "export type GamePhase" -A 12 src/core/*.ts; sed -n 1815,1870p src/main.ts; grep -n "export type GameMode\|mode: GameMode\|chapterIndex\|pageIndex\|pageNumber" src/core/game.ts | head
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -rn "export type GameMode\|export type Mode " src/core | head; grep -n "case 'pageCleared'\|case 'gameOver'\|case 'notebookComplete'" src/main.ts | head; grep -n "onFinished:" src/main.ts | head -2
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n "$(grep -n '  const goToMenu = ' src/main.ts | cut -d: -f1),+26p" src/main.ts; sed -n 1995,2025p src/main.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I have what I need from the game state. Next I'll check how the Speed Test exposes "finished" and how the party list renders, then write the status protocol.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "  get \|finished\b\|private done\|this.done" src/fairCopySession.ts | head -15; grep -n "export interface Racer\b" -A6 src/core/race.ts; grep -n "page.index\|page: {" src/core/world.ts | head -5
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 195,225p src/fairCopySession.ts; grep -n "class FairCopySession" -A 30 src/fairCopySession.ts | grep -n "private\|readonly" | head
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "export interface FairCopy\b" -A 25 src/core/fairCopy.ts | grep -i "end\|finish\|done"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the core status model and protocol (version 4).
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert a in s,(p,a[:70]); s=s.replace(a,b,1)
+      open(p,'w').write(s)
+
+  edit('src/fairCopySession.ts',[("""  private react(events: FairCopyEvent[]): void {""","""  /** The test is over and its card is showing (an L-Ink guest can be asked to join a race then). */
+    get finished(): boolean {
+      return this.test.finishedAt !== null;
+    }
+
+    private react(events: FairCopyEvent[]): void {""")])
+
+  edit('src/core/net/lobby.ts',[
+  ("""import { GAME_CONFIG } from '../config';
+  ""","""import { GAME_CONFIG } from '../conf
+  … (7110 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Protocol and host/guest classes compile. Now `main.ts`: a status ticker while in a party, and the "Race starting. Join?" prompt at a page's end.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  cat src/ui/tipToast.ts; grep -n "tip-toast" -A 25 src/ui/stickers.css | head -45
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  cat > src/ui/joinPrompt.ts <<'EOF'
+  /**
+   * L-Ink (milestone 42): a quiet "Race starting. Join?" for a guest who was
+   * busy when the host started waiting. It shows only between pages (or on the
+   * Speed Test's card), never mid-page, and never takes the keyboard: M on those
+   * cards already goes to the menu, which is all joining needs.
+   */
+  import './dialog.css';
+  import './stickers.css';
+  import { t } from '../i18n';
+  import { h } from './dom';
+
+  export function showJoinPrompt(host: HTMLElement, actions: { onJoin(): void; onDismiss(): void }): { close(): void } {
+    const prompt = h('div', { classNam
+  … (1156 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/ui/stickers.css'; s=open(p).read()
+  s=s.replace("""  translate: -50% 0;
+    flex-direction: row;""","""  translate: -50% 0;
+    display: flex;
+    max-width: calc(100vw - 32px);""")
+  open(p,'w').write(s)
+
+  p='src/main.ts'; s=open(p).read()
+  def rep(a,b):
+      global s
+      assert a in s, a[:70]; s=s.replace(a,b,1)
+  rep("import { openLInk, type Party } from './ui/lInk';","import { openLInk, type Party } from './ui/lInk';\nimport { showJoinPrompt } from './ui/joinPrompt';")
+  rep("""  /** Whether a guest can be pulled into a race the host just started: in the menu, with nothing else op
+  … (3476 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -i '' "98s/.*/import { isFree, type Lobby, type PlayerStatus } from '.\/core\/net\/lobby';/" src/main.ts && npx tsc --noEmit -p . 2>&1 | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the dialog: each player's status in the party list, and the host's start choices with a waiting view.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/ui/lInk.ts'; s=open(p).read()
+  def rep(a,b):
+      global s
+      assert a in s, a[:70]; s=s.replace(a,b,1)
+  rep("import { MAX_GUESTS, guestsIn, type Lobby } from '../core/net/lobby';","import { MAX_GUESTS, busyGuests, guestsIn, type Activity, type Lobby, type PlayerStatus } from '../core/net/lobby';")
+  rep("import { t, type MessageKey } from '../i18n';","import { formatList, formatNumber, t, type MessageKey } from '../i18n';")
+  rep("""  | { v: 'party' }""","""  | { v: 'party' }
+    /** The host pressed Start while someone was busy: the race starts once everyone's free. */
+    | {
+  … (5924 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/ui/lInk.ts'; s=open(p).read()
+  a="""        } else if (lobby.players.length !== partyShape.split('|').length) {
+            partyShape = partyKey(lobby);
+            render(false);
+          } else {
+            refreshList();
+          }"""
+  assert a in s
+  s=s.replace(a,"""        } else {
+            // The joined screen is just the list, so redrawing that covers joins, leaves and statuses.
+            refreshList();
+          }""")
+  s=s.replace("""    partyShape = game.lobby ? partyKey(game.lobby) : '';\n""","")
+  open(p,'w').write(s)
+  EOF
+  grep -n "listenToGuest = " -A 8 src/ui/lInk.ts | 
+  … (54 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -i '' '443s/game.onChange((lobby) => {/game.onChange(() => {/' src/ui/lInk.ts && cat >> src/ui/lInk.css <<'EOF'
+
+  /* What each player is doing (M42): quiet when they're free, marked when they'd sit a race out. */
+  .pt-status-tag {
+    font-size: 14px;
+    opacity: 0.75;
+  }
+
+  .pt-status-tag.pt-busy {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: rgb(255 224 102 / 0.45);
+    opacity: 1;
+  }
+
+  .pt-waiting {
+    font-weight: 700;
+  }
+  EOF
+  S=<temp file>
+  cat > $S/m42en.json <<'EOF'
+  {"set":{"race.card.lobb
+  … (2382 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -i '' "s/'Retour au salon (Échap)'/'Retour au groupe (Échap)'/g" src/i18n/fr.ts && sed -i '' "s/'Volver a la sala (Esc)'/'Volver al grupo (Esc)'/g" src/i18n/es.ts && grep -rn "Ink Race\|lobby" src/i18n/en.ts | grep -v release | head; npm run check > $TMPDIR/c.log 2>&1; echo $?; grep -n "Tests \|error" $TMPDIR/c.log | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Check passes. Adding protocol tests for status and the waiting message.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/net/protocol.test.ts'; s=open(p).read()
+  s=s.replace("import { LOOK_VERSION, MAX_GUESTS, addPlayer, createLobby, guestsIn, isFull, removePlayer, setRtt } from './lobby';",
+  "import { IN_MENU, LOOK_VERSION, MAX_GUESTS, addPlayer, busyGuests, createLobby, guestsIn, isFree, isFull, removePlayer, setRtt, setStatus } from './lobby';")
+  s=s.replace("""  it('sends each player\\'s look""","""  it('carries what each player is doing, and turns away odd statuses', () => {
+      const playing = { s: 'playing', mode: 'practice', page: 3 } as const;
+      expect(readGuestMessage(write
+  … (2016 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the two-tab test: a guest in Free Play while the host waits.
+
+<details><summary>5 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"location.href = 'http://localhost:5173/'"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r=>setTimeout(r,1500)); document.querySelector('[data-id=together]').click(); await new Promise(r=>setTimeout(r,600)); document.querySelector('[data-id=host]').click(); await new Promise(r=>setTimeout(r,3500)); document.querySelector('.pt-code')?
+… (14 more characters)`
+- **tabs_create** `{}`
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"tabId":"tab-3","url":"http://localhost:5173/#join=[handshake code removed]"}},{"name":"computer","input":{"tabId":"tab-3","action":"wait","duration":4}},{"name":"javascript_too
+… (115 more characters)`
+- **browser_batch** `{"actions":[{"name":"javascript_tool","input":{"tabId":"seed","action":"javascript_exec","text":"const i=document.querySelector('.pt-paste'); i.value='[handshake code removed]'; document.querySelector('[data-id=connec
+… (894 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The host sees "Free Play · page 1" for the busy guest, with both start choices. Now pressing "Start when everyone's free", then finishing the guest's page:
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "inkling = \|clearPage\|winPage\|skipPage" src/main.ts | head
+  ```
+- **browser_batch** `{"actions":[{"name":"javascript_tool","input":{"tabId":"seed","action":"javascript_exec","text":"document.querySelector('[data-id=start-when-free]').click(); await new Promise(r=>setTimeout(r,300)); document.querySelector('.pt-waiting')?.textContent"}},{"name":"tabs_select","input":{"tabId":"tab-3"}
+… (557 more characters)`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"tabId":"tab-3","action":"key","text":"m","action_summary":"Goes to the menu from the page card in the guest tab"}},{"name":"computer","input":{"tabId":"tab-3","action":"wait","duration":3}},{"name":"javascript_tool","input":{"tabId":"tab-3","action":"javascri
+… (367 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The race started for both tabs on its own once the guest reached the menu. Now moving the prompt to the top centre:
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/ui/stickers.css'; s=open(p).read()
+  a="""/* L-Ink's "Race starting. Join?" (src/ui/joinPrompt.ts): bottom centre, with buttons. */
+  .join-prompt {
+    right: auto;
+    left: 50%;"""
+  b="""/* L-Ink's "Race starting. Join?" (src/ui/joinPrompt.ts): top centre, clear of the toasts in the bottom corners. */
+  .join-prompt {
+    top: 16px;
+    right: auto;
+    bottom: auto;
+    left: 50%;"""
+  assert a in s; s=s.replace(a,b)
+  s=s.replace(""".join-prompt-actions button {
+    padding: 4px 12px;""",""".join-prompt-actions button {
+    padding: 4px 12px;
+    white-space: nowrap;""")
+  open(p,'w').write(s)
+
+  … (59 more characters)
+  ```
+- **tabs_close** `{"tabId":"tab-3"}`
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"const m = await import('/src/ui/joinPrompt.ts'); m.showJoinPrompt(document.body, {onJoin(){}, onDi
+… (142 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The title wraps, so I'm keeping the whole prompt on one line:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/ui/stickers.css'; s=open(p).read()
+  s=s.replace(""".join-prompt-actions {
+    display: flex;""",""".join-prompt .sticker-toast-title {
+    white-space: nowrap;
+  }
+
+  .join-prompt-actions {
+    display: flex;""")
+  s=s.replace("""  display: flex;
+    max-width: calc(100vw - 32px);""","""  display: flex;
+    width: max-content;
+    max-width: calc(100vw - 32px);""")
+  open(p,'w').write(s)
+  EOF
+  ```
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"const m = await import('/src/ui/joinPrompt.ts'); m.showJoinPrompt(document.body, {onJoin(){}, onDi
+… (159 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The prompt now sits on one line at the top. Next: docs and the 2.40.0 release entry.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:60]); open(p,'w').write(s.replace(a,b,1))
+  edit('README.md',"A guest who's busy playing when a race starts sits it out.","""Guests stay in the party while they play on their own, and everyone's party list shows what each player is doing (*In the menu*, *Free Play · page 3*, *Racing*). If someone's busy, the host's Start becomes **Start when everyone's free** (which waits, then starts by itself) or **Start anyway** (busy guests sit that race out). A busy guest gets a quiet *Race starting. Join?* when their page ends; jo
+  … (1756 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  npm run check > $TMPDIR/c.log 2>&1; echo check $?; grep -n "Tests \| error" $TMPDIR/c.log | head -3; npm run build > $TMPDIR/b.log 2>&1; echo build $?
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've built milestone 42 on the `feat/m42-l-ink-roam` branch. Guests now stay in the party while they play on their own, and the host can wait for them before starting a race. Check (676 tests) and build pass. Nothing is committed yet.
+
+**What changed**
+- **Status in the party list:** each player shows what they're doing: *In the menu*, *Free Play · page 3*, *Speed Test* or *Racing*. A busy player's status gets a yellow tag. Each device checks its own status every half second and only sends it when it changes.
+- **The host's Start:**
+  - If everyone is free, the host gets the usual **Start a race**.
+  - If anyone is busy, it becomes **Start when everyone's free** (the main button) or **Start anyway**.
+  - Waiting shows "Waiting for Sam…", with **Start anyway** and **Cancel**. The race starts by itself once everyone is free, and closing the dialog stops the wait.
+- **Join prompt:** a busy guest sees "Race starting. Join?" with **Join (M)** and **Not now**, at the top of the screen. It only appears between pages or on the Speed Test's result card, never mid-page. Joining just goes to the menu, which is what M does on those cards anyway. The Free Play page is already saved, and the host's waiting race then picks the guest up.
+- **"Start anyway":** busy guests sit that race out, the same as in milestone 41.
+- **Race card:** "Back to the lobby" now reads "Back to the party".
+- **Protocol version 4:** adds each player's status and a message for the host's waiting state.
+- **Release:** a 2.40.0 entry, plus README and how-to-play updates in all three languages.
+
+**Tested with two tabs:**
+- The guest started Free Play and the host's list showed "Free Play · page 1".
+- The host chose "Start when everyone's free".
+- The guest's page ended and the prompt appeared.
+- The guest pressed M and the race started on both tabs by themselves.
+
+**Not tested:**
+- "Not now" (it should hold until the next page ends).
+- The prompt on the Speed Test's result card.
+- Anything on separate devices.
+
+I haven't run the M42 snapshots yet; I'll do that once you've looked.
+
+## 🧑 Prompt
+
+> Looks good
+
+### 🤖 Claude
+
+I'll run the M42 snapshots. The party list and the join prompt need a second device, so I'll stage both in the tour with a small script.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "const SHOW_ACCENTS\|const MARGIN\b\|const MARGIN =" -A 8 scripts/snapshots.ts | head -30; grep -n "shot: 'page-done'" scripts/snapshots.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "'eval' in step\|step.eval" -A 4 scripts/snapshots.ts | head -12; sed -n 410,420p scripts/snapshots.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "const evaluate\|function evaluate" -A 8 scripts/snapshots.ts | head -12; grep -n "const CLEAR_TOASTS" -A5 scripts/snapshots.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "export const BADGES" -A2 src/storage/profiles.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='scripts/snapshots.ts'; s=open(p).read()
+  anchor="/** The free-play mode's button:"
+  add='''/**
+   * L-Ink's party list mid-session (M42), staged with a stand-in host: a real party needs a second
+   * device. Two guests are busy, so Start offers to wait for them.
+   */
+  const PARTY = `(async () => {
+    const { openLInk } = await import('/src/ui/lInk.ts');
+    const player = (id, name, badge, status, rttMs) => ({ id, name, badge, look: { v: 1 }, host: id === 'host', status, rttMs });
+    const players = [
+      player('host', 'Ada', 'teal', { s: 'menu', free: true }, null),
+      player('p1',
+  … (1637 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  npm run snapshots -- m42 > $TMPDIR/s42.log 2>&1; echo $?; grep -i "error\|fail\|no " $TMPDIR/s42.log | head; ls docs/progression/m42 | grep -E "l-ink|join|page-done"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The M42 snapshots ran. Checking the three new shots before I write the page section.
+
+<details><summary>3 tool calls</summary>
+
+- **Read** `docs/progression/m42/l-ink-party.png`
+- **Read** `docs/progression/m42/l-ink-waiting.png`
+- **Read** `docs/progression/m42/join-prompt.png`
+
+</details>
+
+### 🤖 Claude
+
+All three shots look right. Running the "latest" set, then writing the section.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  npm run snapshots -- latest > $TMPDIR/sl.log 2>&1; echo $?; python3 - <<'EOF'
+  p='docs/progression/README.md'; s=open(p).read()
+  sec='''### M42: L-Ink, roam together (2.40.0, beta)
+
+  | What everyone's doing | Waiting for the busy ones | Asked to join |
+  |---|---|---|
+  | <img src="m42/l-ink-party.png" width="280" alt="The L-Ink party list hosted by Ada: Ada and Sam In the menu, Noor with a yellow Free Play · page 3 tag and Leo with a yellow Speed Test tag; below, Start when everyone's free and Start anyway, and the line Some players are busy. Wait for them, or start without them"> | <img src="m42/l-
+  … (2582 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've taken the M42 snapshots and added a section for it to [docs/progression/README.md](docs/progression/README.md). Check passes, and nothing is committed yet.
+
+- **New section:** "M42: L-Ink, roam together (2.40.0, beta)" has three shots:
+  - The party list, with Noor marked "Free Play · page 3", Leo marked "Speed Test", and the two start choices.
+  - The waiting view: "Waiting for Noor and Leo…", with Start anyway and Cancel.
+  - "Race starting. Join?" at the top of a finished page card.
+- **Staged shots:** a real party needs a second device, so the tour sets up the party list with a stand-in host and shows the join prompt directly. The page says so.
+- **Kept files:** only those three shots stay in `m42/`, and the `latest/` set is refreshed. The "Keeping this up to date" steps now say `m42`.
+
+Say "commit" when you want it committed, and I'll include the transcript export as usual.
+
+## 🧑 Prompt
+
+> ship it
+
+### 🤖 Claude
+
+I'll take "ship it" as the full release: commit, merge into `main`, tag v2.40.0, and push `main` and the tag.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  npm run transcript > /dev/null 2>&1; echo $?; git status --short docs/transcripts; for F in $(git status --short docs/transcripts | awk '{print $2}'); do echo "== $F"; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" $F | grep -v "noreply@anthropic.com" | sort -u | head -3; grep -cE "/Users/[a-z]+" $F; grep -cE "\bAQ[A-Za-z0-9_-]{60,}" $F; grep -oE "(sk-|ghp_|gho_|AKIA)[A-Za-z0-9_-]{10,}" $F | head -2; done
   ```
 
 </details>

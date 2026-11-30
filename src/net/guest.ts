@@ -4,7 +4,7 @@
  * quiet. The party lives in this tab: closing the L-Ink dialog keeps it going.
  */
 import { GAME_CONFIG } from '../core/config';
-import type { Lobby } from '../core/net/lobby';
+import { IN_MENU, sameStatus, type Lobby, type PlayerStatus } from '../core/net/lobby';
 import { PROTOCOL_VERSION, readHostMessage, writeMessage, type HostMessage } from '../core/net/protocol';
 import type { Racer, RacerResult } from '../core/race';
 import { clockNow, type Me } from './host';
@@ -27,6 +27,10 @@ export class GuestGame {
   private lastHeard = performance.now();
   private watchdog: ReturnType<typeof setInterval>;
   private ended = false;
+  /** The host is waiting for busy players before a race. */
+  waiting = false;
+  private waitingListeners: ((on: boolean) => void)[] = [];
+  private status: PlayerStatus = IN_MENU;
   /** Set when the host refused us, so the close that follows reports why. */
   private refused: GuestEnd | null = null;
 
@@ -90,6 +94,10 @@ export class GuestGame {
       case 'refuse':
         this.refused = message.reason;
         break;
+      case 'waiting':
+        this.waiting = message.on;
+        for (const l of this.waitingListeners) l(message.on);
+        break;
       case 'removed':
         this.end('removed');
         break;
@@ -116,6 +124,18 @@ export class GuestGame {
   /** Drops race listeners (when a race session closes), keeping the lobby's. */
   clearRaceListeners(): void {
     this.standingsListeners = [];
+  }
+
+  /** The host started or stopped waiting for busy players. */
+  onWaiting(listener: (on: boolean) => void): void {
+    this.waitingListeners.push(listener);
+  }
+
+  /** Tells the host what this guest is doing, when it changes. */
+  sendStatus(status: PlayerStatus): void {
+    if (sameStatus(status, this.status)) return;
+    this.status = status;
+    this.peer.send(writeMessage({ t: 'status', status }));
   }
 
   sendProgress(at: number): void {

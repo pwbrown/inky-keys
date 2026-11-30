@@ -223,3 +223,20 @@
   /* A mirror image is easier to aim with. */
   transform: scaleX(-1);
 }
+
+/* What each player is doing (M42): quiet when they're free, marked when they'd sit a race out. */
+.pt-status-tag {
+  font-size: 14px;
+  opacity: 0.75;
+}
+
+.pt-status-tag.pt-busy {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgb(255 224 102 / 0.45);
+  opacity: 1;
+}
+
+.pt-waiting {
+  font-weight: 700;
+}

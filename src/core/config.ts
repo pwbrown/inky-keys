@@ -622,6 +622,8 @@ export const GAME_CONFIG = {
     pingIntervalMs: 2000,
     /** A player not heard from for this long has left. */
     silentTimeoutMs: 8000,
+    /** Each player's status (menu, playing, racing) is checked this often while in a party; only changes are sent (M42). */
+    statusIntervalMs: 500,
     /** QR pairing (src/net/scan.ts): the camera is checked for a code this often. */
     scanIntervalMs: 150,
   },

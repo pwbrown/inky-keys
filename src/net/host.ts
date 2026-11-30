@@ -5,7 +5,7 @@
  * The party lives in this tab: closing the L-Ink dialog keeps it going.
  */
 import { GAME_CONFIG } from '../core/config';
-import { HOST_ID, addPlayer, createLobby, isFull, removePlayer, setRtt, type Lobby } from '../core/net/lobby';
+import { HOST_ID, addPlayer, createLobby, isFull, removePlayer, sameStatus, setRtt, setStatus, type Lobby, type PlayerStatus } from '../core/net/lobby';
 import { PROTOCOL_VERSION, clockSample, readGuestMessage, writeMessage, type HostMessage } from '../core/net/protocol';
 import { applyFinish, applyProgress, createRace, isOver, markLeft, type Race, type RacerResult } from '../core/race';
 import type { Language } from '../core/languages';
@@ -47,6 +47,7 @@ export class HostGame {
   private raceListeners: ((race: Race, over: boolean) => void)[] = [];
   private standingsTimer: ReturnType<typeof setInterval> | null = null;
   private ended = false;
+  private waiting = false;
 
   constructor(private readonly options: HostOptions) {
     this.lobby = createLobby(options.me);
@@ -72,6 +73,21 @@ export class HostGame {
   /** How far a player's clock is ahead of the host's (for countdowns). */
   offsetFor(id: string): number {
     return this.seats.get(id)?.offsetMs ?? 0;
+  }
+
+  /** What the host is doing, shown in everyone's party list. */
+  setHostStatus(status: PlayerStatus): void {
+    const me = this.lobby.players.find((p) => p.host);
+    if (!me || sameStatus(me.status, status)) return;
+    this.lobby = setStatus(this.lobby, HOST_ID, status);
+    this.changed();
+  }
+
+  /** Tells guests the host is waiting for busy players before a race, so they're asked to join when their page ends. */
+  setWaiting(on: boolean): void {
+    if (on === this.waiting) return;
+    this.waiting = on;
+    this.broadcast({ t: 'waiting', on });
   }
 
   /** Drops the open invite, if any (the host stopped adding a player). */
@@ -151,6 +167,12 @@ export class HostGame {
       seat.offsetMs = offsetMs;
       this.lobby = setRtt(this.lobby, id, rttMs);
       this.changed();
+    } else if (message.t === 'status') {
+      const player = this.lobby.players.find((p) => p.id === id);
+      if (player && !sameStatus(player.status, message.status)) {
+        this.lobby = setStatus(this.lobby, id, message.status);
+        this.changed();
+      }
     } else if (message.t === 'leave') {
       seat.peer.close();
     } else if (message.t === 'progress' && this.race) {
@@ -182,6 +204,7 @@ export class HostGame {
    */
   startRace(passageId: string, lang: Language, length: number): Race {
     const { leadMs, countdownMs, progressIntervalMs } = GAME_CONFIG.race;
+    this.setWaiting(false);
     const startAt = clockNow() + leadMs + countdownMs;
     this.race = createRace(passageId, lang, length, startAt, this.lobby.players.map((p) => p.id));
     const ids = this.race.racers.map((r) => r.id);

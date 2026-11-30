@@ -88,13 +88,14 @@ import { openBriefingDialog } from './ui/briefingDialog';
 import { openUnlockDialog, type UnlockedItem } from './ui/unlockDialog';
 import { openWordLists } from './ui/wordLists';
 import { openLInk, type Party } from './ui/lInk';
+import { showJoinPrompt } from './ui/joinPrompt';
 import { relayAnswer } from './net/answerRelay';
 import { RaceSession, type RaceSessionOptions } from './raceSession';
 import type { RaceLane } from './render/raceView';
 import { needsForgiving, type Racer } from './core/race';
 import { clockNow, type HostGame } from './net/host';
 import type { GuestEnd, GuestGame, RaceStart } from './net/guest';
-import type { Lobby } from './core/net/lobby';
+import { isFree, type Lobby, type PlayerStatus } from './core/net/lobby';
 import { openWhatsNewDialog } from './ui/whatsNewDialog';
 import { showStickerToast } from './ui/stickerToast';
 import { showTipToast } from './ui/tipToast';
@@ -836,14 +837,79 @@ async function main(): Promise<void> {
     }
   };
 
-  /** Whether a guest can be pulled into a race the host just started: in the menu, with nothing else open. */
-  const freeToRace = () => menu.visible && game.phase === 'ready' && !fairCopy && !race && (!dialogOpen || lInkDialog !== null);
+  /** What this tab's player is doing, for the party list (M42). */
+  const myStatus = (): PlayerStatus => {
+    if (race) return { s: 'racing' };
+    if (fairCopy) return { s: 'playing', mode: 'speedTest', page: null };
+    // In the menu, and free to be pulled into a race when nothing but L-Ink is open.
+    if (game.phase === 'ready') return { s: 'menu', free: menu.visible && (!dialogOpen || lInkDialog !== null) };
+    return { s: 'playing', mode: game.mode, page: game.page.index + 1 };
+  };
+
+  /** Whether a guest can be pulled into a race the host just started. */
+  const freeToRace = () => isFree(myStatus());
+
+  /** Between pages (or on the Speed Test's card): the only time a busy guest is asked to join a race. */
+  const atBreak = () =>
+    !race && (fairCopy ? fairCopy.finished : game.phase === 'pageCleared' || game.phase === 'gameOver' || game.phase === 'notebookComplete');
+
+  let joinPrompt: { close(): void } | null = null;
+  /** "Not now" holds until this break is over. */
+  let joinDeclined = false;
+
+  const closeJoinPrompt = () => {
+    joinPrompt?.close();
+    joinPrompt = null;
+  };
+
+  /** Joining only means going to the menu: once free, the waiting host starts the race. */
+  const joinPartyRace = () => {
+    closeJoinPrompt();
+    if (fairCopy) {
+      fairCopy.destroy();
+      fairCopy = null;
+      menu.show('title');
+    } else {
+      actions.onLink('mainMenu');
+    }
+  };
+
+  const updateJoinPrompt = () => {
+    const guest = party && 'guest' in party ? party.guest : null;
+    const breakNow = atBreak();
+    if (!breakNow) joinDeclined = false;
+    const wanted = !!guest?.waiting && breakNow && !joinDeclined;
+    if (wanted && !joinPrompt) {
+      joinPrompt = showJoinPrompt(document.body, {
+        onJoin: joinPartyRace,
+        onDismiss: () => {
+          joinDeclined = true;
+          closeJoinPrompt();
+        },
+      });
+    } else if (!wanted && joinPrompt) {
+      closeJoinPrompt();
+    }
+  };
+
+  /** While in a party, everyone's status is kept up to date (cheap: only changes are sent). */
+  let partyTicker = 0;
+  const tickParty = () => {
+    if (!party) return;
+    const status = myStatus();
+    if ('host' in party) party.host.setHostStatus(status);
+    else party.guest.sendStatus(status);
+    updateJoinPrompt();
+  };
 
   function setParty(next: Party | null): void {
     for (const stop of partyUnlisten) stop();
     partyUnlisten = [];
     party = next;
     partySize = partyLobby()?.players.length ?? 0;
+    clearInterval(partyTicker);
+    if (next) partyTicker = window.setInterval(tickParty, GAME_CONFIG.net.statusIntervalMs);
+    else closeJoinPrompt();
     if (next && 'host' in next) {
       partyUnlisten.push(next.host.onChange(watchPartySize));
     } else if (next) {
@@ -853,6 +919,7 @@ async function main(): Promise<void> {
         wiredGuests.add(guest);
         guest.onRace((start) => {
           if (!party || !('guest' in party) || party.guest !== guest) return;
+          closeJoinPrompt();
           // Busy playing something else: sit this race out, so the others aren't kept waiting.
           if (!race && !freeToRace()) return guest.leaveRace();
           lInkDialog?.close();

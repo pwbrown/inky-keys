@@ -166,3 +166,33 @@
 .menu h2[tabindex='-1']:focus {
   outline: none;
 }
+
+/* L-Ink's "Race starting. Join?" (src/ui/joinPrompt.ts): top centre, clear of the toasts in the bottom corners. */
+.join-prompt {
+  top: 16px;
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  align-items: center;
+  gap: 14px;
+  pointer-events: auto;
+}
+
+.join-prompt .sticker-toast-title {
+  white-space: nowrap;
+}
+
+.join-prompt-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.join-prompt-actions button {
+  padding: 4px 12px;
+  white-space: nowrap;
+  font-size: 15px;
+}

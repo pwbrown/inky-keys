@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LOOK_VERSION, MAX_GUESTS, addPlayer, createLobby, guestsIn, isFull, removePlayer, setRtt } from './lobby';
+import { IN_MENU, LOOK_VERSION, MAX_GUESTS, addPlayer, busyGuests, createLobby, guestsIn, isFree, isFull, removePlayer, setRtt, setStatus } from './lobby';
 import { PROTOCOL_VERSION, clockSample, readGuestMessage, readHostMessage, writeMessage } from './protocol';
 
 describe('protocol', () => {
@@ -12,6 +12,21 @@ describe('protocol', () => {
     expect(readHostMessage(writeMessage({ t: 'refuse', reason: 'full', app: '2.32.0' }))).toEqual({ t: 'refuse', reason: 'full', app: '2.32.0' });
     expect(readHostMessage(writeMessage({ t: 'leave' }))).toEqual({ t: 'leave' });
     expect(readHostMessage(writeMessage({ t: 'removed' }))).toEqual({ t: 'removed' });
+  });
+
+  it('carries what each player is doing, and turns away odd statuses', () => {
+    const playing = { s: 'playing', mode: 'practice', page: 3 } as const;
+    expect(readGuestMessage(writeMessage({ t: 'status', status: playing }))).toEqual({ t: 'status', status: playing });
+    expect(readGuestMessage(writeMessage({ t: 'status', status: { s: 'playing', mode: 'speedTest', page: null } }))).not.toBeNull();
+    expect(readGuestMessage(writeMessage({ t: 'status', status: { s: 'racing' } }))).toEqual({ t: 'status', status: { s: 'racing' } });
+    for (const bad of [{ s: 'playing', mode: 'chess', page: 1 }, { s: 'playing', mode: 'daily', page: 0 }, { s: 'menu' }, { s: 'nap' }, null]) {
+      expect(readGuestMessage(JSON.stringify({ t: 'status', status: bad }))).toBeNull();
+    }
+    expect(readHostMessage(writeMessage({ t: 'waiting', on: true }))).toEqual({ t: 'waiting', on: true });
+    expect(readHostMessage(JSON.stringify({ t: 'waiting', on: 'yes' }))).toBeNull();
+    // A list from a device that doesn't send statuses shows everyone in the menu.
+    const m = readHostMessage(JSON.stringify({ t: 'lobby', lobby: { players: [{ id: 'host', name: 'A', badge: 'ink', host: true, rttMs: null }] } }));
+    expect(m?.t === 'lobby' && m.lobby.players[0]!.status).toEqual(IN_MENU);
   });
 
   it('sends each player\'s look with a version, and still shows a look it does not know', () => {
@@ -81,6 +96,19 @@ describe('lobby', () => {
     for (const name of ['A', 'B', 'C']) lobby = addPlayer(lobby, { name, badge: 'ink' }).lobby;
     expect(guestsIn(lobby)).toBe(3);
     expect(MAX_GUESTS).toBe(3);
+  });
+
+  it('knows who would sit a race out', () => {
+    let lobby = createLobby({ name: 'H', badge: 'ink' });
+    for (const name of ['A', 'B']) lobby = addPlayer(lobby, { name, badge: 'ink' }).lobby;
+    expect(busyGuests(lobby)).toEqual([]);
+    lobby = setStatus(lobby, 'p1', { s: 'playing', mode: 'daily', page: 1 });
+    lobby = setStatus(lobby, 'p2', { s: 'menu', free: false });
+    expect(busyGuests(lobby).map((p) => p.name)).toEqual(['A', 'B']);
+    // The host is never waited for.
+    expect(busyGuests(setStatus(lobby, 'host', { s: 'racing' })).length).toBe(2);
+    expect(isFree({ s: 'menu', free: true })).toBe(true);
+    expect(isFree({ s: 'racing' })).toBe(false);
   });
 
   it('records round trips', () => {

@@ -3,6 +3,7 @@
  * and sends all of it to every guest whenever it changes; guests only show it.
  */
 import { GAME_CONFIG } from '../config';
+import type { GameMode } from '../campaign';
 
 /**
  * How a player's ink looks to the others. Versioned so later ink
@@ -15,6 +16,24 @@ export interface Look {
 
 export const LOOK_VERSION = 1;
 
+/** What a player is doing (milestone 42): guests stay in the party while they play on their own. */
+export type Activity = GameMode | 'speedTest';
+
+export type PlayerStatus =
+  /** In the menu. `free`: nothing else open, so a race can start for them straight away. */
+  | { s: 'menu'; free: boolean }
+  /** `page` counts from 1, or null where there are no pages (the Speed Test). */
+  | { s: 'playing'; mode: Activity; page: number | null }
+  | { s: 'racing' };
+
+export const ACTIVITIES: readonly Activity[] = ['practice', 'apprentice', 'daily', 'accents', 'speedTest'];
+
+export const IN_MENU: PlayerStatus = { s: 'menu', free: true };
+
+export const isFree = (status: PlayerStatus): boolean => status.s === 'menu' && status.free;
+
+export const sameStatus = (a: PlayerStatus, b: PlayerStatus): boolean => JSON.stringify(a) === JSON.stringify(b);
+
 export interface LobbyPlayer {
   /** Short and local to this party: `host`, `p1`, `p2`… */
   id: string;
@@ -23,6 +42,7 @@ export interface LobbyPlayer {
   badge: string;
   look: Look;
   host: boolean;
+  status: PlayerStatus;
   /** The last round trip to the host, or null before the first. Always null for the host. */
   rttMs: number | null;
 }
@@ -37,7 +57,7 @@ export const HOST_ID = 'host';
 export const MAX_GUESTS = GAME_CONFIG.net.maxPlayers - 1;
 
 export function createLobby(host: { name: string; badge: string }): Lobby {
-  return { players: [{ id: HOST_ID, name: host.name, badge: host.badge, look: { v: LOOK_VERSION }, host: true, rttMs: null }] };
+  return { players: [{ id: HOST_ID, name: host.name, badge: host.badge, look: { v: LOOK_VERSION }, host: true, status: IN_MENU, rttMs: null }] };
 }
 
 export const isFull = (lobby: Lobby): boolean => lobby.players.length >= GAME_CONFIG.net.maxPlayers;
@@ -57,7 +77,7 @@ export function addPlayer(lobby: Lobby, guest: { name: string; badge: string }):
   while (lobby.players.some((p) => p.id === `p${n}`)) n++;
   const id = `p${n}`;
   const name = freeName(guest.name, lobby.players.map((p) => p.name));
-  const player: LobbyPlayer = { id, name, badge: guest.badge, look: { v: LOOK_VERSION }, host: false, rttMs: null };
+  const player: LobbyPlayer = { id, name, badge: guest.badge, look: { v: LOOK_VERSION }, host: false, status: IN_MENU, rttMs: null };
   return { lobby: { players: [...lobby.players, player] }, id };
 }
 
@@ -65,6 +85,13 @@ export function addPlayer(lobby: Lobby, guest: { name: string; badge: string }):
 export function removePlayer(lobby: Lobby, id: string): Lobby {
   return { players: lobby.players.filter((p) => p.id !== id || p.host) };
 }
+
+export function setStatus(lobby: Lobby, id: string, status: PlayerStatus): Lobby {
+  return { players: lobby.players.map((p) => (p.id === id ? { ...p, status } : p)) };
+}
+
+/** Guests who'd have to sit out a race started now. */
+export const busyGuests = (lobby: Lobby): LobbyPlayer[] => lobby.players.filter((p) => !p.host && !isFree(p.status));
 
 export function setRtt(lobby: Lobby, id: string, rttMs: number): Lobby {
   return { players: lobby.players.map((p) => (p.id === id ? { ...p, rttMs: Math.round(rttMs) } : p)) };

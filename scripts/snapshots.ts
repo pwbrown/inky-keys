@@ -297,6 +297,33 @@ const SHOW_ACCENTS = `(() => {
   return 'ok';
 })()`;
 
+/**
+ * L-Ink's party list mid-session (M42), staged with a stand-in host: a real party needs a second
+ * device. Two guests are busy, so Start offers to wait for them.
+ */
+const PARTY = `(async () => {
+  const { openLInk } = await import('/src/ui/lInk.ts');
+  const player = (id, name, badge, status, rttMs) => ({ id, name, badge, look: { v: 1 }, host: id === 'host', status, rttMs });
+  const players = [
+    player('host', 'Ada', 'teal', { s: 'menu', free: true }, null),
+    player('p1', 'Sam', 'gold', { s: 'menu', free: true }, 4),
+    player('p2', 'Noor', 'moss', { s: 'playing', mode: 'practice', page: 3 }, 6),
+    player('p3', 'Leo', 'crimson', { s: 'playing', mode: 'speedTest', page: null }, 5),
+  ];
+  const host = { lobby: { players }, full: true, onChange: () => () => {}, setWaiting() {}, cancelInvite() {}, remove() {}, close() {} };
+  openLInk(document.body, { me: { name: 'Ada', badge: 'teal' }, app: 'demo', nameFor: (n) => n, linkFor: () => '', party: { host },
+    onParty() {}, onHostRace() {}, onClose() {} });
+  return 'ok';
+})()`;
+
+/** The quiet "Race starting. Join?" a busy guest gets when their page ends (M42). */
+const JOIN_PROMPT = `(async () => {
+  const { showJoinPrompt } = await import('/src/ui/joinPrompt.ts');
+  document.querySelectorAll('.sticker-toast').forEach((el) => el.remove());
+  showJoinPrompt(document.body, { onJoin() {}, onDismiss() {} });
+  return 'ok';
+})()`;
+
 /** The free-play mode's button: its tile (Free Play since M37), or "Free Write" (M17) or "Practice" text before. */
 const FREE_WRITE = '[data-id=practice]|Free Write|Practice';
 
@@ -387,6 +414,8 @@ const MAIN_TOUR: Step[] = [
   // bots (`?race=demo`): the countdown, partway with a mistake to fix, and the race card.
   { click: '[data-id=together]' }, { wait: 300 }, { shot: 'l-ink' },
   { click: '[data-id=host]' }, { wait: 3500 }, { shot: 'l-ink-add' }, { key: 'Escape' },
+  // M42: what everyone's doing, then waiting for the busy ones.
+  { eval: PARTY }, { wait: 300 }, { shot: 'l-ink-party' }, { click: '[data-id=start-when-free]' }, { wait: 300 }, { shot: 'l-ink-waiting' }, { key: 'Escape' },
   { open: '?season=none&race=demo&passage=twain-huck&bots=40,30' }, { wait: 1200 }, { shot: 'race-countdown' },
   { wait: 2600 }, { eval: RACE_TYPE_SOME }, { wait: 6000 }, { shot: 'race' },
   { open: '?season=none&race=demo&passage=twain-huck&bots=2000,1500' }, { wait: 4200 }, { eval: RACE_FINISH }, { wait: 1500 }, { shot: 'race-card' },
@@ -414,6 +443,7 @@ const MAIN_TOUR: Step[] = [
   { key: 'Escape' }, { shot: 'pause' }, { key: 'Escape' },
   // Let the grade stamp and the stars fill in before the shot.
   { play: 60000, maxX: 1000 }, { wait: 1500 }, { shot: 'page-done' },
+  { eval: JOIN_PROMPT }, { wait: 400 }, { shot: 'join-prompt' }, { eval: CLEAR_TOASTS },
   // The Speed Test's pacing ghost (M40): a passage copied out, its card offering the ghost, then racing it.
   { open: '?season=none&fairCopy=passage&passage=0' }, { wait: 800 },
   { eval: `(() => { const f = window.fairCopy; if (!f) return 'no Speed Test'; f.play(f.test().text, 200); f.settle(2000); return 'ok'; })()` },
