@@ -388,11 +388,19 @@ export class FairCopyView {
     const ghost = this.ghost;
     if (!ghost || finished) return;
     const length = [...test.text].length;
-    const index = Math.min(length, Math.floor(ghost.position));
+    const position = Math.min(length, Math.max(0, ghost.position));
+    const index = Math.floor(position);
     const i = this.lineIndexOf(index);
     const row = i - this.firstLine;
     if (row < 0 || row >= TEXT_LINES - this.topRows) return;
-    const x = this.lines[i]?.caretX(index) ?? LEFT;
+    // Glide between letters at the run's steady pace, not a letter at a time; it only jumps where a line wraps.
+    const view = this.lines[i];
+    let x = LEFT;
+    if (view) {
+      const end = view.line.start + view.line.chars.length;
+      const from = view.caretX(index);
+      x = from + (view.caretX(Math.min(index + 1, end)) - from) * (position - index);
+    }
     const y = baselineOf(row + this.topRows);
     const top = y - this.ascent - 4;
     this.ghostCaret
