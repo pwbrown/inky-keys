@@ -1,6 +1,6 @@
 # Game menu and multiplayer party redesign
 
-Claude Code session started 2026-11-30. 16 prompts.
+Claude Code session started 2026-11-30. 22 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -2558,12 +2558,1035 @@ When you want to commit, the transcript export and scan come first, as before.
 
 > Commit the working tree changes with a sensible message.
 
-<details><summary>1 tool call</summary>
+<details><summary>3 tool calls</summary>
 
 - **Shell:** Export the session transcript
 
   ```bash
   npm run transcript 2>&1 | grep -c Wrote; git status --short docs/transcripts
+  ```
+- **Shell:** Scan the transcript for private details
+
+  ```bash
+  f=docs/transcripts/2026-11-30-game-menu-and-multiplayer-party-redesign-cf8af7bc.md; grep -noE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" $f | grep -v "noreply@anthropic" | head; grep -noE "/Users/[a-z]+" $f | head -3; grep -noiE "(sk-|ghp_|gho_|xox[bp]-|AKIA)[A-Za-z0-9]{8,}" $f | head -3; grep -noiE "(token|secret|password|apikey)[\"' ]*[:=][\"' ]*[A-Za-z0-9_-]{12,}" $f | head -3; echo scanned
+  ```
+- **Shell:** Commit milestone 38
+
+  ```bash
+  git add -A && git commit -q -F - <<'EOF'
+  First-run welcome (2.36.0)
+
+  - A brand-new browser (no players list and no save) gets a three-step
+    welcome: name and ink, keyboard and words language guessed from the
+    browser, then "New to typing?"
+  - Answers start Learn to Type chapter 1, Free Play on Relaxed, or Free
+    Play on every key at Normal without the drip and spacebar tips
+    (GAME_CONFIG.onboarding, core/onboarding.ts)
+  - Escape skips with the defaults; a backup can be imported from step 1;
+    challenge, transfer and Play together links skip the welcome
+  - Saves are only written when something 
+  … (343 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I committed milestone 38 as `3d6b50b` on `feat/m38-onboarding`. The working tree is clean, and the branch isn't merged into `main`, tagged or pushed yet.
+
+The commit includes every change from this milestone, the M38 snapshots and the updated session transcript from `npm run transcript`. I scanned the transcript for emails, home-folder paths and token-like strings and found none.
+
+## 🧑 Prompt
+
+> Merge and tag
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Fast-forward main, delete branch, tag release
+
+  ```bash
+  git switch -q main && git merge --ff-only feat/m38-onboarding | tail -1 && git branch -d feat/m38-onboarding && npm run release:tag 2>&1 | tail -3; git tag --points-at HEAD; git log --oneline -1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Milestone 38 is merged into `main` (`3d6b50b`) and tagged `v2.36.0`. I deleted the local `feat/m38-onboarding` branch. Nothing is pushed yet, and that includes the `v2.35.0` tag from milestone 37. When you want to publish both releases:
+
+```bash
+git push origin main
+```
+
+```bash
+git push origin v2.35.0 v2.36.0
+```
+
+Next up is milestone 39, the Free Play margin changes and push-back.
+
+## 🧑 Prompt
+
+> Let's start milestone 39
+
+<details><summary>7 tool calls</summary>
+
+- **Shell:** Create branch and find movement and margin code
+
+  ```bash
+  git switch -c feat/m39-margin -q && grep -n "MARGIN_X\|marginPx\|marginHit\|target.x -=\|\.x -= \|speed \*" src/core/world.ts | head -30
+  ```
+- **Shell:** Read movement step and margin collision
+
+  ```bash
+  sed -n 600,630p src/core/world.ts; sed -n 905,1000p src/core/world.ts; grep -n "export function estimateWidth" -A15 src/core/world.ts | head -20
+  ```
+- **Shell:** Find every use of the margin position
+
+  ```bash
+  grep -rn "MARGIN_X" src --include=*.ts | grep -v "\.test\." | grep -v "^src/core/world.ts:44"
+  ```
+- **Shell:** Find every use of the margin position
+
+  ```bash
+  grep -rn "MARGIN_X" src | grep -v "\.test\." | grep -v "src/core/world.ts:44"; grep -n "root.x = \|view.root.x" src/render/renderer.ts | head -5
+  ```
+- **Shell:** Check how a creature's x maps to its drawing
+
+  ```bash
+  grep -n "root.position.set\|root.x = " src/render/*.ts src/render/creatures/*.ts | head -8; grep -n "width" src/render/creatures/common.ts | head -10
+  ```
+- **Shell:** Read creature placement and widths
+
+  ```bash
+  sed -n 1055,1072p src/render/renderer.ts; grep -n "width =" src/render/creatures/drip.ts src/render/creatures/*.ts 2>/dev/null | head -5; ls src/render/creatures
+  ```
+- **Shell:** Check the drip drawing origin
+
+  ```bash
+  sed -n 20,50p src/render/creatures/drip.ts; grep -n "x = \|const x" src/render/renderer.ts | sed -n 1,40p | grep -n "lerp\|prevX" 
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Creature `x` is the left edge, so "fully past" means `x + width ≤ margin`. Before adding the stall, checking how multi-part bosses move, since stalling one segment alone could break them.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Check how boss parts move together
+
+  ```bash
+  grep -n "partOf\|partDx\|segment\|follow" src/core/bosses.ts | head -30; grep -n "  partOf\|  partDx\|  boss?\|  bossKind\|  lives\b\|  maxLives" src/core/world.ts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Bosses share a group id (`partOf ?? id`), so a stall can hold the whole boss together. Now finding where a correct key and a finished word land in `src/core/input.ts`.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Find hit and progress events
+
+  ```bash
+  grep -n "type: 'hit'\|type: 'progress'\|registerHit(world" src/core/input.ts src/core/bosses.ts | head; sed -n 36,45p src/core/bosses.ts
+  ```
+- **Shell:** Read hit handling and keystroke paths
+
+  ```bash
+  sed -n 195,225p src/core/input.ts; sed -n 270,370p src/core/input.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I'll put the stall and knockback in a new `src/core/pushBack.ts`, called from the two correct-key paths and from `destroyTarget`. Checking the effects API for the ink trail.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** List effects methods and the hit handler
+
+  ```bash
+  grep -n "^  [a-zA-Z]*(.*): void {" src/render/effects.ts | head -20; grep -n "case 'hit':" -A12 src/render/renderer.ts | head -16
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Writing the config numbers and `src/core/pushBack.ts`.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Add push-back config, module and wiring
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/config.ts'; s=open(p).read()
+  a="""  /**
+     * Where a brand-new player starts,"""
+  assert a in s
+  s=s.replace(a,"""  /**
+     * Holding creatures back (M39, core/pushBack.ts). Each correct key stops the
+     * creature it lands on for `stallMs` (restarted by every key, never added
+     * up), so typing faster than that holds it still; a boss stops for a
+     * `bossStallFactor` share of it, all of its parts together. Each word
+     * finished on a crimson or violet creature, before its last, slides it back
+     * `knockbackPx` towards the right, easing out at `knockbackEase` per
+  … (5903 more characters)
+  ```
+- **Shell:** Draw the knockback trail and run tests
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/render/renderer.ts'; s=open(p).read()
+  a="""      case 'hit': {"""
+  assert s.count(a)==1
+  s=s.replace(a,"""      case 'knockback': {
+          // Sliding back (M39): a few drops left behind where it was, no shake.
+          const at = center(event.target, views.get(event.target.id));
+          const dx = event.fromX - event.target.x;
+          for (let i = 0; i < 3; i++) effects.splatter(at.x + dx - 10 - i * 14, at.y + (i % 2 ? 6 : -6), 2);
+          break;
+        }
+        case 'hit': {""")
+  open(p,'w').write(s)
+  EOF
+  npx tsc --noEmit -p . 2>&1 | head -3; npx vitest run 2>&1 | grep -E "
+  … (25 more characters)
+  ```
+- **Shell:** Find tests placing targets at the margin
+
+  ```bash
+  grep -n "MARGIN_X" src/core/*.test.ts | head -20
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Six tests put a creature just right of the margin and expect it to leak on the next step. They need to start it so its right edge is about to cross. Updating them.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Read the failing margin tests
+
+  ```bash
+  sed -n 130,165p src/core/world.test.ts; sed -n 100,112p src/core/blotterBoss.test.ts; sed -n 195,215p src/core/abilities.test.ts; grep -n "function drip" -A6 src/core/abilities.test.ts; sed -n 126,136p src/core/consequences.test.ts
+  ```
+- **Shell:** Move test targets to just short of the margin
+
+  ```bash
+  python3 - <<'EOF'
+  import re
+  helper = """
+  /** Put a target just short of having crossed the margin: one more step takes all of it past (M39). */
+  const atMargin = <T extends Target>(world: World, t: T): T => {
+    t.x = MARGIN_X + 0.5 - estimateWidth(t, world.targetScale);
+    return t;
+  };
+  """
+  def add_helper(s, imports_needed):
+      # insert after last import line
+      lines=s.split('\n'); idx=max(i for i,l in enumerate(lines) if l.startswith('import '))
+      # handle multi-line import: find end ';'
+      j=idx
+      while not lines[j].rstrip().endswith(';'): j+=1
+      lines.insert(j+1, helper)
+      return '
+  … (1380 more characters)
+  ```
+- **Shell:** Fix the Blotting paper test and rerun
+
+  ```bash
+  python3 - <<'EOF'
+  import re
+  p='src/core/abilities.test.ts'; s=open(p).read()
+  s=s.replace("drip(world, MARGIN_X + 0.1);","drip(world, MARGIN_X + 0.1 - estimateWidth({ kind: 'drip', text: 'a' }, world.targetScale));")
+  m=re.search(r"import \{([^}]*)\} from './world';", s)
+  if 'estimateWidth' not in m.group(1):
+      s=s.replace(m.group(0), m.group(0).replace("import { ","import { estimateWidth, "))
+  open(p,'w').write(s)
+  EOF
+  npx tsc --noEmit -p . 2>&1 | head -5; npx vitest run 2>&1 | grep -E "FAIL|Tests |×" | head -20
+  ```
+
+</details>
+
+### 🤖 Claude
+
+All tests pass again. Adding tests for the stall, the knockback and the new margin rule.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Find test helpers to reuse
+
+  ```bash
+  sed -n 1,40p src/core/world.test.ts | grep -n "playingWorld" -A8 | head -12; grep -n "lives: 2" src/core/*.test.ts | head -3
+  ```
+- **Shell:** Read variant test setup
+
+  ```bash
+  sed -n 1,20p src/core/variants.test.ts; sed -n 55,75p src/core/variants.test.ts
+  ```
+- **Wrote** `src/core/pushBack.test.ts`
+- **Shell:** Run the push-back tests
+
+  ```bash
+  npx vitest run src/core/pushBack.test.ts 2>&1 | grep -E "Tests |×|Error|expected" | head -20
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The failing case set the two creatures overlapping from the start, so the test was wrong rather than the code. Fixing the setup.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Fix the lane-neighbour test
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/pushBack.test.ts'; s=open(p).read()
+  a="""    const front = spawnTarget(world, { kind: 'blotling', text: 'pen', lives: 2, x: 400, prevX: 400, lane: 1, speed: 0 })!;
+      const behind = spawnTarget(world, { kind: 'drip', text: 'z', x: 480, prevX: 480, lane: 1, speed: 0 })!;
+      for (const ch of 'pen') typeChar(world, ch);
+      run(world, 1500);
+      expect(front.x + estimateWidth(front, world.targetScale)).toBeLessThanOrEqual(behind.x);"""
+  b="""    // Room for only 30 of its 90 pixels before it would crowd the drip behind it.
+      const front = spawnTarget(world, { kind
+  … (563 more characters)
+  ```
+- **Shell:** Read the callout code and guide state
+
+  ```bash
+  grep -n "const hint = \|hintNote" src/render/renderer.ts | head -5; sed -n 1128,1150p src/render/renderer.ts; grep -n "  guide:" -B2 -A3 src/core/world.ts | head -12
+  ```
+- **Shell:** Add the margin note in core, renderer and strings
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a[:60]); s=s.replace(a,b)
+      open(p,'w').write(s)
+  edit('src/core/mechanics.ts',[
+  ("""  | 'bottle'
+    | AbilityId;""","""  | 'bottle'
+    | 'margin'
+    | AbilityId;"""),
+  ("""  'recovery',
+    'bottle',""","""  'recovery',
+    'bottle',
+    'margin',"""),
+  ("""  bottle: 'toast',""","""  bottle: 'toast',
+    // A note on the first creature to come close to the margin (stepWorld), not before a page.
+    margin: 'note',"""),
+  ("""    bottle: false,""","""    bottle: false,
+      margin: false,"""),
+  ])
+  ed
+  … (4565 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Hooked up, all tests pass. Adding a test for the margin note.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Test the margin note
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/pushBack.test.ts'; s=open(p).read()
+  a="""  it('can still be typed while it is crossing', () => {"""
+  s=s.replace(a,"""  it('puts a note on the first creature to come close, once ever', () => {
+      const world = playingWorld();
+      world.tips = true;
+      const far = spawnTarget(world, { kind: 'drip', text: 'a', x: 900, prevX: 900, lane: 0, speed: 0 })!;
+      stepWorld(world, STEP);
+      expect(world.marginNote).toBeNull();
+      const near = spawnTarget(world, { kind: 'drip', text: 'b', x: MARGIN_X + GAME_CONFIG.marginNotePx - 10, prevX: 0, lane: 1, speed: 0 })!;
+      st
+  … (661 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Logic is tested. Now playing it in the browser to see the margin note, crossing and push-back.
+
+<details><summary>2 tool calls</summary>
+
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"document.querySelector('.welcome')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bu
+… (226 more characters)`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"left_click","ref":"ref_23","action_summary":"Starts a Free Play notebook"}},{"name":"computer","input":{"action":"wait","duration":1}},{"name":"computer","input":{"action":"key","text":"Return","action_summary":"Closes the first tip card"}},{"name":"
+… (283 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The game pauses itself when the browser pane loses focus, which makes live play unreliable. I'll set up scenes directly through the dev hook and the game's own modules, then screenshot them.
+
+<details><summary>3 tool calls</summary>
+
+- **tabs_context** `{}`
+- **javascript_tool** `{"action":"javascript_exec","text":"const W = await import('/src/core/world.ts'); const I = await import('/src/core/input.ts'); const { world, renderer, menu } = window.inkling; menu.hide?.(); world.phase = 'playing'; world.targets = []; world.page.spawned = world.page.params.size; world.marginNote 
+… (554 more characters)`
+- **computer** `{"action":"screenshot"}`
+
+</details>
+
+### 🤖 Claude
+
+The margin note shows, and a drip straddling the red line hasn't leaked. Now the crimson knockback: finishing "paper" on the crimson creature.
+
+<details><summary>2 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const W = await import('/src/core/world.ts'); const I = await import('/src/core/input.ts'); const { world, renderer } = window.inkling; const b = world.targets.find(t => t.text === 'paper'); const x0 = b.x; for (const ch of 'paper') I.typeChar(world, ch); const xs
+… (195 more characters)`
+- **computer** `{"action":"screenshot"}`
+
+</details>
+
+### 🤖 Claude
+
+The slide-back works: it eases out over about a fifth of a second (560 → 631 px) with no shake. Checking the small ink trail, which fades quickly, a few frames in.
+
+<details><summary>3 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const W = await import('/src/core/world.ts'); const I = await import('/src/core/input.ts'); const { world, renderer } = window.inkling; world.targets = world.targets.filter(t => t.text === 'k'); const c = W.spawnTarget(world, { kind: 'blotling', text: 'ink', x: 42
+… (266 more characters)`
+- **computer** `{"action":"zoom","region":[300,300,700,460],"scale":0.8}`
+- **computer** `{"action":"zoom","region":[300,220,700,380],"scale":0.8}`
+
+</details>
+
+### 🤖 Claude
+
+No trail visible. Checking whether effects animate inside `renderer.sync` or only on the live ticker.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Check effects update and splatter
+
+  ```bash
+  grep -n "effects.update" src/render/renderer.ts; sed -n 48,70p src/render/effects.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Splatter drops fly off fast, so they don't read as a trail. Looking at the gentler effects instead.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Read the softer effects
+
+  ```bash
+  sed -n 141,216p src/render/effects.ts; grep -n "private add(" -A20 src/render/effects.ts | head -30
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Adding a proper `trail` effect: a few soft dabs along the slide that fade out, with no stains left on the page.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Add a soft trail effect for knockback
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/render/effects.ts'; s=open(p).read()
+  a="""  /** A faint mistake smudge that stays on the page. */"""
+  assert a in s
+  s=s.replace(a,"""  /** A creature sliding back (M39): a few soft dabs of ink along its path, fading behind it. */
+    trail(fromX: number, toX: number, y: number): void {
+      const dabs = 4;
+      for (let i = 0; i < dabs; i++) {
+        const k = i / (dabs - 1);
+        const r = 3 + (1 - k) * 3;
+        const dab = new Graphics().ellipse(0, 0, r * 1.6, r).fill({ color: this.splatterColor, alpha: 0.55 });
+        dab.position.set(fromX + (toX - fromX) * k, y + (i % 2
+  … (795 more characters)
+  ```
+- **Shell:** Start the trail at the creature's left edge
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/render/renderer.ts'; s=open(p).read()
+  a="""        const at = center(event.target, views.get(event.target.id));
+          const left = at.x - (event.target.x - event.fromX) - 20;
+          effects.trail(left, left + GAME_CONFIG.pushBack.knockbackPx, at.y);"""
+  s=s.replace(a,"""        // From its left edge now to where that edge will be, so the dabs are left behind as it goes.
+          const view = views.get(event.target.id);
+          const at = center(event.target, view);
+          const left = at.x - (view?.width ?? 60) / 2;
+          effects.trail(left, left + GAME_CONFIG.push
+  … (99 more characters)
+  ```
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r => setTimeout(r, 1500)); const W = await import('/src/core/world.ts'); const I = await import('/src/core/input.ts'); const { world, renderer, menu } = window.inkling; menu.hide?.(); world.phase = 'playing'; world.targets = []; world.page.spawne
+… (383 more characters)`
+- **computer** `{"action":"zoom","region":[300,200,700,320],"scale":0.8}`
+- **javascript_tool** `{"action":"javascript_exec","text":"document.querySelectorAll('.menu').forEach(e => e.style.display = 'none'); const W = await import('/src/core/world.ts'); const I = await import('/src/core/input.ts'); const { world, renderer } = window.inkling; world.phase = 'playing'; world.targets = []; const c 
+… (327 more characters)`
+- **computer** `{"action":"zoom","region":[300,200,700,320],"scale":0.8}`
+
+</details>
+
+### 🤖 Claude
+
+Still checking the trail: my zoom was cropping left of the creature, where the dabs would be. Widening it.
+
+<details><summary>5 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const W = await import('/src/core/world.ts'); const I = await import('/src/core/input.ts'); const { world, renderer } = window.inkling; world.targets = []; const c = W.spawnTarget(world, { kind: 'blotling', text: 'ink', x: 520, prevX: 520, lane: 4, speed: 0, lives
+… (227 more characters)`
+- **computer** `{"action":"zoom","region":[200,200,600,320],"scale":0.8}`
+- **javascript_tool** `{"action":"javascript_exec","text":"const W = await import('/src/core/world.ts'); const I = await import('/src/core/input.ts'); const { world, renderer } = window.inkling; world.targets = []; const c = W.spawnTarget(world, { kind: 'blotling', text: 'ink', x: 520, prevX: 520, lane: 4, speed: 0, lives
+… (252 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","text":"const W = await import('/src/core/world.ts'); const I = await import('/src/core/input.ts'); const { world, renderer } = window.inkling; world.targets = []; const c = W.spawnTarget(world, { kind: 'blotling', text: 'ink', x: 520, prevX: 520, lane: 4, speed: 0, lives
+… (209 more characters)`
+- **computer** `{"action":"zoom","region":[200,200,600,320],"scale":0.8}`
+
+</details>
+
+### 🤖 Claude
+
+The trail shows in the first frames (a couple of soft dabs behind the creature), then fades. Now updating player-facing text that says creatures count when they "reach" the margin.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Find text about reaching the margin
+
+  ```bash
+  grep -rnoiE ".{0,60}(reach|reaches|reaching|reached) the (red )?margin.{0,40}" README.md site/en index.html src/i18n/en.ts docs/DESIGN.md | grep -v "'release\." | head -20
+  ```
+- **Shell:** Read the margin wording in the guides
+
+  ```bash
+  grep -n "margin" site/en/how-to-play.html | sed 's/<[^>]*>//g' | cut -c1-250; sed -n 18,24p README.md; grep -n "crimson\*\*" README.md | cut -c1-200
+  ```
+- **Shell:** Read the how-to-play intro in English and French
+
+  ```bash
+  sed -n 4,13p site/en/how-to-play.html; grep -n "<p>\|<h2" site/fr/how-to-play.html | head -6; sed -n 4,13p site/fr/how-to-play.html | cut -c1-300
+  ```
+- **Shell:** Read the Spanish how-to-play intro
+
+  ```bash
+  sed -n 4,14p site/es/how-to-play.html | cut -c1-300
+  ```
+- **Shell:** Update the guides for crossing and push-back
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a[:60]); s=s.replace(a,b)
+      open(p,'w').write(s)
+  edit('site/en/how-to-play.html',[
+  ("""Type what each one carries before it reaches the
+    red margin on the left. Every creature that gets through drains your ink well,""","""Type what each one carries before it crosses the
+    red margin on the left. Every creature that gets all the way past drains your ink well,"""),
+  ("""  <li><strong>Correct keys in a row</strong>""","""  <li><strong>Hold them back:</strong> every correct key stops 
+  … (2224 more characters)
+  ```
+- **Shell:** Use the same narrow space as the rest of the page
+
+  ```bash
+  python3 -c "
+  p='site/fr/how-to-play.html'; s=open(p).read(); s=s.replace('Retiens-les&#8239;:','Retiens-les :'); open(p,'w').write(s)"; grep -n "crimson\*\*, which need two" README.md | cut -c1-80
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Guides updated. Adding the knockback to the README's crimson/violet line, then the release entry.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Release notes, version bump and full checks
+
+  ```bash
+  python3 - <<'EOF'
+  p='README.md'; s=open(p).read()
+  a="come in **crimson**, which need two words (or characters), or **violet**, which need three."
+  assert a in s
+  s=s.replace(a,"come in **crimson**, which need two words (or characters), or **violet**, which need three. Each word finished before the last slides the creature back towards the right.")
+  open(p,'w').write(s)
+  p='src/core/releases.ts'; s=open(p).read()
+  s=s.replace("""export const RELEASES: readonly Release[] = [
+  ""","""export const RELEASES: readonly Release[] = [
+    {
+      version: '2.37.0',
+      date: '2026-11-30',
+      notes: ['release.2.
+  … (886 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Checks and build pass. One more check: that Bookworm segments are all marked as boss, so the whole worm stalls together rather than the head alone.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Check Bookworm segment flags
+
+  ```bash
+  sed -n 82,100p src/core/bosses.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Segments share the boss flag and group. Adding a test that the whole Bookworm stalls together.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Test the Bookworm stalls as one
+
+  ```bash
+  grep -n "export function spawnBoss" src/core/bosses.ts src/core/world.ts | head -3; python3 - <<'EOF'
+  p='src/core/pushBack.test.ts'; s=open(p).read()
+  a="""  it('is shorter on harder difficulties', () => {"""
+  s=s.replace(a,"""  it('holds a whole Bookworm still together, for a shorter time', () => {
+      const world = playingWorld();
+      const head = spawnBoss(world, 'bookworm');
+      const segments = world.targets.filter((t) => t.bossKind === 'bookworm');
+      expect(segments.length).toBeGreaterThan(1);
+      for (const t of segments) t.entering = false;
+      typeChar(world, [...head.text][0]!);
+      
+  … (393 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The worm spawned off the page, so the key missed. Moving it onto the page in the test.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Rerun with the worm on the page
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/pushBack.test.ts'; s=open(p).read()
+  a="""    for (const t of segments) t.entering = false;
+      typeChar(world, [...head.text][0]!);"""
+  s=s.replace(a,"""    for (const t of segments) {
+        t.entering = false;
+        t.x -= 700;
+      }
+      typeChar(world, [...head.text][0]!);
+      expect(world.lockedId).toBe(head.id);""")
+  open(p,'w').write(s)
+  EOF
+  npx vitest run src/core/pushBack.test.ts 2>&1 | grep -E "Tests |×|expected|Error" | head
+  ```
+- **Shell:** Run full checks again
+
+  ```bash
+  npm run check 2>&1 | grep -E "error|✖|Tests |failed" | head -5
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Milestone 39 is built on the branch `feat/m39-margin` as version 2.37.0, and `npm run check` and `npm run build` pass. I'll take the snapshots, write the progression section and commit once you've tried it. It's best tried in a real game in your own browser. I couldn't play it live, because the browser pane here was hidden and the game pauses itself then. I checked it with tests and by setting up scenes through the dev hook instead.
+
+**What changed**
+- **The margin:** a creature only leaks once all of it is past the red line, so there's a little more time. It can still be typed while it's crossing; in the first screenshot above, a drip is straddling the line without leaking.
+- **Margin note:** the first time a creature gets close to the margin, it carries a red-pen note: "Don't let it cross the red line!" It shows once and respects the tips setting. The drip tip card already covered this in words.
+- **Typing push-back:** every correct key holds the creature still for a moment. Each key restarts the timer rather than adding to it, so typing faster than the timer keeps it in place. Nothing shakes. For bosses it's half as long and the whole boss stops together, so Bookworm segments never bunch up.
+
+  | Difficulty | Hold per key |
+  |---|---|
+  | Relaxed | 220 ms |
+  | Normal | 150 ms |
+  | Hard | 120 ms |
+  | Expert | 90 ms |
+
+- **Word knockback:** each word finished on a crimson creature (one) or violet creature (two) slides it about 90 px back to the right. Most of the slide happens at once and the rest eases out, over about a fifth of a second. A couple of soft ink dabs are left behind. It never goes off the page or into the creature behind it in the same lane.
+- **Every creature mode** gets these rules: Free Play, Learn to Type and the Daily Challenge.
+
+All the numbers are in `GAME_CONFIG.pushBack` and `marginNotePx` in [config.ts](src/core/config.ts), ready for the milestone 43 difficulty pass.
+
+**Also updated**
+- **Text:** the How to play page in all three languages and the README now say "crosses the margin" and describe holding creatures back.
+- **Release notes:** they include a line that scores can now run higher, so older bests may be easier to beat.
+- **Tests:** there are new tests for the margin rule, the hold, the knockback limits, the Bookworm and the margin note, and six older tests were updated for the new margin rule.
+
+The ink trail is subtle; it's only visible in the first few frames after the word. I can make it bolder or longer-lasting if it doesn't read in play.
+
+## 🧑 Prompt
+
+> Can you just double check the tutorial for the pushback effect. It felt like on the very first occurence of the crimson creature that the pushback didn't work correctly
+
+### 🤖 Claude
+
+Good catch to check. The first crimson creature you meet is the slowed guided one with the "Two words to beat" note, so it goes through a different path than ordinary creatures. I'll reproduce that exact case in a quick test.
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Probe the guided crimson creature's knockback
+
+  ```bash
+  cat > src/core/zz-probe.test.ts <<'EOF'
+  import { it } from 'vitest';
+  import { US_QWERTY } from '../content/layouts/us-qwerty';
+  import { apprenticeKeys } from './campaign';
+  import { confirm, typeChar } from './input';
+  import { MECHANICS, TIP_STYLE } from './mechanics';
+  import { createPage, createWorld, stepWorld } from './world';
+
+  it('probe', () => {
+    const world = createWorld({ random: () => 0.5, keys: [...'abcdefghijklmnopqrstuvwxyz;', ' '] });
+    world.mode = 'apprentice';
+    world.page = createPage('normal', 8, 0, world.content, 'apprentice');
+    world.keys = apprenticeKeys(US_QWERTY, 8);
+    w
+  … (1009 more characters)
+  ```
+- **Shell:** Show the probe's full output
+
+  ```bash
+  npx vitest run src/core/zz-probe.test.ts 2>&1 | tail -30
+  ```
+- **Shell:** Print the probe results through an error
+
+  ```bash
+  sed -i '' "s/console.log(/out.push(/g" src/core/zz-probe.test.ts && python3 - <<'EOF'
+  p='src/core/zz-probe.test.ts'; s=open(p).read()
+  s=s.replace("it('probe', () => {","const out: unknown[] = [];\nit('probe', () => {")
+  s=s.rstrip().rstrip('});').rstrip()+"\n  throw new Error(JSON.stringify(out, null, 1));\n});\n"
+  open(p,'w').write(s)
+  EOF
+  npx vitest run src/core/zz-probe.test.ts 2>&1 | grep -A40 "Error: \[" | head -50
+  ```
+- **Shell:** Probe a guided crimson Scrawler just after it enters
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/zz-probe.test.ts'; s=open(p).read()
+  s=s.replace("createPage('normal', 8, 0, world.content, 'apprentice')","createPage('normal', 8, 2, world.content, 'apprentice')")
+  s=s.replace("for (let i = 0; i < 300; i++) stepWorld(world, 16);","for (let i = 0; i < 300 && t!.entering; i++) stepWorld(world, 16);\n  for (let i = 0; i < 5; i++) stepWorld(world, 16);")
+  open(p,'w').write(s)
+  EOF
+  npx vitest run src/core/zz-probe.test.ts 2>&1 | grep -A40 "Error: \[" | tr -d '\n ' | head -c 900; echo
+  ```
+- **Shell:** Turn blocked knockback into a hold
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a[:60]); s=s.replace(a,b)
+      open(p,'w').write(s)
+  edit('src/core/config.ts',[
+  ("""   * `knockbackPx` towards the right, easing out at `knockbackEase` per second.
+     */""","""   * `knockbackPx` towards the right, easing out at `knockbackEase` per second.
+     * Near the right edge there may be no room to slide: the distance left over
+     * becomes a hold instead (the time it would take to walk it back), up to
+     * `knockbackMaxHoldMs`.
+     */"""),
+  ("""    knockbackEase: 8,""","""    kno
+  … (1113 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now it holds for about 1.2 seconds instead, as long as walking those 83 px back would take. Removing the probe and adding a proper regression test.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Add regression tests for edge knockback
+
+  ```bash
+  rm src/core/zz-probe.test.ts && python3 - <<'EOF'
+  p='src/core/pushBack.test.ts'; s=open(p).read()
+  a="""  it('leaves plain creatures where they are when beaten', () => {"""
+  s=s.replace(a,"""  it('holds a creature by the right edge instead, when there is no room to slide', () => {
+      // The first crimson creature, slowed for its guided try, is often finished just after it comes onto the page.
+      const world = playingWorld();
+      const edge = WORLD_WIDTH - GAME_CONFIG.entry.marginPx;
+      const t = spawnTarget(world, { kind: 'blotling', text: 'ink', lives: 2, x: 0, prevX: 0, lane: 0, speed: 60 }
+  … (1033 more characters)
+  ```
+- **Shell:** Run full checks and build
+
+  ```bash
+  npm run check 2>&1 | grep -E "error|✖|Tests |failed" | head -5; npm run build 2>&1 | grep -iE "error|built in" | head -2
+  ```
+
+</details>
+
+### 🤖 Claude
+
+You were right: the first crimson creature's knockback mostly didn't happen. I've fixed it, added tests, and `npm run check` and `npm run build` pass. I haven't seen it in a real game yet, and nothing is committed.
+
+**Why:** the first crimson creature you meet is the slowed one with the "Two words to beat" note. Because it's slow, you usually finish its first word just after it has fully come onto the page, while it's still against the right edge. The slide back was capped so a creature never goes off the page, which left it nowhere to go. I reproduced it: the creature moved 7 px of its 90 px, then carried on as if nothing had happened. A drip has more room, which is why it seemed fine when I checked earlier. A Scrawler stops right at the cap, and its next word can be longer and push it even closer to the edge.
+
+**The fix:** when there isn't room to slide, the distance it couldn't slide becomes a hold. The creature waits as long as it would take to walk that far, capped at 1.5 seconds (`knockbackMaxHoldMs` in [config.ts](src/core/config.ts)). For the slowed first crimson that's about 1.2 seconds. Anywhere else on the page it still slides back as before. The same applies when the creature behind it in the lane is in the way.
+
+**Tests:** two new tests in [pushBack.test.ts](src/core/pushBack.test.ts). One holds a creature against the edge and checks it waits, then moves on; it fails without the fix. The other checks a very slow creature never holds longer than the cap.
+
+When it's held at the edge rather than sliding, there's no movement to show the push worked, apart from the ink dabs. If that still feels like nothing happened, I could add a small visual for the hold, without any shaking.
+
+## 🧑 Prompt
+
+> That's good to go, can we quickly add one more change to this milestone that I noticed while playing in relaxed mode. When there are no creatures on the screen can we decrease the time it takes for the next creature to appear. Basically the scenario I hit is that I type the first one quickly and then it takes a second or two for the next creature to appear. I just want to minimize the downtime to avoid nothing happening at all
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Read the spawn timer and interval config
+
+  ```bash
+  grep -n "page.spawnTimerMs -= stepMs" -B4 -A14 src/core/world.ts; grep -n "spawnIntervalMs" src/core/config.ts | head -5
+  ```
+- **Shell:** Cap the spawn wait on an empty page and test it
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a[:60]); s=s.replace(a,b)
+      open(p,'w').write(s)
+  edit('src/core/world.ts',[("""  page.spawnTimerMs -= stepMs;
+
+    if (page.spawnTimerMs > 0 || page.spawned >= size""","""  // An empty page doesn't keep the player waiting (M39): the next creature comes soon after the last one goes.
+    if (!world.targets.some((t) => !t.bottle)) page.spawnTimerMs = Math.min(page.spawnTimerMs, GAME_CONFIG.emptyPageSpawnMs);
+    page.spawnTimerMs -= stepMs;
+
+    if (page.spawnTimerMs > 0 || page.spawned >= s
+  … (1458 more characters)
+  ```
+- **Shell:** Run full checks and build
+
+  ```bash
+  npm run check 2>&1 | grep -E "error|✖|Tests |failed" | head -5; npm run build 2>&1 | grep -iE "error|built in" | head -2
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Adding a line to the 2.37.0 release notes, since players will notice it.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Add the release note and recheck
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p, a, b):
+      s=open(p).read(); assert s.count(a)==1,a; s=s.replace(a,b); open(p,'w').write(s)
+  edit('src/core/releases.ts',"notes: ['release.2.37.0.margin', 'release.2.37.0.pushBack', 'release.2.37.0.scores'],","notes: ['release.2.37.0.margin', 'release.2.37.0.pushBack', 'release.2.37.0.empty', 'release.2.37.0.scores'],")
+  edit('src/i18n/en.ts',"  'release.2.37.0.scores':","  'release.2.37.0.empty': 'No more waiting on an empty page: the next creature comes right away.',\n  'release.2.37.0.scores':")
+  EOF
+  npx tsc --noEmit -p . && npx vitest run src/core/releases.test.t
+  … (27 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've added it to milestone 39. When the page has no creatures left, the next one now arrives within 0.4 seconds, however long the usual gap is. Relaxed gaps can run past two seconds. `npm run check` and `npm run build` pass. I haven't tried it in a real game yet, and nothing is committed.
+
+- **The rule:** "empty" means no creatures left; an ink bottle crossing on its own doesn't count, so you won't wait behind one. While anything else is on the page, the gaps stay as they were. The 0.4 seconds is `emptyPageSpawnMs` in [config.ts](src/core/config.ts), so it can be tuned in the milestone 43 difficulty pass.
+- **Daily Challenge:** only the timing changes, not which creatures come, so the seeded pages stay the same for everyone.
+- **Tests:** two new ones check that an empty page brings the next creature quickly, and that the usual gap still applies while something is on the page.
+- **Release note:** 2.37.0 gains "No more waiting on an empty page: the next creature comes right away."
+
+The m39 snapshots and progression section still need doing before you commit.
+
+## 🧑 Prompt
+
+> Run the m39 snapshots and update the progression page
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Take m39 and latest snapshots
+
+  ```bash
+  npm run snapshots -- m39 2>&1 | grep -iE "skip|error"; echo ---; npm run snapshots -- latest 2>&1 | grep -iE "skip|error"; echo done; ls docs/progression/m39 | head -60 | tr '\n' ' '
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The standard tour has no shot of the margin note or a creature sliding back, so I'll add one. Checking how the existing lineup shot stages creatures.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Read the lineup staging script
+
+  ```bash
+  grep -n "const LINEUP" -A30 scripts/snapshots.ts | head -40; grep -n "eval: LINEUP" scripts/snapshots.ts | head -3; grep -n "'eval' in step\|step.eval" -A6 scripts/snapshots.ts | head -10
+  ```
+- **Shell:** Read the tour around the lineup shot
+
+  ```bash
+  sed -n 372,392p scripts/snapshots.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Adding a staged "margin" shot to the tour: a drip crossing the line with its note, and a crimson creature just after its first word, caught mid-slide.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Add a staged margin shot to the tour
+
+  ```bash
+  python3 - <<'EOF'
+  p='scripts/snapshots.ts'; s=open(p).read()
+  a="""/**
+   * The lineup again with capitals beside their lowercase twins"""
+  assert s.count(a)==1
+  s=s.replace(a,"""/**
+   * The margin (M39): a drip crossing the red line with the margin note on it,
+   * and a crimson creature just after its first word, caught sliding back.
+   */
+  const MARGIN = `(() => {
+    const w = window.inkling.world;
+    const base = w.targets[0];
+    if (!base) return 'no targets yet';
+    const make = (o) => ({ ...base, typed: 0, buffer: undefined, cursor: undefined, lives: 1, maxLives: undefined,
+      ghost: false, boss: fal
+  … (773 more characters)
+  ```
+- **Shell:** Retake m39 snapshots with the margin shot
+
+  ```bash
+  npm run snapshots -- m39 2>&1 | grep -iE "skip|error|margin"; echo done
+  ```
+- **Read** `docs/progression/m39/margin.png`
+
+</details>
+
+### 🤖 Claude
+
+The note, the drip straddling the line, and the dabs trailing behind "paper" all show. A stray new drip arrived in the corner; I'll hold the spawner during that shot and retake.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Retake m39 and latest snapshots
+
+  ```bash
+  python3 - <<'EOF'
+  p='scripts/snapshots.ts'; s=open(p).read()
+  a="""  w.marginNote = crossing.id;"""
+  assert s.count(a)==1
+  s=s.replace(a,a+"""
+    // Nothing new arrives while the shot is taken.
+    w.page.spawnTimerMs = 60000;""")
+  open(p,'w').write(s)
+  EOF
+  npm run snapshots -- m39 2>&1 | grep -iE "skip|error"; npm run snapshots -- latest 2>&1 | grep -iE "skip|error"; echo done
+  ```
+- **Read** `docs/progression/m39/margin.png`
+
+</details>
+
+### 🤖 Claude
+
+Clean shot. Writing the M39 section.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Write the M39 section and keep only its shot
+
+  ```bash
+  python3 - <<'EOF'
+  p='docs/progression/README.md'; s=open(p).read()
+  section="""### M39: The margin and push-back (2.37.0)
+
+  | Crossing the margin, and sliding back |
+  |---|
+  | <img src="m39/margin.png" width="560" alt="A Free Play page: a drip carrying k straddles the red margin, half past it, with a red-pen note above saying Don't let it cross the red line! and an arrow down to it; in the middle of the page a Scrawler carrying paper, just after its first word, has a few small ink dabs trailing to its left as it slides back towards the right"> |
+  | A drip half over the line hasn't leaked yet, and c
+  … (2205 more characters)
+  ```
+- **Shell:** Run checks after the tour change
+
+  ```bash
+  npm run check 2>&1 | grep -E "error|✖|Tests |failed" | head -3
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The m39 and latest snapshots are taken, and the progression page has an M39 section. `npm run check` passes, and nothing is committed yet.
+
+- **New shot:** none of the existing tour shots showed the margin changes, so I added a staged `margin` shot to [scripts/snapshots.ts](scripts/snapshots.ts). It shows a drip half over the red line carrying the "Don't let it cross the red line!" note. Next to it, a crimson Scrawler on its second word is sliding back with ink dabs trailing it. The first take had a stray drip arrive in the corner, so the shot now pauses new creatures while it's taken. That clean shot is the one shown above.
+- **Both sets ran clean:** nothing was skipped in either the m39 or latest snapshots.
+- **[docs/progression/README.md](docs/progression/README.md):** the M39 section has that shot.
+  - **New:** the crossing rule, the hold on each key, the word knockback and its edge case, the margin note and the faster next creature on an empty page.
+  - **Changed:** the guide wording and the release note about scores.
+
+  I also added `margin` to the shot list in "Keeping this up to date".
+- **Kept shots:** only `m39/margin.png`, since that's the only one the page uses.
+
+When you commit, the transcript export and scan run first, as before.
+
+## 🧑 Prompt
+
+> Go ahead the commit and merge, but I also want to add on another milestone to brainstorm for later. When I play on my iPad with an Apple Magic Keyboard there is no escape key. This is the only current way to pause the game so we either need to add a button to the screen to pause the game, or offer an alternative key to pause
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Find milestone rows and Escape handling
+
+  ```bash
+  grep -n "| 43 |\|| 44 |\|milestone 44\|(milestones 41–42), or solo" docs/REQUIREMENTS.md | cut -c1-160; grep -rn "key === 'Escape'" src/main.ts src/ui/menu.ts | head -5
+  ```
+- **Shell:** Add milestone 44 and renumber Inkwell Watch
+
+  ```bash
+  python3 - <<'EOF'
+  p='docs/REQUIREMENTS.md'; s=open(p).read()
+  def rep(a,b):
+      global s; assert s.count(a)==1,a[:50]; s=s.replace(a,b)
+  rep("| 44 | **Inkwell Watch** (working name) |","| 45 | **Inkwell Watch** (working name) |")
+  i=s.index("| 43 | **Difficulty pass** |"); j=s.index("\n",i)
+  s=s[:j+1]+"""| 44 | **Pause without Escape** | To brainstorm. Escape is the only way to pause, and an iPad's Magic Keyboard (like some compact keyboards) has no Escape key. Options: an on-screen **pause button** on the HUD (works with a trackpad, mouse or touch, and shows players who don't know about Escape th
+  … (476 more characters)
+  ```
+- **Shell:** Export and scan the transcript
+
+  ```bash
+  npm run transcript 2>&1 | grep -c Wrote; f=docs/transcripts/2026-11-30-game-menu-and-multiplayer-party-redesign-cf8af7bc.md; grep -noE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" $f | grep -v "noreply@anthropic" | head; grep -noE "/Users/[a-z]+" $f | head -3; grep -noiE "(sk-|ghp_|gho_|xox[bp]-|AKIA)[A-Za-z0-9]{8,}" $f | head -3; grep -noiE "(token|secret|password|apikey)[\"' ]*[:=][\"' ]*[A-Za-z0-9_-]{12,}" $f | head -3; echo scanned; git status --short docs/transcripts
   ```
 
 </details>
