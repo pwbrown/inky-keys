@@ -29,8 +29,8 @@ import { outCubic } from './tween';
 export interface FairCopyActions {
   onNext(): void;
   onAgain(): void;
-  /** The same text again, against a pacing ghost (M40). */
-  onGhost(): void;
+  /** Pick a passage from the list (milestone 46). */
+  onChoose(): void;
   onMenu(): void;
 }
 
@@ -668,7 +668,7 @@ export class FairCopyView {
       [
         { label: t('fairCopy.button.next'), icon: 'next', primary: true, onTap: () => this.actions.onNext() },
         { label: t('fairCopy.link.again'), icon: 'retry', onTap: () => this.actions.onAgain() },
-        { label: t('fairCopy.link.ghost'), icon: 'ghost', onTap: () => this.actions.onGhost() },
+        { label: t('fairCopy.link.choose'), icon: 'words', onTap: () => this.actions.onChoose() },
         { label: t('fairCopy.link.menu'), icon: 'home', onTap: () => this.actions.onMenu() },
       ],
       CARD_WIDTH - PAD * 2,

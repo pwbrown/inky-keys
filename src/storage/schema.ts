@@ -18,7 +18,7 @@ import { DEFAULT_LAYOUT_ID, isLayoutId } from '../content/layouts';
 import type { LayoutId } from '../content/layouts/types';
 import { DEFAULT_LANGUAGE, LANGUAGES, isLanguage, type Language } from '../core/languages';
 
-export const SAVE_VERSION = 17;
+export const SAVE_VERSION = 18;
 
 export interface KeyStat {
   /** Times typed correctly. */
@@ -136,6 +136,8 @@ export interface FairCopyBest {
   accuracy: number;
   /** ISO timestamp. */
   at: string;
+  /** How long the run took and how many characters it typed, so it can be raced as a ghost (added in version 18). */
+  pace?: { chars: number; ms: number };
 }
 
 /** Fair Copy results (core/fairCopy.ts; added in version 14). */
@@ -146,6 +148,8 @@ export interface FairCopyProgress {
   best: Record<string, FairCopyBest>;
   /** Passages (ids) copied out to the end at least once (added in version 15). */
   copied: string[];
+  /** The best run on each passage (by id), with its pace for the ghost (added in version 18). */
+  passages: Record<string, FairCopyBest>;
 }
 
 /**
@@ -252,7 +256,7 @@ export function defaultSave(): SaveData {
     daily: defaultDaily(),
     stickers: { earned: {}, unseen: [], bossesBeaten: [] },
     nudges: { ...DEFAULT_NUDGES },
-    fairCopy: { tests: 0, best: {}, copied: [] },
+    fairCopy: { tests: 0, best: {}, copied: [], passages: {} },
     wordsLanguage: DEFAULT_LANGUAGE,
     accents: { forgiving: false, seen: [] },
     runLog: [],
@@ -414,20 +418,37 @@ function sanitizeAccents(v: unknown): AccentProgress {
 }
 
 function sanitizeFairCopy(v: unknown): FairCopyProgress {
-  const out: FairCopyProgress = { tests: 0, best: {}, copied: [] };
+  const out: FairCopyProgress = { tests: 0, best: {}, copied: [], passages: {} };
   if (!isObject(v)) return out;
   out.tests = count(v.tests);
   if (isObject(v.best)) {
     for (const [key, b] of Object.entries(v.best)) {
-      if (!FAIR_COPY_KEYS.includes(key) || !isObject(b) || typeof b.at !== 'string') continue;
-      const { wpm, accuracy } = b;
-      if (typeof wpm !== 'number' || !Number.isFinite(wpm) || wpm < 0 || wpm > 1000) continue;
-      if (typeof accuracy !== 'number' || !(accuracy >= 0 && accuracy <= 1)) continue;
-      out.best[key] = { wpm, accuracy, at: b.at };
+      const best = FAIR_COPY_KEYS.includes(key) ? sanitizeFairCopyBest(b) : null;
+      if (best) out.best[key] = best;
     }
   }
   if (Array.isArray(v.copied)) out.copied = [...new Set(v.copied.filter(isPassageId))];
+  if (isObject(v.passages)) {
+    for (const [id, b] of Object.entries(v.passages)) {
+      const best = isPassageId(id) ? sanitizeFairCopyBest(b) : null;
+      if (best) out.passages[id] = best;
+    }
+  }
   return out;
+}
+
+function sanitizeFairCopyBest(b: unknown): FairCopyBest | null {
+  if (!isObject(b) || typeof b.at !== 'string') return null;
+  const { wpm, accuracy, pace } = b;
+  if (typeof wpm !== 'number' || !Number.isFinite(wpm) || wpm < 0 || wpm > 1000) return null;
+  if (typeof accuracy !== 'number' || !(accuracy >= 0 && accuracy <= 1)) return null;
+  const best: FairCopyBest = { wpm, accuracy, at: b.at };
+  if (isObject(pace)) {
+    const { chars, ms } = pace;
+    const ok = (n: unknown, max: number): n is number => typeof n === 'number' && Number.isFinite(n) && n > 0 && n <= max;
+    if (ok(chars, 100_000) && ok(ms, 86_400_000)) best.pace = { chars: Math.round(chars), ms };
+  }
+  return best;
 }
 
 function sanitizeNudges(v: unknown): NudgeState {
@@ -584,6 +605,8 @@ const MIGRATIONS: Record<number, (save: Json) => Json> = {
   }),
   // v17 keeps where recent runs ended (milestone 43); nothing was kept before.
   16: (save) => ({ ...save, version: 17, runLog: [] }),
+  // v18 keeps the best run on each Speed Test passage (milestone 46); none were kept before.
+  17: (save) => ({ ...save, version: 18, fairCopy: { ...(isObject(save.fairCopy) ? save.fairCopy : {}), passages: {} } }),
 };
 
 /** Load any supported save shape as the current version, or throw SaveFormatError. */

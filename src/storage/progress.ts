@@ -178,12 +178,15 @@ export function recordDaily(save: SaveData, id: number, result: DailyResult): bo
 
 /**
  * Count a finished Fair Copy test and keep it if it's the best of its kind
- * (net speed). Returns the best before it, if any, and whether this beat it.
+ * (net speed), and for a whole passage, if it's the best on that passage
+ * (milestone 46). A best keeps its pace, so it can be raced as a ghost.
+ * Returns the best of its kind before it, if any, and whether this beat it.
  */
 export function recordFairCopy(
   save: SaveData,
   seconds: number | null,
-  result: { netWpm: number; accuracy: number },
+  /** `typed` characters in `ms`: the run's pace. */
+  result: { netWpm: number; accuracy: number; typed?: number; ms?: number },
   now = new Date(),
   /** The passage copied out to the end, for a whole-passage test. */
   passageId: string | null = null,
@@ -191,11 +194,15 @@ export function recordFairCopy(
   lang: Language = 'en',
 ): { previous: FairCopyBest | null; isNew: boolean } {
   if (passageId !== null && !save.fairCopy.copied.includes(passageId)) save.fairCopy.copied.push(passageId);
+  const best: FairCopyBest = { wpm: result.netWpm, accuracy: result.accuracy, at: now.toISOString() };
+  if (result.typed && result.ms && result.typed > 0 && result.ms > 0) best.pace = { chars: result.typed, ms: result.ms };
+  const beats = (old: FairCopyBest | undefined) => result.netWpm > 0 && (old === undefined || result.netWpm > old.wpm);
   const key = fairCopyKey(seconds, lang);
   const previous = save.fairCopy.best[key] ?? null;
   save.fairCopy.tests++;
-  const isNew = result.netWpm > 0 && (previous === null || result.netWpm > previous.wpm);
-  if (isNew) save.fairCopy.best[key] = { wpm: result.netWpm, accuracy: result.accuracy, at: now.toISOString() };
+  const isNew = beats(previous ?? undefined);
+  if (isNew) save.fairCopy.best[key] = best;
+  if (passageId !== null && beats(save.fairCopy.passages[passageId])) save.fairCopy.passages[passageId] = { ...best };
   return { previous, isNew };
 }
 

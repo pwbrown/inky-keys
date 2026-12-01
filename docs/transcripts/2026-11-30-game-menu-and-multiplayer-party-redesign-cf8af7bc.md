@@ -7391,12 +7391,39 @@ The ghost now moves about 2.4 units every frame instead of jumping a letter at a
 
 Check and build pass. Shipping as you asked:
 
-<details><summary>1 tool call</summary>
+<details><summary>2 tool calls</summary>
 
 - **Shell:** Ran a command
 
   ```bash
   npm run transcript > /dev/null 2>&1; for F in $(git status --short docs/transcripts | awk '{print $2}'); do echo "== $F"; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" $F | grep -v "noreply@anthropic.com" | sort -u | head -3; grep -cE "/Users/[a-z]+" $F; grep -cE "\bAQ[A-Za-z0-9_-]{60,}" $F; grep -oE "(sk-|ghp_|gho_|AKIA)[A-Za-z0-9_-]{10,}" $F | head -2; done
   ```
+- **Shell:** Ran a command
+
+  ```bash
+  git add -A && git commit -q -F - <<'EOF'
+  Smooth pacing ghost (2.42.1)
+
+  - The Speed Test's ghost caret glides between letters at the run's steady pace instead of stepping one letter at a time; it only jumps where a line wraps
+  - 2.42.1 release entry (bug fixes)
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  EOF
+  git checkout -q main && git merge --ff-only fix/smooth-ghost | tail -1 && git branch -d fix/smooth-ghost && npm run release:tag 2>&1 | tail -2 && git push origin main 2>&1 | tail -1 && git push origin v2.42.1 2>&1 | tail -1
+  ```
 
 </details>
+
+### 🤖 Claude
+
+The ghost now glides smoothly from start to finish, and it's shipped as 2.42.1.
+
+The game already tracked the ghost's position as a smooth fraction of the passage. The drawing then rounded it down to whole letters, so it jumped from letter to letter. Now it's drawn part way between the two letters it's crossing, at the run's steady pace. The only jump left is where a line wraps, when it moves down to the start of the next line.
+
+I checked it in the browser by sampling the ghost's position frame by frame: it moved about 2.4 units each frame, rather than one letter's width every few frames.
+
+- **Committed:** `b88bc21` "Smooth pacing ghost (2.42.1)", fast-forward merged into `main`. The fix branch is deleted.
+- **Transcript:** included in the commit. The scan found no emails, personal paths, handshake codes or tokens.
+- **Pushed:** `main` and the tag v2.42.1, as a bug-fix release.
+
+Milestone 45 (Inkwell Watch) is still paused at the four design questions: targeting, run shape, whose keys, and how to split it. Say when you want to pick it back up.

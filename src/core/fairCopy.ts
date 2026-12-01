@@ -718,15 +718,18 @@ export class PassageDeck {
   constructor(
     private readonly rand: () => number,
     private readonly passages: readonly Passage[] = PASSAGES,
+    /** Passages already copied out go after the rest in each shuffle (milestone 46). */
+    private readonly played: (id: string) => boolean = () => false,
   ) {}
 
   next(): Passage {
     if (this.queue.length === 0) {
-      const deck = [...this.passages];
-      for (let i = deck.length - 1; i > 0; i--) {
+      const shuffled = [...this.passages];
+      for (let i = shuffled.length - 1; i > 0; i--) {
         const j = Math.floor(this.rand() * (i + 1));
-        [deck[i], deck[j]] = [deck[j]!, deck[i]!];
+        [shuffled[i], shuffled[j]] = [shuffled[j]!, shuffled[i]!];
       }
+      const deck = [...shuffled.filter((p) => !this.played(p.id)), ...shuffled.filter((p) => this.played(p.id))];
       if (deck.length > 1 && deck[0] === this.last) [deck[0], deck[1]] = [deck[1]!, deck[0]!];
       this.queue = deck;
     }

@@ -13,7 +13,7 @@ import { PASSAGE_BREAK, backspace, chainPassages, createFairCopy, drawPassages, 
 import type { Cosmetics } from './core/rewards';
 import type { SeasonId } from './core/seasons';
 import { WORLD_HEIGHT, WORLD_WIDTH } from './core/world';
-import { paceOf, pacePosition, quicker, type Pace } from './core/ghost';
+import { pacePosition, type Pace } from './core/ghost';
 import { formatNumber, tCount } from './i18n';
 import { bindKeyboard } from './input/keyboard';
 import { FairCopyView, type FairCopyRecord } from './render/fairCopyView';
@@ -35,8 +35,14 @@ export interface FairCopyOptions {
   mode: FairCopyMode;
   /** Deals the passages, shuffled (kept by main.ts, so each visit carries on through it). */
   deck: { next(): Passage };
-  /** Start on this passage instead of the deck's next (dev links). */
+  /** Start on this passage instead of the deck's next (a chosen passage, or a dev link). */
   first?: Passage;
+  /** The saved best to race as a ghost (milestone 46): on this passage, or in this timed test (null). */
+  ghost?(passage: Passage | null): Pace | null;
+  /** Whether `first` races the ghost (a passage picked from the list says); later tests always do. Default true. */
+  firstWithGhost?: boolean;
+  /** The player wants to pick a passage (C on the result card). */
+  onChoose?(): void;
   reducedMotion: boolean;
   /** The page dresses like the game's: the player's paper, ink splatter and the scribe's holiday hat. */
   cosmetics: Cosmetics;
@@ -57,10 +63,10 @@ export class FairCopySession {
   private view!: FairCopyView;
   /** This test's passages, kept for "try again". */
   private passages: Passage[] = [];
-  /** The quickest finished run on these passages, offered as a pacing ghost (M40); forgotten on a new passage. */
-  private pace: Pace | null = null;
-  /** The pace being raced in this test, if the player chose to. */
+  /** The saved best being raced in this test, if there is one. */
   private racing: Pace | null = null;
+  /** Whether this test races the ghost; "try again" keeps it, a new passage turns it back on. */
+  private withGhost = true;
   private readonly unbind: () => void;
   private readonly fit = () => {
     const { width, height } = this.app.screen;
@@ -77,6 +83,7 @@ export class FairCopySession {
     app.stage.addChild(this.root);
     this.fit();
     app.renderer.on('resize', this.fit);
+    this.withGhost = options.firstWithGhost ?? true;
     this.begin(options.first);
 
     // Added on the next turn, so the key that opened Fair Copy from the menu isn't typed into it.
@@ -91,13 +98,13 @@ export class FairCopySession {
           if (!this.cardReady()) return;
           const lower = char.toLowerCase();
           if (lower === 'r') this.again();
-          else if (lower === 'g') this.raceGhost();
+          else if (lower === 'c') this.choose();
           else if (lower === 'm') this.options.onExit();
         },
         onConfirm: () => {
           // Mid-test, Enter is a key like any other: it moves on to the next passage (and is a mistake anywhere else).
           if (!isFinished(this.test)) this.react(typeKey(this.test, PASSAGE_BREAK, performance.now()));
-          else if (this.cardReady()) this.begin();
+          else if (this.cardReady()) this.next();
         },
         onPause: () => this.options.onExit(),
         onSpecial: (key) => {
@@ -155,30 +162,31 @@ export class FairCopySession {
     return end !== null && performance.now() - end >= GAME_CONFIG.menu.shortcutDelayMs;
   }
 
+  /** The next test from the deck, racing the ghost again. */
+  private next(): void {
+    this.withGhost = true;
+    this.begin();
+  }
+
   /** A new test from the deck (starting on `first`, if given). */
   private begin(first?: Passage): void {
-    this.pace = null;
-    this.racing = null;
     const seconds = this.options.mode;
     this.start(seconds === null ? [first ?? this.options.deck.next()] : drawPassages(this.options.deck, timedChars(seconds), first));
   }
 
-  /** The same passages again. */
+  /** The same passages again (against the best so far, which may be the run just finished). */
   private again(): void {
-    this.racing = null;
     this.start(this.passages);
   }
 
-  /** The same passages again, against a ghost at the quickest pace so far on them. */
-  private raceGhost(): void {
-    if (!this.pace) return;
-    this.racing = this.pace;
-    this.start(this.passages);
+  private choose(): void {
+    this.options.onChoose?.();
   }
 
   private start(passages: Passage[]): void {
     this.passages = passages;
     const seconds = this.options.mode;
+    this.racing = this.withGhost ? (this.options.ghost?.(seconds === null ? (passages[0] ?? null) : null) ?? null) : null;
     const { text, spans } = chainPassages(passages);
     this.test = createFairCopy(text, seconds === null ? null : seconds * 1000);
     this.view?.root.destroy({ children: true });
@@ -187,9 +195,9 @@ export class FairCopySession {
       { spans, seconds, cosmetics: this.options.cosmetics, season: this.options.season },
       this.options.reducedMotion,
       {
-        onNext: () => this.begin(),
+        onNext: () => this.next(),
         onAgain: () => this.again(),
-        onGhost: () => this.raceGhost(),
+        onChoose: () => this.choose(),
         onMenu: () => this.options.onExit(),
       },
     );
@@ -210,8 +218,6 @@ export class FairCopySession {
       // A whole passage counts as copied out, mistakes and all; a timed test doesn't.
       const copiedId = this.options.mode === null ? (this.passages[0]?.id ?? null) : null;
       const record = this.options.onFinished?.(r, this.options.mode, copiedId) ?? null;
-      const run = paceOf(r.typed, r.ms, r.netWpm);
-      if (run) this.pace = quicker(this.pace, run);
       this.view.setRecord({ previous: null, isNew: false, ...record, ghostWpm: this.racing?.wpm ?? null });
       this.options.announce(
         tCount('fairCopy.announce', r.mistakesLeft, {

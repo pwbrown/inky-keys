@@ -15,6 +15,7 @@ import { formatNumber, getLocale, t, tCount, type MessageKey } from '../i18n';
 import { LANGUAGE_NAMES } from '../core/languages';
 import { BADGES, MAX_NAME_LENGTH, type Badge } from '../storage/profiles';
 import { iconSvg, type IconId } from './icons';
+import { scrollArrows } from './scrollArrows';
 import { artElement, badgeSvg, cosmeticSvg, dayDropSvg, streakDropSvg } from './art';
 import { stickerArt } from './stickerToast';
 import { h } from './dom';
@@ -31,6 +32,7 @@ export type MenuScreen =
   | 'about'
   | 'daily'
   | 'fairCopy'
+  | 'passages'
   | 'stickers'
   | 'challenge'
   | 'transfer';
@@ -46,6 +48,20 @@ export interface PlayerEntry {
   /** e.g. "Scribe · Level 5 · Apprentice chapter 4". */
   detail: string;
   active: boolean;
+}
+
+/** A Speed Test passage in the list (milestone 46). */
+export interface PassageEntry {
+  id: string;
+  title: string;
+  author: string;
+  words: number;
+  /** Net WPM of the best run on it, or null before one was kept. */
+  best: number | null;
+  /** Copied out to the end at least once. */
+  copied: boolean;
+  /** Where focus starts: the one just played, or else the first not copied out. */
+  focus: boolean;
 }
 
 export interface ChapterEntry {
@@ -216,6 +232,10 @@ export interface MenuHooks {
   onFairCopy(seconds: number | null): void;
   /** e.g. "Best: 64 WPM" for that kind of test, or null before the first. */
   fairCopyBest(seconds: number | null): string | null;
+  /** The words language's Speed Test passages, for picking one. */
+  passages(): PassageEntry[];
+  /** Play a passage, racing the ghost of your best on it or not. */
+  onPassage(id: string, ghost: boolean): void;
   /** Whether challenge links are signed with the player's name. */
   dailySigned(): boolean;
   /** The name a signed link would carry, or null if the player's name has none to show. */
@@ -273,6 +293,8 @@ export class Menu {
   private readonly root: HTMLDivElement;
   private readonly panel: HTMLDivElement;
   private current: MenuScreen | null = null;
+  /** Undoes what the current screen set up (the passage list's scroll arrows). */
+  private cleanup: (() => void) | null = null;
   /** When the current screen opened (performance.now()), for the shortcut delay. */
   private shownAt = 0;
   /** The player being added (id null) or edited on the playerEdit screen. */
@@ -322,6 +344,8 @@ export class Menu {
   }
 
   hide(): void {
+    this.cleanup?.();
+    this.cleanup = null;
     this.current = null;
     this.root.hidden = true;
     // Don't leave focus on a hidden button, or its key handler would keep
@@ -335,6 +359,8 @@ export class Menu {
   }
 
   private render(focus = true): void {
+    this.cleanup?.();
+    this.cleanup = null;
     const focused = this.panel.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.id : undefined;
     // Redrawing the same screen keeps its scroll position, so choices don't jump.
     const scrollTop = focus ? 0 : this.panel.scrollTop;
@@ -371,6 +397,9 @@ export class Menu {
         break;
       case 'fairCopy':
         this.panel.replaceChildren(...this.fairCopy());
+        break;
+      case 'passages':
+        this.panel.replaceChildren(...this.passages());
         break;
       case 'stickers':
         this.panel.replaceChildren(...this.stickers());
@@ -1081,24 +1110,122 @@ export class Menu {
     return [
       h('h2', { id: 'menu-title' }, [t('fairCopyMenu.title')]),
       h('p', { className: 'tc-intro' }, [t('fairCopyMenu.intro')]),
-      h('nav', { className: 'menu-list' }, [
-        this.button('fair-passage', t('fairCopyMenu.passage'), () => this.hooks.onFairCopy(null), {
-          detail: this.fairCopyDetail(t('fairCopyMenu.passageDetail'), null),
-          key: t('menu.key.fairCopyPassage'),
-          primary: true,
-          autofocus: true,
-        }),
-        ...(GAME_CONFIG.fairCopy.timedSeconds as readonly number[]).map((seconds) =>
-          this.button(`fair-${seconds}`, t('fairCopyMenu.timed', { seconds }), () => this.hooks.onFairCopy(seconds), {
-            detail: this.fairCopyDetail(t('fairCopyMenu.timedDetail'), seconds),
-            key: String(seconds).charAt(0),
+      // Two groups (milestone 46): one passage, random or chosen; then the timed tests.
+      h('nav', { className: 'fc-groups', 'aria-labelledby': 'menu-title' }, [
+        this.fairCopyGroup('passage', [
+          this.button('fair-passage', t('fairCopyMenu.passage'), () => this.hooks.onFairCopy(null), {
+            detail: this.fairCopyDetail(t('fairCopyMenu.passageDetail'), null),
+            key: t('menu.key.fairCopyPassage'),
+            primary: true,
+            autofocus: true,
           }),
+          this.button('fair-choose', t('fairCopyMenu.choose'), () => this.show('passages'), {
+            detail: t('fairCopyMenu.chooseDetail'),
+            key: t('menu.key.fairCopyChoose'),
+          }),
+        ]),
+        this.fairCopyGroup(
+          'timed',
+          (GAME_CONFIG.fairCopy.timedSeconds as readonly number[]).map((seconds) =>
+            this.button(`fair-${seconds}`, t('fairCopyMenu.timed', { seconds }), () => this.hooks.onFairCopy(seconds), {
+              detail: this.fairCopyDetail(t('fairCopyMenu.timedDetail'), seconds),
+              key: String(seconds).charAt(0),
+            }),
+          ),
         ),
       ]),
       h('div', { className: 'tc-actions' }, [
         h('button', { type: 'button', className: 'tc-secondary', 'data-id': 'back', onClick: () => this.show('title') }, [t('menu.back')]),
       ]),
     ];
+  }
+
+  /** A titled group of Speed Test choices, tinted like the main menu's. */
+  private fairCopyGroup(id: 'passage' | 'timed', buttons: HTMLElement[]): HTMLElement {
+    const heading = `fc-group-${id}`;
+    return h('div', { className: 'menu-group fc-group', role: 'group', 'aria-labelledby': heading }, [
+      h('h3', { id: heading, className: 'menu-group-heading' }, [t(id === 'passage' ? 'fairCopyMenu.groupPassage' : 'fairCopyMenu.groupTimed')]),
+      ...buttons,
+    ]);
+  }
+
+  /**
+   * Every passage in the words language, one compact row each, with your best
+   * (milestone 46). A row plays the passage; one with a best also has a ghost
+   * button, to race it. The list scrolls in its own box, with bobbing arrows.
+   */
+  private passages(): HTMLElement[] {
+    const entries = this.hooks.passages();
+    const list = h(
+      'ol',
+      { className: 'st-scroll pl-list' },
+      entries.map((p) => {
+        const words = t('passages.words', { count: formatNumber(p.words) });
+        const best = p.best !== null ? formatNumber(Math.round(p.best)) : null;
+        const ghost = h('button', {
+          type: 'button',
+          className: 'pl-ghost',
+          'data-id': `ghost-${p.id}`,
+          'aria-label': `${p.title}: ${t('passages.ghost', { wpm: best ?? '' })}`,
+          title: t('passages.ghost', { wpm: best ?? '' }),
+          onClick: () => this.hooks.onPassage(p.id, true),
+        });
+        ghost.innerHTML = iconSvg('ghost');
+        return h('li', { className: 'pl-row' }, [
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'pl-play',
+              'data-id': `passage-${p.id}`,
+              'data-autofocus': p.focus ? true : undefined,
+              'aria-label': [
+                t('fairCopy.source', { title: p.title, author: p.author }),
+                words,
+                best !== null ? t('passages.bestLabel', { wpm: best }) : p.copied ? t('passages.copied') : t('passages.new'),
+              ].join(', '),
+              onClick: () => this.hooks.onPassage(p.id, false),
+            },
+            [
+              h('span', { className: 'pl-title' }, [p.title]),
+              h('span', { className: 'pl-meta' }, [`${p.author} · ${words}`]),
+              h('span', { className: 'pl-best', 'aria-hidden': 'true' }, [best !== null ? t('passages.best', { wpm: best }) : p.copied ? '✓' : '']),
+            ],
+          ),
+          best !== null ? ghost : h('span', { className: 'pl-ghost-space', 'aria-hidden': 'true' }),
+        ]);
+      }),
+    );
+    const arrows = scrollArrows(list);
+    this.cleanup = () => arrows.disconnect();
+    requestAnimationFrame(() => arrows.update());
+    return [
+      h('h2', { id: 'menu-title' }, [t('passages.title')]),
+      h('p', { className: 'tc-intro' }, [t('passages.intro')]),
+      h('div', { className: 'pl-body' }, [list, arrows.up, arrows.down]),
+      h('div', { className: 'tc-actions' }, [
+        h('button', { type: 'button', className: 'tc-secondary', 'data-id': 'back', onClick: () => this.show('fairCopy') }, [t('menu.back')]),
+      ]),
+    ];
+  }
+
+  /** Arrow keys in the passage list: up and down by row, staying on the ghost buttons if on one; left and right between a row's two. */
+  private passageKey(event: KeyboardEvent): boolean {
+    const active = document.activeElement;
+    const row = active instanceof HTMLElement ? active.closest('.pl-row') : null;
+    if (!row || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return false;
+    const onGhost = active!.classList.contains('pl-ghost');
+    const rows = [...this.panel.querySelectorAll<HTMLElement>('.pl-row')];
+    const next = rows[(rows.indexOf(row as HTMLElement) + (event.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length];
+    const target =
+      event.key === 'ArrowLeft'
+        ? row.querySelector<HTMLElement>('.pl-play')
+        : event.key === 'ArrowRight'
+          ? row.querySelector<HTMLElement>('.pl-ghost')
+          : ((onGhost ? next?.querySelector<HTMLElement>('.pl-ghost') : null) ?? next?.querySelector<HTMLElement>('.pl-play') ?? null);
+    event.preventDefault();
+    target?.focus();
+    return true;
   }
 
   private daily(): HTMLElement[] {
@@ -1407,12 +1534,14 @@ export class Menu {
       else if (this.current === 'playerEdit') {
         this.editing = null;
         this.show('players');
-      } else if (this.current !== 'title') this.show('title');
+      } else if (this.current === 'passages') this.show('fairCopy');
+      else if (this.current !== 'title') this.show('title');
       return;
     }
     // Typing a name: leave the keys to the text box (Enter submits the form).
     // Checkboxes only need Space, so shortcuts still work from them.
     if (event.target instanceof HTMLInputElement && event.target.type !== 'checkbox') return;
+    if (this.current === 'passages' && this.passageKey(event)) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       const step = event.key === 'ArrowDown' ? 1 : -1;

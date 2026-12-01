@@ -158,7 +158,7 @@ describe('save schema', () => {
   });
 
   it('gives version 13 saves no Fair Copy results, and checks saved ones', () => {
-    expect(migrate({ version: 13 }).fairCopy).toEqual({ tests: 0, best: {}, copied: [] });
+    expect(migrate({ version: 13 }).fairCopy).toEqual({ tests: 0, best: {}, copied: [], passages: {} });
     const good = { wpm: 61.5, accuracy: 0.97, at: '2026-11-20T10:00:00.000Z' };
     const save = migrate({
       ...defaultSave(),
@@ -167,15 +167,34 @@ describe('save schema', () => {
         best: { passage: good, '60': good, '45': good, '30': { ...good, wpm: -3 }, sprint: good },
       },
     });
-    expect(save.fairCopy).toEqual({ tests: 4, best: { passage: good, '60': good }, copied: [] });
+    expect(save.fairCopy).toEqual({ tests: 4, best: { passage: good, '60': good }, copied: [], passages: {} });
     expect(migrate({ ...defaultSave(), fairCopy: { tests: 2, best: { passage: { ...good, accuracy: 2 } } } }).fairCopy.best).toEqual({});
   });
 
   it('gives version 14 saves no copied passages, keeping their bests, and checks saved ones', () => {
     const best = { passage: { wpm: 50, accuracy: 1, at: '2026-11-20T10:00:00.000Z' } };
-    expect(migrate({ ...defaultSave(), version: 14, fairCopy: { tests: 3, best } }).fairCopy).toEqual({ tests: 3, best, copied: [] });
+    expect(migrate({ ...defaultSave(), version: 14, fairCopy: { tests: 3, best } }).fairCopy).toEqual({ tests: 3, best, copied: [], passages: {} });
     const save = migrate({ ...defaultSave(), fairCopy: { tests: 1, best: {}, copied: ['twain-huck', 'made-up', 'twain-huck', 7] } });
     expect(save.fairCopy.copied).toEqual(['twain-huck']);
+  });
+
+  it('gives version 17 saves no passage bests, keeping the rest, and checks saved ones', () => {
+    const best = { passage: { wpm: 50, accuracy: 1, at: '2026-11-20T10:00:00.000Z' } };
+    const old = { ...defaultSave(), version: 17, fairCopy: { tests: 3, best, copied: ['twain-huck'] } };
+    expect(migrate(old).fairCopy).toEqual({ tests: 3, best, copied: ['twain-huck'], passages: {} });
+    const run = { wpm: 60, accuracy: 0.98, at: '2026-12-01T10:00:00.000Z', pace: { chars: 300, ms: 70_000 } };
+    const save = migrate({
+      ...defaultSave(),
+      fairCopy: {
+        tests: 2,
+        best: { '30': { ...run, pace: { chars: -1, ms: 30_000 } } },
+        copied: [],
+        passages: { 'twain-huck': run, 'made-up': run, 'austen-pride': { ...run, wpm: 'fast' } },
+      },
+    });
+    expect(save.fairCopy.passages).toEqual({ 'twain-huck': run });
+    // A bad pace is dropped, keeping the best.
+    expect(save.fairCopy.best['30']).toEqual({ wpm: 60, accuracy: 0.98, at: run.at });
   });
 
   it('gives version 15 saves English words, strict accents and no accent stars', () => {

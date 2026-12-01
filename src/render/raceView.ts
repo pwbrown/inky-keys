@@ -125,7 +125,7 @@ export class RaceView {
     this.page = new FairCopyView(text, { spans, seconds: null, cosmetics: setup.cosmetics, season: setup.season, race: true }, reducedMotion, {
       onNext: noop,
       onAgain: noop,
-      onGhost: noop,
+      onChoose: noop,
       onMenu: noop,
     });
     const track = new Container();

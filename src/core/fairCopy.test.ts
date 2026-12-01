@@ -124,6 +124,14 @@ describe('Fair Copy', () => {
     for (let i = 1; i < dealt.length; i++) expect(dealt[i]).not.toBe(dealt[i - 1]);
   });
 
+  it("deals passages you haven't copied out first", () => {
+    const played = new Set(PASSAGES.slice(3).map((p) => p.id));
+    const deck = new PassageDeck(Math.random, PASSAGES, (id) => played.has(id));
+    const first = [deck.next(), deck.next(), deck.next()].map((p) => p.id).sort();
+    expect(first).toEqual(PASSAGES.slice(0, 3).map((p) => p.id).sort());
+    expect(played.has(deck.next().id)).toBe(true);
+  });
+
   it('draws enough passages to outlast a timed test', () => {
     const deck = new PassageDeck(() => 0.5);
     const passages = drawPassages(deck, 1500, PASSAGES[0]);

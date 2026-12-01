@@ -444,12 +444,14 @@ const MAIN_TOUR: Step[] = [
   // Let the grade stamp and the stars fill in before the shot.
   { play: 60000, maxX: 1000 }, { wait: 1500 }, { shot: 'page-done' },
   { eval: JOIN_PROMPT }, { wait: 400 }, { shot: 'join-prompt' }, { eval: CLEAR_TOASTS },
-  // The Speed Test's pacing ghost (M40): a passage copied out, its card offering the ghost, then racing it.
+  // The Speed Test's pacing ghost (M40): a passage copied out, its card, then trying again against its best (M46).
   { open: '?season=none&fairCopy=passage&passage=0' }, { wait: 800 },
   { eval: `(() => { const f = window.fairCopy; if (!f) return 'no Speed Test'; f.play(f.test().text, 200); f.settle(2000); return 'ok'; })()` },
-  { wait: 1200 }, { eval: CLEAR_TOASTS }, { shot: 'speed-test-card' }, { key: 'g' }, { wait: 500 },
+  { wait: 1200 }, { eval: CLEAR_TOASTS }, { shot: 'speed-test-card' }, { key: 'r' }, { wait: 500 },
   { eval: `(() => { const f = window.fairCopy; if (!f) return 'no Speed Test'; f.play(f.test().text.slice(0, 60), 330); f.settle(400); return 'ok'; })()` },
   { wait: 900 }, { eval: CLEAR_TOASTS }, { shot: 'speed-test-ghost' },
+  // The Speed Test menu's two groups and choosing a passage (M46), with the best just kept.
+  { key: 'Escape' }, { wait: 500 }, { shot: 'speed-test-menu' }, { key: 'c' }, { wait: 500 }, { eval: SCROLL_TOP }, { shot: 'speed-test-passages' },
 ];
 
 /**

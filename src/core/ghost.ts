@@ -2,10 +2,9 @@
  * A pacing ghost for the Speed Test (M40, REQUIREMENTS §13f), like the
  * world-record line in a swimming race. Only a run's time is kept, not its
  * keystrokes: the ghost glides along the text at that run's average speed,
- * steadily, from your first key. It's offered on the result card, to copy
- * the same text again against it, and lasts only while the test is open.
+ * steadily, from your first key. Your saved best is raced: on each passage,
+ * and in each timed test (milestone 46), so it lasts after the window closes.
  */
-
 /** A finished run's pace: how many characters were on the page, in how long. */
 export interface Pace {
   chars: number;
@@ -25,7 +24,12 @@ export function pacePosition(pace: Pace, elapsedMs: number): number {
   return Math.min(pace.chars, (pace.chars * elapsedMs) / pace.ms);
 }
 
-/** The quicker of two paces on the same text (characters per millisecond), keeping the first on a tie. */
-export function quicker(a: Pace | null, b: Pace): Pace {
-  return a && a.chars / a.ms >= b.chars / b.ms ? a : b;
+/**
+ * The ghost of a saved best, or null if it can't be raced. A timed test's
+ * best from before paces were kept (version 18) glides at its net speed.
+ */
+export function savedPace(best: { wpm: number; pace?: { chars: number; ms: number } } | undefined, seconds: number | null): Pace | null {
+  if (!best) return null;
+  if (best.pace) return paceOf(best.pace.chars, best.pace.ms, best.wpm);
+  return seconds === null ? null : paceOf(Math.round((best.wpm * 5 * seconds) / 60), seconds * 1000, best.wpm);
 }

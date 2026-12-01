@@ -232,6 +232,22 @@ describe('recordFairCopy', () => {
     expect(stickerFacts(save).passagesCopied).toEqual(['twain-huck']);
   });
 
+  it('keeps the best run on each passage, with its pace', () => {
+    const save = defaultSave();
+    const at = new Date('2026-12-01T10:00:00Z');
+    recordFairCopy(save, null, { netWpm: 40, accuracy: 1, typed: 300, ms: 90_000 }, at, 'twain-huck');
+    recordFairCopy(save, null, { netWpm: 30, accuracy: 1, typed: 300, ms: 120_000 }, at, 'twain-huck');
+    recordFairCopy(save, null, { netWpm: 50, accuracy: 0.9, typed: 400, ms: 96_000 }, at, 'austen-pride');
+    expect(save.fairCopy.passages).toEqual({
+      'twain-huck': { wpm: 40, accuracy: 1, at: at.toISOString(), pace: { chars: 300, ms: 90_000 } },
+      'austen-pride': { wpm: 50, accuracy: 0.9, at: at.toISOString(), pace: { chars: 400, ms: 96_000 } },
+    });
+    // The best of its kind is the quickest of them, and a timed test keeps its pace too.
+    expect(save.fairCopy.best.passage?.wpm).toBe(50);
+    recordFairCopy(save, 30, { netWpm: 45, accuracy: 1, typed: 120, ms: 30_000 }, at);
+    expect(save.fairCopy.best['30']?.pace).toEqual({ chars: 120, ms: 30_000 });
+  });
+
   it("doesn't keep a zero as a best", () => {
     const save = defaultSave();
     expect(recordFairCopy(save, 60, { netWpm: 0, accuracy: 0 }).isNew).toBe(false);

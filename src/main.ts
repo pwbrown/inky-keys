@@ -55,6 +55,7 @@ import { PlayerStore, cleanName, saveKeyFor, uniqueName, type Player } from './s
 import { bindKeyboard, setKeyboardPlatform, setTypingFieldLabel, type SpecialKey } from './input/keyboard';
 import { listenForCancelShortcut } from './input/cancelShortcut';
 import { PASSAGES, PassageDeck, type Passage } from './core/fairCopy';
+import { savedPace } from './core/ghost';
 import { FairCopySession, fairCopyMode } from './fairCopySession';
 import { loadFonts } from './fonts';
 import { registerOffline } from './pwa';
@@ -1303,15 +1304,22 @@ async function main(): Promise<void> {
 
   /** Fair Copy, the typing-speed test, while it's open (it owns the keyboard then). */
   let fairCopy: FairCopySession | null = null;
-  /** Deals Fair Copy's passages, shuffled: every one before any comes round again. */
-  /** A deck of passages per words language, so each deals every passage before repeating. */
+  /**
+   * A deck of passages per words language, so each deals every passage before
+   * repeating; the ones not copied out yet come first (milestone 46).
+   */
   const passageDecks = new Map<Language, PassageDeck>();
   const passageDeck = () => {
     const lang = store.data.wordsLanguage;
     let deck = passageDecks.get(lang);
-    if (!deck) passageDecks.set(lang, (deck = new PassageDeck(Math.random, PASSAGES.filter((p) => p.lang === lang))));
+    if (!deck) {
+      const played = (id: string) => store.data.fairCopy.copied.includes(id);
+      passageDecks.set(lang, (deck = new PassageDeck(Math.random, PASSAGES.filter((p) => p.lang === lang), played)));
+    }
     return deck;
   };
+  /** The last whole passage typed, so the passage list opens on it. */
+  let lastPassageId: string | null = null;
   // ---- Ink Race (M36) ----------------------------------------------------
 
   let race: RaceSession | null = null;
@@ -1398,12 +1406,21 @@ async function main(): Promise<void> {
     guest.onStandings((racers, over) => race?.setStandings(racers, over));
   }
 
-  const startFairCopy = (seconds: number | null, first?: Passage) => {
+  const startFairCopy = (seconds: number | null, first?: Passage, firstWithGhost = true) => {
     fairCopy?.destroy();
     fairCopy = new FairCopySession(renderer.app, {
       mode: seconds,
       deck: passageDeck(),
       first,
+      firstWithGhost,
+      // Your saved best on this passage, or in this timed test, is the ghost (milestone 46).
+      ghost: (passage) =>
+        savedPace(passage ? store.data.fairCopy.passages[passage.id] : store.data.fairCopy.best[fairCopyKey(seconds, store.data.wordsLanguage)], passage ? null : seconds),
+      onChoose: () => {
+        fairCopy?.destroy();
+        fairCopy = null;
+        menu.show('passages');
+      },
       reducedMotion: reducedMotion(settings, prefersReducedMotion()),
       cosmetics: store.data.profile.cosmetics,
       season: season(),
@@ -1417,6 +1434,7 @@ async function main(): Promise<void> {
         let record: { previous: number | null; isNew: boolean } = { previous: null, isNew: false };
         store.update((save) => {
           const { previous, isNew } = recordFairCopy(save, mode, r, new Date(), passageId, save.wordsLanguage);
+          if (passageId !== null) lastPassageId = passageId;
           record = { previous: previous?.wpm ?? null, isNew };
         });
         giveStickers({ fairCopy: { seconds: mode, netWpm: r.netWpm, typed: r.typed, errors: r.errors, mistakesLeft: r.mistakesLeft } });
@@ -1583,6 +1601,26 @@ async function main(): Promise<void> {
         PASSAGES.filter((p) => p.lang === store.data.wordsLanguage).flatMap((p) => [...p.text]),
         () => startFairCopy(seconds),
       ),
+    passages: () => {
+      const lang = store.data.wordsLanguage;
+      const { passages: bests, copied } = store.data.fairCopy;
+      const list = PASSAGES.filter((p) => p.lang === lang);
+      const focusId =
+        (lastPassageId && list.some((p) => p.id === lastPassageId) ? lastPassageId : null) ?? list.find((p) => !copied.includes(p.id))?.id ?? list[0]?.id;
+      return list.map((p) => ({
+        id: p.id,
+        title: p.title,
+        author: p.author,
+        words: p.text.split(/\s+/).filter(Boolean).length,
+        best: bests[p.id]?.wpm ?? null,
+        copied: copied.includes(p.id),
+        focus: p.id === focusId,
+      }));
+    },
+    onPassage: (id, ghost) => {
+      const passage = PASSAGES.find((p) => p.id === id);
+      if (passage) briefAccents([...passage.text], () => startFairCopy(null, passage, ghost));
+    },
     fairCopyBest: (seconds) => {
       const best = store.data.fairCopy.best[fairCopyKey(seconds, store.data.wordsLanguage)];
       return best ? t('fairCopyMenu.best', { wpm: formatNumber(Math.round(best.wpm)) }) : null;

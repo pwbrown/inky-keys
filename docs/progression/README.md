@@ -627,15 +627,28 @@ Stickers arrive the moment they're earned, with a toast in the corner that doesn
 
 **Changed:** the out-of-ink card's "Retry chapter (R)" and "Press Enter to retry the chapter" are one button. How to play mentions the Pause button and ⌘. / Ctrl+.
 
+### M46: Choose a passage (2.43.0)
+
+| The Speed Test menu | Choose a passage | The Speed Test's card |
+|---|---|---|
+| <img src="m46/speed-test-menu.png" width="280" alt="The Speed Test menu in two tinted groups: One passage, with Random passage and Choose a passage; and Timed, with 30 seconds and 60 seconds"> | <img src="m46/speed-test-passages.png" width="280" alt="The Choose a passage page: a compact list, one row per passage with its title, author and word count; Pride and Prejudice shows a tick and its best in WPM, with a small ghost button beside it, and a round down arrow at the bottom of the list"> | <img src="m46/speed-test-card.png" width="280" alt="The Speed Test card for Pride and Prejudice: Next passage (Enter) and Try this one again (R) on one row, Choose a passage (C) with a list icon and Main menu (M) on the next"> |
+| One passage (random or chosen), then the timed tests. | Every passage in your words language, with your best on each and a ghost button to race it. | Choose a passage takes the ghost button's place. |
+
+**New:**
+- **Choose a passage**, below the timed tests in the Speed Test menu and on the result card: a compact list with title, author and length for each passage, and a tick and your best once you've copied it out. A row plays its passage; one with a best has a small ghost button to race it. Bobbing arrows (from Settings) show there's more to scroll. A random passage is still the default.
+- **Your best is kept on each passage** (save version 18), with its pace, and random passages race it as a ghost **by default**, so it's still there after closing the window. The 30 and 60 second tests race their saved best too.
+
+**Changed:** the Speed Test menu is in two groups, **One passage** (Random passage, Choose a passage) and **Timed**. Random passages deal the ones you haven't copied out yet first. The card's **Race your ghost (G)** button is gone, since Try again (R) races your best already.
+
 ## Keeping this up to date
 
 At the end of each milestone, run:
 
 ```bash
-npm run snapshots -- m44
+npm run snapshots -- m46
 ```
 
-That writes a standard set of shots to `docs/progression/m44/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, l-ink-waiting, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m44 holidays` takes only the holiday shots. Then:
+That writes a standard set of shots to `docs/progression/m46/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, l-ink-waiting, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, speed-test-menu, speed-test-passages, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m46 holidays` takes only the holiday shots. Then:
 
 1. Run `npm run snapshots -- latest` too, so the "Latest" column matches.
 2. Add a section under **Milestone by milestone** with one or two shots and what's **New** or **Changed**.
