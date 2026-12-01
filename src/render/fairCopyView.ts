@@ -59,15 +59,23 @@ export interface FairCopySetup {
   cosmetics: Cosmetics;
   season: SeasonId | null;
   /**
-   * Ink Race (M36): the passage starts two ruled lines down, under the race
-   * track (render/raceView.ts), with no heading, typing hints or result card;
-   * the race draws its own.
+   * A Speed Test together (M45, render/raceView.ts): no typing hints, Menu
+   * button or result card; the party screen draws its own countdown, Leave
+   * button and card.
    */
-  race?: boolean;
+  party?: boolean;
 }
 
-/** Ruled lines a race leaves empty above the passage, for the track. */
-export const RACE_TOP_ROWS = 2;
+/** A teammate's caret in a Speed Test together (M45, core/teamCarets.ts), this frame. */
+export interface TeammateShown {
+  id: string;
+  /** Where their caret is, in characters (fractional: it glides). */
+  position: number;
+  /** Their ink colour. */
+  color: number;
+  /** Shown on the caret's drop, so colour is never the only sign of whose it is. */
+  initial: string;
+}
 
 const FONT_SIZE = GAME_CONFIG.fairCopy.fontSize;
 const LEFT = MARGIN_X + GAME_CONFIG.manuscript.insetLeft;
@@ -235,8 +243,10 @@ export class FairCopyView {
   private stamp: Text | null = null;
   private sourceSpan: PassageSpan | null = null;
   private record: FairCopyRecord | null = null;
-  /** Ruled lines left empty above the text (the race track's room). */
-  private readonly topRows: number;
+  /** Teammates' carets (M45), by id, drawn above the text. */
+  private readonly teamLayer = new Container();
+  private readonly teamMarks = new Map<string, { root: Container; mark: Graphics; initial: Text }>();
+  private teammates: readonly TeammateShown[] = [];
 
   constructor(
     text: string,
@@ -245,7 +255,6 @@ export class FairCopyView {
     private readonly actions: FairCopyActions,
   ) {
     this.ascent = CanvasTextMetrics.measureText('Hg', MEASURE).fontProperties.ascent;
-    this.topRows = setup.race ? RACE_TOP_ROWS : 0;
     this.root.addChild(drawPage(setup.cosmetics.paper));
     this.decor = new SeasonDecor(setup.season, reducedMotion);
     this.root.addChild(this.decor.root);
@@ -261,11 +270,10 @@ export class FairCopyView {
     this.source.anchor.set(0, 1);
     this.source.position.set(this.heading.x + this.heading.width + 8, this.heading.y - 6);
     this.root.addChild(this.heading, this.source);
-    this.heading.visible = this.source.visible = !setup.race;
 
     const textLayer = new Container();
     const wrapped = wrap(text, setup.spans);
-    if (setup.seconds === null && wrapped.length > TEXT_LINES - this.topRows) console.warn(`Fair Copy: the passage needs ${wrapped.length} lines; the page has ${TEXT_LINES - this.topRows}.`);
+    if (setup.seconds === null && wrapped.length > TEXT_LINES) console.warn(`Fair Copy: the passage needs ${wrapped.length} lines; the page has ${TEXT_LINES}.`);
     for (const line of wrapped) {
       const view = new LineView(line, this.ascent);
       this.lines.push(view);
@@ -303,10 +311,10 @@ export class FairCopyView {
     this.scribe.start('', true);
     this.scribe.setSeason(setup.season);
     this.effects = new Effects(reducedMotion, splatterColor(setup.cosmetics.splatter));
-    // Menu, in the corner while copying (M44), as Escape does. A race has its own Leave.
+    // Menu, in the corner while copying (M44), as Escape does. A test together has its own Leave.
     this.corner = cornerButton({ label: t('fairCopy.corner'), icon: 'home', onTap: () => this.actions.onMenu() }, WORLD_WIDTH - 16, WORLD_HEIGHT - 8);
-    this.corner.visible = !setup.race;
-    this.root.addChild(textLayer, this.ghostCaret, this.caret, this.breakNote, this.scribe.root, this.effects.stainLayer, this.effects.particleLayer, this.hudLeft, this.hudRight, this.ghostLabel, this.footer, this.result, this.corner);
+    this.corner.visible = !setup.party;
+    this.root.addChild(textLayer, this.ghostCaret, this.teamLayer, this.caret, this.breakNote, this.scribe.root, this.effects.stainLayer, this.effects.particleLayer, this.hudLeft, this.hudRight, this.ghostLabel, this.footer, this.result, this.corner);
     this.scroll(0);
     this.scribeY = this.scribeSpot(0)[1];
   }
@@ -319,6 +327,11 @@ export class FairCopyView {
   /** The ghost to draw this frame (M40), or null when there's none to race. */
   setGhost(ghost: GhostShown | null): void {
     this.ghost = ghost;
+  }
+
+  /** Teammates' carets to draw this frame (M45); empty when typing alone. */
+  setTeammates(teammates: readonly TeammateShown[]): void {
+    this.teammates = teammates;
   }
 
   /** React to what just happened: the scribe's moods (and later, sounds). */
@@ -352,6 +365,7 @@ export class FairCopyView {
     const blinkOn = this.reducedMotion || this.caretBlinkMs < 500 || Math.floor(this.caretBlinkMs / 530) % 2 === 0;
     if (!finished && blinkOn) this.caret.rect(cx - 1, cy - this.ascent - 2, 2.5, this.ascent + 8).fill(COLORS.ink);
     this.drawGhost(test, finished);
+    this.drawTeammates(test);
 
     // The scribe keeps pace down the margin, beside the line being copied.
     const [sx, sy] = this.scribeSpot(index);
@@ -379,7 +393,7 @@ export class FairCopyView {
       this.syncHud(test, now);
     }
 
-    if (finished && !this.setup.race) this.showResult(fairCopyResult(test, now), frameMs);
+    if (finished && !this.setup.party) this.showResult(fairCopyResult(test, now), frameMs);
   }
 
   /** The ghost's caret, where its line is on the page (a timed test scrolls, so it may be off it). */
@@ -392,22 +406,73 @@ export class FairCopyView {
     const index = Math.floor(position);
     const i = this.lineIndexOf(index);
     const row = i - this.firstLine;
-    if (row < 0 || row >= TEXT_LINES - this.topRows) return;
-    // Glide between letters at the run's steady pace, not a letter at a time; it only jumps where a line wraps.
-    const view = this.lines[i];
-    let x = LEFT;
-    if (view) {
-      const end = view.line.start + view.line.chars.length;
-      const from = view.caretX(index);
-      x = from + (view.caretX(Math.min(index + 1, end)) - from) * (position - index);
-    }
-    const y = baselineOf(row + this.topRows);
+    if (row < 0 || row >= TEXT_LINES) return;
+    const x = this.glideX(i, position);
+    const y = baselineOf(row);
     const top = y - this.ascent - 4;
     this.ghostCaret
       .rect(x - 1.5, top, 3, this.ascent + 10)
       .fill({ color: COLORS.inkFaded, alpha: 0.75 })
       .circle(x, top - 6, 5)
       .fill({ color: COLORS.inkFaded, alpha: 0.75 });
+  }
+
+  /** Where a gliding caret at `position` (fractional) stands on line `i`: between letters, jumping only where a line wraps. */
+  private glideX(i: number, position: number): number {
+    const view = this.lines[i];
+    if (!view) return LEFT;
+    const index = Math.floor(position);
+    const end = view.line.start + view.line.chars.length;
+    const from = view.caretX(index);
+    return from + (view.caretX(Math.min(index + 1, end)) - from) * (position - index);
+  }
+
+  /**
+   * Teammates' carets (M45): pale like the ghost's, in their ink colour, with
+   * their initial on the drop. One on a line scrolled off the page waits at
+   * the top or bottom edge with an arrow.
+   */
+  private drawTeammates(test: FairCopy): void {
+    const length = [...test.text].length;
+    const seen = new Set<string>();
+    for (const mate of this.teammates) {
+      seen.add(mate.id);
+      let marks = this.teamMarks.get(mate.id);
+      if (!marks) {
+        const root = new Container();
+        const mark = new Graphics();
+        const initial = new Text({ text: '', style: { fontFamily: TEXT_FONT, fontSize: 12, fontWeight: '700', fill: COLORS.paper } });
+        initial.anchor.set(0.5);
+        root.addChild(mark, initial);
+        this.teamLayer.addChild(root);
+        this.teamMarks.set(mate.id, (marks = { root, mark, initial }));
+      }
+      const position = Math.min(length, Math.max(0, mate.position));
+      const i = this.lineIndexOf(Math.floor(position));
+      const row = i - this.firstLine;
+      const x = this.glideX(i, position);
+      const off = row < 0 ? -1 : row >= TEXT_LINES ? 1 : 0;
+      const y = baselineOf(Math.max(0, Math.min(TEXT_LINES - 1, row)));
+      const top = y - this.ascent - 4;
+      const r = 8;
+      const dropY = top - r - 2;
+      marks.mark.clear();
+      if (off === 0) marks.mark.rect(x - 1.5, top, 3, this.ascent + 10).fill({ color: mate.color, alpha: 0.6 });
+      else {
+        // An arrow from the drop to the edge the caret is past.
+        const tip = off < 0 ? dropY - r - 9 : y + 12;
+        const base = off < 0 ? dropY - r - 2 : y + 4;
+        marks.mark.moveTo(x - 6, base).lineTo(x + 6, base).lineTo(x, tip).closePath().fill({ color: mate.color, alpha: 0.8 });
+      }
+      marks.mark.circle(x, dropY, r).fill({ color: mate.color, alpha: off === 0 ? 0.85 : 0.6 });
+      if (marks.initial.text !== mate.initial) marks.initial.text = mate.initial;
+      marks.initial.position.set(x, dropY);
+    }
+    for (const [id, marks] of this.teamMarks) {
+      if (seen.has(id)) continue;
+      marks.root.destroy({ children: true });
+      this.teamMarks.delete(id);
+    }
   }
 
   /** "Ghost 42 WPM · 6 ahead": how the race with the ghost is going. */
@@ -425,12 +490,12 @@ export class FairCopyView {
   /** Keep the caret's line on the page: a passage never moves, a timed test scrolls. */
   private scroll(index: number): void {
     const caretLine = this.lineIndexOf(index);
-    const rows = TEXT_LINES - this.topRows;
+    const rows = TEXT_LINES;
     const max = Math.max(0, this.lines.length - rows);
     this.firstLine = this.setup.seconds === null ? 0 : Math.min(max, Math.max(0, caretLine - CARET_ROW));
     this.lines.forEach((line, i) => {
       const row = i - this.firstLine;
-      line.place(row >= 0 && row < rows ? row + this.topRows : null);
+      line.place(row >= 0 && row < rows ? row : null);
     });
   }
 
@@ -453,15 +518,15 @@ export class FairCopyView {
       ? t('fairCopy.hudLeft', { accuracy: formatNumber(Math.round(live.accuracy * 100)), streak: formatNumber(test.streak) })
       : '';
     const seconds = this.setup.seconds;
-    this.corner.visible = test.finishedAt === null && !this.setup.race;
-    this.footer.text = test.finishedAt !== null || this.setup.race ? '' : started ? t('fairCopy.footer') : seconds === null ? t('fairCopy.hint') : t('fairCopy.hintTimed', { seconds });
+    this.corner.visible = test.finishedAt === null && !this.setup.party;
+    this.footer.text = test.finishedAt !== null || this.setup.party ? '' : started ? t('fairCopy.footer') : seconds === null ? t('fairCopy.hint') : t('fairCopy.hintTimed', { seconds });
   }
 
   /** Baseline position of the caret. */
   private caretSpot(test: FairCopy): [number, number] {
     const index = Math.min([...test.buffer].length, [...test.text].length);
     const i = this.lineIndexOf(index);
-    return [this.lines[i]?.caretX(index) ?? LEFT, baselineOf(i - this.firstLine + this.topRows)];
+    return [this.lines[i]?.caretX(index) ?? LEFT, baselineOf(i - this.firstLine)];
   }
 
   private lineIndexOf(index: number): number {
@@ -472,7 +537,7 @@ export class FairCopyView {
   /** Where the scribe stands for the caret before `index`: in the margin, on the caret's line, quill towards the text. */
   private scribeSpot(index: number): [number, number] {
     const i = this.lineIndexOf(index);
-    return [MARGIN_X - 44, baselineOf(i - this.firstLine + this.topRows) + 4];
+    return [MARGIN_X - 44, baselineOf(i - this.firstLine) + 4];
   }
 
   /** "Press Enter" by the break at the end of the caret's line, if there is one there. */

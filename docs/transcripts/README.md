@@ -30,4 +30,5 @@ Each file is exported from the session log with `npm run transcript` (see `scrip
 - [2026-11-25-multiplayer-support-planning-e203a3da](2026-11-25-multiplayer-support-planning-e203a3da.md)
 - [2026-11-30-game-menu-and-multiplayer-party-redesign-cf8af7bc](2026-11-30-game-menu-and-multiplayer-party-redesign-cf8af7bc.md)
 - [2026-11-30-multiplayer-experience-alternatives-3cd4edb1](2026-11-30-multiplayer-experience-alternatives-3cd4edb1.md)
+- [2026-12-01-collaborative-multiplayer-game-mode-7b51d5f5](2026-12-01-collaborative-multiplayer-game-mode-7b51d5f5.md)
 - [2026-12-01-typing-test-passage-selection-and-history-995e11cb](2026-12-01-typing-test-passage-selection-and-history-995e11cb.md)

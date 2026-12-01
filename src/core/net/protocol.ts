@@ -7,13 +7,14 @@
  * challenge and transfer links are: another device could be running a
  * different version, or not be the game at all.
  */
-import { ACTIVITIES, IN_MENU, LOOK_VERSION, type Activity, type Lobby, type LobbyPlayer, type Look, type PlayerStatus } from './lobby';
-import type { Racer, RacerResult } from '../race';
+import { ACTIVITIES, GAMES, IN_MENU, LOOK_VERSION, type Activity, type Game, type Lobby, type LobbyPlayer, type Look, type PlayerStatus } from './lobby';
+import type { RaceTest, Racer, RacerResult } from '../race';
 import { LANGUAGES, type Language } from '../languages';
 import { isPassageId } from '../fairCopy';
+import { GAME_CONFIG } from '../config';
 
 /** Bump when a message changes shape. Devices on different protocols can't play together. */
-export const PROTOCOL_VERSION = 4;
+export const PROTOCOL_VERSION = 5;
 
 /** Why a host turned a player away. */
 export type RefuseReason = 'version' | 'full';
@@ -21,8 +22,10 @@ export type RefuseReason = 'version' | 'full';
 export type GuestMessage =
   | { t: 'hello'; protocol: number; app: string; name: string; badge: string }
   | { t: 'pong'; n: number; sentAt: number; guestAt: number }
-  | { t: 'progress'; at: number }
-  | { t: 'finish'; result: RacerResult }
+  /** `ms` after "Go" on the guest's own clock, `at` characters typed right (M45: carets glide between samples). */
+  | { t: 'progress'; at: number; ms: number }
+  /** `at`: where a timed test's time ran out (a passage finishes at its end). */
+  | { t: 'finish'; result: RacerResult; at?: number }
   | { t: 'leaveRace' }
   /** What this guest is doing now (milestone 42). */
   | { t: 'status'; status: PlayerStatus }
@@ -33,8 +36,8 @@ export type HostMessage =
   | { t: 'lobby'; lobby: Lobby }
   | { t: 'ping'; n: number; sentAt: number }
   | { t: 'refuse'; reason: RefuseReason; app: string }
-  /** A race starts: `startAt` is on the receiving guest's clock. */
-  | { t: 'race'; passageId: string; lang: Language; startAt: number; ids: string[] }
+  /** A Speed Test together starts (a passage or a timed test, M45): `startAt` is on the receiving guest's clock. */
+  | { t: 'race'; test: RaceTest; lang: Language; startAt: number; ids: string[] }
   | { t: 'standings'; racers: Racer[]; over: boolean }
   | { t: 'toLobby' }
   /** The host is waiting for busy players before starting a race (or stopped waiting). */
@@ -76,11 +79,11 @@ function readRacers(v: unknown): Racer[] | null {
   const out: Racer[] = [];
   for (const r of v as unknown[]) {
     if (r === null || typeof r !== 'object') return null;
-    const { id, at, result, left } = r as Fields;
-    if (!isId(id) || !isNumber(at) || typeof left !== 'boolean') return null;
+    const { id, at, ms, result, left } = r as Fields;
+    if (!isId(id) || !isNumber(at) || !isNumber(ms) || ms < 0 || typeof left !== 'boolean') return null;
     const read = result === null ? null : readResult(result);
     if (result !== null && !read) return null;
-    out.push({ id, at, result: read, left });
+    out.push({ id, at, ms, result: read, left });
   }
   return out;
 }
@@ -89,10 +92,18 @@ function readStatus(v: unknown): PlayerStatus | null {
   if (v === null || typeof v !== 'object') return null;
   const { s, free, mode, page } = v as Fields;
   if (s === 'menu') return typeof free === 'boolean' ? { s, free } : null;
-  if (s === 'racing') return { s };
+  if (s === 'inGame') return GAMES.includes((v as Fields).game as Game) ? { s, game: (v as Fields).game as Game } : null;
   if (s !== 'playing' || !ACTIVITIES.includes(mode as Activity)) return null;
   if (page !== null && !(isNumber(page) && Number.isInteger(page) && page >= 1 && page < 1000)) return null;
   return { s, mode: mode as Activity, page };
+}
+
+function readTest(v: unknown): RaceTest | null {
+  if (v === null || typeof v !== 'object') return null;
+  const { kind, passageId, seconds, seed } = v as Fields;
+  if (kind === 'passage') return isPassageId(passageId) ? { kind, passageId } : null;
+  if (kind !== 'timed' || !isNumber(seed) || !Number.isInteger(seed)) return null;
+  return (GAME_CONFIG.fairCopy.timedSeconds as readonly unknown[]).includes(seconds) ? { kind, seconds: seconds as number, seed } : null;
 }
 
 /** Only the version is read for now; anything newer still shows, with the player's badge. */
@@ -134,10 +145,12 @@ export function readGuestMessage(data: unknown): GuestMessage | null {
     case 'pong':
       return isNumber(m.n) && isNumber(m.sentAt) && isNumber(m.guestAt) ? { t: 'pong', n: m.n, sentAt: m.sentAt, guestAt: m.guestAt } : null;
     case 'progress':
-      return isNumber(m.at) && m.at >= 0 ? { t: 'progress', at: m.at } : null;
+      return isNumber(m.at) && m.at >= 0 && isNumber(m.ms) && m.ms >= 0 ? { t: 'progress', at: m.at, ms: m.ms } : null;
     case 'finish': {
       const result = readResult(m.result);
-      return result ? { t: 'finish', result } : null;
+      if (!result) return null;
+      if (m.at === undefined) return { t: 'finish', result };
+      return isNumber(m.at) && m.at >= 0 ? { t: 'finish', result, at: m.at } : null;
     }
     case 'leaveRace':
       return { t: 'leaveRace' };
@@ -172,7 +185,8 @@ export function readHostMessage(data: unknown): HostMessage | null {
     case 'race': {
       const ids = Array.isArray(m.ids) && m.ids.length > 0 && m.ids.length <= 8 && m.ids.every(isId) ? (m.ids as string[]) : null;
       const lang = LANGUAGES.find((l) => l === m.lang);
-      return ids && lang && isPassageId(m.passageId) && isNumber(m.startAt) ? { t: 'race', passageId: m.passageId, lang, startAt: m.startAt, ids } : null;
+      const test = readTest(m.test);
+      return ids && lang && test && isNumber(m.startAt) ? { t: 'race', test, lang, startAt: m.startAt, ids } : null;
     }
     case 'standings': {
       const racers = readRacers(m.racers);

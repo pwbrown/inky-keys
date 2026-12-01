@@ -738,6 +738,9 @@ export class PassageDeck {
   }
 }
 
+/** More text than anyone types in a timed test: 250 WPM for its length. */
+export const timedChars = (seconds: number): number => Math.ceil((250 * 5 * seconds) / 60);
+
 /** Passages from `deck` for a timed test, `first` and then as many as it takes for at least `minChars` (more than anyone types in time). */
 export function drawPassages(deck: { next(): Passage }, minChars: number, first: Passage = deck.next()): Passage[] {
   const passages = [first];

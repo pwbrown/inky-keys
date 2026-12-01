@@ -228,14 +228,14 @@ export interface MenuHooks {
   /** e.g. "#3 · not played yet" for the title screen. */
   dailyDetail(): string;
   onPlayDaily(): void;
-  /** Start Fair Copy: one passage (null) or a timed test of that many seconds. */
-  onFairCopy(seconds: number | null): void;
+  /** Start Fair Copy: one passage (null) or a timed test of that many seconds; `together` with the L-Ink party (M45). */
+  onFairCopy(seconds: number | null, together: boolean): void;
   /** e.g. "Best: 64 WPM" for that kind of test, or null before the first. */
   fairCopyBest(seconds: number | null): string | null;
   /** The words language's Speed Test passages, for picking one. */
   passages(): PassageEntry[];
-  /** Play a passage, racing the ghost of your best on it or not. */
-  onPassage(id: string, ghost: boolean): void;
+  /** Play a passage, racing the ghost of your best on it or not; `together` with the L-Ink party (M45). */
+  onPassage(id: string, ghost: boolean, together: boolean): void;
   /** Whether challenge links are signed with the player's name. */
   dailySigned(): boolean;
   /** The name a signed link would carry, or null if the player's name has none to show. */
@@ -293,6 +293,8 @@ export class Menu {
   private readonly root: HTMLDivElement;
   private readonly panel: HTMLDivElement;
   private current: MenuScreen | null = null;
+  /** Solo or With party (M45), while hosting an L-Ink party with guests: With party until the host picks Solo. */
+  private together = true;
   /** Undoes what the current screen set up (the passage list's scroll arrows). */
   private cleanup: (() => void) | null = null;
   /** When the current screen opened (performance.now()), for the shortcut delay. */
@@ -453,8 +455,11 @@ export class Menu {
     size: 'full' | 'half' | 'third' | 'small',
     label: string,
     onClick: () => void,
-    opts: { icon?: IconId; detail?: string | null; key: string; primary?: boolean; beta?: boolean },
+    opts: { icon?: IconId; detail?: string | null; key: string; primary?: boolean; beta?: boolean; together?: boolean },
   ) {
+    // Playable with an L-Ink party (M45): "1–4" with the L-Ink button's icon, on the tile's top edge like the beta sticker.
+    const players = opts.together ? h('span', { className: 'menu-tile-players', 'aria-hidden': 'true' }, [t('menu.players')]) : null;
+    if (players) players.insertAdjacentHTML('afterbegin', iconSvg('together'));
     const icon = h('span', { className: 'menu-tile-icon' });
     icon.innerHTML = iconSvg(opts.icon ?? (id as IconId));
     return h(
@@ -476,6 +481,8 @@ export class Menu {
         h('kbd', { className: 'menu-key', 'aria-hidden': 'true' }, [opts.key.toUpperCase()]),
         // On the tile's top edge, like a sticker, so it never squeezes the label.
         opts.beta ? h('span', { className: 'beta-badge menu-tile-beta' }, [t('together.beta')]) : null,
+        players,
+        opts.together ? h('span', { className: 'visually-hidden' }, [t('menu.playersLabel')]) : null,
       ],
     );
   }
@@ -545,7 +552,7 @@ export class Menu {
           }),
         ]),
         this.group('test', 'half', [
-          this.tile('fairCopy', 'half', t('menu.fairCopy'), () => this.show('fairCopy'), { detail: t('menu.fairCopyDetail'), key: t('menu.key.fairCopy') }),
+          this.tile('fairCopy', 'half', t('menu.fairCopy'), () => this.show('fairCopy'), { detail: t('menu.fairCopyDetail'), key: t('menu.key.fairCopy'), together: true }),
         ]),
         h('div', { className: 'menu-divider', 'aria-hidden': 'true' }),
         this.tile('desk', 'half', t('menu.desk'), () => this.show('desk'), { key: t('menu.key.desk') }),
@@ -1105,15 +1112,54 @@ export class Menu {
     return best ? `${detail} · ${best}` : detail;
   }
 
+  /** Whether a party game is chosen (M45): only for a host with guests, and With party unless they picked Solo. */
+  private playingTogether(): boolean {
+    const party = this.hooks.party();
+    return party !== null && party.host && party.size > 1 && this.together;
+  }
+
+  /**
+   * Solo or With party (M45), above a mode's choices while in an L-Ink party.
+   * Only the host starts party games; a guest is told so.
+   */
+  private partyChoice(): HTMLElement | null {
+    const party = this.hooks.party();
+    if (!party || party.size < 2) return null;
+    if (!party.host) return h('p', { className: 'tc-intro menu-party-note' }, [t('menu.party.guestNote')]);
+    const option = (id: string, label: string, on: boolean) =>
+      h(
+        'button',
+        {
+          type: 'button',
+          role: 'radio',
+          className: `menu-party-option${on === this.together ? ' menu-party-on' : ''}`,
+          'data-id': id,
+          'aria-checked': String(on === this.together),
+          onClick: () => {
+            if (this.together === on) return;
+            this.together = on;
+            if (this.current) this.show(this.current);
+          },
+        },
+        [label],
+      );
+    return h('div', { className: 'menu-party', role: 'radiogroup', 'aria-label': t('menu.party.label') }, [
+      option('solo', t('menu.party.solo'), false),
+      option('together', t('menu.party.together', { n: formatNumber(party.size) }), true),
+    ]);
+  }
+
   /** Fair Copy: pick one passage or a timed test. */
   private fairCopy(): HTMLElement[] {
+    const together = this.playingTogether();
     return [
       h('h2', { id: 'menu-title' }, [t('fairCopyMenu.title')]),
-      h('p', { className: 'tc-intro' }, [t('fairCopyMenu.intro')]),
+      h('p', { className: 'tc-intro' }, [t(together ? 'fairCopyMenu.introTogether' : 'fairCopyMenu.intro')]),
+      ...(this.partyChoice() ? [this.partyChoice()!] : []),
       // Two groups (milestone 46): one passage, random or chosen; then the timed tests.
       h('nav', { className: 'fc-groups', 'aria-labelledby': 'menu-title' }, [
         this.fairCopyGroup('passage', [
-          this.button('fair-passage', t('fairCopyMenu.passage'), () => this.hooks.onFairCopy(null), {
+          this.button('fair-passage', t('fairCopyMenu.passage'), () => this.hooks.onFairCopy(null, this.playingTogether()), {
             detail: this.fairCopyDetail(t('fairCopyMenu.passageDetail'), null),
             key: t('menu.key.fairCopyPassage'),
             primary: true,
@@ -1127,7 +1173,7 @@ export class Menu {
         this.fairCopyGroup(
           'timed',
           (GAME_CONFIG.fairCopy.timedSeconds as readonly number[]).map((seconds) =>
-            this.button(`fair-${seconds}`, t('fairCopyMenu.timed', { seconds }), () => this.hooks.onFairCopy(seconds), {
+            this.button(`fair-${seconds}`, t('fairCopyMenu.timed', { seconds }), () => this.hooks.onFairCopy(seconds, this.playingTogether()), {
               detail: this.fairCopyDetail(t('fairCopyMenu.timedDetail'), seconds),
               key: String(seconds).charAt(0),
             }),
@@ -1168,7 +1214,7 @@ export class Menu {
           'data-id': `ghost-${p.id}`,
           'aria-label': `${p.title}: ${t('passages.ghost', { wpm: best ?? '' })}`,
           title: t('passages.ghost', { wpm: best ?? '' }),
-          onClick: () => this.hooks.onPassage(p.id, true),
+          onClick: () => this.hooks.onPassage(p.id, true, this.playingTogether()),
         });
         ghost.innerHTML = iconSvg('ghost');
         return h('li', { className: 'pl-row' }, [
@@ -1184,7 +1230,7 @@ export class Menu {
                 words,
                 best !== null ? t('passages.bestLabel', { wpm: best }) : p.copied ? t('passages.copied') : t('passages.new'),
               ].join(', '),
-              onClick: () => this.hooks.onPassage(p.id, false),
+              onClick: () => this.hooks.onPassage(p.id, false, this.playingTogether()),
             },
             [
               h('span', { className: 'pl-title' }, [p.title]),
@@ -1192,7 +1238,8 @@ export class Menu {
               h('span', { className: 'pl-best', 'aria-hidden': 'true' }, [best !== null ? t('passages.best', { wpm: best }) : p.copied ? '✓' : '']),
             ],
           ),
-          best !== null ? ghost : h('span', { className: 'pl-ghost-space', 'aria-hidden': 'true' }),
+          // Ghosts are off in tests together (M45).
+          best !== null && !this.playingTogether() ? ghost : h('span', { className: 'pl-ghost-space', 'aria-hidden': 'true' }),
         ]);
       }),
     );

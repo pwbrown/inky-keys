@@ -1,18 +1,20 @@
 /**
- * Ink Race (M36): the passage on the page (FairCopyView, in race mode), a
- * track strip above it with every racer's ink drop heading for the finish
- * flag, a 3-2-1 countdown, and the race card once everyone's done. Reads the
- * race; never changes it.
+ * A Speed Test together (Ink Race in M36; both kinds of test from M45): the
+ * Speed Test page (FairCopyView, in party mode) with each teammate's caret
+ * gliding through the text in their ink colour, a roster of who's typing in
+ * the corner, a 3-2-1 countdown, and the result card once everyone's done.
+ * The race track strip above the passage went in milestone 45: carets show
+ * where everyone is, and work for timed tests too. Reads the race; never
+ * changes it.
  */
 import { Container, Graphics, Text } from 'pixi.js';
-import { GAME_CONFIG } from '../core/config';
 import { type FairCopy, type FairCopyEvent, type PassageSpan } from '../core/fairCopy';
-import { standings, type Racer } from '../core/race';
+import { standings, type RaceTest, type Racer } from '../core/race';
 import type { Cosmetics } from '../core/rewards';
 import type { SeasonId } from '../core/seasons';
-import { MARGIN_X, WORLD_HEIGHT, WORLD_WIDTH } from '../core/world';
+import { WORLD_HEIGHT, WORLD_WIDTH } from '../core/world';
 import { formatNumber, t, type MessageKey } from '../i18n';
-import { FairCopyView, formatClock } from './fairCopyView';
+import { FairCopyView, formatClock, type TeammateShown } from './fairCopyView';
 import { cornerButton, layoutButtons } from './cardButton';
 import { COLORS, DISPLAY_FONT, DISPLAY_PADDING, TEXT_FONT } from './theme';
 import { outCubic } from './tween';
@@ -26,14 +28,14 @@ export interface RaceLane {
 }
 
 export interface RaceViewActions {
-  /** Host only: a new race with the next passage. */
+  /** Host only: another test of the same kind. */
   onAgain?(): void;
-  /** Host: everyone back to the lobby. Guest: leave for the lobby. */
+  /** Host: everyone back to the menu. Guest: leave for the menu. */
   onLobby(): void;
 }
 
 /** Ink-drop colors, as in the menus (ui/art.ts). */
-function badgeColor(badge: string): number {
+export function badgeColor(badge: string): number {
   switch (badge) {
     case 'crimson':
       return COLORS.inkCrimson;
@@ -50,65 +52,24 @@ function badgeColor(badge: string): number {
   }
 }
 
-const LEFT = MARGIN_X + GAME_CONFIG.manuscript.insetLeft;
-const RIGHT = WORLD_WIDTH - GAME_CONFIG.manuscript.insetRight;
-const TRACK = GAME_CONFIG.race.track;
-const LINE_START = LEFT + TRACK.nameWidth;
-const LINE_END = RIGHT - 70;
+/** The first letter of a name, for a teammate's caret. */
+export const initialOf = (name: string): string => ([...name.trim()][0] ?? '?').toLocaleUpperCase();
+
 const CARD_WIDTH = 560;
 const PAD = 30;
 
-class Lane {
-  readonly root = new Container();
-  private readonly dot = new Graphics();
-  private readonly place: Text;
-  private readonly name: Text;
-  private shown = 0;
-
-  constructor(
-    readonly lane: RaceLane,
-    y: number,
-  ) {
-    this.name = new Text({
-      text: lane.you ? t('race.you', { name: lane.name }) : lane.name,
-      style: { fontFamily: TEXT_FONT, fontSize: 17, fontWeight: lane.you ? '700' : '600', fill: COLORS.ink },
-    });
-    this.name.anchor.set(0, 0.5);
-    if (this.name.width > TRACK.nameWidth - 12) this.name.scale.set((TRACK.nameWidth - 12) / this.name.width);
-    const line = new Graphics()
-      .moveTo(LINE_START, 0)
-      .lineTo(LINE_END, 0)
-      .stroke({ width: 2, color: COLORS.inkFaded, cap: 'round' });
-    this.place = new Text({ text: '', style: { fontFamily: DISPLAY_FONT, padding: DISPLAY_PADDING, fontSize: 24, fontWeight: '700', fill: COLORS.margin } });
-    this.place.anchor.set(0, 0.5);
-    this.place.x = LINE_END + 30;
-    this.name.x = LEFT;
-    this.root.addChild(line, this.name, this.dot, this.place);
-    this.root.y = y;
-  }
-
-  update(racer: Racer | undefined, length: number, place: number | null, frameMs: number, reducedMotion: boolean): void {
-    const target = racer ? (length === 0 ? 0 : racer.at / length) : 0;
-    const k = reducedMotion ? 1 : Math.min(1, frameMs / 120);
-    this.shown += (target - this.shown) * k;
-    const x = LINE_START + (LINE_END - LINE_START) * this.shown;
-    const r = TRACK.dotRadius;
-    const color = badgeColor(this.lane.badge);
-    // An ink drop: a point leaning back along the line, a round body ahead.
-    this.dot.clear().moveTo(x - r * 2.2, 0).lineTo(x - r * 0.4, -r * 0.85).lineTo(x - r * 0.4, r * 0.85).closePath().fill(color).circle(x, 0, r).fill(color);
-    if (this.lane.you) this.dot.circle(x, 0, r + 3).stroke({ width: 2, color: COLORS.margin });
-    this.root.alpha = racer?.left ? 0.4 : 1;
-    this.place.text = racer?.left ? t('race.left') : place !== null ? t(`race.place${Math.min(place, 4)}` as MessageKey) : '';
-  }
-}
+const placeText = (place: number) => t(`race.place${Math.min(place, 4)}` as MessageKey);
 
 export class RaceView {
   readonly root = new Container();
   private readonly page: FairCopyView;
-  private readonly lanes: Lane[];
   private readonly countdown: Text;
   private readonly waiting: Text;
+  /** Who else is typing, top right: their drop, name, and place once they finish a passage. */
+  private readonly roster = new Container();
+  private rosterKey = '';
   private readonly result = new Container();
+  private readonly leave: Container;
   private card: Container | null = null;
   private cardMs = 0;
 
@@ -116,29 +77,20 @@ export class RaceView {
     text: string,
     spans: readonly PassageSpan[],
     private readonly laneInfo: readonly RaceLane[],
+    private readonly test: RaceTest,
     setup: { cosmetics: Cosmetics; season: SeasonId | null },
     private readonly reducedMotion: boolean,
     private readonly isHost: boolean,
     private readonly actions: RaceViewActions,
   ) {
     const noop = () => {};
-    this.page = new FairCopyView(text, { spans, seconds: null, cosmetics: setup.cosmetics, season: setup.season, race: true }, reducedMotion, {
+    const seconds = test.kind === 'timed' ? test.seconds : null;
+    this.page = new FairCopyView(text, { spans, seconds, cosmetics: setup.cosmetics, season: setup.season, party: true }, reducedMotion, {
       onNext: noop,
       onAgain: noop,
       onChoose: noop,
       onMenu: noop,
     });
-    const track = new Container();
-    const flagX = LINE_END + 12;
-    const top = TRACK.top;
-    const flag = new Graphics()
-      .moveTo(flagX, top - 12)
-      .lineTo(flagX, top + TRACK.laneHeight * (laneInfo.length - 1) + 12)
-      .stroke({ width: 2.5, color: COLORS.ink })
-      .rect(flagX, top - 12, 14, 10)
-      .fill(COLORS.margin);
-    this.lanes = laneInfo.map((lane, i) => new Lane(lane, top + i * TRACK.laneHeight));
-    track.addChild(flag, ...this.lanes.map((l) => l.root));
 
     this.countdown = new Text({ text: '', style: { fontFamily: DISPLAY_FONT, padding: DISPLAY_PADDING, fontSize: 140, fontWeight: '700', fill: COLORS.margin } });
     this.countdown.anchor.set(0.5);
@@ -146,12 +98,11 @@ export class RaceView {
     this.waiting = new Text({ text: '', style: { fontFamily: TEXT_FONT, fontSize: 16, fill: COLORS.inkLight } });
     this.waiting.anchor.set(0.5, 1);
     this.waiting.position.set(WORLD_WIDTH / 2, WORLD_HEIGHT - 8);
-    // Leave, in the corner while racing (M44), as Escape does.
+    this.roster.position.set(WORLD_WIDTH - 24, 44);
+    // Leave, in the corner while typing (M44), as Escape does.
     this.leave = cornerButton({ label: t('race.leave'), icon: 'leave', onTap: () => this.actions.onLobby() }, WORLD_WIDTH - 16, WORLD_HEIGHT - 8);
-    this.root.addChild(this.page.root, track, this.countdown, this.waiting, this.result, this.leave);
+    this.root.addChild(this.page.root, this.roster, this.countdown, this.waiting, this.result, this.leave);
   }
-
-  private readonly leave: Container;
 
   react(test: FairCopy, events: FairCopyEvent[]): void {
     this.page.react(test, events);
@@ -160,15 +111,12 @@ export class RaceView {
   /**
    * @param now performance.now(), for the page.
    * @param untilStart ms until "Go" (negative once started).
+   * @param teammates where each teammate's caret is drawn this frame.
    */
-  sync(test: FairCopy, now: number, untilStart: number, frameMs: number, racers: readonly Racer[], length: number, over: boolean): void {
+  sync(test: FairCopy, now: number, untilStart: number, frameMs: number, racers: readonly Racer[], teammates: readonly TeammateShown[], over: boolean, note: string | null): void {
+    this.page.setTeammates(over ? [] : teammates);
     this.page.sync(test, now, frameMs);
-    const order = standings({ passageId: '', lang: 'en', length, startAt: 0, racers: [...racers] }).filter((r) => r.result);
-    for (const lane of this.lanes) {
-      const racer = racers.find((r) => r.id === lane.lane.id);
-      const place = racer?.result ? order.indexOf(racer) + 1 : null;
-      lane.update(racer, length, place, frameMs, this.reducedMotion);
-    }
+    this.syncRoster(racers);
 
     // 3, 2, 1, then "Go!" for a moment.
     if (untilStart > 0) {
@@ -185,10 +133,10 @@ export class RaceView {
 
     const done = test.finishedAt !== null;
     this.leave.visible = !over;
-    this.waiting.text = untilStart > 0 ? t('race.getReady') : done && !over ? t('race.waitingForOthers') : over ? '' : t('race.footer');
+    this.waiting.text = untilStart > 0 ? (note ?? t('race.getReady')) : done && !over ? t('race.waitingForOthers') : over ? '' : t('race.footer');
 
     if (over) {
-      if (!this.card) this.buildCard(racers, length);
+      if (!this.card) this.buildCard(racers, test);
       this.cardMs += frameMs;
       const pop = this.reducedMotion ? 1 : outCubic(Math.min(1, this.cardMs / 260));
       this.card!.alpha = pop;
@@ -196,27 +144,61 @@ export class RaceView {
     }
   }
 
-  private buildCard(racers: readonly Racer[], length: number): void {
+  /** Right-aligned, one row per teammate; rebuilt only when a place or a leaver changes. */
+  private syncRoster(racers: readonly Racer[]): void {
+    const order = standings({ test: this.test, racers: [...racers] }).filter((r) => r.result);
+    const rows = this.laneInfo
+      .filter((l) => !l.you)
+      .map((lane) => {
+        const racer = racers.find((r) => r.id === lane.id);
+        const place = racer?.result && this.test.kind === 'passage' ? order.indexOf(racer) + 1 : null;
+        return { lane, place, left: racer?.left ?? false };
+      });
+    const key = rows.map((r) => `${r.lane.id}:${r.place}:${r.left}`).join(',');
+    if (key === this.rosterKey) return;
+    this.rosterKey = key;
+    for (const child of this.roster.removeChildren()) child.destroy({ children: true });
+    rows.forEach(({ lane, place, left }, i) => {
+      const row = new Container();
+      const label = new Text({
+        text: left ? `${lane.name} · ${t('race.left')}` : place !== null ? `${lane.name} · ${placeText(place)}` : lane.name,
+        style: { fontFamily: TEXT_FONT, fontSize: 15, fontWeight: '600', fill: COLORS.inkLight },
+      });
+      label.anchor.set(1, 0.5);
+      const dot = new Graphics().circle(-label.width - 12, 0, 6).fill(badgeColor(lane.badge));
+      row.addChild(dot, label);
+      row.alpha = left ? 0.5 : 1;
+      row.y = i * 22;
+      this.roster.addChild(row);
+    });
+  }
+
+  private buildCard(racers: readonly Racer[], test: FairCopy): void {
     const backdrop = new Graphics().rect(0, 0, WORLD_WIDTH, WORLD_HEIGHT).fill({ color: COLORS.desk, alpha: 0.35 });
     const card = new Container();
     const cx = WORLD_WIDTH / 2;
     const left = (WORLD_WIDTH - CARD_WIDTH) / 2;
     const parts: Container[] = [];
     let y = PAD;
-    const title = new Text({ text: t('race.card.title'), style: { fontFamily: DISPLAY_FONT, padding: DISPLAY_PADDING, fontSize: 50, fontWeight: '700', fill: COLORS.ink } });
+    const timed = this.test.kind === 'timed';
+    const title = new Text({
+      text: timed ? t('fairCopy.card.timeUp') : t('race.card.title'),
+      style: { fontFamily: DISPLAY_FONT, padding: DISPLAY_PADDING, fontSize: 50, fontWeight: '700', fill: COLORS.ink },
+    });
     title.anchor.set(0.5, 0);
     title.position.set(cx, y);
     parts.push(title);
     y += title.height + 12;
 
-    const ranked = standings({ passageId: '', lang: 'en', length, startAt: 0, racers: [...racers] });
+    const length = [...test.text].length;
+    const ranked = standings({ test: this.test, racers: [...racers] });
     ranked.forEach((racer, i) => {
       const lane = this.laneInfo.find((l) => l.id === racer.id);
       if (!lane) return;
       const row = new Container();
       const h = 44;
       const place = new Text({
-        text: racer.result ? t(`race.place${Math.min(i + 1, 4)}` as MessageKey) : '–',
+        text: racer.result ? placeText(i + 1) : '–',
         style: { fontFamily: DISPLAY_FONT, padding: DISPLAY_PADDING, fontSize: 30, fontWeight: '700', fill: i === 0 && racer.result ? COLORS.margin : COLORS.ink },
       });
       place.anchor.set(0, 0.5);
@@ -229,12 +211,18 @@ export class RaceView {
       name.anchor.set(0, 0.5);
       name.position.set(left + PAD + 88, h / 2);
       const r = racer.result;
+      const wpm = r ? formatNumber(Math.round(r.netWpm)) : '';
+      const accuracy = r ? formatNumber(Math.round(r.accuracy * 100)) : '';
       const stats = new Text({
         text: r
-          ? t('race.card.stats', { wpm: formatNumber(Math.round(r.netWpm)), accuracy: formatNumber(Math.round(r.accuracy * 100)), time: formatClock(r.ms) })
+          ? timed
+            ? t('race.card.statsTimed', { wpm, accuracy })
+            : t('race.card.stats', { wpm, accuracy, time: formatClock(r.ms) })
           : racer.left
             ? t('race.left')
-            : t('race.card.unfinished', { percent: formatNumber(Math.round((racer.at / Math.max(1, length)) * 100)) }),
+            : timed
+              ? '–'
+              : t('race.card.unfinished', { percent: formatNumber(Math.round((racer.at / Math.max(1, length)) * 100)) }),
         style: { fontFamily: TEXT_FONT, fontSize: 16, fill: COLORS.inkLight },
       });
       stats.anchor.set(1, 0.5);
@@ -254,9 +242,9 @@ export class RaceView {
       this.isHost
         ? [
             { label: t('race.card.again'), icon: 'flag', primary: true, onTap: () => this.actions.onAgain?.() },
-            { label: t('race.card.lobby'), icon: 'together', onTap: () => this.actions.onLobby() },
+            { label: t('race.card.lobby'), icon: 'home', onTap: () => this.actions.onLobby() },
           ]
-        : [{ label: t('race.card.leave'), icon: 'together', onTap: () => this.actions.onLobby() }],
+        : [{ label: t('race.card.leave'), icon: 'home', onTap: () => this.actions.onLobby() }],
       CARD_WIDTH - PAD * 2,
     );
     buttons.position.set(cx, y);

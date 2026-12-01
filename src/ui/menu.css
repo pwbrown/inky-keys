@@ -1065,6 +1065,70 @@
   grid-column: span 3;
 }
 
+/* Playable together (M45): "1–4" with a link, on the tile's top edge like a sticker. */
+.menu .menu-tile .menu-tile-players {
+  position: absolute;
+  top: -9px;
+  /* Clear of the shortcut key in the corner. */
+  right: 46px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 7px 0 4px;
+  border: 1.5px solid var(--tc-ink);
+  border-radius: 999px;
+  background: var(--tc-paper);
+  color: var(--tc-ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 17px;
+}
+
+.menu .menu-tile .menu-tile-players .ico {
+  width: 15px;
+  height: 15px;
+}
+
+/* Solo or With party (M45), above a mode's choices while hosting. */
+.menu-party {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  margin: 0 auto 14px;
+  width: fit-content;
+  border: 2px solid var(--tc-ink);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.menu-party-option {
+  padding: 6px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--tc-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.menu-party-option + .menu-party-option {
+  border-left: 2px solid var(--tc-ink);
+}
+
+.menu-party-option.menu-party-on {
+  background: var(--tc-highlight, #ffe066);
+  font-weight: 700;
+}
+
+.menu-party-option:focus-visible {
+  outline: 3px solid var(--tc-focus, var(--tc-margin));
+  outline-offset: -4px;
+}
+
+.menu-party-note {
+  font-style: italic;
+}
+
 .menu .menu-tile .menu-tile-beta {
   position: absolute;
   top: -8px;

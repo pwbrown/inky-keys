@@ -54,7 +54,7 @@ import { MAX_TRANSFER_LENGTH, canTransfer, decodeTransfer, encodeTransfer, hasTr
 import { PlayerStore, cleanName, saveKeyFor, uniqueName, type Player } from './storage/profiles';
 import { bindKeyboard, setKeyboardPlatform, setTypingFieldLabel, type SpecialKey } from './input/keyboard';
 import { listenForCancelShortcut } from './input/cancelShortcut';
-import { PASSAGES, PassageDeck, type Passage } from './core/fairCopy';
+import { PASSAGES, PassageDeck, chainPassages, type Passage } from './core/fairCopy';
 import { savedPace } from './core/ghost';
 import { FairCopySession, fairCopyMode } from './fairCopySession';
 import { loadFonts } from './fonts';
@@ -95,7 +95,7 @@ import { showJoinPrompt } from './ui/joinPrompt';
 import { relayAnswer } from './net/answerRelay';
 import { RaceSession, type RaceSessionOptions } from './raceSession';
 import type { RaceLane } from './render/raceView';
-import { needsForgiving, type Racer } from './core/race';
+import { needsForgiving, racePassages, type RaceTest, type Racer } from './core/race';
 import { clockNow, type HostGame } from './net/host';
 import type { GuestEnd, GuestGame, RaceStart } from './net/guest';
 import { isFree, type Lobby, type PlayerStatus } from './core/net/lobby';
@@ -105,6 +105,7 @@ import { showTipToast } from './ui/tipToast';
 import { openWelcomeDialog, type WelcomeChoices } from './ui/welcomeDialog';
 import { hideWordsNote, showWordsNote } from './ui/wordsNote';
 import { openChoiceDialog, type Choice } from './ui/choiceDialog';
+import { startTogether } from './ui/partyStart';
 import { afterChapter, answered, harderThan, nudgesFor, type NudgeKind } from './core/nudges';
 import { markKeyboardNoticeSeen, needsKeyboardNotice } from './ui/mobileNotice';
 import { STICKERS, type StickerFacts, type StickerGroup } from './core/stickers';
@@ -843,7 +844,7 @@ async function main(): Promise<void> {
 
   /** What this tab's player is doing, for the party list (M42). */
   const myStatus = (): PlayerStatus => {
-    if (race) return { s: 'racing' };
+    if (race) return { s: 'inGame', game: 'speedTest' };
     if (fairCopy) return { s: 'playing', mode: 'speedTest', page: null };
     // In the menu, and free to be pulled into a race when nothing but L-Ink is open.
     if (game.phase === 'ready') return { s: 'menu', free: menu.visible && (!dialogOpen || lInkDialog !== null) };
@@ -932,7 +933,7 @@ async function main(): Promise<void> {
         guest.onToLobby(() => {
           if (!race) return;
           endRace();
-          openLInkDialog();
+          menu.show('fairCopy');
         });
       }
     }
@@ -958,7 +959,6 @@ async function main(): Promise<void> {
         ...link,
         ended,
         onParty: (next) => setParty(next),
-        onHostRace: (host) => startHostRace(host),
         onClose: () => {
           lInkDialog = null;
           dialogOpen = false;
@@ -1344,7 +1344,7 @@ async function main(): Promise<void> {
     race = new RaceSession(renderer.app, {
       ...options,
       // Accents not on this player's own keyboard can be typed plainly, so nobody gets stuck mid-race.
-      forgiving: store.data.accents.forgiving || needsForgiving(options.passage.text, layout(), settings.keyboardKind),
+      forgiving: store.data.accents.forgiving || options.passages.some((p) => needsForgiving(p.text, layout(), settings.keyboardKind)),
       reducedMotion: reducedMotion(settings, prefersReducedMotion()),
       cosmetics: store.data.profile.cosmetics,
       season: season(),
@@ -1358,49 +1358,74 @@ async function main(): Promise<void> {
     if (import.meta.env.DEV) (window as unknown as { race: unknown }).race = race.devHelpers();
   };
 
-  /** The host pressed Start (or Race again): the next passage from their words language, for everyone in the lobby. */
-  function startHostRace(host: HostGame): void {
-    const passage = passageDeck().next();
-    const started = host.startRace(passage.id, passage.lang, [...passage.text].length);
+  /**
+   * The host started a Speed Test together (M45) from the Speed Test menu, or
+   * again from the card: `seconds` for a timed test, or one passage (`passage`,
+   * or the next from their words language).
+   */
+  function startHostRace(host: HostGame, seconds: number | null, passage?: Passage): void {
+    const lang = store.data.wordsLanguage;
+    const test: RaceTest =
+      seconds === null ? { kind: 'passage', passageId: (passage ?? passageDeck().next()).id } : { kind: 'timed', seconds, seed: Math.floor(Math.random() * 2 ** 31) };
+    const passages = racePassages(test, lang);
+    if (!passages) return;
+    const started = host.startRace(test, lang, [...chainPassages(passages).text].length);
     host.clearRaceListeners();
     openRace({
-      passage,
+      test,
+      passages,
       lanes: raceLanes(host.lobby, started.racers.map((r) => r.id), 'host'),
       you: 'host',
       startAt: started.startAt,
       isHost: true,
-      sendProgress: (at) => host.hostProgress(at),
-      sendFinish: (result) => host.hostFinish(result),
-      onAgain: () => startHostRace(host),
+      sendProgress: (at, ms) => host.hostProgress(at, ms),
+      sendFinish: (result, at) => host.hostFinish(result, at),
+      onAgain: () => startHostRace(host, seconds),
       onLobby: () => {
         host.toLobby();
         endRace();
-        openLInkDialog();
+        menu.show('fairCopy');
       },
     });
     host.onRace((r, over) => race?.setStandings(r.racers, over));
   }
 
-  /** The host started a race (from the L-Ink dialog, or again from the race card). */
+  /**
+   * The host picked With party in the Speed Test menu (M45): start now, or
+   * ask how to start if a guest is busy (ui/partyStart.ts). With everyone
+   * gone, it's the solo test.
+   */
+  function startPartyTest(seconds: number | null, passage?: Passage): void {
+    const host = party && 'host' in party ? party.host : null;
+    if (!host) return startFairCopy(seconds, passage);
+    startTogether(document.body, host, {
+      start: () => startHostRace(host, seconds, passage),
+      alone: () => startFairCopy(seconds, passage),
+      onDialog: (open) => (dialogOpen = open),
+    });
+  }
+
+  /** The host started a Speed Test together (from the Speed Test menu, or again from the card). */
   function startGuestRace(guest: GuestGame, start: RaceStart): void {
-    const passage = PASSAGES.find((p) => p.id === start.passageId);
-    if (!passage || !guest.lobby || !guest.you) {
+    const passages = racePassages(start.test, start.lang);
+    if (!passages || !guest.lobby || !guest.you) {
       guest.leaveRace();
       return;
     }
     guest.clearRaceListeners();
     openRace({
-      passage,
+      test: start.test,
+      passages,
       lanes: raceLanes(guest.lobby, start.ids, guest.you),
       you: guest.you,
       startAt: start.startAt,
       isHost: false,
-      sendProgress: (at) => guest.sendProgress(at),
-      sendFinish: (result) => guest.sendFinish(result),
+      sendProgress: (at, ms) => guest.sendProgress(at, ms),
+      sendFinish: (result, at) => guest.sendFinish(result, at),
       onLobby: () => {
         guest.leaveRace();
         endRace();
-        openLInkDialog();
+        menu.show('fairCopy');
       },
     });
     guest.onStandings((racers, over) => race?.setStandings(racers, over));
@@ -1596,11 +1621,13 @@ async function main(): Promise<void> {
     },
     onPlayDaily: () => after(() => playDaily()),
     // The passages' accented letters get their briefing first, if they haven't been taught.
-    onFairCopy: (seconds) =>
+    onFairCopy: (seconds, together) => {
+      if (together) return startPartyTest(seconds);
       briefAccents(
         PASSAGES.filter((p) => p.lang === store.data.wordsLanguage).flatMap((p) => [...p.text]),
         () => startFairCopy(seconds),
-      ),
+      );
+    },
     passages: () => {
       const lang = store.data.wordsLanguage;
       const { passages: bests, copied } = store.data.fairCopy;
@@ -1617,9 +1644,11 @@ async function main(): Promise<void> {
         focus: p.id === focusId,
       }));
     },
-    onPassage: (id, ghost) => {
+    onPassage: (id, ghost, together) => {
       const passage = PASSAGES.find((p) => p.id === id);
-      if (passage) briefAccents([...passage.text], () => startFairCopy(null, passage, ghost));
+      if (!passage) return;
+      if (together) return startPartyTest(null, passage);
+      briefAccents([...passage.text], () => startFairCopy(null, passage, ghost));
     },
     fairCopyBest: (seconds) => {
       const best = store.data.fairCopy.best[fairCopyKey(seconds, store.data.wordsLanguage)];
@@ -2381,34 +2410,47 @@ async function main(): Promise<void> {
     const passageParam = params.get('passage');
     const firstPassage = passageParam === null ? undefined : (PASSAGES.find((p) => p.id === passageParam) ?? PASSAGES[Number(passageParam)]);
     if (fairCopyLink !== undefined) startFairCopy(fairCopyLink, firstPassage);
-    // `?race=demo` races two bots (no network), for screenshots: `&bots=45,30` sets their WPM.
+    // `?race=demo` types a Speed Test together with bots (no network), for screenshots: `&bots=45,30` sets
+    // their WPM, `&seconds=30` makes it a timed test. Bots type in bursts and pauses, like people, so carets
+    // can be checked for smoothness.
     if (params.get('race') === 'demo') {
       const speeds = (params.get('bots') ?? '45,30').split(',').map(Number).filter((n) => n > 0);
+      const seconds = fairCopyMode(params.get('seconds')) ?? null;
       const startDemo = () => {
-        const passage = firstPassage ?? passageDeck().next();
-        const length = [...passage.text].length;
+        const test: RaceTest = seconds === null ? { kind: 'passage', passageId: (firstPassage ?? passageDeck().next()).id } : { kind: 'timed', seconds, seed: 1 };
+        const passages = racePassages(test, store.data.wordsLanguage) ?? [PASSAGES[0]!];
+        const length = [...chainPassages(passages).text].length;
         const startAt = clockNow() + GAME_CONFIG.race.countdownMs;
-        const bots = speeds.map((wpm, i) => ({ id: `p${i + 1}`, wpm, name: ['Ada', 'Sam', 'Kit'][i] ?? `Bot ${i + 1}`, badge: ['teal', 'crimson', 'gold'][i] ?? 'ink' }));
-        let racers: Racer[] = [{ id: 'host', at: 0, result: null, left: false }, ...bots.map((b) => ({ id: b.id, at: 0, result: null, left: false }))];
+        const limit = seconds === null ? Infinity : seconds * 1000;
+        const bots = speeds.map((wpm, i) => ({ id: `p${i + 1}`, wpm, at: 0, name: ['Ada', 'Sam', 'Kit'][i] ?? `Bot ${i + 1}`, badge: ['teal', 'crimson', 'gold'][i] ?? 'ink' }));
+        let racers: Racer[] = [{ id: 'host', at: 0, ms: 0, result: null, left: false }, ...bots.map((b) => ({ id: b.id, at: 0, ms: 0, result: null, left: false }))];
         const set = (id: string, change: (r: Racer) => Racer) => (racers = racers.map((r) => (r.id === id && !r.result ? change(r) : r)));
+        let last = 0;
         const timer = setInterval(() => {
-          const ms = clockNow() - startAt;
+          const ms = Math.min(limit, clockNow() - startAt);
+          const step = Math.max(0, ms - last);
+          last = ms;
           for (const b of bots) {
-            const at = Math.max(0, Math.min(length, Math.floor(((b.wpm * 5) / 60000) * ms)));
-            set(b.id, (r) => (at >= length ? { ...r, at, result: { ms, netWpm: b.wpm, accuracy: 0.96, errors: 2 } } : { ...r, at }));
+            // Bursts and short pauses around the bot's speed, as people type.
+            const burst = Math.sin(ms / 900 + b.wpm) > -0.6 ? 1.25 : 0;
+            b.at = Math.min(length, b.at + ((b.wpm * 5) / 60000) * step * burst);
+            const at = Math.floor(b.at);
+            const done = at >= length || ms >= limit;
+            set(b.id, (r) => (done ? { ...r, at, ms, result: { ms, netWpm: seconds === null ? b.wpm : (at / 5) / (ms / 60000), accuracy: 0.96, errors: 2 } } : { ...r, at, ms }));
           }
           const over = racers.every((r) => r.result || r.left);
           race?.setStandings(racers, over);
           if (over || !race) clearInterval(timer);
         }, GAME_CONFIG.race.progressIntervalMs);
         openRace({
-          passage,
+          test,
+          passages,
           lanes: [{ id: 'host', name: players.active.name, badge: players.active.badge, you: true }, ...bots.map((b) => ({ id: b.id, name: b.name, badge: b.badge, you: false }))],
           you: 'host',
           startAt,
           isHost: true,
-          sendProgress: (at) => set('host', (r) => ({ ...r, at })),
-          sendFinish: (result) => set('host', (r) => ({ ...r, at: length, result })),
+          sendProgress: (at, ms) => set('host', (r) => ({ ...r, at, ms })),
+          sendFinish: (result, at = length) => set('host', (r) => ({ ...r, at, ms: result.ms, result })),
           onAgain: () => {
             clearInterval(timer);
             startDemo();

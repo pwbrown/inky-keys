@@ -18,7 +18,10 @@ describe('protocol', () => {
     const playing = { s: 'playing', mode: 'practice', page: 3 } as const;
     expect(readGuestMessage(writeMessage({ t: 'status', status: playing }))).toEqual({ t: 'status', status: playing });
     expect(readGuestMessage(writeMessage({ t: 'status', status: { s: 'playing', mode: 'speedTest', page: null } }))).not.toBeNull();
-    expect(readGuestMessage(writeMessage({ t: 'status', status: { s: 'racing' } }))).toEqual({ t: 'status', status: { s: 'racing' } });
+    expect(readGuestMessage(writeMessage({ t: 'status', status: { s: 'inGame', game: 'freePlay' } }))).toEqual({ t: 'status', status: { s: 'inGame', game: 'freePlay' } });
+    expect(readGuestMessage(JSON.stringify({ t: 'status', status: { s: 'inGame', game: 'chess' } }))).toBeNull();
+    // Before milestone 45: no longer a status.
+    expect(readGuestMessage(JSON.stringify({ t: 'status', status: { s: 'racing' } }))).toBeNull();
     for (const bad of [{ s: 'playing', mode: 'chess', page: 1 }, { s: 'playing', mode: 'daily', page: 0 }, { s: 'menu' }, { s: 'nap' }, null]) {
       expect(readGuestMessage(JSON.stringify({ t: 'status', status: bad }))).toBeNull();
     }
@@ -106,9 +109,9 @@ describe('lobby', () => {
     lobby = setStatus(lobby, 'p2', { s: 'menu', free: false });
     expect(busyGuests(lobby).map((p) => p.name)).toEqual(['A', 'B']);
     // The host is never waited for.
-    expect(busyGuests(setStatus(lobby, 'host', { s: 'racing' })).length).toBe(2);
+    expect(busyGuests(setStatus(lobby, 'host', { s: 'inGame', game: 'speedTest' })).length).toBe(2);
     expect(isFree({ s: 'menu', free: true })).toBe(true);
-    expect(isFree({ s: 'racing' })).toBe(false);
+    expect(isFree({ s: 'inGame', game: 'speedTest' })).toBe(false);
   });
 
   it('records round trips', () => {
@@ -119,27 +122,37 @@ describe('lobby', () => {
 
 describe('race messages', () => {
   const racers = [
-    { id: 'host', at: 120, result: { ms: 30000, netWpm: 48, accuracy: 0.97, errors: 2 }, left: false },
-    { id: 'p1', at: 64, result: null, left: false },
+    { id: 'host', at: 120, ms: 30000, result: { ms: 30000, netWpm: 48, accuracy: 0.97, errors: 2 }, left: false },
+    { id: 'p1', at: 64, ms: 14200, result: null, left: false },
   ];
 
   it('round-trips', () => {
-    const race = { t: 'race' as const, passageId: 'austen-pride', lang: 'en' as const, startAt: 123456.5, ids: ['host', 'p1'] };
+    const race = { t: 'race' as const, test: { kind: 'passage' as const, passageId: 'austen-pride' }, lang: 'en' as const, startAt: 123456.5, ids: ['host', 'p1'] };
     expect(readHostMessage(writeMessage(race))).toEqual(race);
+    const timed = { ...race, test: { kind: 'timed' as const, seconds: 60, seed: 41 } };
+    expect(readHostMessage(writeMessage(timed))).toEqual(timed);
     expect(readHostMessage(writeMessage({ t: 'standings', racers, over: false }))).toEqual({ t: 'standings', racers, over: false });
     expect(readHostMessage(writeMessage({ t: 'toLobby' }))).toEqual({ t: 'toLobby' });
-    expect(readGuestMessage(writeMessage({ t: 'progress', at: 12 }))).toEqual({ t: 'progress', at: 12 });
+    expect(readGuestMessage(writeMessage({ t: 'progress', at: 12, ms: 3100 }))).toEqual({ t: 'progress', at: 12, ms: 3100 });
+    expect(readGuestMessage(writeMessage({ t: 'finish', result: racers[0]!.result!, at: 260 }))).toEqual({ t: 'finish', result: racers[0]!.result, at: 260 });
     expect(readGuestMessage(writeMessage({ t: 'finish', result: racers[0]!.result! }))).toEqual({ t: 'finish', result: racers[0]!.result });
     expect(readGuestMessage(writeMessage({ t: 'leaveRace' }))).toEqual({ t: 'leaveRace' });
   });
 
   it('rejects unknown passages, languages and odd results', () => {
-    const race = (over: object) => JSON.stringify({ t: 'race', passageId: 'austen-pride', lang: 'en', startAt: 1, ids: ['host'], ...over });
-    expect(readHostMessage(race({ passageId: 'not-a-book' }))).toBeNull();
+    const race = (over: object) => JSON.stringify({ t: 'race', test: { kind: 'passage', passageId: 'austen-pride' }, lang: 'en', startAt: 1, ids: ['host'], ...over });
+    expect(readHostMessage(race({}))).not.toBeNull();
+    expect(readHostMessage(race({ test: { kind: 'passage', passageId: 'not-a-book' } }))).toBeNull();
+    expect(readHostMessage(race({ test: { kind: 'timed', seconds: 45, seed: 1 } }))).toBeNull();
+    expect(readHostMessage(race({ test: { kind: 'timed', seconds: 30, seed: 1.5 } }))).toBeNull();
+    expect(readHostMessage(race({ test: { kind: 'sprint' } }))).toBeNull();
+    // Before milestone 45 a race named its passage directly.
+    expect(readHostMessage(JSON.stringify({ t: 'race', passageId: 'austen-pride', lang: 'en', startAt: 1, ids: ['host'] }))).toBeNull();
     expect(readHostMessage(race({ lang: 'de' }))).toBeNull();
     expect(readHostMessage(race({ ids: [] }))).toBeNull();
     expect(readGuestMessage(JSON.stringify({ t: 'finish', result: { ms: 1, netWpm: 40, accuracy: 1.5, errors: 0 } }))).toBeNull();
-    expect(readGuestMessage(JSON.stringify({ t: 'progress', at: -3 }))).toBeNull();
-    expect(readHostMessage(JSON.stringify({ t: 'standings', racers: [{ id: 'p1', at: 1, result: { ms: 'fast' }, left: false }], over: true }))).toBeNull();
+    expect(readGuestMessage(JSON.stringify({ t: 'progress', at: -3, ms: 1 }))).toBeNull();
+    expect(readGuestMessage(JSON.stringify({ t: 'progress', at: 3 }))).toBeNull();
+    expect(readHostMessage(JSON.stringify({ t: 'standings', racers: [{ id: 'p1', at: 1, ms: 1, result: { ms: 'fast' }, left: false }], over: true }))).toBeNull();
   });
 });

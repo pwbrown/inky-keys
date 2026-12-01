@@ -1,6 +1,6 @@
 # Typing test passage selection and history
 
-Claude Code session started 2026-12-01. 5 prompts.
+Claude Code session started 2026-12-01. 7 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -1160,3 +1160,101 @@ Shall I commit this, with the transcript export?
   ```
 
 </details>
+
+### 🤖 Claude
+
+Scanning the new and changed transcripts with generic patterns for private details:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Scan transcripts for emails, paths and tokens
+
+  ```bash
+  for f in docs/transcripts/2026-12-01-typing-test-passage-selection-and-history-995e11cb.md docs/transcripts/2026-11-30-game-menu-and-multiplayer-party-redesign-cf8af7bc.md; do echo "== $f"; grep -noE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" "$f" | grep -v "noreply@anthropic" | head; grep -noE "/Users/[A-Za-z]+|/private/tmp/[^ ]*" "$f" | head -3; grep -noiE "(sk|ghp|gho|xox[bp])[-_][A-Za-z0-9]{16,}|bearer [A-Za-z0-9._-]{20,}|api[_-]?key[\"' :=]+[A-Za-z0-9]{12,}" "$f" | head; done; git diff --stat docs/transcripts/2026-11-30-game-menu-and-multiplayer-party-redesign-cf8af7bc.md | tail -1
+  ```
+- **Shell:** Check for username or personal email in transcripts
+
+  ```bash
+  grep -nic "[removed]\|[removed]" docs/transcripts/2026-12-01-typing-test-passage-selection-and-history-995e11cb.md docs/transcripts/2026-11-30-game-menu-and-multiplayer-party-redesign-cf8af7bc.md
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The scan is clean. Committing:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Stage everything and commit
+
+  ```bash
+  git add -A && git status --short | grep -v "latest/" && git commit -q -F - <<'EOF'
+  Choose a passage (2.43.0)
+
+  - Speed Test keeps the best run on each passage, with its pace, so the ghost survives closing the window (save version 18, with migration)
+  - Timed tests keep their best pace too; older timed bests glide at their net speed
+  - Choose a passage: a compact, scrolling list with each passage's best; a row plays it, a ghost button races it
+  - Random passages race your best by default and deal ones you haven't copied out first
+  - Speed Test menu in two groups: One passage (Random passage, Choose 
+  … (394 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I committed everything as `79ce416` ("Choose a passage (2.43.0)") on `feat/m45-passages`, and the working tree is now clean.
+
+- **What's in it:** the code, tests and strings, the milestone 46 write-up, the progression screenshots, the retaken `latest/` shots, and the updated transcripts.
+- **Transcript check:** I ran `npm run transcript` and searched the new and changed transcripts for email addresses, file paths, your username and token-like strings. Nothing turned up.
+
+Nothing is merged or pushed yet. The next steps are a fast-forward merge into `main`, deleting the branch, and tagging with `npm run release:tag`. The branch is named m45 because I picked the name before finding that 45 was taken; this doesn't change anything once it's merged.
+
+Should I merge it into `main`, delete the branch and tag 2.43.0?
+
+## 🧑 Prompt
+
+> Yes, merge and tag
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Merge, delete branch and tag release
+
+  ```bash
+  git checkout -q main && git merge --ff-only feat/m45-passages 2>&1 | tail -2 && git branch -d feat/m45-passages && npm run release:tag 2>&1 | tail -5; git log --oneline -1; git tag --points-at HEAD
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I merged the branch into `main` (a fast-forward, so `main` now points at `79ce416`), deleted `feat/m45-passages`, and tagged the commit `v2.43.0`.
+
+Nothing has been pushed. When you want to publish, run:
+
+```bash
+git push origin main
+```
+
+```bash
+git push origin v2.43.0
+```
+
+## 🧑 Prompt
+
+> push main and the tag
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Push main and the release tag
+
+  ```bash
+  git push origin main 2>&1 | tail -2 && git push origin v2.43.0 2>&1 | tail -2
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I pushed `main` (it moved from `b88bc21` to `79ce416`) and the new `v2.43.0` tag to `pwbrown/inky-keys`. Version 2.43.0 is now published.

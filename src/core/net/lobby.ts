@@ -20,11 +20,17 @@ export const LOOK_VERSION = 1;
 export type Activity = GameMode | 'speedTest';
 
 export type PlayerStatus =
-  /** In the menu. `free`: nothing else open, so a race can start for them straight away. */
+  /** In the menu. `free`: nothing else open, so a party game can start for them straight away. */
   | { s: 'menu'; free: boolean }
   /** `page` counts from 1, or null where there are no pages (the Speed Test). */
   | { s: 'playing'; mode: Activity; page: number | null }
-  | { s: 'racing' };
+  /** In a party game the host started (M45): a Speed Test together, or co-op Free Play. */
+  | { s: 'inGame'; game: Game };
+
+/** Games an L-Ink party plays together (milestone 45). */
+export type Game = 'speedTest' | 'freePlay';
+
+export const GAMES: readonly Game[] = ['speedTest', 'freePlay'];
 
 export const ACTIVITIES: readonly Activity[] = ['practice', 'apprentice', 'daily', 'accents', 'speedTest'];
 

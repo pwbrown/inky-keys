@@ -7,7 +7,7 @@
 import { GAME_CONFIG } from '../core/config';
 import { HOST_ID, addPlayer, createLobby, isFull, removePlayer, sameStatus, setRtt, setStatus, type Lobby, type PlayerStatus } from '../core/net/lobby';
 import { PROTOCOL_VERSION, clockSample, readGuestMessage, writeMessage, type HostMessage } from '../core/net/protocol';
-import { applyFinish, applyProgress, createRace, isOver, markLeft, type Race, type RacerResult } from '../core/race';
+import { applyFinish, applyProgress, createRace, isOver, markLeft, type Race, type RaceTest, type RacerResult } from '../core/race';
 import type { Language } from '../core/languages';
 import { PeerError, createInvite, type Invite, type Peer } from './peer';
 
@@ -176,9 +176,9 @@ export class HostGame {
     } else if (message.t === 'leave') {
       seat.peer.close();
     } else if (message.t === 'progress' && this.race) {
-      this.race = applyProgress(this.race, id, message.at);
+      this.race = applyProgress(this.race, id, message.at, message.ms);
     } else if (message.t === 'finish' && this.race) {
-      this.race = applyFinish(this.race, id, message.result);
+      this.race = applyFinish(this.race, id, message.result, message.at);
       this.raceChanged();
     } else if (message.t === 'leaveRace' && this.race) {
       this.race = markLeft(this.race, id);
@@ -186,7 +186,7 @@ export class HostGame {
     }
   }
 
-  // ---- Ink Race ----------------------------------------------------------
+  // ---- Speed Test together (Ink Race until M45) ----------------------------
 
   /** Called with the race whenever a racer finishes or leaves, and as standings go out. */
   onRace(listener: (race: Race, over: boolean) => void): void {
@@ -199,29 +199,29 @@ export class HostGame {
   }
 
   /**
-   * Starts a race for everyone in the lobby. Each guest is told the start on
-   * their own clock (the host's start plus their measured offset).
+   * Starts a Speed Test together for everyone in the lobby. Each guest is
+   * told the start on their own clock (the host's start plus their measured offset).
    */
-  startRace(passageId: string, lang: Language, length: number): Race {
+  startRace(test: RaceTest, lang: Language, length: number): Race {
     const { leadMs, countdownMs, progressIntervalMs } = GAME_CONFIG.race;
     this.setWaiting(false);
     const startAt = clockNow() + leadMs + countdownMs;
-    this.race = createRace(passageId, lang, length, startAt, this.lobby.players.map((p) => p.id));
+    this.race = createRace(test, lang, length, startAt, this.lobby.players.map((p) => p.id));
     const ids = this.race.racers.map((r) => r.id);
-    for (const seat of this.seats.values()) seat.peer.send(writeMessage({ t: 'race', passageId, lang, startAt: startAt + seat.offsetMs, ids }));
+    for (const seat of this.seats.values()) seat.peer.send(writeMessage({ t: 'race', test, lang, startAt: startAt + seat.offsetMs, ids }));
     this.stopStandings();
     this.standingsTimer = setInterval(() => this.raceChanged(), progressIntervalMs);
     return this.race;
   }
 
   /** The host's own typing. */
-  hostProgress(at: number): void {
-    if (this.race) this.race = applyProgress(this.race, HOST_ID, at);
+  hostProgress(at: number, ms: number): void {
+    if (this.race) this.race = applyProgress(this.race, HOST_ID, at, ms);
   }
 
-  hostFinish(result: RacerResult): void {
+  hostFinish(result: RacerResult, at?: number): void {
     if (!this.race) return;
-    this.race = applyFinish(this.race, HOST_ID, result);
+    this.race = applyFinish(this.race, HOST_ID, result, at);
     this.raceChanged();
   }
 

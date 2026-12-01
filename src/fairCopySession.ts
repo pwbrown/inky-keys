@@ -9,7 +9,7 @@
 import type { Application } from 'pixi.js';
 import { Container } from 'pixi.js';
 import { GAME_CONFIG } from './core/config';
-import { PASSAGE_BREAK, backspace, chainPassages, createFairCopy, drawPassages, elapsedMs, fairCopyResult, isFinished, tick, typeKey, type FairCopy, type FairCopyEvent, type FairCopyResult, type Passage } from './core/fairCopy';
+import { PASSAGE_BREAK, timedChars, backspace, chainPassages, createFairCopy, drawPassages, elapsedMs, fairCopyResult, isFinished, tick, typeKey, type FairCopy, type FairCopyEvent, type FairCopyResult, type Passage } from './core/fairCopy';
 import type { Cosmetics } from './core/rewards';
 import type { SeasonId } from './core/seasons';
 import { WORLD_HEIGHT, WORLD_WIDTH } from './core/world';
@@ -27,9 +27,6 @@ export function fairCopyMode(value: string | null): FairCopyMode | undefined {
   const seconds = Number(value);
   return (GAME_CONFIG.fairCopy.timedSeconds as readonly number[]).includes(seconds) ? seconds : undefined;
 }
-
-/** More text than anyone types in a timed test: 250 WPM for its length. */
-const timedChars = (seconds: number) => Math.ceil((250 * 5 * seconds) / 60);
 
 export interface FairCopyOptions {
   mode: FairCopyMode;

@@ -641,8 +641,18 @@ export const GAME_CONFIG = {
     progressIntervalMs: 100,
     /** A race ends after this long even if someone hasn't finished. */
     maxMs: 3 * 60 * 1000,
-    /** The track strip above the passage, in page pixels. */
-    track: { laneHeight: 26, top: 56, nameWidth: 150, dotRadius: 8 },
+    /** A timed test together ends this long after its time is up, if a result still hasn't come in. */
+    timedGraceMs: 2500,
+    /**
+     * Teammates' carets (M45, core/teamCarets.ts) are drawn this far behind
+     * real time, between two progress samples, so they glide. A little more
+     * than two progress intervals, so a late sample doesn't stall them.
+     */
+    caretDelayMs: 220,
+    /** How quickly a drawn caret catches up with where it should be: a smoothing time, in ms. */
+    caretSmoothMs: 60,
+    /** Samples older than this are dropped. */
+    caretKeepMs: 2000,
   },
   /** The faint manuscript the scribe writes as a page goes on (src/render/manuscript.ts). */
   manuscript: {

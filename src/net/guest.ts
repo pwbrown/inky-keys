@@ -9,7 +9,7 @@ import { PROTOCOL_VERSION, readHostMessage, writeMessage, type HostMessage } fro
 import type { Racer, RacerResult } from '../core/race';
 import { clockNow, type Me } from './host';
 
-/** A race the host started; `startAt` is on this device's clock (clockNow). */
+/** A Speed Test together the host started; `startAt` is on this device's clock (clockNow). */
 export type RaceStart = Extract<HostMessage, { t: 'race' }>;
 import type { Peer } from './peer';
 
@@ -138,12 +138,12 @@ export class GuestGame {
     this.peer.send(writeMessage({ t: 'status', status }));
   }
 
-  sendProgress(at: number): void {
-    this.peer.send(writeMessage({ t: 'progress', at }));
+  sendProgress(at: number, ms: number): void {
+    this.peer.send(writeMessage({ t: 'progress', at, ms }));
   }
 
-  sendFinish(result: RacerResult): void {
-    this.peer.send(writeMessage({ t: 'finish', result }));
+  sendFinish(result: RacerResult, at?: number): void {
+    this.peer.send(writeMessage(at === undefined ? { t: 'finish', result } : { t: 'finish', result, at }));
   }
 
   leaveRace(): void {
