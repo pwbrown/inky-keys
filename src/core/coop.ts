@@ -220,7 +220,14 @@ export function resetTeam(world: World): void {
 /** The chance of a team creature on this spawn: only on Scrawler pages, with two or more players. */
 export function teamChance(world: World): number {
   if (!world.coop || world.page.params.kind !== 'blotling' || world.page.hasBoss) return 0;
-  return GAME_CONFIG.coop.teamChance;
+  return byPlayers(GAME_CONFIG.coop.teamChance, coopPlayers(world).length);
+}
+
+/** A co-op setting for `players` players (the nearest one set, for more than it lists). */
+export function byPlayers(table: Record<number, number>, players: number): number {
+  const counts = Object.keys(table).map(Number).sort((a, b) => a - b);
+  const n = counts.filter((c) => c <= players).at(-1) ?? counts[0]!;
+  return table[n]!;
 }
 
 /**

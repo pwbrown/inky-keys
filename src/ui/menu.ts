@@ -859,6 +859,8 @@ export class Menu {
           iconTile('fairCopy', t('menu.fairCopy'), t('how.mode.fairCopy')),
         ]),
       ),
+      // Playing together (M45): one short section; the site's How to play page has the rest.
+      section('how.togetherTitle', p('how.together'), p('how.togetherFreePlay')),
       section(
         'how.creaturesTitle',
         h('ul', { className: 'how-creatures' }, [

@@ -29,6 +29,9 @@ export type MechanicId =
   | 'violet'
   | 'bottle'
   | 'margin'
+  /** Co-op Free Play (M45d): a team creature arrives, and a teammate beat you to a creature. */
+  | 'team'
+  | 'clash'
   | AbilityId;
 
 /** In teaching order: when several are new at once, the earlier ones are shown first. */
@@ -51,6 +54,8 @@ export const MECHANICS: readonly MechanicId[] = [
   'ghost',
   'runon',
   'violet',
+  'team',
+  'clash',
   ...ABILITIES,
 ];
 
@@ -90,6 +95,8 @@ export const TIP_STYLE: Record<MechanicId, TipStyle> = {
   highlighter: 'card',
   eraser: 'toast',
   blottingPaper: 'toast',
+  team: 'toast',
+  clash: 'toast',
 };
 
 /** New things explained on a card before one page, at most. The rest wait for a later page. */
@@ -117,6 +124,9 @@ export function mechanicsForPage(world: PageWorld): MechanicId[] {
     // Bottles only come when the well runs low, so this is taught when one appears.
     bottle: false,
     margin: false,
+    // Co-op only, and taught when they happen.
+    team: false,
+    clash: false,
     crimson: plain && variants.crimson > 0,
     violet: plain && variants.violet > 0,
     ghost: plain && variants.ghost > 0,
@@ -166,6 +176,10 @@ export function tipForEvent(event: GameEvent): MechanicId | null {
       return 'eraser';
     case 'shieldUsed':
       return 'blottingPaper';
+    case 'teamSpawned':
+      return 'team';
+    case 'clashForgiven':
+      return 'clash';
     default:
       return null;
   }

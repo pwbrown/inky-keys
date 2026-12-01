@@ -36,7 +36,7 @@ import { heldBack } from './pushBack';
 import { seeded } from './rng';
 import { createStats, type Stats } from './stats';
 import { charAt } from './text';
-import { breakTeamCombos, coopPlayers, resetTeam, stepCoop, teamChance, type Coop } from './coop';
+import { breakTeamCombos, byPlayers, coopPlayers, resetTeam, stepCoop, teamChance, type Coop } from './coop';
 
 /** Logical play-field size. The renderer scales this to fit the window. */
 export const WORLD_WIDTH = 1280;
@@ -152,6 +152,10 @@ export type GameEvent =
   | { type: 'boss'; target: Target }
   /** The Spill was blotted and split into smaller creatures. */
   | { type: 'split'; target: Target }
+  /** Co-op: a team creature came onto the page (its first word). */
+  | { type: 'teamSpawned'; target: Target }
+  /** Co-op: a first letter found nothing because a teammate had just taken that creature; it cost nothing. */
+  | { type: 'clashForgiven'; key: string }
   /** Co-op: the last word of a team creature was typed, for a bonus. */
   | { type: 'teamDone'; target: Target; points: number }
   /** The last of a boss (other than the Spill) was beaten. */
@@ -377,10 +381,11 @@ export function createPage(
   /** Shifts which boss comes (the Daily Page's number, so it changes day to day). */
   bossTurn = 0,
   /**
-   * Co-op Free Play (M45b): no drip pages. A drip takes one key, so a lock
-   * can't keep two players off the same one; Scrawler pages take their place.
+   * Co-op Free Play (M45b): how many play (0 or 1 alone). Together there are
+   * no drip pages (a drip takes one key, so a lock can't keep two players off
+   * the same one; Scrawler pages take their place), and pages hold more creatures (M45d).
    */
-  together = false,
+  players = 0,
 ): PageState {
   const apprentice = mode === 'apprentice';
   const accents = mode === 'accents';
@@ -400,7 +405,8 @@ export function createPage(
         ? GAME_CONFIG.daily.plan
         : chapterPlan(chapter);
   const solo = separate ? fullPlan : fullPlan.filter((kind) => kind !== 'symbols');
-  const plan = together && !apprentice && !accents ? solo.filter((kind) => kind !== 'symbols').map((kind) => (kind === 'drip' ? 'blotling' : kind)) : solo;
+  const together = players > 1 && !apprentice && !accents;
+  const plan = together ? solo.filter((kind) => kind !== 'symbols').map((kind) => (kind === 'drip' ? 'blotling' : kind)) : solo;
   const canUse = content ? (kind: TargetKind) => content.supports(kind) : undefined;
   let params: PageParams;
   if (apprentice || accents) {
@@ -418,6 +424,11 @@ export function createPage(
   if (!separate) params.pool = 'all';
   // Never more targets than keys to tell them apart by their first letter.
   const keyCount = params.pool === 'all' ? content?.keys?.length : content?.poolSize?.(params.pool);
+  if (together) {
+    const extra = players - 1;
+    params.size = Math.round(params.size * (1 + GAME_CONFIG.coop.sizePerPlayer * extra));
+    params.maxOnScreen += GAME_CONFIG.coop.onScreenPerPlayer * extra;
+  }
   if ((params.kind === 'drip' || params.kind === 'blotling') && keyCount) {
     const { keysMinus, min } = GAME_CONFIG.targetsPerKeys;
     params.maxOnScreen = Math.min(params.maxOnScreen, Math.max(min, keyCount - keysMinus));
@@ -515,7 +526,7 @@ export function createWorld(options: WorldOptions = {}): World {
 
 /** A page of the notebook being played, in its mode (and, on the Daily Page, with its boss). */
 export function pageFor(world: World, chapter: number, index: number): PageState {
-  return createPage(world.difficulty, chapter, index, world.content, world.mode, world.daily?.id ?? 0, world.coop !== null);
+  return createPage(world.difficulty, chapter, index, world.content, world.mode, world.daily?.id ?? 0, coopPlayers(world).length);
 }
 
 /** Load the keys for an Apprentice chapter, its new keys weighted up. */
@@ -892,7 +903,7 @@ export function spawnTeam(world: World): boolean {
   const complexity = page.params.complexity * GAME_CONFIG.coop.wordComplexity;
   const lanes = players.map((_, i) => start + i * gap);
   const leader = Math.min(...world.targets.filter((t) => lanes.includes(t.lane)).map((t) => t.speed));
-  const speed = Math.min(leader, page.params.speed * GAME_CONFIG.coop.speedFactor);
+  const speed = Math.min(leader, page.params.speed * byPlayers(GAME_CONFIG.coop.speedFactor, n));
   let team: number | undefined;
   players.forEach((player, i) => {
     const target = spawnTarget(world, {
@@ -905,6 +916,7 @@ export function spawnTeam(world: World): boolean {
       speed,
     });
     if (!target) return;
+    if (team === undefined) world.events.push({ type: 'teamSpawned', target });
     team ??= target.id;
     target.team = team;
   });

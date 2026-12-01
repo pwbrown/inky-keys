@@ -640,15 +640,31 @@ Stickers arrive the moment they're earned, with a toast in the corner that doesn
 
 **Changed:** the Speed Test menu is in two groups, **One passage** (Random passage, Choose a passage) and **Timed**. Random passages deal the ones you haven't copied out yet first. The card's **Race your ghost (G)** button is gone, since Try again (R) races your best already.
 
+### M45: Playing together (2.44.0–2.46.0)
+
+| Free Play together | A row for each player | The Speed Test together |
+|---|---|---|
+| <img src="m45/coop.png" width="280" alt="A Free Play page with two teammates: a team creature of three words on every other lane, battery, Drives and higher, each with a band in its owner's colour and an initial drop (P, A in teal, S in crimson) joined by a dotted thread; Ada's and Sam's small coloured pens stand in the margin beside the player's own"> | <img src="m45/coop-card.png" width="280" alt="The Out of ink card in co-op: a Team score box, then rows for Player 1 (you), Ada and Sam with their points, WPM, accuracy and creatures caught, and the line Your team's first best score!"> | <img src="m45/race.png" width="280" alt="A Speed Test together on Huckleberry Finn: no race track; Sam's crimson and Ada's teal carets, each with an initial on a small drop, glide through the text, with Ada and Sam listed in the top-right corner"> |
+| Team creatures need everyone: each word wears its owner's band. | The team's score first, then everyone's own numbers. | Teammates are carets in the passage, for timed tests too. |
+
+**New:**
+- **Playing together from the main menu.** L-Ink only builds the party now; Free Play and the Speed Test carry a **1–4** badge with the L-Ink icon, and their menus offer **Solo** or **With party**. A busy guest gets the host's choice to wait or start anyway, from that menu (`party-start`).
+- **Speed Test together** (2.44.0) replaces the race screen: one passage or a timed test, with everyone's caret gliding through the text about 200 ms behind real time, so it never jumps. Mistakes must be fixed, so a caret is always at its last right letter.
+- **Free Play together** (2.45.0): everyone defends the same page with one ink well and the host's keys. Each player has their own pen, lock, combo and stats; a first letter skips a creature a teammate has, and a key beaten to one by a teammate costs nothing (the clash grace). **Team creatures** bring a word for each player, on every other lane, with a band in its owner's colour. No drip pages together, and bigger teams get bigger pages. The host runs the game; guests' letters ink in at once and are confirmed by the host's snapshots. Each player's own keys and ink count on their own save, and the team's best is kept on every device (save version 19).
+
+**New in 2.46.0:** one-line tips the first time a team creature comes and the first time a teammate beats you to a creature, a Playing together section in How to play (and on the site's How to play pages), and team creatures and pages tuned for 2–4 players (`GAME_CONFIG.coop`).
+
+**Changed:** the L-Ink dialog has no Start button. The race track strip is gone. Protocol version 6. The snapshot tour drops `l-ink-waiting` and adds `party-start`, `coop` (bot teammates at `?coop=demo`) and `coop-card`. *Inkwell Watch*, a four-sided arena, was planned for this milestone and dropped.
+
 ## Keeping this up to date
 
 At the end of each milestone, run:
 
 ```bash
-npm run snapshots -- m46
+npm run snapshots -- m45
 ```
 
-That writes a standard set of shots to `docs/progression/m46/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, l-ink-waiting, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, speed-test-menu, speed-test-passages, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m46 holidays` takes only the holiday shots. Then:
+That writes a standard set of shots to `docs/progression/m45/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, party-start, coop, coop-card, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, speed-test-menu, speed-test-passages, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m45 holidays` takes only the holiday shots. Then:
 
 1. Run `npm run snapshots -- latest` too, so the "Latest" column matches.
 2. Add a section under **Milestone by milestone** with one or two shots and what's **New** or **Changed**.

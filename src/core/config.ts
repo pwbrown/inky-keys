@@ -631,14 +631,21 @@ export const GAME_CONFIG = {
   runLog: { max: 50 },
   /** Co-op Free Play (src/core/coop.ts, M45b). */
   coop: {
-    /** Chance that a spawn on a Scrawler page is a team creature (one word per player). */
-    teamChance: 0.3,
+    /**
+     * Chance that a spawn on a Scrawler page is a team creature (one word per
+     * player), by how many play: bigger teams make bigger creatures, so they come a little less often.
+     */
+    teamChance: { 2: 0.3, 3: 0.25, 4: 0.2 } as Record<number, number>,
     /** A team creature's words go on every `laneGap`-th lane, so they don't crowd each other (2: every other lane). */
     laneGap: 2,
     /** Team words are shorter than the page's own: its word complexity times this. */
     wordComplexity: 0.6,
-    /** And a little slower, since everyone has to get to theirs. */
-    speedFactor: 0.85,
+    /** And a little slower, since everyone has to get to theirs (more so with more players). */
+    speedFactor: { 2: 0.85, 3: 0.8, 4: 0.75 } as Record<number, number>,
+    /** More typists clear a page sooner: each player after the first adds this share of the page's creatures… */
+    sizePerPlayer: 0.25,
+    /** …and room for this many more on the page at once (still never more than the keys can tell apart). */
+    onScreenPerPlayer: 1,
     /** Points for the player who types a team creature's last word. */
     teamBonus: 60,
     /**

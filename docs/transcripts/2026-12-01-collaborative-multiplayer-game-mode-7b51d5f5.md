@@ -1,6 +1,6 @@
 # Collaborative multiplayer game mode
 
-Claude Code session started 2026-12-01. 18 prompts.
+Claude Code session started 2026-12-01. 22 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -3813,6 +3813,567 @@ Should I commit 45c and release it as 2.45.0?
   ```bash
   sed -i '' 's/\*\*45c built:\*\* co-op Free Play over L-Ink/**45c built (2.45.0):** co-op Free Play over L-Ink/' docs/REQUIREMENTS.md && npm run check 2>&1 | grep -E "error|✗|×|FAIL|Tests |problem" | head && npm run build 2>&1 | tail -1 && npm run transcript 2>&1 | tail -1 && cd docs/transcripts && f=2026-12-01-collaborative-multiplayer-game-mode-7b51d5f5.md; echo "emails:"; grep -noE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" "$f" | grep -v "noreply@anthropic.com" | head; echo "home paths: $(grep -coE '/Users/[A-Za-z0-9_-]+' "$f")"; echo "tokens:"; grep -noE "(sk-[A-Za-z0-9]{16,}|gh[pousr]_
   … (203 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The scan is clean: the only matches are my own search patterns quoted in the transcript. Committing, merging and tagging:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Commit, fast-forward main, delete the branch and tag 2.45.0
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && git add -A && git commit -q -F - <<'EOF'
+  Free Play together (2.45.0)
+
+  - Co-op Free Play over L-Ink: the host picks With party in the Free Play menu; busy guests sit it out
+  - Host runs the only game; guests send numbered keys and get a checked snapshot every 50 ms (src/core/coopSync.ts)
+  - Guests' letters ink in at once and stay until the host applies them; creatures glide between snapshots
+  - Only the host moves the game on: guests' cards wait for the host and offer Leave; host's pause shows a Paused card
+  - Leaving: a guest's team words pass to the hos
+  … (599 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've committed 45c as `6b6c2e2` "Free Play together (2.45.0)", fast-forwarded `main`, deleted the `feat/m45c-coop-net` branch, and tagged `v2.45.0`. Checks, all 723 tests and the production build pass, and the transcript scan found nothing private.
+
+2.45.0 has two player notes in English:
+- "Free Play together: with an L-Ink party, everyone defends the same page and shares the ink."
+- "Team creatures carry a word for each player. Type yours, and your team's best score is kept."
+
+French and Spanish players will see these in English, as with earlier releases.
+
+Two things to know before it goes out:
+- **Save version 19:** players' saves update the first time they open 2.45.0. Older versions of the game can't open a version 19 save.
+- **Protocol version 6:** devices still on 2.44.x can't join a 2.45.0 party, and are asked to update.
+
+Nothing is pushed. Pushing `main` deploys the site, and pushing the tag publishes the GitHub Release:
+
+```bash
+git push origin main
+```
+
+```bash
+git push origin v2.45.0
+```
+
+Should I push `main` and the tag?
+
+## 🧑 Prompt
+
+> Push both
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Push main and the release tag
+
+  ```bash
+  git push origin main 2>&1 | tail -1 && git push origin v2.45.0 2>&1 | tail -1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I pushed both: `main` now points at `6b6c2e2`, and the `v2.45.0` tag is on GitHub. The pushes trigger the Deploy and Release workflows, which put 2.45.0 on inkykeys.com and publish the GitHub Release. I didn't check whether those runs finished; the repo's Actions tab shows that.
+
+That leaves 45d: tips, tuning team creatures for 2–4 players, How to play and the site pages, and the milestone snapshots.
+
+## 🧑 Prompt
+
+> Start 45d
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Create the 45d branch and read the tip system
+
+  ```bash
+  git checkout -q -b feat/m45d-polish && sed -n 1,100p src/core/mechanics.ts && grep -n "export function tipForEvent" -A30 src/core/mechanics.ts && grep -n "tip\.\|'toast\." src/i18n/en.ts | head -30
+  ```
+- **Shell:** Read the tip toast and its strings
+
+  ```bash
+  cat src/ui/tipToast.ts | head -50; grep -n "'tip\.\|tutorial\.\(combo\|mistakes\)" src/i18n/en.ts | head -12; grep -rn "MECHANICS\b" src --include=*.ts | grep -v "^src/core/mechanics" | head
+  ```
+- **Shell:** Check where the mechanics list and tutorial strings are used
+
+  ```bash
+  grep -rn "MECHANICS" src | grep -v "^src/core/mechanics.ts" | head; grep -rn "tutorial\.\${" src | head -5; grep -n "'tutorial.recovery" src/i18n/en.ts
+  ```
+- **Shell:** Read the test that counts toast tips and how seen tips are saved
+
+  ```bash
+  sed -n 140,160p src/core/mechanics.test.ts; grep -n "isMechanic\|tutorials.seen\|seen:" src/storage/schema.ts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Adding two toast tips, each shown once, the first time it happens: a team creature arriving, and a clash being forgiven.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Add team and clash tips, sent to guests too
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert a in s,(p,a[:60])
+          s=s.replace(a,b,1)
+      open(p,'w').write(s)
+  edit('src/core/mechanics.ts',[
+  ("""  | 'margin'
+    | AbilityId;""","""  | 'margin'
+    /** Co-op Free Play (M45d): a team creature arrives, and a teammate beat you to a creature. */
+    | 'team'
+    | 'clash'
+    | AbilityId;"""),
+  ("""  'violet',
+    ...ABILITIES,
+  ];""","""  'violet',
+    'team',
+    'clash',
+    ...ABILITIES,
+  ];"""),
+  ("""  blottingPaper: 'toast',
+  };""","""  blottingPaper: 'toast',
+    team: 'toast',
+    clash: 'toast',
+  };"""),
+  ("""  
+  … (3339 more characters)
+  ```
+- **Shell:** Read which mechanics a page can show
+
+  ```bash
+  sed -n 105,145p src/core/mechanics.ts
+  ```
+- **Shell:** Mark co-op tips as taught when they happen, then check
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/mechanics.ts'
+  s=open(p).read()
+  a="""    bottle: false,
+      margin: false,"""
+  s=s.replace(a,a+"""
+      // Co-op only, and taught when they happen.
+      team: false,
+      clash: false,""",1)
+  open(p,'w').write(s)
+  EOF
+  npm run check 2>&1 | grep -E "error|✗|×|FAIL|Tests |problem" | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Adding tests that the two events fire:
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Test the team and clash tip events
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/coop.test.ts'
+  s=open(p).read()
+  a="""    typeCharAs(world, 'p1', 'a');
+      typeChar(world, 'a');
+      expect(world.stats.errors).toBe(0);
+      expect(world.events.some((e) => e.type === 'error')).toBe(false);"""
+  assert a in s
+  s=s.replace(a,a+"""
+      // Said once, as a toast (core/mechanics.ts 'clash').
+      expect(world.events.at(-1)).toEqual({ type: 'clashForgiven', key: 'a' });""")
+  a="""    expect(spawnTeam(world)).toBe(true);
+      const parts = world.targets;"""
+  assert a in s
+  s=s.replace(a,a+"""
+      expect(world.events.filter((e) => e.type === 'teamSpawned')).toHave
+  … (107 more characters)
+  ```
+- **Shell:** Find the team creature tuning uses
+
+  ```bash
+  grep -n "teamChance\|speedFactor\b\|GAME_CONFIG.coop" src/core/*.ts | grep -v test
+  ```
+- **Shell:** Scale team creatures and page size by number of players
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert a in s,(p,a[:60])
+          s=s.replace(a,b,1)
+      open(p,'w').write(s)
+  edit('src/core/config.ts',[
+  ("""    /** Chance that a spawn on a Scrawler page is a team creature (one word per player). */
+      teamChance: 0.3,""","""    /**
+       * Chance that a spawn on a Scrawler page is a team creature (one word per
+       * player), by how many play: bigger teams make bigger creatures, so they come a little less often.
+       */
+      teamChance: { 2: 0.3, 3: 0.25, 4: 0.2 } as Record<number, number>,"""),
+  ("""    
+  … (2646 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Tests for the scaling:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Test the per-team-size tuning and run the check
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/coop.test.ts'
+  s=open(p).read()
+  s=s.replace("import { lockedByOthers, locks, removeTeammate, setCoop, teamScore, type TaggedEvent } from './coop';","import { byPlayers, lockedByOthers, locks, removeTeammate, setCoop, teamChance, teamScore, type TaggedEvent } from './coop';")
+  s+="""
+  describe('tuned by how many play', () => {
+    it('picks the setting for the team size, the nearest one for more', () => {
+      const table = { 2: 0.3, 3: 0.25, 4: 0.2 };
+      expect(byPlayers(table, 2)).toBe(0.3);
+      expect(byPlayers(table, 4)).toBe(0.2);
+      expect(byPlayers(table, 6)).to
+  … (851 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now How to play, in the game and on the site. Reading both:
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Read the How to play screen and list site pages
+
+  ```bash
+  ls site site/en 2>/dev/null; sed -n '/  private howToPlay(): HTMLElement\[\] {/,/^  }/p' src/ui/menu.ts | head -80
+  ```
+- **Shell:** Read the end of How to play and the site page structure
+
+  ```bash
+  sed -n '/  private howToPlay(): HTMLElement\[\] {/,/^  }/p' src/ui/menu.ts | sed -n 80,120p; grep -n "<h2\|<section\|L-Ink\|Play together\|together" site/en/how-to-play.html | head -30; ls scripts; grep -n "how-to-play" scripts/site-pages.ts | head
+  ```
+- **Shell:** Read the site's ways-to-play section and list translated pages
+
+  ```bash
+  sed -n 18,52p site/en/how-to-play.html; grep -n "L-Ink" -A8 site/fr/comment-jouer.html site/fr/*.html 2>/dev/null | head -12; ls site/fr site/es
+  ```
+- **Shell:** Check the French spacing characters and read the Spanish section
+
+  ```bash
+  sed -n 54,61p site/fr/how-to-play.html | python3 -c "import sys; t=sys.stdin.read(); print(sorted({hex(ord(c)) for c in t if ord(c)>127}))"; grep -n "<h3>L-Ink" -A8 site/es/how-to-play.html
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The French page uses plain spaces before punctuation, so I'll match it. Rewriting the L-Ink section on all three site pages for playing together:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Describe playing together on the three site pages
+
+  ```bash
+  python3 - <<'EOF'
+  import re
+  pages={
+  'en':("<h3>L-Ink (beta)</h3>","""<h3>Playing together with L-Ink (beta)</h3>
+  <p>
+    Play with friends on the same Wi-Fi, each on your own device. Press <strong>L-Ink</strong> at the top of the menu and start a
+    party, then add up to 3 players one at a time. Joining takes two scans: they scan your QR code, then you scan theirs. No
+    camera? Copy the link or code instead. Free Play and the Speed Test, marked <strong>1–4</strong> on the menu, then offer
+    <strong>Solo</strong> or <strong>With party</strong>, and the host starts the game.
+  </p>
+  <p>
+    In <strong>F
+  … (4575 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the in-game How to play gets a short "Playing together" section after the modes:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Add a Playing together section to How to play
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/ui/menu.ts'
+  s=open(p).read()
+  a="""          iconTile('fairCopy', t('menu.fairCopy'), t('how.mode.fairCopy')),
+          ]),
+        ),"""
+  assert a in s
+  s=s.replace(a,a+"""
+        // Playing together (M45): one short section; the site's How to play page has the rest.
+        section('how.togetherTitle', p('how.together'), p('how.togetherFreePlay')),""",1)
+  open(p,'w').write(s)
+  vals={
+  'en':[("how.togetherTitle","Playing together"),("how.together","With an L-Ink party, Free Play and the Speed Test (marked 1–4) can be played with friends on the same Wi-Fi, each on your own device.
+  … (1507 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the milestone snapshots. Reading the steps in the progression README:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Read the snapshot steps and the last milestone entry
+
+  ```bash
+  sed -n 615,700p docs/progression/README.md; ls docs/progression | tail -5; ls docs/progression/m46 2>/dev/null | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The tour has an `l-ink-waiting` shot of the L-Ink waiting view I removed in 45a, so it may now fail. Checking those steps in the snapshot script:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Find the L-Ink and race steps in the snapshot tour
+
+  ```bash
+  grep -n "l-ink\|race\|join-prompt\|speed-test-ghost\|name: '" scripts/snapshots.ts | head -80
+  ```
+- **Shell:** Read the party snapshot setup and the tour
+
+  ```bash
+  sed -n 300,330p scripts/snapshots.ts; sed -n 400,470p scripts/snapshots.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I'll swap the removed waiting shot for the new "Some players are busy" start card, and add co-op shots: a page being played with bot teammates, a team creature, and the co-op page card.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Update the snapshot tour for playing together
+
+  ```bash
+  python3 - <<'EOF'
+  p='scripts/snapshots.ts'
+  s=open(p).read()
+  def rep(a,b):
+      global s
+      assert a in s,a[:60]
+      s=s.replace(a,b,1)
+  rep("""/** The quiet "Race starting. Join?" a busy guest gets when their page ends (M42). */""","""/**
+   * Starting a party game while someone's busy (M45): the host picked With party in a mode's
+   * menu, and two guests are still playing, so it asks whether to wait (ui/partyStart.ts).
+   */
+  const PARTY_START = `(async () => {
+    const { startTogether } = await import('/src/ui/partyStart.ts');
+    const player = (id, name, badge, status) => ({ id, name, badge, look: {
+  … (2720 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Running the snapshot tour for m45 (it drives headless Chrome through every screen, so it takes a few minutes):
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Take the m45 snapshots
+
+  ```bash
+  npm run snapshots -- m45 > "$TMPDIR/snap-m45.log" 2>&1; echo "exit $?"; tail -25 "$TMPDIR/snap-m45.log"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+While the snapshots run, I'll check the in-game How to play section in the browser:
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/"}},{"name":"computer","input":{"action":"wait","duration":3}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"const b=[...document.querySelectorAll('.menu button')].find(b=>/How to play/.test(b.textContent));
+… (292 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The section is there with the right text (the scroll landed further down, but the content checks out). Waiting on the snapshot run.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Check the snapshot run's output
+
+  ```bash
+  tail -30 "$TMPDIR/snap-m45.log"; ls docs/progression/m45 | wc -l; ls docs/progression/m45 | grep -E "coop|party-start|race|l-ink"
+  ```
+- **Shell:** Look for warnings in the snapshot log
+
+  ```bash
+  grep -iE "warn|error|fail|not found|no co-op|no team|no race" "$TMPDIR/snap-m45.log" | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Clean run, 67 shots. Looking at the new ones:
+
+<details><summary>5 tool calls</summary>
+
+- **Read** `docs/progression/m45/coop.png`
+- **Read** `docs/progression/m45/coop-card.png`
+- **Read** `docs/progression/m45/party-start.png`
+- **Read** `docs/progression/m45/race.png`
+- **Shell:** Take the latest snapshots
+
+  ```bash
+  npm run snapshots -- latest > "$TMPDIR/snap-latest.log" 2>&1; echo "exit $?"; grep -ciE "warn|error|fail" "$TMPDIR/snap-latest.log"; tail -3 "$TMPDIR/snap-latest.log"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Meanwhile, the progression README entry:
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Add the M45 entry to the progression README
+
+  ```bash
+  python3 - <<'EOF'
+  p='docs/progression/README.md'
+  s=open(p).read()
+  anchor="## Keeping this up to date"
+  entry='''### M45: Playing together (2.44.0–2.45.0)
+
+  | Free Play together | A row for each player | The Speed Test together |
+  |---|---|---|
+  | <img src="m45/coop.png" width="280" alt="A Free Play page with two teammates: a team creature of three words on every other lane, battery, Drives and higher, each with a band in its owner's colour and an initial drop (P, A in teal, S in crimson) joined by a dotted thread; Ada's and Sam's small coloured pens stand in the margin beside the player's own"> | 
+  … (2806 more characters)
+  ```
+- **Shell:** Check the Side by side table for screens this milestone changed
+
+  ```bash
+  grep -n "## Side by side" -A6 docs/progression/README.md | cut -c1-300; grep -n "latest/race\|latest/l-ink-waiting\|m42/l-ink-waiting" docs/progression/README.md | head
+  ```
+- **Shell:** Find Side by side sections that show the menu
+
+  ```bash
+  grep -n "^### \|/menu.png" docs/progression/README.md | sed -n 1,60p | cut -c1-160
+  ```
+- **Shell:** Read the First screen side-by-side row
+
+  ```bash
+  sed -n 32,43p docs/progression/README.md | cut -c1-400
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The menu's "Latest" column updates itself from the `latest` run, so no new side-by-side column is needed. Waiting for that run to finish.
+
+## 🧑 Prompt
+
+> Commit and release
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Prepare the 2.46.0 release notes, version and docs
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/releases.ts'
+  s=open(p).read()
+  s=s.replace("""export const RELEASES: readonly Release[] = [
+    {""","""export const RELEASES: readonly Release[] = [
+    {
+      version: '2.46.0',
+      date: '2026-12-01',
+      notes: ['release.2.46.0.tips', 'release.2.46.0.howTo'],
+      fixes: true,
+    },
+    {""",1)
+  open(p,'w').write(s)
+  p='src/i18n/en.ts'
+  lines=open(p).read().split('\n')
+  i=[k for k,l in enumerate(lines) if l.startswith("  'release.2.45.0.team':")][0]
+  lines[i+1:i+1]=["  'release.2.46.0.tips': 'Playing together: quick tips for team creatures, and when a friend beats you to one
+  … (1302 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've prepared the release (2.46.0 notes, version bump, docs). The `latest` snapshot run is still going, and I'll commit as soon as it finishes so the commit includes its shots.
+
+## 🧑 Prompt
+
+> Push both
+
+### 🤖 Claude
+
+There's nothing to push yet. The `latest` snapshot run is still going, so 2.46.0 isn't committed, merged or tagged. The release notes, version bump and docs are ready.
+
+When the run finishes, I'll commit, fast-forward `main`, tag `v2.46.0`, and then push `main` and the tag as you've asked.
+
+### 🤖 Claude
+
+The `latest` run has finished. Carrying on with the release you asked for:
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Check the latest run and which snapshot files changed
+
+  ```bash
+  cat "$TMPDIR/snap-latest.log" | tail -3; grep -ciE "warn|error|fail" "$TMPDIR/snap-latest.log"; git status --short docs/progression | head; git status --short docs/progression | wc -l; git ls-files docs/progression/latest | wc -l
+  ```
+- **Shell:** List new untracked snapshot files and latest shots the page uses
+
+  ```bash
+  git status --short --untracked-files=all docs/progression | grep '^??' | head -20; grep -o 'latest/[a-z0-9-]*\.png' docs/progression/README.md | sort -u | wc -l
+  ```
+- **Shell:** Keep only referenced m45 shots and drop the stale waiting shot
+
+  ```bash
+  cd docs/progression/m45 && ls | grep -vxE "coop\.png|coop-card\.png|race\.png" | xargs rm -f && ls && cd ../latest && ls l-ink-waiting.png 2>/dev/null && git rm -q l-ink-waiting.png; cd /Users/[removed]/projects/inky-keys && git status --short --untracked-files=all docs/progression | grep -v "^ M" 
+  ```
+- **Shell:** Check, build, export the transcript and scan it
+
+  ```bash
+  npm run check 2>&1 | grep -E "error|✗|×|FAIL|Tests |problem" | head && npm run build 2>&1 | tail -1 && npm run transcript 2>&1 | tail -1 && f=docs/transcripts/2026-12-01-collaborative-multiplayer-game-mode-7b51d5f5.md; echo "emails:"; grep -noE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" "$f" | grep -v "noreply@anthropic.com" | head; echo "home paths: $(grep -coE '/Users/[A-Za-z0-9_-]+' "$f")"; echo "tokens:"; grep -noE "(sk-[A-Za-z0-9]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|[A-Fa-f0-9]{40,})" "$f" | head; echo "long codes:"; grep -noE "[A-Za-z0-9_-]{90,}" "$f" | head -3; echo "tmp
+  … (101 more characters)
   ```
 
 </details>

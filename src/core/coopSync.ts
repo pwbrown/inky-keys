@@ -121,6 +121,8 @@ const SENT_EVENTS = new Set<GameEvent['type']>([
   'shieldUsed',
   'bottleMissed',
   'bottleSpawned',
+  'teamSpawned',
+  'clashForgiven',
   'reset',
 ]);
 
@@ -434,7 +436,10 @@ function readEvent(v: unknown): TaggedEvent | null {
     case 'shieldUsed':
     case 'bottleMissed':
     case 'bottleSpawned':
+    case 'teamSpawned':
       return target ? tag({ type: o.type, target }) : null;
+    case 'clashForgiven':
+      return text(o.key, 12) ? tag({ type: 'clashForgiven', key: o.key }) : null;
     case 'squirt':
       return target && int(o.lane) ? tag({ type: 'squirt', target, lane: o.lane }) : null;
     case 'inkRestored':

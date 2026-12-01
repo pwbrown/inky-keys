@@ -316,6 +316,45 @@ const PARTY = `(async () => {
   return 'ok';
 })()`;
 
+/**
+ * Starting a party game while someone's busy (M45): the host picked With party in a mode's
+ * menu, and two guests are still playing, so it asks whether to wait (ui/partyStart.ts).
+ */
+const PARTY_START = `(async () => {
+  const { startTogether } = await import('/src/ui/partyStart.ts');
+  const player = (id, name, badge, status) => ({ id, name, badge, look: { v: 1 }, host: id === 'host', status, rttMs: null });
+  const players = [
+    player('host', 'Ada', 'teal', { s: 'menu', free: true }),
+    player('p1', 'Sam', 'gold', { s: 'menu', free: true }),
+    player('p2', 'Noor', 'moss', { s: 'playing', mode: 'practice', page: 3 }),
+    player('p3', 'Leo', 'crimson', { s: 'playing', mode: 'speedTest', page: null }),
+  ];
+  const host = { lobby: { players }, onChange: () => () => {}, setWaiting() {} };
+  startTogether(document.body, host, { start() {}, onDialog() {} });
+  return 'ok';
+})()`;
+
+/** Co-op Free Play (M45b): wait until a whole team creature is on the page, before anyone has typed theirs. */
+const TEAM_ON_PAGE = `(async () => {
+  const w = window.inkling?.world;
+  if (!w?.coop) return 'no co-op';
+  for (let i = 0; i < 150; i++) {
+    const teams = new Map();
+    for (const t of w.targets) if (t.team !== undefined) teams.set(t.team, [...(teams.get(t.team) ?? []), t]);
+    if ([...teams.values()].some((parts) => parts.length >= 3 && parts[0].x < 1000)) return 'ok';
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  return 'no team creature';
+})()`;
+
+/** Co-op: wait for the page to be cleared (bot teammates do the typing). */
+const COOP_PAGE_DONE = `(async () => {
+  const w = window.inkling?.world;
+  for (let i = 0; i < 600 && w?.phase === 'playing'; i++) await new Promise((r) => setTimeout(r, 100));
+  document.querySelectorAll('.sticker-toast').forEach((el) => el.remove());
+  return w?.phase ?? 'no world';
+})()`;
+
 /** The quiet "Race starting. Join?" a busy guest gets when their page ends (M42). */
 const JOIN_PROMPT = `(async () => {
   const { showJoinPrompt } = await import('/src/ui/joinPrompt.ts');
@@ -414,8 +453,12 @@ const MAIN_TOUR: Step[] = [
   // bots (`?race=demo`): the countdown, partway with a mistake to fix, and the race card.
   { click: '[data-id=together]' }, { wait: 300 }, { shot: 'l-ink' },
   { click: '[data-id=host]' }, { wait: 3500 }, { shot: 'l-ink-add' }, { key: 'Escape' },
-  // M42: what everyone's doing, then waiting for the busy ones.
-  { eval: PARTY }, { wait: 300 }, { shot: 'l-ink-party' }, { click: '[data-id=start-when-free]' }, { wait: 300 }, { shot: 'l-ink-waiting' }, { key: 'Escape' },
+  // M42: what everyone's doing. M45: starting a party game from a mode's menu while some are busy.
+  { eval: PARTY }, { wait: 300 }, { shot: 'l-ink-party' }, { key: 'Escape' },
+  { eval: PARTY_START }, { wait: 300 }, { shot: 'party-start' }, { key: 'Escape' },
+  // Co-op Free Play (M45) with two bot teammates: a team creature on the page, then the page card with a row each.
+  { open: '?season=none&coop=demo&bots=14,10' }, { wait: 1500 }, { eval: TEAM_ON_PAGE }, { wait: 600 }, { eval: CLEAR_TOASTS }, { shot: 'coop' },
+  { open: '?season=none&coop=demo&bots=400,300' }, { wait: 1500 }, { eval: COOP_PAGE_DONE }, { wait: 1500 }, { shot: 'coop-card' },
   { open: '?season=none&race=demo&passage=twain-huck&bots=40,30' }, { wait: 1200 }, { shot: 'race-countdown' },
   { wait: 2600 }, { eval: RACE_TYPE_SOME }, { wait: 6000 }, { shot: 'race' },
   { open: '?season=none&race=demo&passage=twain-huck&bots=2000,1500' }, { wait: 4200 }, { eval: RACE_FINISH }, { wait: 1500 }, { shot: 'race-card' },

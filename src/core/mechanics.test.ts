@@ -146,11 +146,13 @@ describe('toast tips', () => {
     expect(tipForEvent({ type: 'bottleSpawned', target })).toBe('bottle');
     expect(tipForEvent({ type: 'eraserUsed', key: 'a', targetId: null })).toBe('eraser');
     expect(tipForEvent({ type: 'shieldUsed', target })).toBe('blottingPaper');
+    expect(tipForEvent({ type: 'teamSpawned', target })).toBe('team');
+    expect(tipForEvent({ type: 'clashForgiven', key: 'a' })).toBe('clash');
     expect(tipForEvent({ type: 'locked', targetId: 1 })).toBeNull();
   });
 
   it('cover every mechanic that is not on a card or a note', () => {
-    const taught = new Set(['comboStep', 'error', 'inkRestored', 'bottleSpawned', 'eraserUsed', 'shieldUsed']);
+    const taught = new Set(['comboStep', 'error', 'inkRestored', 'bottleSpawned', 'eraserUsed', 'shieldUsed', 'teamSpawned', 'clashForgiven']);
     expect(MECHANICS.filter((id) => TIP_STYLE[id] === 'toast').length).toBe(taught.size);
   });
 });

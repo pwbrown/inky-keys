@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_CONFIG } from './config';
-import { lockedByOthers, locks, removeTeammate, setCoop, teamScore, type TaggedEvent } from './coop';
+import { byPlayers, lockedByOthers, locks, removeTeammate, setCoop, teamChance, teamScore, type TaggedEvent } from './coop';
 import { cycleLockAs, typeChar, typeCharAs } from './input';
 import { createWorld, spawnTarget, spawnTeam, stepWorld, type World } from './world';
 
@@ -101,6 +101,7 @@ describe('team creatures', () => {
     const world = coopWorld([SAM, KIT]);
     expect(spawnTeam(world)).toBe(true);
     const parts = world.targets;
+    expect(world.events.filter((e) => e.type === 'teamSpawned')).toHaveLength(1);
     expect(parts.map((t) => t.owner)).toEqual(['host', 'p1', 'p2']);
     expect(new Set(parts.map((t) => t.team)).size).toBe(1);
     const lanes = parts.map((t) => t.lane);
@@ -169,6 +170,8 @@ describe('clash grace', () => {
     typeChar(world, 'a');
     expect(world.stats.errors).toBe(0);
     expect(world.events.some((e) => e.type === 'error')).toBe(false);
+    // Said once, as a toast (core/mechanics.ts 'clash').
+    expect(world.events.at(-1)).toEqual({ type: 'clashForgiven', key: 'a' });
   });
 
   it('only for a moment, and only for the letter the teammate used', () => {
@@ -200,5 +203,30 @@ describe('leaving', () => {
     expect(world.coop!.teammates.map((m) => m.id)).toEqual(['p2']);
     removeTeammate(world, 'p2');
     expect(world.coop).toBeNull();
+  });
+});
+
+describe('tuned by how many play', () => {
+  it('picks the setting for the team size, the nearest one for more', () => {
+    const table = { 2: 0.3, 3: 0.25, 4: 0.2 };
+    expect(byPlayers(table, 2)).toBe(0.3);
+    expect(byPlayers(table, 4)).toBe(0.2);
+    expect(byPlayers(table, 6)).toBe(0.2);
+  });
+
+  it('brings team creatures less often in bigger teams, and fills bigger pages', async () => {
+    const { startPractice } = await import('./input');
+    const keys = [...'abcdefghijklmnopqrstuvwxyz'];
+    const pageFor = (players: typeof SAM[]) => {
+      const world = createWorld({ random: () => 0.5, keys });
+      if (players.length > 0) setCoop(world, ADA, players);
+      startPractice(world);
+      return world;
+    };
+    const two = pageFor([SAM]);
+    const three = pageFor([SAM, KIT]);
+    expect(teamChance(three)).toBeLessThan(teamChance(two));
+    expect(three.page.params.size).toBeGreaterThan(two.page.params.size);
+    expect(three.page.params.maxOnScreen).toBeGreaterThanOrEqual(two.page.params.maxOnScreen);
   });
 });

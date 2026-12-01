@@ -364,7 +364,10 @@ export function typeChar(world: World, key: string): void {
     target = mostUrgent(visibleTargets(world).filter((t) => startsWith(world, t, key)));
     if (!target) {
       // Co-op: a teammate got to that creature a moment ago, so this key isn't held against you.
-      if (clashForgiven(world, key)) return;
+      if (clashForgiven(world, key)) {
+        world.events.push({ type: 'clashForgiven', key });
+        return;
+      }
       registerError(world, key, undefined);
       return;
     }
