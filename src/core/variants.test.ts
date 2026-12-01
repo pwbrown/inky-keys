@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_CONFIG, pageParams, variantChances } from './config';
-import { cycleLock, typeChar } from './input';
+import { typeChar } from './input';
 import { GHOST_REVEAL_MAX_X, GHOST_REVEAL_MIN_X, createWorld, ghostRevealX, isRevealed, spawnTarget, type World } from './world';
 
 function playingWorld(random: () => number = () => 0.5): World {
@@ -140,8 +140,6 @@ describe('ghosts', () => {
     typeChar(world, 'q');
     expect(world.targets).toContain(g);
     expect(world.stats.errors).toBe(1);
-    cycleLock(world);
-    expect(world.lockedId).toBeNull();
 
     g.x = revealX - 1;
     expect(isRevealed(g)).toBe(true);

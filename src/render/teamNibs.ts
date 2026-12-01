@@ -6,6 +6,9 @@
  * is never the only sign of whose it is. A team creature's words carry their
  * owner's drop and initial, joined by a dotted ink thread.
  *
+ * Pen Pals (core/penPals.ts) are drawn the same way while they're here,
+ * fading in as they arrive.
+ *
  * Reads the world; never changes it. The local player's own Nib and lock
  * are drawn by the renderer as always.
  */
@@ -18,6 +21,7 @@ import { COLORS, TEXT_FONT } from './theme';
 const NIB_LENGTH = 40;
 /** Teammates' Nibs stand further into the margin than the local player's (MARGIN_X - 90), so they don't sit on it. */
 const NIB_X = MARGIN_X - 118;
+const NIB_ALPHA = 0.92;
 
 /** Where a creature is drawn this frame, from the renderer. */
 export interface ShownCreature {
@@ -60,18 +64,19 @@ export class TeamNibs {
 
   sync(world: World, shown: (id: number) => ShownCreature | null, frameMs: number): void {
     const coop = world.coop;
-    this.root.visible = this.marks.visible = coop !== null;
+    const mates = [...(coop?.teammates ?? []), ...world.pals];
+    this.root.visible = this.marks.visible = mates.length > 0;
     this.lines.clear();
     this.tagDots.clear();
-    if (!coop) return;
     const players = new Map(coopPlayers(world).map((p) => [p.id, p]));
     const held = locks(world);
 
     // Teammates' Nibs, spread down the margin while idle.
     const seen = new Set<string>();
-    coop.teammates.forEach((mate, i) => {
+    mates.forEach((mate, i) => {
       seen.add(mate.id);
       const nib = this.nibFor(mate.id, mate.name, mate.badge);
+      nib.root.alpha = this.reducedMotion ? NIB_ALPHA : approach(nib.root.alpha, NIB_ALPHA, 6, frameMs);
       const lockedId = held.get(mate.id) ?? null;
       const target = lockedId === null ? null : shown(lockedId);
       const homeY = WORLD_HEIGHT / 2 + (i + 1) * LINE_SPACING * 2 * (i % 2 === 0 ? 1 : -1);
@@ -90,7 +95,7 @@ export class TeamNibs {
 
     // Teammates' locks: an underline in their colour, with their initial at its start.
     const tagged = new Set<string>();
-    for (const mate of coop.teammates) {
+    for (const mate of mates) {
       const lockedId = held.get(mate.id) ?? null;
       const target = lockedId === null ? null : shown(lockedId);
       if (!target) continue;
@@ -161,7 +166,7 @@ export class TeamNibs {
     initial.position.set(-9, 0);
     const root = new Container();
     root.addChild(body, drop, initial);
-    root.alpha = 0.92;
+    root.alpha = 0;
     this.root.addChild(root);
     nib = { root, body, initial, y: WORLD_HEIGHT / 2, rotation: 0 };
     this.nibs.set(id, nib);

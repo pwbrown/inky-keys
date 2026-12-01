@@ -30,8 +30,8 @@ const textures = new Map<string, Texture>();
 const pending = new Map<string, Promise<Texture>>();
 
 /** An icon's picture, drawn at twice its size for sharp edges. */
-function iconTexture(id: IconId, ink: number, accent: number): Texture | Promise<Texture> {
-  const key = `${id}:${ink}:${accent}`;
+function iconTexture(id: IconId, ink: number, accent: number, size = ICON): Texture | Promise<Texture> {
+  const key = `${id}:${ink}:${accent}:${size}`;
   const ready = textures.get(key);
   if (ready) return ready;
   let loading = pending.get(key);
@@ -45,12 +45,26 @@ function iconTexture(id: IconId, ink: number, accent: number): Texture | Promise
         resolve(texture);
       };
       img.onerror = reject;
-      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(iconSvgFile(id, hex(ink), hex(accent), ICON * 2))}`;
+      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(iconSvgFile(id, hex(ink), hex(accent), size * 2))}`;
     });
     loading.catch(() => pending.delete(key));
     pending.set(key, loading);
   }
   return loading;
+}
+
+/** An icon as a sprite `size` across (it appears once its picture has loaded). */
+export function iconSprite(id: IconId, size: number, ink: number = COLORS.ink, accent: number = COLORS.margin): Sprite {
+  const sprite = new Sprite();
+  const place = (texture: Texture) => {
+    if (sprite.destroyed) return;
+    sprite.texture = texture;
+    sprite.setSize(size, size);
+  };
+  const texture = iconTexture(id, ink, accent, size);
+  if (texture instanceof Texture) place(texture);
+  else void texture.then(place, () => undefined);
+  return sprite;
 }
 
 export function cardButton(spec: ButtonSpec, small = false): Container {

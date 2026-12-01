@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ABILITIES, abilityCost, abilityUnlockedAt, chargeKeys, eraserKeys, unlockedAbilities } from './abilities';
+import { ABILITIES, ACTIVE_ABILITIES, abilityCost, abilityUnlockedAt, chargeKeys, enabledAbilities, eraserKeys, unlockedAbilities, wheelNumber, wheelPick } from './abilities';
 import { GAME_CONFIG } from './config';
 import { restartPage, typeChar, useAbility } from './input';
 import { estimateWidth, MARGIN_X, WORLD_WIDTH, createWorld, isRevealed, markPageStart, spawnTarget, stepWorld, type World } from './world';
@@ -24,12 +24,13 @@ describe('unlocking', () => {
   it('starts with nothing and adds abilities by Apprentice chapter', () => {
     expect(unlockedAbilities(0, 1)).toEqual([]);
     expect(unlockedAbilities(A.blotter.fromChapter, 1)).toEqual(['blotter']);
-    expect(unlockedAbilities(A.blottingPaper.fromChapter, 1)).toEqual(ABILITIES);
+    expect(unlockedAbilities(A.blottingPaper.fromChapter, 1)).toEqual(ABILITIES.filter((id) => id !== 'penPals'));
+    expect(unlockedAbilities(A.penPals.fromChapter, 1)).toEqual(ABILITIES);
   });
 
   it('also unlocks by player level, for Practice-only players', () => {
     expect(unlockedAbilities(0, A.paperweight.fromLevel)).toEqual(['blotter', 'eraser', 'paperweight']);
-    expect(unlockedAbilities(0, A.blottingPaper.fromLevel)).toEqual(ABILITIES);
+    expect(unlockedAbilities(0, A.penPals.fromLevel)).toEqual(ABILITIES);
   });
 
   it('spaces the unlocks further apart each time', () => {
@@ -224,5 +225,23 @@ describe('Blotting paper', () => {
     early.page.spawned = early.page.params.size;
     stepWorld(early, 16);
     expect(early.shield).toBe(false);
+  });
+});
+
+describe('switching powers off', () => {
+  it('leaves out passive or triggered powers, as the player chose', () => {
+    expect(enabledAbilities(ABILITIES, { passive: true, triggered: true })).toEqual(ABILITIES);
+    expect(enabledAbilities(ABILITIES, { passive: false, triggered: true })).toEqual(['blotter', 'paperweight', 'highlighter', 'penPals']);
+    expect(enabledAbilities(ABILITIES, { passive: true, triggered: false })).toEqual(['eraser', 'blottingPaper']);
+    expect(enabledAbilities(ABILITIES, { passive: false, triggered: false })).toEqual([]);
+  });
+});
+
+describe('the ability wheel', () => {
+  it('gives each power its own number, and nothing else picks one', () => {
+    for (const id of ACTIVE_ABILITIES) expect(wheelPick(String(wheelNumber(id)))).toBe(id);
+    expect(wheelPick('2')).toBe('highlighter');
+    expect(wheelPick('5')).toBeNull();
+    expect(wheelPick('ArrowUp')).toBeNull();
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cycleLock, editKey, typeChar } from './input';
+import { editKey, releaseLock, typeChar } from './input';
 import { createWorld, spawnTarget, type World } from './world';
 
 function playingWorld(): World {
@@ -58,16 +58,32 @@ describe('Run-ons', () => {
 });
 
 describe('Tab', () => {
-  it('moves the lock to the next target, nearest first, wrapping', () => {
+  it('only lets go of the lock, never picks another target', () => {
     const world = playingWorld();
-    const a = runon(world, 'ab', 300, 0);
+    runon(world, 'ab', 300, 0);
     const b = runon(world, 'cd', 600, 1);
-    cycleLock(world);
-    expect(world.lockedId).toBe(a.id);
-    cycleLock(world);
+    releaseLock(world);
+    expect(world.lockedId).toBeNull();
+    typeChar(world, 'c');
     expect(world.lockedId).toBe(b.id);
-    cycleLock(world);
+    releaseLock(world);
+    expect(world.lockedId).toBeNull();
+  });
+
+  it('lets a half-typed Run-on be left and picked up by its next character', () => {
+    const world = playingWorld();
+    const a = runon(world, 'abc', 300, 0);
+    const d = runon(world, 'de', 600, 1);
+    typeChar(world, 'a');
+    typeChar(world, 'x'); // a mistake, dropped on letting go
+    releaseLock(world);
+    expect(a.buffer).toBe('a');
+    typeChar(world, 'd');
+    expect(world.lockedId).toBe(d.id);
+    typeChar(world, 'e');
+    typeChar(world, 'b');
     expect(world.lockedId).toBe(a.id);
+    expect(a.buffer).toBe('ab');
   });
 
   it('lets a half-typed word be left and picked up later', () => {
@@ -75,9 +91,11 @@ describe('Tab', () => {
     const ink = spawnTarget(world, { text: 'ink', kind: 'blotling', x: 300, prevX: 300, lane: 0 })!;
     const nib = spawnTarget(world, { text: 'nib', kind: 'blotling', x: 600, prevX: 600, lane: 1 })!;
     type(world, 'in');
-    cycleLock(world);
+    releaseLock(world);
+    expect(world.lockedId).toBeNull();
+    typeChar(world, 'n');
     expect(world.lockedId).toBe(nib.id);
-    type(world, 'nib');
+    type(world, 'ib');
     expect(world.targets).toEqual([ink]);
     typeChar(world, 'k');
     expect(world.targets).toEqual([]);

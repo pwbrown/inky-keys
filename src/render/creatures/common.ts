@@ -88,6 +88,22 @@ export function drawCapTicks(g: Graphics, text: string, left: number, style: Tex
   }
 }
 
+/**
+ * The space bar, drawn instead of the thin ␣ character so it reads at a
+ * glance: a wide, open bracket centred on (cx, cy), the same weight as a
+ * label's letters.
+ */
+export function drawSpaceGlyph(g: Graphics, cx: number, cy: number, fontSize: number, color: number): void {
+  const half = fontSize * 0.72;
+  const rise = fontSize * 0.3;
+  const stroke = Math.max(2, fontSize * 0.13);
+  g.moveTo(cx - half, cy - rise)
+    .lineTo(cx - half, cy)
+    .lineTo(cx + half, cy)
+    .lineTo(cx + half, cy - rise)
+    .stroke({ width: stroke, color, cap: 'round', join: 'round' });
+}
+
 /** Extra space between letters on word creatures, as a fraction of the font size, for easier reading. */
 export const WORD_LETTER_SPACING = 0.08;
 

@@ -1,5 +1,5 @@
 /**
- * The host's side of an L-Ink party (REQUIREMENTS §13e, §13f): keeps the
+ * The host's side of a L-Ink party (REQUIREMENTS §13e, §13f): keeps the
  * party list, adds one player at a time, checks every player with pings
  * (round trip and clock offset), and tells everyone when something changes.
  * The party lives in this tab: closing the L-Ink dialog keeps it going.

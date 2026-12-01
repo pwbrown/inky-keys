@@ -80,6 +80,34 @@ const LINEUP = `(() => {
  * The margin (M39): a drip crossing the red line with the margin note on it,
  * and a crimson creature just after its first word, caught sliding back.
  */
+/** M47: every power unlocked and charged, so the HUD shows its icons and the "Hold Enter" note. */
+const POWERS_READY = `(() => {
+  const w = window.inkling.world;
+  w.abilities = ['blotter', 'eraser', 'paperweight', 'highlighter', 'blottingPaper', 'penPals'];
+  w.charges = 2;
+  w.eraser = true;
+  w.tips = true;
+  w.seenMechanics = w.seenMechanics.filter((m) => m !== 'wheel');
+  // The margin note from the shot before would hide the wheel's note (they never show together).
+  w.marginNote = null;
+  return 'ok';
+})()`;
+
+/** M47: Enter held for the ability wheel, with 3 (the Blotter) highlighted. */
+const WHEEL_OPEN = `(() => {
+  const key = (type, key, code) => window.dispatchEvent(new KeyboardEvent(type, { key, code, bubbles: true, cancelable: true }));
+  key('keydown', 'Enter', 'Enter');
+  key('keydown', '3', 'Digit3');
+  return 'ok';
+})()`;
+
+/** Put the wheel away without using anything (Escape, then letting go of Enter). */
+const WHEEL_CANCEL = `(() => {
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }));
+  window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', bubbles: true }));
+  return 'ok';
+})()`;
+
 const MARGIN = `(() => {
   const w = window.inkling.world;
   const base = w.targets[0];
@@ -479,6 +507,9 @@ const MAIN_TOUR: Step[] = [
   { wait: 4000 }, { eval: LINEUP }, { wait: 700 }, { shot: 'lineup' },
   { eval: CAPITALS }, { wait: 700 }, { shot: 'capitals' },
   { eval: MARGIN }, { wait: 150 }, { shot: 'margin' },
+  // M47: power icons with the note that teaches the wheel, then the wheel itself (the game crawling behind it).
+  { eval: POWERS_READY }, { wait: 500 }, { eval: CLEAR_TOASTS }, { shot: 'powers' },
+  { eval: WHEEL_OPEN }, { wait: 400 }, { shot: 'wheel' }, { eval: WHEEL_CANCEL }, { wait: 300 },
   { key: 'Escape' }, { click: 'Quit to menu' },
   { click: '[data-id=apprentice]|Apprentice' }, { shot: 'contents' },
   { click: 'Chapter 1' }, { shot: 'chapter-intro' }, { key: 'Enter' },
@@ -487,10 +518,10 @@ const MAIN_TOUR: Step[] = [
   // Let the grade stamp and the stars fill in before the shot.
   { play: 60000, maxX: 1000 }, { wait: 1500 }, { shot: 'page-done' },
   { eval: JOIN_PROMPT }, { wait: 400 }, { shot: 'join-prompt' }, { eval: CLEAR_TOASTS },
-  // The Speed Test's pacing ghost (M40): a passage copied out, its card, then trying again against its best (M46).
+  // The Speed Test's pacing ghost (M40): a passage copied out, its card, then racing its best with G (M46; off unless asked for since M47).
   { open: '?season=none&fairCopy=passage&passage=0' }, { wait: 800 },
   { eval: `(() => { const f = window.fairCopy; if (!f) return 'no Speed Test'; f.play(f.test().text, 200); f.settle(2000); return 'ok'; })()` },
-  { wait: 1200 }, { eval: CLEAR_TOASTS }, { shot: 'speed-test-card' }, { key: 'r' }, { wait: 500 },
+  { wait: 1200 }, { eval: CLEAR_TOASTS }, { shot: 'speed-test-card' }, { key: 'g' }, { wait: 500 },
   { eval: `(() => { const f = window.fairCopy; if (!f) return 'no Speed Test'; f.play(f.test().text.slice(0, 60), 330); f.settle(400); return 'ok'; })()` },
   { wait: 900 }, { eval: CLEAR_TOASTS }, { shot: 'speed-test-ghost' },
   // The Speed Test menu's two groups and choosing a passage (M46), with the best just kept.

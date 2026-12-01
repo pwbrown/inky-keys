@@ -327,6 +327,20 @@ export const GAME_CONFIG = {
     highlighter: { cost: 1, durationMs: 6000, pointsFactor: 2, fromChapter: 10, fromLevel: 8 },
     /** Passive: soaks up the next creature to reach the margin. Earned by a page with no leaks. */
     blottingPaper: { fromChapter: 15, fromLevel: 12 },
+    /**
+     * Pen Pals (core/penPals.ts): for a few seconds, helpers type creatures
+     * with you, each at `wpm`. They only go for creatures that have come at
+     * least `reachShare` of the way across the page from the right edge, so
+     * they never snatch new arrivals, and never one you've started. Their
+     * blots earn you no points; they never miss or earn charges.
+     */
+    penPals: { cost: 2, durationMs: 8000, pals: 2, wpm: 32, jitter: 0.4, reachShare: 1 / 3, fromChapter: 21, fromLevel: 17 },
+    /**
+     * Hold Enter for the ability wheel (render/abilityWheel.ts): the game
+     * runs at `timeScale` while it's open (not in co-op), and nothing can be
+     * typed, so it's a breather, not a way to dodge.
+     */
+    wheel: { timeScale: 0.1 },
   },
 
   /**
@@ -605,6 +619,15 @@ export const GAME_CONFIG = {
     fontSize: 26,
     /** Letters sit this far above their ruled line, so the rule runs under them; only descenders (g, y) dip through it. */
     baselineLift: 4,
+    /** Steady WPM (core/steadyWpm.ts): the mean of the last `runs` of a kind of test, shown once there are `minRuns`. */
+    steady: { runs: 5, minRuns: 3 },
+    /**
+     * Easing (time constants, ms; about 2.5 of them to settle): the caret
+     * slides to each new letter, and a timed test's lines scroll rather than
+     * jump. Both are instant with reduced motion.
+     */
+    caretGlideMs: 22,
+    scrollGlideMs: 55,
   },
   /** Playing together over the local network (src/core/net/, src/net/; REQUIREMENTS §13e). */
   net: {

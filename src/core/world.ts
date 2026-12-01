@@ -36,7 +36,8 @@ import { heldBack } from './pushBack';
 import { seeded } from './rng';
 import { createStats, type Stats } from './stats';
 import { charAt } from './text';
-import { breakTeamCombos, byPlayers, coopPlayers, resetTeam, stepCoop, teamChance, type Coop } from './coop';
+import { breakTeamCombos, byPlayers, coopPlayers, resetTeam, stepCoop, teamChance, type Coop, type PlayerState } from './coop';
+import { endPals, stepPals, type Pal } from './penPals';
 
 /** Logical play-field size. The renderer scales this to fit the window. */
 export const WORLD_WIDTH = 1280;
@@ -323,6 +324,13 @@ export interface World {
   /** Time left on the Paperweight (creatures crawl) and the Highlighter (ghosts shown, double points). */
   slowMs: number;
   highlightMs: number;
+  /** How fast the game runs: 1, or slower while the ability wheel is open (set by the app). */
+  timeScale: number;
+  /** Time left on Pen Pals (core/penPals.ts), and the helpers typing meanwhile. */
+  palsMs: number;
+  pals: Pal[];
+  /** While a Pen Pal's key is applied (penPals.ts asPal): who, and the player's own fields put aside. */
+  palTurn: { id: string; stash: PlayerState } | null;
   /** Use every `laneStep`-th ruled line (2 for large text). */
   laneStep: number;
   /** Size of targets on screen, for spacing them (matches the text-size setting). */
@@ -514,6 +522,10 @@ export function createWorld(options: WorldOptions = {}): World {
     shieldEarned: false,
     slowMs: 0,
     highlightMs: 0,
+    timeScale: 1,
+    palsMs: 0,
+    pals: [],
+    palTurn: null,
     laneStep: 1,
     targetScale: 1,
     nextId: 1,
@@ -1017,8 +1029,10 @@ export function splitBoss(world: World, boss: Target): void {
 }
 
 /** Advance the simulation by one fixed step. Does nothing unless playing. */
-export function stepWorld(world: World, stepMs: number): void {
+export function stepWorld(world: World, realStepMs: number): void {
   if (world.phase !== 'playing') return;
+  // The ability wheel slows everything: creatures, spawning, timers and the clock.
+  const stepMs = realStepMs * world.timeScale;
 
   world.stats.playMs += stepMs;
   world.pageStats.playMs += stepMs;
@@ -1028,6 +1042,7 @@ export function stepWorld(world: World, stepMs: number): void {
   const slow = world.slowMs > 0 ? GAME_CONFIG.abilities.paperweight.speedFactor : 1;
   world.eraserGraceMs = Math.max(0, world.eraserGraceMs - stepMs);
   stepCoop(world, stepMs);
+  stepPals(world, stepMs);
   stepBosses(world, stepMs);
   for (const [timer, id] of [
     ['slowMs', 'paperweight'],
@@ -1123,6 +1138,7 @@ export function stepWorld(world: World, stepMs: number): void {
     }
     world.slowMs = 0;
     world.highlightMs = 0;
+    endPals(world);
     setPhase(world, 'pageCleared');
   }
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_CONFIG } from './config';
 import { byPlayers, lockedByOthers, locks, removeTeammate, setCoop, teamChance, teamScore, type TaggedEvent } from './coop';
-import { cycleLockAs, typeChar, typeCharAs } from './input';
+import { releaseLockAs, typeChar, typeCharAs } from './input';
 import { createWorld, spawnTarget, spawnTeam, stepWorld, type World } from './world';
 
 const ADA = { id: 'host', name: 'Ada', badge: 'teal' };
@@ -71,18 +71,15 @@ describe('co-op Free Play', () => {
     expect(world.events.find((e) => e.type === 'error')).toMatchObject({ by: 'p1' });
   });
 
-  it('Tab only moves among creatures nobody else has', () => {
+  it('Tab lets go of only that teammate\'s lock', () => {
     const world = coopWorld();
     const a = add(world, 'ab', 300, 0);
     const b = add(world, 'ba', 400, 1);
-    const c = add(world, 'ca', 500, 2);
     typeChar(world, 'a');
-    cycleLockAs(world, 'p1');
+    typeCharAs(world, 'p1', 'b');
     expect(locks(world).get('p1')).toBe(b.id);
-    cycleLockAs(world, 'p1');
-    expect(locks(world).get('p1')).toBe(c.id);
-    cycleLockAs(world, 'p1');
-    expect(locks(world).get('p1')).toBe(b.id);
+    releaseLockAs(world, 'p1');
+    expect(locks(world).get('p1') ?? null).toBeNull();
     expect(world.lockedId).toBe(a.id);
   });
 

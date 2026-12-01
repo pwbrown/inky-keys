@@ -1,5 +1,5 @@
 /**
- * A guest's side of an L-Ink party (REQUIREMENTS §13e, §13f): says hello,
+ * A guest's side of a L-Ink party (REQUIREMENTS §13e, §13f): says hello,
  * keeps the host's party list, answers pings, and notices when the host goes
  * quiet. The party lives in this tab: closing the L-Ink dialog keeps it going.
  */

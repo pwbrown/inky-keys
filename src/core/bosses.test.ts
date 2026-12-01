@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createContentSource } from '../content/contentSource';
 import { aboutToSquirt, canStart, shuffleRest, squidGuards } from './bosses';
 import { GAME_CONFIG, type BossKind } from './config';
-import { cycleLock, typeChar, useBlotter } from './input';
+import { typeChar, useBlotter } from './input';
 import { MARGIN_X, WORLD_WIDTH, createWorld, estimateWidth, spawnBoss, stepWorld, type Target, type World } from './world';
 
 /** A small seeded random source, so runs repeat but never get stuck on one value. */
@@ -101,12 +101,6 @@ describe('the Inkwell Squid', () => {
     const tentacles = world.targets.filter((t) => t.partOf === boss.id);
     expect(tentacles).toHaveLength(GAME_CONFIG.boss.squid.tentacles);
     expect(canStart(world, boss)).toBe(false);
-    // Tab skips the body while it's guarded.
-    for (let i = 0; i < 6; i++) {
-      cycleLock(world);
-      expect(world.lockedId).not.toBe(boss.id);
-    }
-    world.lockedId = null;
     for (const tentacle of tentacles) type(world, tentacle.text);
     expect(canStart(world, boss)).toBe(true);
     for (let life = 0; life < GAME_CONFIG.boss.squid.lives; life++) type(world, boss.text);

@@ -4,14 +4,22 @@
  */
 import { GAME_CONFIG, type Difficulty } from './config';
 
-export type AbilityId = 'blotter' | 'eraser' | 'paperweight' | 'highlighter' | 'blottingPaper';
+export type AbilityId = 'blotter' | 'eraser' | 'paperweight' | 'highlighter' | 'blottingPaper' | 'penPals';
 
 /** In unlock order. */
-export const ABILITIES: readonly AbilityId[] = ['blotter', 'eraser', 'paperweight', 'highlighter', 'blottingPaper'];
+export const ABILITIES: readonly AbilityId[] = ['blotter', 'eraser', 'paperweight', 'highlighter', 'blottingPaper', 'penPals'];
 
-/** Abilities the player fires with a key, spending charges. */
-export type ActiveAbility = 'paperweight' | 'highlighter' | 'blotter';
-export const ACTIVE_ABILITIES: readonly ActiveAbility[] = ['paperweight', 'highlighter', 'blotter'];
+/** Abilities the player fires with a key, spending charges. In key order: 1, 2, 3, 4 (and on the Enter wheel). */
+export type ActiveAbility = 'paperweight' | 'highlighter' | 'blotter' | 'penPals';
+export const ACTIVE_ABILITIES: readonly ActiveAbility[] = ['paperweight', 'highlighter', 'blotter', 'penPals'];
+
+/** An active ability's number on the Enter wheel (1–4): its place in ACTIVE_ABILITIES, clockwise from the top. */
+export const wheelNumber = (id: ActiveAbility): number => ACTIVE_ABILITIES.indexOf(id) + 1;
+
+/** The ability a number key picks on the wheel, if any. */
+export function wheelPick(key: string): ActiveAbility | null {
+  return /^[1-9]$/.test(key) ? (ACTIVE_ABILITIES[Number(key) - 1] ?? null) : null;
+}
 
 export function isActive(id: AbilityId): id is ActiveAbility {
   return (ACTIVE_ABILITIES as readonly string[]).includes(id);
@@ -33,6 +41,17 @@ export function unlockedAbilities(chapterReached: number, level: number): Abilit
     const { fromChapter, fromLevel } = GAME_CONFIG.abilities[id];
     return chapterReached >= fromChapter || level >= fromLevel;
   });
+}
+
+/** Which kinds of power a player has switched on (Settings, per player): passive ones, and ones fired from the wheel. */
+export interface PowerSwitches {
+  passive: boolean;
+  triggered: boolean;
+}
+
+/** The unlocked abilities the player's switches leave on. */
+export function enabledAbilities(unlocked: readonly AbilityId[], powers: PowerSwitches): AbilityId[] {
+  return unlocked.filter((id) => (isActive(id) ? powers.triggered : powers.passive));
 }
 
 /** The ability that first unlocks on reaching this Apprentice chapter (0-based), if any. */

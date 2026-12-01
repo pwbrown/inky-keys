@@ -1,5 +1,6 @@
 /**
- * The welcome a brand-new browser gets (M38, core/onboarding.ts), in three
+ * The welcome a brand-new browser gets (M38, core/onboarding.ts), and a
+ * player just added from the menu (who skips the first step), in three
  * short steps: a name and ink colour, the keyboard and words language
  * (guessed from the browser), then "New to typing?". Picking an answer
  * finishes it. Escape skips it and keeps the defaults. Plain DOM, like the
@@ -32,6 +33,8 @@ export interface WelcomeOptions {
   wordsLanguage: Language;
   /** The keys the first Learn to Type chapter teaches on a layout, for the "I'm new" answer (e.g. "F and J"). */
   firstKeys(layout: LayoutId): string;
+  /** A player just added from the menu: they've picked a name and ink already, so start at the keyboard. */
+  skipName?: boolean;
   /** "Bring your progress": open Saves over the welcome, to import a backup. */
   onBringProgress(): void;
   onFinish(choices: WelcomeChoices): void;
@@ -39,19 +42,19 @@ export interface WelcomeOptions {
   onSkip(): void;
 }
 
-const STEPS = 3;
 
 let groupId = 0;
 
 export function openWelcomeDialog(host: HTMLElement, options: WelcomeOptions): { close(): void } {
   const previousFocus = document.activeElement as HTMLElement | null;
   const chosen = { name: '', badge: options.badge, layout: options.layout, wordsLanguage: options.wordsLanguage };
-  let step = 1;
+  const firstStep = options.skipName ? 2 : 1;
+  let step = firstStep;
 
   const panel = h('div', { className: 'tc-panel ul-panel wl-panel' });
   const root = h('div', { className: 'dialog unlock welcome', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'wl-title' }, [panel]);
 
-  const stepLine = () => h('p', { className: 'wl-step' }, [t('welcome.step', { step, steps: STEPS })]);
+  const stepLine = () => h('p', { className: 'wl-step' }, [t('welcome.step', { step: step - firstStep + 1, steps: 4 - firstStep })]);
   const button = (id: string, label: string, primary: boolean, onClick: () => void, type: 'button' | 'submit' = 'button') =>
     h('button', { type, className: primary ? 'tc-primary' : 'tc-secondary', 'data-id': id, onClick: type === 'submit' ? undefined : onClick }, [label]);
   const go = (to: number) => {
@@ -143,14 +146,17 @@ export function openWelcomeDialog(host: HTMLElement, options: WelcomeOptions): {
   const keyboardStep = (): HTMLElement[] => [
     stepLine(),
     h('h2', { id: 'wl-title' }, [t('welcome.keyboardTitle')]),
-    h('p', { className: 'tc-intro' }, [t('welcome.keyboardIntro')]),
+    h('p', { className: 'tc-intro' }, [t(options.skipName ? 'welcome.keyboardIntroAdded' : 'welcome.keyboardIntro')]),
     radios(t('settings.layout'), LAYOUT_IDS, chosen.layout, (id) => t(`layout.${id}` as MessageKey), (id) => {
       chosen.layout = id;
     }),
     radios(t('settings.wordsLanguage'), LANGUAGES, chosen.wordsLanguage, (lang) => LANGUAGE_NAMES[lang], (lang) => {
       chosen.wordsLanguage = lang;
     }),
-    h('div', { className: 'tc-actions' }, [button('back', t('welcome.back'), false, () => go(1)), button('next', t('welcome.next'), true, () => go(3))]),
+    h('div', { className: 'tc-actions' }, [
+      ...(firstStep === 1 ? [button('back', t('welcome.back'), false, () => go(1))] : []),
+      button('next', t('welcome.next'), true, () => go(3)),
+    ]),
   ];
 
   const levelStep = (): HTMLElement[] => [

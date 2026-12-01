@@ -9,6 +9,8 @@
 // otherwise fetch it on its own during start-up, after the fonts, adding a
 // round trip before the menu can show.
 import { TeamNibs, type ShownCreature } from './teamNibs';
+import { AbilityWheel, type WheelShown } from './abilityWheel';
+import { PAL_ID_PREFIX } from '../core/penPals';
 import { coopPlayers, type TaggedEvent } from '../core/coop';
 import { badgeColor } from './raceView';
 import { charAt } from '../core/text';
@@ -72,6 +74,10 @@ export interface Renderer {
   rebuild(options?: { keepCard?: boolean }): void;
   /** A picture of the creature a tutorial is about, as an image URL, or null if it has none. */
   portrait(id: MechanicId): string | null;
+  /** Show the ability wheel (Enter held while playing) with what's highlighted, or hide it (null). */
+  setWheel(shown: WheelShown | null): void;
+  /** Show or hide the red-pen note that teaches the wheel, pointing at the power icons. */
+  setCoach(on: boolean): void;
   destroy(): void;
 }
 
@@ -306,6 +312,10 @@ export async function createRenderer(
   /** A dead key's accent waiting for its letter, beside the Nib. */
   let accentMark!: Text;
   let hud!: Hud;
+  let wheel!: AbilityWheel;
+  /** The ability wheel and its teaching note, as the app last said (setWheel, setCoach). */
+  let wheelShown: WheelShown | null = null;
+  let coachOn = false;
   /** The faint writing that fills the page as targets are cleared, and the scribe writing it. */
   let manuscript!: Manuscript;
   let scribe!: Scribe;
@@ -364,6 +374,7 @@ export async function createRenderer(
     accentMark.anchor.set(0.5);
     accentMark.visible = false;
     hud = new Hud(() => actions.onPause());
+    wheel = new AbilityWheel(reducedMotion);
     if (kept) {
       ({ overlay, manuscript, scribe } = kept);
     } else {
@@ -400,7 +411,7 @@ export async function createRenderer(
         .stroke({ width: 9, color: COLORS.margin, alpha: 0.55 * (1 - i / bands) ** 2 });
     }
     vignette.alpha = 0;
-    stage.addChild(scene, vignette, hud.root, overlay.root);
+    stage.addChild(scene, vignette, wheel.root, hud.root, wheel.coach, overlay.root);
 
     // Clip anything outside the page (targets spawn off the right edge).
     const mask = new Graphics().rect(0, 0, WORLD_WIDTH, WORLD_HEIGHT).fill(0xffffff);
@@ -555,7 +566,8 @@ export async function createRenderer(
           else if (event.target.kind === 'blotling' && !event.target.bottle) effects.blotUp(at.x, at.y, view?.width ?? 80);
           effects.splatter(at.x, at.y, event.target.kind === 'drip' ? 8 : 12);
           effects.ring(at.x, at.y);
-          effects.popup(at.x, at.y - 30, `+${event.points}`, { size: 22 });
+          // A Pen Pal's blot earns the player nothing, so it shows no points.
+          if (!by?.startsWith(PAL_ID_PREFIX)) effects.popup(at.x, at.y - 30, `+${event.points}`, { size: 22 });
         };
         if (event.blotted || !view || reducedMotion) {
           finish(center(event.target, view));
@@ -663,6 +675,8 @@ export async function createRenderer(
           effects.banner(WORLD_WIDTH / 2, WORLD_HEIGHT / 2, t('banner.paperweight'), COLORS.ink);
           for (let i = 0; i < 3; i++) effects.ring(WORLD_WIDTH / 2, WORLD_HEIGHT / 2, COLORS.inkFaded, 160 + i * 150, 500 + i * 160);
           startShake(260, 9);
+        } else if (event.id === 'penPals') {
+          effects.banner(WORLD_WIDTH / 2, WORLD_HEIGHT / 2, t('banner.penPals'), COLORS.ink);
         } else {
           effects.sweep(WORLD_WIDTH, WORLD_HEIGHT, COLORS.highlighter);
           effects.banner(WORLD_WIDTH / 2, WORLD_HEIGHT / 2, t('banner.highlighter'), COLORS.ink);
@@ -1270,7 +1284,15 @@ export async function createRenderer(
       effects.update(frameMs);
       syncManuscript(world, frameMs);
       hud.update(world, frameMs, reducedMotion);
+      // The wheel's note waits while another red-pen note is up, so they never overlap.
+      wheel.sync(world, wheelShown, coachOn && world.phase === 'playing' && !callout.visible ? hud.abilitiesPoint() : null, frameMs);
       overlay.update(world, frameMs);
+    },
+    setWheel(shown) {
+      wheelShown = shown;
+    },
+    setCoach(on) {
+      coachOn = on;
     },
     rebuild(options) {
       build(options?.keepCard ?? false);

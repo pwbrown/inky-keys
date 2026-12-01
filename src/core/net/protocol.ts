@@ -1,5 +1,5 @@
 /**
- * Messages between devices in an L-Ink party (REQUIREMENTS §13e), sent as
+ * Messages between devices in a L-Ink party (REQUIREMENTS §13e), sent as
  * JSON over one WebRTC data channel. The host runs the game: guests talk only
  * to the host, and the host tells everyone what changed.
  *

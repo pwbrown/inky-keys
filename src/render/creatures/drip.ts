@@ -17,6 +17,7 @@ import {
   drawHorns,
   drawPips,
   drawCapTicks,
+  drawSpaceGlyph,
   labelStyle,
   measure,
   variantOf,
@@ -38,7 +39,9 @@ export function createDrip(target: Target, scale: number, season: SeasonId | nul
   const trim = new Graphics();
   const leafColor = HOLIDAY.leaves[Math.abs(target.id) % HOLIDAY.leaves.length]!;
   const labelTextStyle = new TextStyle(labelStyle(COLORS.label, 24 * scale));
-  const label = new Text({ text: glyph(target.text), style: labelTextStyle });
+  // A space is drawn as a wide bar (with the ticks) rather than the thin ␣.
+  const labelText = (text: string) => (text === ' ' ? '' : glyph(text));
+  const label = new Text({ text: labelText(target.text), style: labelTextStyle });
   const caps = new Graphics();
   label.anchor.set(0.5);
   label.position.set(r, r * 0.08);
@@ -50,8 +53,12 @@ export function createDrip(target: Target, scale: number, season: SeasonId | nul
   const phase = Math.random() * Math.PI * 2;
   let shown = target.text;
   const drawDripTicks = () => {
-    const text = glyph(shown);
     caps.clear();
+    if (shown === ' ') {
+      drawSpaceGlyph(caps, r, 24 * scale * 0.28, 24 * scale, COLORS.label);
+      return;
+    }
+    const text = glyph(shown);
     drawCapTicks(caps, text, r - measure(text, labelTextStyle) / 2, labelTextStyle, COLORS.label);
   };
   caps.position.set(0, r * 0.08);
@@ -68,7 +75,7 @@ export function createDrip(target: Target, scale: number, season: SeasonId | nul
       const { mood: m, blink } = mood.update(t, ctx);
       if (t.text !== shown) {
         shown = t.text;
-        label.text = glyph(t.text);
+        label.text = labelText(t.text);
         drawDripTicks();
       }
 

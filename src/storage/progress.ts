@@ -17,6 +17,7 @@ import {
 } from '../core/world';
 import { newStickers, type StickerFacts } from '../core/stickers';
 import { levelForInk } from '../core/rewards';
+import { pushRecent, steadyOf } from '../core/steadyWpm';
 import type { Language } from '../core/languages';
 import { fairCopyKey, type DailyProgress, type DailyResult, type FairCopyBest, type KeyStat, type SaveData, type SavedNotebook } from './schema';
 
@@ -199,7 +200,7 @@ export function recordFairCopy(
   passageId: string | null = null,
   /** The words language of the test: bests are kept per language. */
   lang: Language = 'en',
-): { previous: FairCopyBest | null; isNew: boolean } {
+): { previous: FairCopyBest | null; isNew: boolean; steady: { wpm: number; runs: number } | null } {
   if (passageId !== null && !save.fairCopy.copied.includes(passageId)) save.fairCopy.copied.push(passageId);
   const best: FairCopyBest = { wpm: result.netWpm, accuracy: result.accuracy, at: now.toISOString() };
   if (result.typed && result.ms && result.typed > 0 && result.ms > 0) best.pace = { chars: result.typed, ms: result.ms };
@@ -210,7 +211,8 @@ export function recordFairCopy(
   const isNew = beats(previous ?? undefined);
   if (isNew) save.fairCopy.best[key] = best;
   if (passageId !== null && beats(save.fairCopy.passages[passageId])) save.fairCopy.passages[passageId] = { ...best };
-  return { previous, isNew };
+  save.fairCopy.recent[key] = pushRecent(save.fairCopy.recent[key] ?? [], { wpm: result.netWpm, at: best.at });
+  return { previous, isNew, steady: steadyOf(save.fairCopy.recent[key]) };
 }
 
 /** What the sticker rules need from the save, plus what just happened. */

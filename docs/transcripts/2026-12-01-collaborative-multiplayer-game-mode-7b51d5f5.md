@@ -1,6 +1,6 @@
 # Collaborative multiplayer game mode
 
-Claude Code session started 2026-12-01. 22 prompts.
+Claude Code session started 2026-12-01. 23 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -4377,3 +4377,80 @@ The `latest` run has finished. Carrying on with the release you asked for:
   ```
 
 </details>
+
+### 🤖 Claude
+
+Clean: those two matches are my own scan patterns quoted in the transcript. Committing, merging, tagging and pushing:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Commit, merge, tag 2.46.0 and push main and the tag
+
+  ```bash
+  git add -A && git commit -q -F - <<'EOF'
+  Playing together polish (2.46.0)
+
+  - Tips: a one-line toast the first time a team creature comes and the first time a teammate beats you to a creature (sent to guests too)
+  - Team creatures tuned by team size (fewer and slower in bigger teams); co-op pages get more creatures and room per extra player (GAME_CONFIG.coop)
+  - How to play: a Playing together section in the game, and on the site's How to play pages in English, French and Spanish
+  - Snapshot tour: party-start, coop and coop-card replace l-ink-waiting; m45 and latest snapshots, M45 progression entr
+  … (339 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Milestone 45 is finished: 2.46.0 is released and pushed. That commit is `f7505c4`; I merged it into `main`, deleted the `feat/m45d-polish` branch, and pushed `main` and the `v2.46.0` tag to GitHub. Checks, all 725 tests and the production build pass, and the transcript scan found nothing private. I didn't check whether the Deploy and Release workflows finished.
+
+What 45d added:
+- **Two new tips**, each shown once in co-op Free Play:
+  - "Team creature: Type the word with your initial. Each player has their own."
+  - "Beaten to it: A teammate got there first. No ink lost."
+
+  Guests get them too.
+- **Tuning for 2–4 players:** team creatures come less often and move slower in bigger teams. Co-op pages hold a quarter more creatures for each extra player, and room for one more on the page at once. These are first guesses, untested with real players, and they live in `GAME_CONFIG.coop`.
+- **How to play:** the game has a short Playing together section. The site's How to play pages (English, French, Spanish) now describe both games together instead of only the race.
+- **Snapshots:**
+  - New shots: the "Some players are busy" choice, a co-op page with bot teammates, and the co-op out-of-ink card with a row per player.
+  - The M45 entry in `docs/progression/README.md` covers 2.44.0 to 2.46.0.
+  - I kept only the three m45 shots that entry uses, and removed the stale `l-ink-waiting` shot of a screen that no longer exists.
+
+The release lists the two player notes plus the usual "Bug fixes and small improvements" line.
+
+A few things are still open:
+- **Translations to review:** the new French and Spanish text, in the game and on the site pages, hasn't been reviewed by a native speaker.
+- **Joining late:** a co-op game that's already started can't be joined.
+- **Snapshot demo:** the co-op card shot is an out-of-ink card rather than a page card. My demo player never types their own team words, so those creatures reach the margin.
+
+## 🧑 Prompt
+
+> Is there another milestone already planned?
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** List planned milestones and open questions
+
+  ```bash
+  grep -nE "^\| (4[0-9]|5[0-9]) \|" docs/REQUIREMENTS.md | cut -c1-200; grep -n "^- \[ \]" docs/REQUIREMENTS.md | cut -c1-180
+  ```
+
+</details>
+
+### 🤖 Claude
+
+No new milestone is planned yet. Milestone 45 was the last one written into `docs/REQUIREMENTS.md`, and the only planned work still open is the second half of an earlier one:
+
+- **Milestone 43, part 2: the difficulty retune.** Part 1 (2.41.0) added a run log so testers can copy where their runs end. The plan says not to change any numbers until those logs come back, so this is waiting on testers rather than on code.
+
+Beyond that, the open questions at the end of the requirements make a loose backlog, not milestones:
+- **More keyboard layouts:** Latin American Spanish, Canadian French (CSA), Swiss, QWERTZ and UK.
+- **Translation review:** French and Spanish still need a native speaker, now including all the new text for playing together.
+- **Licences:** confirm MIT or GPL-3.0 for the code, and a licence for the art and audio.
+- **Browser checks:** the typing field and L-Ink connections still need testing in Safari and Firefox, and on Windows.
+
+Two of those questions look out of date and could be ticked off: "health or lives" (the ink well settled it) and "pick the public repo/site name" (it's Inky Keys at inkykeys.com).
+
+From this milestone, these could each become a small follow-up:
+- **Joining late:** let someone join a co-op game that's already started, at the next page.
+- **Retuning co-op:** adjust team creatures and page sizes once people have played together.

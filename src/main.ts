@@ -6,6 +6,7 @@ import './style.css';
 import { countTypeableWords, createContentSource, MIN_WORD_POOL } from './content/contentSource';
 import { Blocklist } from './content/blocklist';
 import { loadPack, type ContentPack } from './content/packs';
+import { steadyWpm } from './core/steadyWpm';
 import { LANGUAGE_NAMES, type Language } from './core/languages';
 import { ACCENT_CHAPTERS, accentedLetters, accentMethod, howToType, INVERTED_MARKS, needsKeySteps, plainLetter, pressCostFor } from './core/accents';
 import { stepText } from './ui/keySteps';
@@ -17,7 +18,7 @@ import type { LayoutId } from './content/layouts/types';
 import {
   autoPause,
   confirm,
-  cycleLock,
+  releaseLock,
   editKey,
   quitToMenu,
   restartPage,
@@ -29,17 +30,16 @@ import {
   startDaily,
   startPractice,
   useAbility,
-  useBlotter,
   togglePause,
   pressDeadKey,
   typeChar,
   typeCharAs,
   editKeyAs,
-  cycleLockAs,
+  releaseLockAs,
   type EditKey,
 } from './core/input';
 import { LETTERS_ACCENTS, apprenticePreset, builtInPresets, matchingPreset, remapSelection, type Preset } from './core/keySelection';
-import { unlockedAbilities, type ActiveAbility } from './core/abilities';
+import { ACTIVE_ABILITIES, abilityCost, enabledAbilities, isActive, unlockedAbilities, wheelPick, type ActiveAbility } from './core/abilities';
 import { GAME_CONFIG } from './core/config';
 import { tipForEvent } from './core/mechanics';
 import { guessSetup, isBrandNew, opensFromLink, startPlan } from './core/onboarding';
@@ -449,7 +449,10 @@ async function main(): Promise<void> {
    */
   const refreshAbilities = () => {
     const reached = Math.max(store.data.apprentice.unlocked - 1, game.mode === 'apprentice' && game.phase !== 'ready' ? game.page.chapter : 0);
-    game.abilities = unlockedAbilities(reached, levelForInk(store.data.profile.ink));
+    // Powers this player switched off (Settings) are left out: no cards, no charges, no Eraser.
+    game.abilities = enabledAbilities(unlockedAbilities(reached, levelForInk(store.data.profile.ink)), store.data.powers);
+    if (!game.abilities.includes('eraser')) game.eraser = false;
+    if (!game.abilities.includes('blottingPaper')) game.shield = false;
   };
   refreshAbilities();
   /** Whether this player wants tips, and which they've already had. */
@@ -532,11 +535,8 @@ async function main(): Promise<void> {
       goToMenu();
       return;
     }
-    // Enter while playing fires the Blotter, if charged.
-    if (game.phase === 'playing') {
-      useBlotter(game);
-      return;
-    }
+    // Enter while playing is the ability wheel (pressEnter), never a power by itself.
+    if (game.phase === 'playing') return;
     if (game.phase === 'ready') {
       // A Practice notebook uses the player's own keys, with fresh weak-key weights.
       briefAccents(store.data.keys, () => {
@@ -1121,6 +1121,15 @@ async function main(): Promise<void> {
           });
         },
       },
+      powers: {
+        ...store.data.powers,
+        onToggle: (kind, on) => {
+          store.update((save) => {
+            save.powers[kind] = on;
+          });
+          refreshAbilities();
+        },
+      },
       tips: {
         enabled: store.data.tutorials.enabled,
         onToggle: (enabled) => {
@@ -1278,7 +1287,13 @@ async function main(): Promise<void> {
   const savePlayer = async (id: string | null, name: string, badge: Player['badge']) => {
     if (!cleanName(name)) return false;
     if (id === null) {
-      if (!(await players.add(name, badge))) return false;
+      const added = await players.add(name, badge);
+      if (!added) return false;
+      // A new player gets the same welcome as a first visit, from the keyboard step
+      // (they just picked a name and ink), starting from this device's keyboard.
+      const setup = { layout: store.data.layout, wordsLanguage: store.data.wordsLanguage };
+      await switchPlayer(added.id);
+      showWelcome(() => {}, { skipName: true, ...setup });
     } else {
       await players.edit(id, name, badge);
     }
@@ -1462,7 +1477,7 @@ async function main(): Promise<void> {
       if (!game.coop?.teammates.some((m) => m.id === id)) return;
       if ('ch' in key) typeCharAs(game, id, key.ch);
       else if ('edit' in key) editKeyAs(game, id, key.edit);
-      else cycleLockAs(game, id);
+      else releaseLockAs(game, id);
       acks.set(id, key.seq);
     });
     host.onLeftPlay((id) => {
@@ -1582,7 +1597,7 @@ async function main(): Promise<void> {
     guest.onStandings((racers, over) => race?.setStandings(racers, over));
   }
 
-  const startFairCopy = (seconds: number | null, first?: Passage, firstWithGhost = true) => {
+  const startFairCopy = (seconds: number | null, first?: Passage, firstWithGhost = false) => {
     fairCopy?.destroy();
     fairCopy = new FairCopySession(renderer.app, {
       mode: seconds,
@@ -1607,11 +1622,11 @@ async function main(): Promise<void> {
       },
       announce: (text) => (announcer.textContent = text),
       onFinished: (r, mode, passageId) => {
-        let record: { previous: number | null; isNew: boolean } = { previous: null, isNew: false };
+        let record: { previous: number | null; isNew: boolean; steady: { wpm: number; runs: number } | null } = { previous: null, isNew: false, steady: null };
         store.update((save) => {
-          const { previous, isNew } = recordFairCopy(save, mode, r, new Date(), passageId, save.wordsLanguage);
+          const { previous, isNew, steady } = recordFairCopy(save, mode, r, new Date(), passageId, save.wordsLanguage);
           if (passageId !== null) lastPassageId = passageId;
-          record = { previous: previous?.wpm ?? null, isNew };
+          record = { previous: previous?.wpm ?? null, isNew, steady };
         });
         giveStickers({ fairCopy: { seconds: mode, netWpm: r.netWpm, typed: r.typed, errors: r.errors, mistakesLeft: r.mistakesLeft } });
         return record;
@@ -1802,8 +1817,12 @@ async function main(): Promise<void> {
       briefAccents([...passage.text], () => startFairCopy(null, passage, ghost));
     },
     fairCopyBest: (seconds) => {
-      const best = store.data.fairCopy.best[fairCopyKey(seconds, store.data.wordsLanguage)];
-      return best ? t('fairCopyMenu.best', { wpm: formatNumber(Math.round(best.wpm)) }) : null;
+      const key = fairCopyKey(seconds, store.data.wordsLanguage);
+      const best = store.data.fairCopy.best[key];
+      if (!best) return null;
+      const steady = steadyWpm(store.data.fairCopy.recent[key] ?? []);
+      const bestText = t('fairCopyMenu.best', { wpm: formatNumber(Math.round(best.wpm)) });
+      return steady === null ? bestText : `${bestText} · ${t('fairCopyMenu.steady', { wpm: formatNumber(Math.round(steady)) })}`;
     },
     dailySigned: () => signDaily,
     signName: () => cleanChallengeName(players.active.name),
@@ -2305,15 +2324,61 @@ async function main(): Promise<void> {
     refreshAbilities();
   };
 
-  /** 1, 2 and 3 by physical key, so they work without Shift on AZERTY (where the digits are on Shift). */
-  const ABILITY_KEYS: Partial<Record<string, ActiveAbility>> = {
-    Digit1: 'paperweight',
-    Digit2: 'highlighter',
-    Digit3: 'blotter',
-    Numpad1: 'paperweight',
-    Numpad2: 'highlighter',
-    Numpad3: 'blotter',
+  /**
+   * The ability wheel (milestone 47): holding Enter while playing opens it in
+   * the middle of the page and the game crawls (not in co-op, where the page
+   * goes on for everyone). A power's number highlights it;
+   * letting go of Enter uses it, and letting go with nothing highlighted
+   * (a tap, say) puts the wheel away, so a stray Enter never spends charges.
+   * Nothing is typed while it's open. Powers have no other keys.
+   */
+  const wheel: { held: boolean; selected: ActiveAbility | null } = { held: false, selected: null };
+  const showWheel = () => {
+    renderer.setWheel(wheel.held ? { selected: wheel.selected } : null);
+    game.timeScale = wheel.held && !game.coop ? GAME_CONFIG.abilities.wheel.timeScale : 1;
   };
+  const closeWheel = () => {
+    wheel.held = false;
+    wheel.selected = null;
+    showWheel();
+  };
+  const pickOnWheel = (id: ActiveAbility | null) => {
+    if (!id || !game.abilities.includes(id) || id === wheel.selected) return;
+    wheel.selected = id;
+    showWheel();
+    announcer.textContent = t('wheel.picked', { name: t(`ability.${id}` as MessageKey) });
+  };
+  const pressEnter = () => {
+    if (following) return;
+    if (game.phase !== 'playing') return after(actions.start);
+    if (wheel.held || dialogOpen || !game.abilities.some(isActive)) return;
+    wheel.held = true;
+    wheel.selected = null;
+    showWheel();
+    const list = ACTIVE_ABILITIES.flatMap((id) => (game.abilities.includes(id) ? [t(`ability.${id}` as MessageKey)] : []));
+    announcer.textContent = t('wheel.announce', { list: formatList(list) });
+  };
+  const releaseEnter = (lostFocus = false) => {
+    if (!wheel.held) return;
+    const picked = wheel.selected;
+    closeWheel();
+    if (!picked || lostFocus || game.phase !== 'playing') return;
+    if (useAbility(game, picked) && !game.seenMechanics.includes('wheel')) {
+      // Used from the wheel once: the note that teaches it can go.
+      game.seenMechanics = [...game.seenMechanics, 'wheel'];
+      store.update((save) => {
+        save.tutorials.seen = [...game.seenMechanics];
+      });
+    }
+  };
+  /** The red-pen note "Hold Enter for your powers": while a power is ready and the wheel hasn't been used yet. */
+  const wantsCoach = () =>
+    game.tips &&
+    !following &&
+    game.phase === 'playing' &&
+    !wheel.held &&
+    !game.seenMechanics.includes('wheel') &&
+    game.abilities.some((id) => isActive(id) && game.charges >= abilityCost(id, game.difficulty));
   /** The digit on a number key (Digit4 or Numpad4 → '4'), whatever the layout types there. */
   const digitOf = (code: string | undefined): string | null => /^(?:Digit|Numpad)(\d)$/.exec(code ?? '')?.[1] ?? null;
 
@@ -2326,7 +2391,7 @@ async function main(): Promise<void> {
     End: 'end',
   };
 
-  /** While playing, these keys edit Run-ons, and Tab switches target. */
+  /** While playing, these keys edit Run-ons, and Tab lets go of the target. */
   const handleSpecial = (key: SpecialKey): boolean => {
     if (game.phase !== 'playing') return false;
     if (following) {
@@ -2334,13 +2399,10 @@ async function main(): Promise<void> {
       else if (key === 'Backspace') sendCoopKey({ edit: 'backspace' });
       return true;
     }
+    // With the wheel open, other keys do nothing (powers are picked by number).
+    if (wheel.held) return true;
     if (key === 'Tab') {
-      cycleLock(game);
-      return true;
-    }
-    // Up and Down fire abilities: they're never typed, whatever keys are in play.
-    if (key === 'ArrowUp' || key === 'ArrowDown') {
-      useAbility(game, key === 'ArrowUp' ? 'paperweight' : 'highlighter');
+      releaseLock(game);
       return true;
     }
     const edit = EDIT_KEYS[key];
@@ -2378,21 +2440,27 @@ async function main(): Promise<void> {
           if (char.toLowerCase() === 'm') actions.onLink('mainMenu');
           return;
         }
-        // 1, 2 and 3 also fire abilities, unless what that key types is one of the keys in play
-        // (practicing numbers, or é on AZERTY's 2).
-        const shortcut = code ? ABILITY_KEYS[code] : undefined;
-        if (shortcut && game.phase === 'playing' && !game.keys.includes(char)) {
-          useAbility(game, shortcut);
+        // With the wheel open, a number key picks its power (by physical key, so AZERTY's work
+        // without Shift), and nothing is typed: the game is crawling.
+        if (wheel.held && game.phase === 'playing') {
+          pickOnWheel(wheelPick(digit ?? ''));
           return;
         }
         typeChar(game, char);
       },
       // Only the host moves a co-op game on.
-      onConfirm: () => (following ? undefined : after(actions.start)),
+      onConfirm: pressEnter,
+      onConfirmUp: releaseEnter,
       onSpecial: (key) => handleSpecial(key),
       onDeadKey: (press) => pressDeadKey(game, deadKeyMark(layout(), press.code, press.shift, press.altGr)),
       onPause: () =>
         after(() => {
+          // Escape with Enter held puts the wheel away, using nothing.
+          if (wheel.held) {
+            wheel.selected = null;
+            showWheel();
+            return;
+          }
           if (following) return confirmLeaveCoop();
           // On a chapter's new-keys card, Esc backs out to the menu instead.
           if (game.phase === 'intro') goToMenu();
@@ -2487,6 +2555,8 @@ async function main(): Promise<void> {
     }
     // A co-op host (M45c) sends what happened with the next snapshot.
     if (hosting) hosting.events.push(...game.events);
+    if (wheel.held && game.phase !== 'playing') closeWheel();
+    renderer.setCoach(wantsCoach());
     renderer.sync(game, alpha, ticker.deltaMS);
     fairCopy?.update(ticker.deltaMS);
     race?.update(ticker.deltaMS);
@@ -2519,19 +2589,20 @@ async function main(): Promise<void> {
    * The welcome (M38): a name and ink, the keyboard and words language, then
    * "New to typing?", whose answer picks where the player starts.
    */
-  function showWelcome(then: () => void): void {
+  function showWelcome(then: () => void, added?: { skipName: true; layout: LayoutId; wordsLanguage: Language }): void {
     if (dialogOpen || game.phase !== 'ready') {
       then();
       return;
     }
     dialogOpen = true;
-    const guess = guessSetup(settings.menuLanguage);
+    const guess = added ?? guessSetup(settings.menuLanguage);
     welcome = openWelcomeDialog(document.body, {
       defaultName: players.active.name,
       badge: players.active.badge,
       firstKeys: (id) => formatList(newKeysFor(layoutById(id), 0).map((key) => key.toUpperCase())),
       layout: guess.layout,
       wordsLanguage: guess.wordsLanguage,
+      ...(added ? { skipName: true } : {}),
       // A backup opened over the welcome; once it's in, the welcome isn't needed.
       onBringProgress: () =>
         openSaveData(document.body, {

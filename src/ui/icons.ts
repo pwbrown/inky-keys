@@ -28,9 +28,28 @@ export type IconId =
   | 'play'
   | 'pause'
   | 'flag'
-  | 'leave';
+  | 'leave'
+  // Powers (core/abilities.ts), on the HUD and the ability wheel.
+  | 'blotter'
+  | 'paperweight'
+  | 'highlighter'
+  | 'penPals'
+  | 'eraser'
+  | 'blottingPaper';
 
 const PATHS: Record<IconId, string> = {
+  // A rocking blotter with its knob, and the blot it lifts.
+  blotter: '<path d="M5 19q11 7 22 0z"/><path d="M12 18v-4h8v4"/><circle cx="16" cy="10" r="3"/><path class="ico-a" d="M9 27h14"/>',
+  // A glass dome on the page, with a glint.
+  paperweight: '<path d="M6 25a10 10 0 0 1 20 0z"/><path d="M3 25h26"/><path class="ico-a" d="M11.5 19.5a5 5 0 0 1 4-4"/>',
+  // A marker at a slant, over a highlighted stroke.
+  highlighter: '<path d="M19 4l7 7-11 11-7-7z"/><path d="M8 15l-3 8 8-3"/><path class="ico-a" d="M5 28h16"/>',
+  // Two pen nibs side by side: you and a friend.
+  penPals: '<path d="M10 27l-5-11 5-10 5 10z"/><path d="M10 16v5"/><path class="ico-a" d="M22 27l-5-11 5-10 5 10z"/><path class="ico-a" d="M22 16v5"/>',
+  // An eraser block at a slant, rubbing out a line.
+  eraser: '<path d="M14 5l13 13-8 8h-6l-8-8z"/><path class="ico-a" d="M9.5 13.5l11 11"/><path d="M14 27h14"/>',
+  // A sheet that has soaked up a blot.
+  blottingPaper: '<path d="M6 6h20v20H6z"/><path class="ico-a" d="M13 13c3-2 7 0 6 4s-5 4-7 2-2-4 1-6z"/>',
   // A written page with a stopwatch: the typing-speed test.
   fairCopy:
     '<path d="M5 4h15v24H5z"/><path d="M9 10h7M9 15h7M9 20h4"/><circle class="ico-a" cx="23" cy="21" r="6"/><path class="ico-a" d="M23 18v3l2 1.5M21.5 13.5h3"/>',

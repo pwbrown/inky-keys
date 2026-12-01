@@ -1,5 +1,5 @@
 /**
- * Who's in an L-Ink party (REQUIREMENTS §13e, §13f). The host keeps the list
+ * Who's in a L-Ink party (REQUIREMENTS §13e, §13f). The host keeps the list
  * and sends all of it to every guest whenever it changes; guests only show it.
  */
 import { GAME_CONFIG } from '../config';
@@ -27,7 +27,7 @@ export type PlayerStatus =
   /** In a party game the host started (M45): a Speed Test together, or co-op Free Play. */
   | { s: 'inGame'; game: Game };
 
-/** Games an L-Ink party plays together (milestone 45). */
+/** Games a L-Ink party plays together (milestone 45). */
 export type Game = 'speedTest' | 'freePlay';
 
 export const GAMES: readonly Game[] = ['speedTest', 'freePlay'];

@@ -31,6 +31,8 @@ export interface FairCopyActions {
   onAgain(): void;
   /** Pick a passage from the list (milestone 46). */
   onChoose(): void;
+  /** The same text again, against the ghost of your best (left out when there's no ghost to race). */
+  onGhost?(): void;
   onMenu(): void;
 }
 
@@ -40,6 +42,8 @@ export interface FairCopyRecord {
   isNew: boolean;
   /** The pacing ghost raced (M40): its speed. */
   ghostWpm?: number | null;
+  /** Steady WPM (core/steadyWpm.ts) including this run, and how many runs it's the mean of, once there are enough. */
+  steady?: { wpm: number; runs: number } | null;
 }
 
 /** The pacing ghost being raced (M40, core/ghost.ts), this frame. */
@@ -86,6 +90,11 @@ const TEXT_LINES = laneCount();
 const CARET_ROW = 1;
 /** Where the letters of visible row `row` stand: just above its ruled line. */
 const baselineOf = (row: number) => FIRST_LINE_Y + row * LINE_SPACING - GAME_CONFIG.fairCopy.baselineLift;
+/** Move `from` towards `to`, frame-rate independent (time constant `tauMs`), landing once within `snap`. */
+const ease = (from: number, to: number, frameMs: number, tauMs: number, snap: number) => {
+  const next = from + (to - from) * (1 - Math.exp(-frameMs / tauMs));
+  return Math.abs(to - next) < snap ? to : next;
+};
 const CARD_WIDTH = 620;
 const PAD = 32;
 /** The countdown turns red for the last few seconds. */
@@ -157,9 +166,12 @@ class LineView {
   ) {}
 
   /** Put the line on visible row `row` (or hide it). */
-  place(row: number | null): void {
+  /** Put the line on visible row `row` (fractional while scrolling: a line leaving or arriving fades), or hide it. */
+  place(row: number | null, rows = TEXT_LINES): void {
     this.root.visible = row !== null;
-    if (row !== null) this.root.y = baselineOf(row);
+    if (row === null) return;
+    this.root.y = baselineOf(row);
+    this.root.alpha = Math.max(0, Math.min(1, 1 + row, rows - row));
   }
 
   update(typed: readonly string[], ok: readonly boolean[]): void {
@@ -234,6 +246,11 @@ export class FairCopyView {
   private readonly corner: Container;
   private readonly ascent: number;
   private firstLine = 0;
+  /** The row scrolled to as drawn: eases towards `firstLine` (a timed test's lines glide up). */
+  private scrollRow = 0;
+  /** Where the caret is drawn, easing towards its letter; null snaps it there (a new line, the first frame). */
+  private caretX: number | null = null;
+  private caretLine = -1;
   private caretBlinkMs = 0;
   private lastLength = -1;
   private scribeY = 0;
@@ -315,7 +332,7 @@ export class FairCopyView {
     this.corner = cornerButton({ label: t('fairCopy.corner'), icon: 'home', onTap: () => this.actions.onMenu() }, WORLD_WIDTH - 16, WORLD_HEIGHT - 8);
     this.corner.visible = !setup.party;
     this.root.addChild(textLayer, this.ghostCaret, this.teamLayer, this.caret, this.breakNote, this.scribe.root, this.effects.stainLayer, this.effects.particleLayer, this.hudLeft, this.hudRight, this.ghostLabel, this.footer, this.result, this.corner);
-    this.scroll(0);
+    this.scroll(0, 0);
     this.scribeY = this.scribeSpot(0)[1];
   }
 
@@ -354,16 +371,21 @@ export class FairCopyView {
     const typed = [...test.buffer];
     const ok = marks(test);
     const index = Math.min(typed.length, [...test.text].length);
-    this.scroll(index);
+    this.scroll(index, frameMs);
     for (const line of this.lines) if (line.root.visible) line.update(typed, ok);
 
     // The caret: solid while typing, blinking when idle, hidden once done.
     this.caretBlinkMs += frameMs;
     const finished = test.finishedAt !== null;
     const [cx, cy] = this.caretSpot(test);
+    // It slides to each new letter, and jumps where it changes line (a wrap, or Backspace across one).
+    const caretLine = this.lineIndexOf(index);
+    if (this.reducedMotion || this.caretX === null || caretLine !== this.caretLine) this.caretX = cx;
+    else this.caretX = ease(this.caretX, cx, frameMs, GAME_CONFIG.fairCopy.caretGlideMs, 0.2);
+    this.caretLine = caretLine;
     this.caret.clear();
     const blinkOn = this.reducedMotion || this.caretBlinkMs < 500 || Math.floor(this.caretBlinkMs / 530) % 2 === 0;
-    if (!finished && blinkOn) this.caret.rect(cx - 1, cy - this.ascent - 2, 2.5, this.ascent + 8).fill(COLORS.ink);
+    if (!finished && blinkOn) this.caret.rect(this.caretX - 1, cy - this.ascent - 2, 2.5, this.ascent + 8).fill(COLORS.ink);
     this.drawGhost(test, finished);
     this.drawTeammates(test);
 
@@ -405,8 +427,8 @@ export class FairCopyView {
     const position = Math.min(length, Math.max(0, ghost.position));
     const index = Math.floor(position);
     const i = this.lineIndexOf(index);
-    const row = i - this.firstLine;
-    if (row < 0 || row >= TEXT_LINES) return;
+    const row = i - this.scrollRow;
+    if (row <= -0.5 || row >= TEXT_LINES - 0.5) return;
     const x = this.glideX(i, position);
     const y = baselineOf(row);
     const top = y - this.ascent - 4;
@@ -452,7 +474,7 @@ export class FairCopyView {
       const row = i - this.firstLine;
       const x = this.glideX(i, position);
       const off = row < 0 ? -1 : row >= TEXT_LINES ? 1 : 0;
-      const y = baselineOf(Math.max(0, Math.min(TEXT_LINES - 1, row)));
+      const y = baselineOf(Math.max(0, Math.min(TEXT_LINES - 1, i - this.scrollRow)));
       const top = y - this.ascent - 4;
       const r = 8;
       const dropY = top - r - 2;
@@ -487,15 +509,16 @@ export class FairCopyView {
     return tCount(gap > 0 ? 'fairCopy.ghost.ahead' : 'fairCopy.ghost.behind', Math.abs(gap), { label, count: formatNumber(Math.abs(gap)) });
   }
 
-  /** Keep the caret's line on the page: a passage never moves, a timed test scrolls. */
-  private scroll(index: number): void {
+  /** Keep the caret's line on the page: a passage never moves, a timed test scrolls (gliding, unless motion is reduced). */
+  private scroll(index: number, frameMs: number): void {
     const caretLine = this.lineIndexOf(index);
     const rows = TEXT_LINES;
     const max = Math.max(0, this.lines.length - rows);
     this.firstLine = this.setup.seconds === null ? 0 : Math.min(max, Math.max(0, caretLine - CARET_ROW));
+    this.scrollRow = this.reducedMotion ? this.firstLine : ease(this.scrollRow, this.firstLine, frameMs, GAME_CONFIG.fairCopy.scrollGlideMs, 0.005);
     this.lines.forEach((line, i) => {
-      const row = i - this.firstLine;
-      line.place(row >= 0 && row < rows ? row : null);
+      const row = i - this.scrollRow;
+      line.place(row > -1 && row < rows ? row : null, rows);
     });
   }
 
@@ -526,7 +549,7 @@ export class FairCopyView {
   private caretSpot(test: FairCopy): [number, number] {
     const index = Math.min([...test.buffer].length, [...test.text].length);
     const i = this.lineIndexOf(index);
-    return [this.lines[i]?.caretX(index) ?? LEFT, baselineOf(i - this.firstLine)];
+    return [this.lines[i]?.caretX(index) ?? LEFT, baselineOf(i - this.scrollRow)];
   }
 
   private lineIndexOf(index: number): number {
@@ -537,7 +560,7 @@ export class FairCopyView {
   /** Where the scribe stands for the caret before `index`: in the margin, on the caret's line, quill towards the text. */
   private scribeSpot(index: number): [number, number] {
     const i = this.lineIndexOf(index);
-    return [MARGIN_X - 44, baselineOf(i - this.firstLine) + 4];
+    return [MARGIN_X - 44, baselineOf(i - this.scrollRow) + 4];
   }
 
   /** "Press Enter" by the break at the end of the caret's line, if there is one there. */
@@ -653,6 +676,17 @@ export class FairCopyView {
       );
     }
 
+    // Steady WPM: the last few runs of this kind, so one run doesn't swing it.
+    if (record?.steady != null) {
+      centred(
+        new Text({
+          text: t('fairCopy.card.steady', { wpm: formatNumber(Math.round(record.steady.wpm)), runs: formatNumber(record.steady.runs) }),
+          style: { fontFamily: TEXT_FONT, fontSize: 16, fill: COLORS.inkLight },
+        }),
+        14,
+      );
+    }
+
     // The ghost raced (M40): beaten, or not this time.
     if (record?.ghostWpm != null) {
       const beat = r.netWpm > record.ghostWpm;
@@ -733,6 +767,7 @@ export class FairCopyView {
       [
         { label: t('fairCopy.button.next'), icon: 'next', primary: true, onTap: () => this.actions.onNext() },
         { label: t('fairCopy.link.again'), icon: 'retry', onTap: () => this.actions.onAgain() },
+        ...(this.actions.onGhost ? [{ label: t('fairCopy.link.ghost'), icon: 'ghost' as const, onTap: () => this.actions.onGhost?.() }] : []),
         { label: t('fairCopy.link.choose'), icon: 'words', onTap: () => this.actions.onChoose() },
         { label: t('fairCopy.link.menu'), icon: 'home', onTap: () => this.actions.onMenu() },
       ],

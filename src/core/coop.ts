@@ -80,8 +80,9 @@ export function coopPlayers(world: World): CoopPlayer[] {
   return coop ? [coop.local, ...coop.teammates] : [];
 }
 
-const take = (world: World): PlayerState => Object.fromEntries(PLAYER_FIELDS.map((k) => [k, world[k]])) as unknown as PlayerState;
-const put = (world: World, state: PlayerState) => Object.assign(world, state);
+/** The world's player fields, as one player's state (and back): how a teammate or a Pen Pal takes a turn. */
+export const take = (world: World): PlayerState => Object.fromEntries(PLAYER_FIELDS.map((k) => [k, world[k]])) as unknown as PlayerState;
+export const put = (world: World, state: PlayerState) => Object.assign(world, state);
 
 /**
  * Runs `fn` as player `id`: their lock, runs and stats are the world's for
@@ -110,31 +111,38 @@ export function asPlayer<T>(world: World, id: string, fn: () => T): T {
 /** Who's typing right now: the local player, or a teammate inside asPlayer. Null when solo. */
 export const actorOf = (world: World): string | null => world.coop?.actor ?? null;
 
-/** Targets locked by someone other than whoever is typing now. */
+/** Targets locked by someone other than whoever is typing now (teammates, Pen Pals, or the player during a Pal's turn). */
 export function lockedByOthers(world: World): Set<number> {
   const coop = world.coop;
   const ids = new Set<number>();
-  if (!coop) return ids;
-  const states: PlayerState[] = coop.teammates.filter((m) => m.id !== coop.actor).map((m) => m.state);
-  if (coop.stash) states.push(coop.stash);
+  const states: PlayerState[] = [];
+  if (coop) {
+    states.push(...coop.teammates.filter((m) => m.id !== coop.actor).map((m) => m.state));
+    if (coop.stash) states.push(coop.stash);
+  }
+  const palTurn = world.palTurn;
+  states.push(...world.pals.filter((p) => p.id !== palTurn?.id).map((p) => p.state));
+  if (palTurn) states.push(palTurn.stash);
   for (const s of states) if (s.lockedId !== null) ids.add(s.lockedId);
   return ids;
 }
 
 /** Whether the player typing now may start on `target`: nobody else has it, and a team word is theirs. */
 export function mayStart(world: World, target: Target): boolean {
-  if (!world.coop) return true;
-  if (target.owner !== undefined && target.owner !== world.coop.actor) return false;
+  if (!world.coop && world.pals.length === 0) return true;
+  if (world.coop && target.owner !== undefined && target.owner !== world.coop.actor) return false;
   return !lockedByOthers(world).has(target.id);
 }
 
-/** Every player's lock, by player id (the local player's from the world). */
+/** Every teammate's and Pen Pal's lock, by id (the local player's too in co-op, from the world). */
 export function locks(world: World): Map<string, number | null> {
   const coop = world.coop;
   const out = new Map<string, number | null>();
-  if (!coop) return out;
-  out.set(coop.local.id, coop.stash ? coop.stash.lockedId : world.lockedId);
-  for (const m of coop.teammates) out.set(m.id, m.id === coop.actor ? world.lockedId : m.state.lockedId);
+  if (coop) {
+    out.set(coop.local.id, coop.stash ? coop.stash.lockedId : world.lockedId);
+    for (const m of coop.teammates) out.set(m.id, m.id === coop.actor ? world.lockedId : m.state.lockedId);
+  }
+  for (const p of world.pals) out.set(p.id, p.id === world.palTurn?.id ? world.lockedId : p.state.lockedId);
   return out;
 }
 

@@ -6,10 +6,13 @@ import { ACTIVE_ABILITIES, abilityCost, isActive, type AbilityId } from '../core
 import { GAME_CONFIG } from '../core/config';
 import { multiplier } from '../core/input';
 import { WORLD_HEIGHT, WORLD_WIDTH, type World } from '../core/world';
-import { formatNumber, t, type MessageKey } from '../i18n';
+import { formatNumber, t } from '../i18n';
 import { COLORS, TEXT_FONT, keyLabel } from './theme';
-import { cornerButton } from './cardButton';
+import { cornerButton, iconSprite } from './cardButton';
 import { Punch, approach } from './tween';
+
+/** Ability icons on the HUD row, in page pixels. */
+const ICON_SIZE = 26;
 
 const BAR_X = 70;
 const BAR_Y = 21;
@@ -49,7 +52,7 @@ export class Hud {
   /** One label per unlocked ability: its key and name, dim until it can be used. */
   private readonly abilityLayer = new Container();
   private readonly timers = new Graphics();
-  private slots: { id: AbilityId; text: Text; pulse: Punch }[] = [];
+  private slots: { id: AbilityId; icon: Container; pulse: Punch }[] = [];
   private slotsKey = '';
 
   /** Pause, in the bottom-right corner while a page is being played (M44). */
@@ -136,7 +139,7 @@ export class Hud {
   /** Where an ability's label is, for effects that point at it. */
   abilityPoint(id: AbilityId): { x: number; y: number } {
     const slot = this.slots.find((s) => s.id === id);
-    return slot ? { x: slot.text.x + slot.text.width / 2, y: slot.text.y } : this.chargePoint(0);
+    return slot ? { x: slot.icon.x, y: slot.icon.y } : this.chargePoint(0);
   }
 
   /** Make an ability's label throb, to draw the eye to it (tutorials, and when it becomes ready). */
@@ -144,7 +147,18 @@ export class Hud {
     this.slots.find((s) => s.id === id)?.pulse.hit();
   }
 
-  /** Charge drops, then a label per unlocked ability with a bar while its effect lasts. */
+  /** Where the ability icons are (the middle of the row), for notes that point at them; null with none. */
+  abilitiesPoint(): { x: number; y: number } | null {
+    const first = this.slots[0];
+    const last = this.slots.at(-1);
+    return first && last ? { x: (first.icon.x + last.icon.x) / 2, y: first.icon.y + ICON_SIZE / 2 + 6 } : null;
+  }
+
+  /**
+   * Charge drops, then an icon per unlocked ability: bright and underlined
+   * when it's ready (active ones are used from the Enter wheel), faint
+   * otherwise, with a bar running down while a timed one lasts.
+   */
   private updateAbilities(world: World, dtMs: number, reducedMotion: boolean): void {
     const max = GAME_CONFIG.abilities.maxCharges;
     const anyActive = world.abilities.some(isActive);
@@ -165,37 +179,38 @@ export class Hud {
       for (const child of this.abilityLayer.removeChildren()) child.destroy();
       // Active abilities first, in key order, then the passive ones.
       const order: AbilityId[] = [...ACTIVE_ABILITIES.filter((id) => world.abilities.includes(id)), ...world.abilities.filter((id) => !isActive(id))];
-      let x = this.chargePoint(max - 1).x + 22;
+      let x = this.chargePoint(max - 1).x + 22 + ICON_SIZE / 2;
       this.slots = order.map((id) => {
-        const name = t(`ability.${id}` as MessageKey);
-        const text = new Text({
-          text: isActive(id) ? t('hud.ability', { key: t(`ability.${id}.key` as MessageKey), name }) : name,
-          style: { fontFamily: TEXT_FONT, fontSize: 14, fontWeight: '700', fill: COLORS.ink },
-        });
-        text.anchor.set(0, 0.5);
-        text.position.set(x, 28);
-        x += text.width + 18;
-        this.abilityLayer.addChild(text);
-        return { id, text, pulse: new Punch(700) };
+        const icon = new Container();
+        const sprite = iconSprite(id, ICON_SIZE);
+        sprite.position.set(-ICON_SIZE / 2, -ICON_SIZE / 2);
+        icon.addChild(sprite);
+        icon.position.set(x, 26);
+        x += ICON_SIZE + 12;
+        this.abilityLayer.addChild(icon);
+        return { id, icon, pulse: new Punch(700) };
       });
     }
 
     const g = this.timers.clear();
     for (const slot of this.slots) {
-      const { id, text } = slot;
+      const { id, icon } = slot;
       const ready = isActive(id) ? world.charges >= abilityCost(id, world.difficulty) : id === 'eraser' ? world.eraser : world.shield;
-      text.alpha = ready ? 1 : 0.35;
+      icon.alpha = ready ? 1 : 0.3;
       const k = reducedMotion ? 0 : slot.pulse.update(dtMs);
-      text.scale.set(1 + 0.18 * k * Math.abs(Math.sin(k * 9)));
+      icon.scale.set(1 + 0.25 * k * Math.abs(Math.sin(k * 9)));
+      const left0 = icon.x - ICON_SIZE / 2;
       // A bar under the label runs down while a timed ability lasts.
       const left =
         id === 'paperweight'
           ? world.slowMs / GAME_CONFIG.abilities.paperweight.durationMs
           : id === 'highlighter'
             ? world.highlightMs / GAME_CONFIG.abilities.highlighter.durationMs
-            : 0;
-      if (left > 0) g.roundRect(text.x, 39, text.width * left, 4, 2).fill(COLORS.margin);
-      else if (ready && !isActive(id)) g.roundRect(text.x, 39, text.width, 2, 1).fill(COLORS.ink);
+            : id === 'penPals'
+              ? world.palsMs / GAME_CONFIG.abilities.penPals.durationMs
+              : 0;
+      if (left > 0) g.roundRect(left0, 41, ICON_SIZE * left, 4, 2).fill(COLORS.margin);
+      else if (ready) g.roundRect(left0 + 4, 42, ICON_SIZE - 8, 2.5, 1.25).fill(isActive(id) ? COLORS.margin : COLORS.ink);
     }
   }
 

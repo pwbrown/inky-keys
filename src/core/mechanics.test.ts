@@ -83,10 +83,11 @@ describe('the spacebar briefing', () => {
 });
 
 describe('briefings', () => {
-  it('show only what is new, one card a page', () => {
+  it('show only what is new, a few cards a page', () => {
     const world = apprentice(0, 2);
-    expect(MAX_BRIEFINGS).toBe(1);
-    expect(pendingBriefings(world, [])).toEqual(['basics']);
+    expect(MAX_BRIEFINGS).toBe(5);
+    expect(pendingBriefings(world, [])).toEqual(['basics', 'blotling']);
+    expect(pendingBriefings(world, [], 1)).toEqual(['basics']);
     expect(pendingBriefings(world, ['basics'])).toEqual(['blotling']);
     // Runs and winning ink back are taught when they happen, not on a card.
     expect(pendingBriefings(world, ['basics', 'blotling'])).toEqual([]);
@@ -153,7 +154,8 @@ describe('toast tips', () => {
 
   it('cover every mechanic that is not on a card or a note', () => {
     const taught = new Set(['comboStep', 'error', 'inkRestored', 'bottleSpawned', 'eraserUsed', 'shieldUsed', 'teamSpawned', 'clashForgiven']);
-    expect(MECHANICS.filter((id) => TIP_STYLE[id] === 'toast').length).toBe(taught.size);
+    // The ability wheel's toast comes from the app (main.ts), when Enter is tapped with a choice of powers.
+    expect(MECHANICS.filter((id) => TIP_STYLE[id] === 'toast' && id !== 'wheel').length).toBe(taught.size);
   });
 });
 

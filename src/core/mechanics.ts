@@ -7,7 +7,7 @@
  * holds is read from the same settings the spawner uses, so the tutorials
  * can't drift from the rules.
  */
-import { ABILITIES, abilityCost, isActive, type AbilityId } from './abilities';
+import { ABILITIES, abilityCost, isActive, type AbilityId, type ActiveAbility } from './abilities';
 import { GAME_CONFIG, mistakeInk } from './config';
 import type { GameEvent, Target, World } from './world';
 
@@ -32,6 +32,8 @@ export type MechanicId =
   /** Co-op Free Play (M45d): a team creature arrives, and a teammate beat you to a creature. */
   | 'team'
   | 'clash'
+  /** Holding Enter for the ability wheel: taught by a toast once two or more active abilities are unlocked. */
+  | 'wheel'
   | AbilityId;
 
 /** In teaching order: when several are new at once, the earlier ones are shown first. */
@@ -57,6 +59,7 @@ export const MECHANICS: readonly MechanicId[] = [
   'team',
   'clash',
   ...ABILITIES,
+  'wheel',
 ];
 
 export function isMechanic(value: unknown): value is MechanicId {
@@ -95,12 +98,14 @@ export const TIP_STYLE: Record<MechanicId, TipStyle> = {
   highlighter: 'card',
   eraser: 'toast',
   blottingPaper: 'toast',
+  penPals: 'card',
+  wheel: 'toast',
   team: 'toast',
   clash: 'toast',
 };
 
-/** New things explained on a card before one page, at most. The rest wait for a later page. */
-export const MAX_BRIEFINGS = 1;
+/** New things explained on cards before one page, at most. The rest wait for a later page. */
+export const MAX_BRIEFINGS = 5;
 
 /** What mechanicsForPage reads from the world. `keys` is optional so callers that only care about creatures can skip it. */
 type PageWorld = Pick<World, 'page' | 'mode' | 'difficulty' | 'abilities'> & Partial<Pick<World, 'keys'>>;
@@ -141,6 +146,9 @@ export function mechanicsForPage(world: PageWorld): MechanicId[] {
     paperweight: abilities.includes('paperweight'),
     highlighter: abilities.includes('highlighter'),
     blottingPaper: abilities.includes('blottingPaper'),
+    penPals: abilities.includes('penPals'),
+    // Taught when Enter is tapped with a choice of powers (main.ts).
+    wheel: false,
   };
   return MECHANICS.filter((id) => has[id]);
 }
@@ -217,7 +225,7 @@ export function applyBriefings(world: World, ids: readonly MechanicId[]): void {
     if (id === 'eraser') world.eraser = true;
     else if (id === 'blottingPaper') world.shield = true;
     else if ((ABILITIES as readonly string[]).includes(id) && isActive(id as AbilityId)) {
-      const cost = abilityCost(id as 'blotter' | 'paperweight' | 'highlighter', world.difficulty);
+      const cost = abilityCost(id as ActiveAbility, world.difficulty);
       world.charges = Math.min(GAME_CONFIG.abilities.maxCharges, Math.max(world.charges, cost));
     }
   }

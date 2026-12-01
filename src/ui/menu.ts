@@ -294,7 +294,7 @@ export class Menu {
   private readonly root: HTMLDivElement;
   private readonly panel: HTMLDivElement;
   private current: MenuScreen | null = null;
-  /** Solo or With party (M45), while hosting an L-Ink party with guests: With party until the host picks Solo. */
+  /** Solo or With party (M45), while hosting a L-Ink party with guests: With party until the host picks Solo. */
   private together = true;
   /** Undoes what the current screen set up (the passage list's scroll arrows). */
   private cleanup: (() => void) | null = null;
@@ -458,7 +458,7 @@ export class Menu {
     onClick: () => void,
     opts: { icon?: IconId; detail?: string | null; key: string; primary?: boolean; beta?: boolean; together?: boolean },
   ) {
-    // Playable with an L-Ink party (M45): "1–4" with the L-Ink button's icon, on the tile's top edge like the beta sticker.
+    // Playable with a L-Ink party (M45): "1–4" with the L-Ink button's icon, on the tile's top edge like the beta sticker.
     const players = opts.together ? h('span', { className: 'menu-tile-players', 'aria-hidden': 'true' }, [t('menu.players')]) : null;
     if (players) players.insertAdjacentHTML('afterbegin', iconSvg('together'));
     const icon = h('span', { className: 'menu-tile-icon' });
@@ -784,6 +784,7 @@ export class Menu {
       h('p', { className: 'tc-intro' }, [t('newNotebook.intro')]),
       ...(this.partyChoice() ? [this.partyChoice()!] : []),
       ...(this.playingTogether() ? [h('p', { className: 'tc-intro menu-party-note' }, [t('newNotebook.introTogether')])] : []),
+      ...this.lInkPromo(),
       this.difficultyPicker(false),
       h('p', { className: 'menu-keys-line' }, [
         t('newNotebook.keys', { keys: this.hooks.keysSummary() }),
@@ -884,9 +885,12 @@ export class Menu {
         'how.powersTitle',
         p('how.powers'),
         h('dl', { className: 'how-controls' }, [
-          control(['↑'], 'how.power.paperweight'),
-          control(['↓'], 'how.power.highlighter'),
-          control([t('keycap.enter')], 'how.power.blotter'),
+          // Every power you fire is on the Enter wheel, picked by its number.
+          control([t('keycap.enter')], 'how.power.wheel'),
+          control(['1'], 'how.power.paperweight'),
+          control(['2'], 'how.power.highlighter'),
+          control(['3'], 'how.power.blotter'),
+          control(['4'], 'how.power.penPals'),
           control([], 'how.power.eraser'),
           control([], 'how.power.paper'),
         ]),
@@ -1125,7 +1129,7 @@ export class Menu {
   }
 
   /**
-   * Solo or With party (M45), above a mode's choices while in an L-Ink party.
+   * Solo or With party (M45), above a mode's choices while in a L-Ink party.
    * Only the host starts party games; a guest is told so.
    */
   private partyChoice(): HTMLElement | null {
@@ -1162,6 +1166,7 @@ export class Menu {
       h('h2', { id: 'menu-title' }, [t('fairCopyMenu.title')]),
       h('p', { className: 'tc-intro' }, [t(together ? 'fairCopyMenu.introTogether' : 'fairCopyMenu.intro')]),
       ...(this.partyChoice() ? [this.partyChoice()!] : []),
+      ...this.lInkPromo(),
       // Two groups (milestone 46): one passage, random or chosen; then the timed tests.
       h('nav', { className: 'fc-groups', 'aria-labelledby': 'menu-title' }, [
         this.fairCopyGroup('passage', [
@@ -1188,6 +1193,18 @@ export class Menu {
       ]),
       h('div', { className: 'tc-actions' }, [
         h('button', { type: 'button', className: 'tc-secondary', 'data-id': 'back', onClick: () => this.show('title') }, [t('menu.back')]),
+      ]),
+    ];
+  }
+
+  /** Out of a party, a line saying this mode can be played with friends, opening L-Ink. */
+  private lInkPromo(): HTMLElement[] {
+    if (this.hooks.party()) return [];
+    return [
+      h('p', { className: 'menu-keys-line menu-l-ink-promo' }, [
+        t('lInkPromo.text'),
+        ' ',
+        h('button', { type: 'button', className: 'menu-link', 'data-id': 'l-ink-promo', onClick: () => this.hooks.onLInk() }, [t('lInkPromo.button')]),
       ]),
     ];
   }

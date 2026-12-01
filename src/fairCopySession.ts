@@ -36,7 +36,7 @@ export interface FairCopyOptions {
   first?: Passage;
   /** The saved best to race as a ghost (milestone 46): on this passage, or in this timed test (null). */
   ghost?(passage: Passage | null): Pace | null;
-  /** Whether `first` races the ghost (a passage picked from the list says); later tests always do. Default true. */
+  /** Whether `first` races the ghost (the ghost button on a passage says so). Later tests don't, unless asked for with G. Default false. */
   firstWithGhost?: boolean;
   /** The player wants to pick a passage (C on the result card). */
   onChoose?(): void;
@@ -62,8 +62,8 @@ export class FairCopySession {
   private passages: Passage[] = [];
   /** The saved best being raced in this test, if there is one. */
   private racing: Pace | null = null;
-  /** Whether this test races the ghost; "try again" keeps it, a new passage turns it back on. */
-  private withGhost = true;
+  /** Whether this test races the ghost: only when asked for (the ghost button, or G on the card); "try again" keeps it, a new passage turns it off. */
+  private withGhost = false;
   private readonly unbind: () => void;
   private readonly fit = () => {
     const { width, height } = this.app.screen;
@@ -80,7 +80,7 @@ export class FairCopySession {
     app.stage.addChild(this.root);
     this.fit();
     app.renderer.on('resize', this.fit);
-    this.withGhost = options.firstWithGhost ?? true;
+    this.withGhost = options.firstWithGhost ?? false;
     this.begin(options.first);
 
     // Added on the next turn, so the key that opened Fair Copy from the menu isn't typed into it.
@@ -96,6 +96,7 @@ export class FairCopySession {
           const lower = char.toLowerCase();
           if (lower === 'r') this.again();
           else if (lower === 'c') this.choose();
+          else if (lower === 'g') this.raceGhost();
           else if (lower === 'm') this.options.onExit();
         },
         onConfirm: () => {
@@ -159,9 +160,9 @@ export class FairCopySession {
     return end !== null && performance.now() - end >= GAME_CONFIG.menu.shortcutDelayMs;
   }
 
-  /** The next test from the deck, racing the ghost again. */
+  /** The next test from the deck, without a ghost. */
   private next(): void {
-    this.withGhost = true;
+    this.withGhost = false;
     this.begin();
   }
 
@@ -173,6 +174,13 @@ export class FairCopySession {
 
   /** The same passages again (against the best so far, which may be the run just finished). */
   private again(): void {
+    this.start(this.passages);
+  }
+
+  /** The same passages again, against the ghost of the best so far on them. */
+  private raceGhost(): void {
+    if (!this.options.ghost) return;
+    this.withGhost = true;
     this.start(this.passages);
   }
 
@@ -195,13 +203,14 @@ export class FairCopySession {
         onNext: () => this.next(),
         onAgain: () => this.again(),
         onChoose: () => this.choose(),
+        ...(this.options.ghost ? { onGhost: () => this.raceGhost() } : {}),
         onMenu: () => this.options.onExit(),
       },
     );
     this.root.addChild(this.view.root);
   }
 
-  /** The test is over and its card is showing (an L-Ink guest can be asked to join a race then). */
+  /** The test is over and its card is showing (a L-Ink guest can be asked to join a race then). */
   get finished(): boolean {
     return this.test.finishedAt !== null;
   }

@@ -26,6 +26,11 @@ export interface KeyboardHandlers {
   onChar(char: string, code?: string): void;
   /** Enter: start, continue, or restart. */
   onConfirm(): void;
+  /**
+   * Enter let go (or the window lost focus while it was down, so it never
+   * will be). Lets a screen tell a tap from a hold, like the ability wheel.
+   */
+  onConfirmUp?(lostFocus?: boolean): void;
   /** Escape: pause or resume. */
   onPause(): void;
   /**
@@ -262,7 +267,14 @@ export function bindKeyboard(
     if (!isSuspended()) setTimeout(focusTypingField, 0);
   };
 
+  const onKeyUp = (event: KeyboardEvent) => {
+    if (event.key === 'Enter') handlers.onConfirmUp?.();
+  };
+  const onBlur = () => handlers.onConfirmUp?.(true);
+
   target.addEventListener('keydown', onKeyDown);
+  target.addEventListener('keyup', onKeyUp);
+  target.addEventListener('blur', onBlur);
   target.addEventListener('pointerdown', onPointerDown);
   sink.addEventListener('compositionstart', onCompositionStart);
   sink.addEventListener('compositionend', onCompositionEnd);
@@ -271,6 +283,8 @@ export function bindKeyboard(
   if (!isSuspended()) focusTypingField();
   return () => {
     target.removeEventListener('keydown', onKeyDown);
+    target.removeEventListener('keyup', onKeyUp);
+    target.removeEventListener('blur', onBlur);
     target.removeEventListener('pointerdown', onPointerDown);
     sink.removeEventListener('compositionstart', onCompositionStart);
     sink.removeEventListener('compositionend', onCompositionEnd);

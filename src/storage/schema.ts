@@ -8,6 +8,8 @@
 import { APPRENTICE_CHAPTERS, type GameMode } from '../core/campaign';
 import { BOSS_KINDS, DEFAULT_DIFFICULTY, DEFAULT_KEYS, DIFFICULTIES, GAME_CONFIG, type BossKind, type Difficulty } from '../core/config';
 import { isStickerId } from '../core/stickers';
+import type { PowerSwitches } from '../core/abilities';
+import { type RecentRun } from '../core/steadyWpm';
 import { isPassageId } from '../core/fairCopy';
 import { isMechanic } from '../core/mechanics';
 import { readRunLog, type RunEnd } from '../core/runLog';
@@ -18,7 +20,7 @@ import { DEFAULT_LAYOUT_ID, isLayoutId } from '../content/layouts';
 import type { LayoutId } from '../content/layouts/types';
 import { DEFAULT_LANGUAGE, LANGUAGES, isLanguage, type Language } from '../core/languages';
 
-export const SAVE_VERSION = 19;
+export const SAVE_VERSION = 20;
 
 export interface KeyStat {
   /** Times typed correctly. */
@@ -150,6 +152,8 @@ export interface FairCopyProgress {
   copied: string[];
   /** The best run on each passage (by id), with its pace for the ghost (added in version 18). */
   passages: Record<string, FairCopyBest>;
+  /** The last few runs of each kind of test (keyed like `best`), for Steady WPM (added in version 20). */
+  recent: Record<string, RecentRun[]>;
 }
 
 /**
@@ -195,6 +199,8 @@ export interface SaveData {
   profile: Progression;
   /** Which mechanics this player has been shown, and whether to show more (added in version 7). */
   tutorials: Tutorials;
+  /** Whether this player uses passive powers and powers fired from the wheel (added in version 20). */
+  powers: PowerSwitches;
   /** The keyboard layout this player types on (added in version 8). */
   layout: LayoutId;
   /** Added in version 9. */
@@ -211,7 +217,7 @@ export interface SaveData {
   accents: AccentProgress;
   /** Where recent runs ended, for the difficulty pass (added in version 17; core/runLog.ts). */
   runLog: RunEnd[];
-  /** Co-op Free Play's best game with an L-Ink party (added in version 19), or null before the first. */
+  /** Co-op Free Play's best game with a L-Ink party (added in version 19), or null before the first. */
   coopBest: CoopBest | null;
 }
 
@@ -264,11 +270,12 @@ export function defaultSave(): SaveData {
     apprentice: { unlocked: 1, stars: {}, completed: false, accentStars: {} },
     profile: { ink: 0, cosmetics: { ...DEFAULT_COSMETICS } },
     tutorials: { enabled: true, seen: [] },
+    powers: { passive: true, triggered: true },
     layout: DEFAULT_LAYOUT_ID,
     daily: defaultDaily(),
     stickers: { earned: {}, unseen: [], bossesBeaten: [] },
     nudges: { ...DEFAULT_NUDGES },
-    fairCopy: { tests: 0, best: {}, copied: [], passages: {} },
+    fairCopy: { tests: 0, best: {}, copied: [], passages: {}, recent: {} },
     wordsLanguage: DEFAULT_LANGUAGE,
     accents: { forgiving: false, seen: [] },
     runLog: [],
@@ -414,6 +421,7 @@ function sanitize(v: Json): SaveData {
     apprentice: sanitizeApprentice(v.apprentice),
     profile: sanitizeProfile(v.profile),
     tutorials: sanitizeTutorials(v.tutorials),
+    powers: { passive: !isObject(v.powers) || v.powers.passive !== false, triggered: !isObject(v.powers) || v.powers.triggered !== false },
     layout: isLayoutId(v.layout) ? v.layout : DEFAULT_LAYOUT_ID,
     daily: sanitizeDaily(v.daily),
     stickers: sanitizeStickers(v.stickers),
@@ -441,7 +449,7 @@ function sanitizeAccents(v: unknown): AccentProgress {
 }
 
 function sanitizeFairCopy(v: unknown): FairCopyProgress {
-  const out: FairCopyProgress = { tests: 0, best: {}, copied: [], passages: {} };
+  const out: FairCopyProgress = { tests: 0, best: {}, copied: [], passages: {}, recent: {} };
   if (!isObject(v)) return out;
   out.tests = count(v.tests);
   if (isObject(v.best)) {
@@ -455,6 +463,16 @@ function sanitizeFairCopy(v: unknown): FairCopyProgress {
     for (const [id, b] of Object.entries(v.passages)) {
       const best = isPassageId(id) ? sanitizeFairCopyBest(b) : null;
       if (best) out.passages[id] = best;
+    }
+  }
+  if (isObject(v.recent)) {
+    for (const [key, runs] of Object.entries(v.recent)) {
+      if (!FAIR_COPY_KEYS.includes(key) || !Array.isArray(runs)) continue;
+      const kept = runs
+        .filter((run): run is RecentRun => isObject(run) && typeof run.at === 'string' && typeof run.wpm === 'number' && Number.isFinite(run.wpm) && run.wpm >= 0 && run.wpm <= 1000)
+        .map((run) => ({ wpm: run.wpm, at: run.at }))
+        .slice(-GAME_CONFIG.fairCopy.steady.runs);
+      if (kept.length > 0) out.recent[key] = kept;
     }
   }
   return out;
@@ -632,6 +650,9 @@ const MIGRATIONS: Record<number, (save: Json) => Json> = {
   17: (save) => ({ ...save, version: 18, fairCopy: { ...(isObject(save.fairCopy) ? save.fairCopy : {}), passages: {} } }),
   // v19 keeps the team's best co-op Free Play game (milestone 45c); there were none before.
   18: (save) => ({ ...save, version: 19, coopBest: null }),
+  // v20 keeps the last few Speed Test runs of each kind, for Steady WPM (none were kept before),
+  // and adds the switches for passive and triggered powers (both on, as they always were).
+  19: (save) => ({ ...save, version: 20, fairCopy: { ...(isObject(save.fairCopy) ? save.fairCopy : {}), recent: {} }, powers: { passive: true, triggered: true } }),
 };
 
 /** Load any supported save shape as the current version, or throw SaveFormatError. */

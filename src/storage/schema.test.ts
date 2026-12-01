@@ -158,7 +158,7 @@ describe('save schema', () => {
   });
 
   it('gives version 13 saves no Fair Copy results, and checks saved ones', () => {
-    expect(migrate({ version: 13 }).fairCopy).toEqual({ tests: 0, best: {}, copied: [], passages: {} });
+    expect(migrate({ version: 13 }).fairCopy).toEqual({ tests: 0, best: {}, copied: [], passages: {}, recent: {} });
     const good = { wpm: 61.5, accuracy: 0.97, at: '2026-11-20T10:00:00.000Z' };
     const save = migrate({
       ...defaultSave(),
@@ -167,13 +167,13 @@ describe('save schema', () => {
         best: { passage: good, '60': good, '45': good, '30': { ...good, wpm: -3 }, sprint: good },
       },
     });
-    expect(save.fairCopy).toEqual({ tests: 4, best: { passage: good, '60': good }, copied: [], passages: {} });
+    expect(save.fairCopy).toEqual({ tests: 4, best: { passage: good, '60': good }, copied: [], passages: {}, recent: {} });
     expect(migrate({ ...defaultSave(), fairCopy: { tests: 2, best: { passage: { ...good, accuracy: 2 } } } }).fairCopy.best).toEqual({});
   });
 
   it('gives version 14 saves no copied passages, keeping their bests, and checks saved ones', () => {
     const best = { passage: { wpm: 50, accuracy: 1, at: '2026-11-20T10:00:00.000Z' } };
-    expect(migrate({ ...defaultSave(), version: 14, fairCopy: { tests: 3, best } }).fairCopy).toEqual({ tests: 3, best, copied: [], passages: {} });
+    expect(migrate({ ...defaultSave(), version: 14, fairCopy: { tests: 3, best } }).fairCopy).toEqual({ tests: 3, best, copied: [], passages: {}, recent: {} });
     const save = migrate({ ...defaultSave(), fairCopy: { tests: 1, best: {}, copied: ['twain-huck', 'made-up', 'twain-huck', 7] } });
     expect(save.fairCopy.copied).toEqual(['twain-huck']);
   });
@@ -181,7 +181,7 @@ describe('save schema', () => {
   it('gives version 17 saves no passage bests, keeping the rest, and checks saved ones', () => {
     const best = { passage: { wpm: 50, accuracy: 1, at: '2026-11-20T10:00:00.000Z' } };
     const old = { ...defaultSave(), version: 17, fairCopy: { tests: 3, best, copied: ['twain-huck'] } };
-    expect(migrate(old).fairCopy).toEqual({ tests: 3, best, copied: ['twain-huck'], passages: {} });
+    expect(migrate(old).fairCopy).toEqual({ tests: 3, best, copied: ['twain-huck'], passages: {}, recent: {} });
     const run = { wpm: 60, accuracy: 0.98, at: '2026-12-01T10:00:00.000Z', pace: { chars: 300, ms: 70_000 } };
     const save = migrate({
       ...defaultSave(),
@@ -300,5 +300,24 @@ describe('team best (version 19)', () => {
     expect(migrate({ ...defaultSave(), coopBest: best }).coopBest).toEqual(best);
     for (const bad of [{ score: -1, chapter: 1, players: 2 }, { score: 10, chapter: 0, players: 2 }, { score: 10, chapter: 1, players: 1 }, { score: 1.5, chapter: 1, players: 2 }, 'lots'])
       expect(migrate({ ...defaultSave(), coopBest: bad }).coopBest).toBeNull();
+  });
+});
+
+describe('recent Speed Test runs (version 20)', () => {
+  it('starts empty, migrates from 19, and keeps only sensible runs', () => {
+    expect(defaultSave().fairCopy.recent).toEqual({});
+    const old = { ...defaultSave(), version: 19, fairCopy: { tests: 1, best: {}, copied: [], passages: {} } };
+    expect(migrate(old).fairCopy.recent).toEqual({});
+    const at = '2026-12-01T10:00:00.000Z';
+    const recent = { passage: [{ wpm: 40, at }, { wpm: -3, at }, { wpm: 50, at }], nope: [{ wpm: 40, at }], '60': 'x' };
+    expect(migrate({ ...defaultSave(), fairCopy: { ...defaultSave().fairCopy, recent } }).fairCopy.recent).toEqual({ passage: [{ wpm: 40, at }, { wpm: 50, at }] });
+  });
+});
+
+describe('power switches (version 20)', () => {
+  it('start on, migrate from 19 on, and keep a switch turned off', () => {
+    expect(defaultSave().powers).toEqual({ passive: true, triggered: true });
+    expect(migrate({ ...defaultSave(), version: 19, powers: undefined }).powers).toEqual({ passive: true, triggered: true });
+    expect(migrate({ ...defaultSave(), powers: { passive: false, triggered: true } }).powers).toEqual({ passive: false, triggered: true });
   });
 });

@@ -10,6 +10,7 @@
 import { abilityCost, chargeKeys, eraserKeys, type ActiveAbility } from './abilities';
 import { APPRENTICE_CHAPTERS } from './campaign';
 import { DIFFICULTIES, GAME_CONFIG, mistakeInk, streakKeys, type Difficulty } from './config';
+import { endPals, startPals } from './penPals';
 import { applyEdit, correctPrefix, isTextEdit, type EditAction } from './editing';
 import { canStart, onBossPartDone } from './bosses';
 import { applyBriefings } from './mechanics';
@@ -158,6 +159,7 @@ function pointsFactor(world: World): number {
  *   bottles), for a share of their points.
  * - Paperweight: everything crawls for a few seconds.
  * - Highlighter: ghost text shows and points are doubled for a few seconds.
+ * - Pen Pals: helpers type creatures alongside you for a few seconds (penPals.ts).
  */
 export function useAbility(world: World, id: ActiveAbility): boolean {
   if (world.phase !== 'playing' || !world.abilities.includes(id)) return false;
@@ -168,6 +170,10 @@ export function useAbility(world: World, id: ActiveAbility): boolean {
   if (id === 'paperweight') {
     if (world.slowMs > 0) return false;
     world.slowMs = config.paperweight.durationMs;
+  } else if (id === 'penPals') {
+    // Co-op has teammates of its own.
+    if (world.palsMs > 0 || world.coop) return false;
+    startPals(world);
   } else if (id === 'highlighter') {
     if (world.highlightMs > 0) return false;
     world.highlightMs = config.highlighter.durationMs;
@@ -262,7 +268,11 @@ function startsWith(world: World, target: Target, key: string): boolean {
   // In co-op, a creature a teammate has locked, or a team word that's theirs, isn't yours to start.
   if (!isRevealed(target) || !canStart(world, target) || !mayStart(world, target)) return false;
   const first = charAt(target.text, target.kind === 'runon' ? 0 : target.typed);
-  if (target.kind === 'runon') return target.buffer === '' && forgiven(world, key, first) === first;
+  if (target.kind === 'runon') {
+    // A Run-on let go with Tab is picked up by the next character it needs.
+    const expects = target.buffer ? bufferExpects(target) : first;
+    return expects !== undefined && forgiven(world, key, expects) === expects;
+  }
   return forgiven(world, key, first) === first;
 }
 
@@ -341,8 +351,8 @@ export function editKeyAs(world: World, playerId: string, key: EditKey): void {
 }
 
 /** Co-op: a teammate pressed Tab. */
-export function cycleLockAs(world: World, playerId: string): void {
-  asPlayer(world, playerId, () => cycleLock(world));
+export function releaseLockAs(world: World, playerId: string): void {
+  asPlayer(world, playerId, () => releaseLock(world));
 }
 
 /** Handle one typed character. */
@@ -409,17 +419,21 @@ export function editKey(world: World, key: EditKey): void {
 }
 
 /**
- * Tab: move the lock to the next target on the page, nearest the margin
- * first, wrapping around. Lets you leave a target you locked by mistake.
+ * Tab: let go of the locked target, so the next key can start any creature
+ * (one nearer the margin, say). A word keeps what's typed and is picked up
+ * again by its next letter. A Run-on keeps its correct start; a mistake
+ * still in it is dropped, so it can be picked up the same way.
  */
-export function cycleLock(world: World): void {
+export function releaseLock(world: World): void {
   if (world.phase !== 'playing') return;
-  const order = visibleTargets(world)
-    .filter((t) => isRevealed(t) && canStart(world, t) && mayStart(world, t))
-    .sort((a, b) => a.x - b.x);
-  if (order.length === 0) return;
-  const i = order.findIndex((t) => t.id === world.lockedId);
-  lock(world, order[(i + 1) % order.length]!);
+  const target = world.targets.find((t) => t.id === world.lockedId);
+  if (target && isBufferKind(target.kind)) {
+    const before = [...(target.buffer ?? '')];
+    const kept = before.slice(0, correctPrefix(target.buffer ?? '', target.text)).join('');
+    target.buffer = kept;
+    target.cursor = [...kept].length;
+  }
+  world.lockedId = null;
 }
 
 /** Highlight a difficulty on the new-notebook screen. */
@@ -567,6 +581,7 @@ function restoreTo(world: World, snapshot: StartSnapshot): void {
   world.eraserRun = 0;
   world.slowMs = 0;
   world.highlightMs = 0;
+  endPals(world);
   world.inkRefilled = 0;
   world.stats = structuredClone(snapshot.stats);
   world.pageStats = createStats();

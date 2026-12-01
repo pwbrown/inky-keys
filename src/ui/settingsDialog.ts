@@ -27,6 +27,8 @@ export interface SettingsDialogOptions {
   tips?: { enabled: boolean; onToggle(enabled: boolean): void; onReset(): void };
   /** Forgiving accents for this player (in their save); left out for a words language without accents. */
   forgiving?: { enabled: boolean; onToggle(enabled: boolean): void };
+  /** This player's switches for passive powers and powers fired from the wheel (in their save). */
+  powers?: { passive: boolean; triggered: boolean; onToggle(kind: 'passive' | 'triggered', on: boolean): void };
   /** "Ready for more?" suggestions for this player (core/nudges.ts). */
   nudges?: { enabled: boolean; onToggle(enabled: boolean): void };
   /** The current player's keyboard layout (also in their save); left out while a page is in play. */
@@ -115,6 +117,21 @@ function forgivingGroup(forgiving: SettingsDialogOptions['forgiving']): HTMLElem
     h('legend', {}, [t('settings.forgiving')]),
     h('div', { className: 'st-options' }, [h('label', { className: 'st-option' }, [on, h('span', {}, [t('settings.forgiving.show')])])]),
     h('p', { className: 'st-help' }, [t('settings.forgiving.help')]),
+  ]);
+}
+
+/** Powers on or off, for the current player: passive ones (Eraser, Blotting paper) and ones used from the wheel. */
+function powersGroup(powers: SettingsDialogOptions['powers']): HTMLElement | null {
+  if (!powers) return null;
+  const box = (kind: 'passive' | 'triggered') => {
+    const input = h('input', { type: 'checkbox', 'data-id': `powers-${kind}`, onChange: () => powers.onToggle(kind, input.checked) });
+    input.checked = powers[kind];
+    return h('label', { className: 'st-option' }, [input, h('span', {}, [t(`settings.powers.${kind}` as MessageKey)])]);
+  };
+  return h('fieldset', { className: 'st-group' }, [
+    h('legend', {}, [t('settings.powers')]),
+    h('div', { className: 'st-options' }, [box('triggered'), box('passive')]),
+    h('p', { className: 'st-help' }, [t('settings.powers.help')]),
   ]);
 }
 
@@ -297,7 +314,7 @@ export function openSettings(host: HTMLElement, options: SettingsDialogOptions):
 
   // --- Help & hints -------------------------------------------------------------
 
-  const helpPanel = [tipsGroup(options.tips), nudgesGroup(options.nudges)];
+  const helpPanel = [tipsGroup(options.tips), powersGroup(options.powers), nudgesGroup(options.nudges)];
 
   // --- Tabs ---------------------------------------------------------------------
 

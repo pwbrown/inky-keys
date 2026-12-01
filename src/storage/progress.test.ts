@@ -215,13 +215,22 @@ describe('recordFairCopy', () => {
   it('counts every test and keeps the fastest of each kind', () => {
     const save = defaultSave();
     const at = new Date('2026-11-20T10:00:00Z');
-    expect(recordFairCopy(save, null, { netWpm: 50, accuracy: 0.95 }, at)).toEqual({ previous: null, isNew: true });
-    expect(recordFairCopy(save, null, { netWpm: 45, accuracy: 1 }, at)).toEqual({ previous: { wpm: 50, accuracy: 0.95, at: at.toISOString() }, isNew: false });
+    expect(recordFairCopy(save, null, { netWpm: 50, accuracy: 0.95 }, at)).toEqual({ previous: null, isNew: true, steady: null });
+    expect(recordFairCopy(save, null, { netWpm: 45, accuracy: 1 }, at)).toEqual({ previous: { wpm: 50, accuracy: 0.95, at: at.toISOString() }, isNew: false, steady: null });
     // Timed tests have bests of their own.
     expect(recordFairCopy(save, 30, { netWpm: 40, accuracy: 0.9 }, at).isNew).toBe(true);
     expect(recordFairCopy(save, null, { netWpm: 55, accuracy: 0.9 }, at).isNew).toBe(true);
     expect(save.fairCopy.tests).toBe(4);
     expect(Object.fromEntries(Object.entries(save.fairCopy.best).map(([k, b]) => [k, b.wpm]))).toEqual({ passage: 55, '30': 40 });
+  });
+
+  it('keeps the last five runs of each kind for Steady WPM', () => {
+    const save = defaultSave();
+    const wpms = [30, 40, 50, 60, 70, 80];
+    const steady = wpms.map((netWpm) => recordFairCopy(save, 60, { netWpm, accuracy: 1 }).steady);
+    expect(steady).toEqual([null, null, { wpm: 40, runs: 3 }, { wpm: 45, runs: 4 }, { wpm: 50, runs: 5 }, { wpm: 60, runs: 5 }]);
+    expect(save.fairCopy.recent['60']?.map((run) => run.wpm)).toEqual([40, 50, 60, 70, 80]);
+    expect(save.fairCopy.recent.passage).toBeUndefined();
   });
 
   it('remembers each passage copied out, once', () => {

@@ -656,15 +656,31 @@ Stickers arrive the moment they're earned, with a toast in the corner that doesn
 
 **Changed:** the L-Ink dialog has no Start button. The race track strip is gone. Protocol version 6. The snapshot tour drops `l-ink-waiting` and adds `party-start`, `coop` (bot teammates at `?coop=demo`) and `coop-card`. *Inkwell Watch*, a four-sided arena, was planned for this milestone and dropped.
 
+### M47: Player feedback round (2.47.0)
+
+| Powers ready | The power wheel | Two tips before a page | The Speed Test's card |
+|---|---|---|---|
+| <img src="m47/powers.png" width="210" alt="A Free Play page with the HUD's powers as small line icons (a dome, a marker, a rocking blotter, two pen nibs, an eraser, a sheet), the ready ones underlined, and a red-pen note under them: Hold Enter for your powers, with an arrow up to the icons"> | <img src="m47/wheel.png" width="210" alt="The power wheel in the middle of a faded page: four round slots, each with an icon, its number on a key cap and its name (1 Paperweight at the top, 2 Highlighter, 3 Blotter highlighted in yellow at the bottom, 4 Pen Pals), and Blotter written in the centre"> | <img src="m47/briefing.png" width="210" alt="The New on this page card with two tips: Drips, and The spacebar, whose drip shows a wide drawn space bar"> | <img src="m47/speed-test-card.png" width="210" alt="The Speed Test card for Pride and Prejudice with Race your ghost (G) back beside Choose a passage (C)"> |
+| Powers are icons; the note teaches the wheel until it's used. | Hold Enter: the game crawls, a number picks, letting go uses it. | Up to five cards a page; the space is a wide bar. | Race your ghost (G) is back: no ghost unless asked for. |
+
+**New:**
+- **The power wheel.** Powers have no keys of their own: hold Enter and a wheel opens in the middle of the page while the game runs at a tenth of its speed (not in co-op) and nothing can be typed. A power's number (1 Paperweight, 2 Highlighter, 3 Blotter, 4 Pen Pals) highlights it and letting go uses it; letting go with nothing picked, a tap or Escape cancels, so a stray Enter never spends the Blotter. A red-pen note, **Hold Enter for your powers**, points at the icons whenever a power is ready, until the wheel is first used.
+- **Pen Pals**, a sixth power (chapter 22 or level 17): two helpers type with you for eight seconds, only on creatures a third of the way across the page, never one you've started, and their blots earn you nothing.
+- **Steady WPM** in the Speed Test: the average of your last five runs of a kind, on the card and in the menu (save version 20).
+- **Powers on or off** in Settings → Help & hints, per player: powers used from the wheel, and powers that work by themselves.
+- A newly added player gets the welcome, from the keyboard step. Free Play and the Speed Test link to **L-Ink with Friends** (the menu button's new name) when you're not in a party.
+
+**Changed:** the HUD shows each power as an icon instead of its name and key. Tab only lets go of the creature you're typing. The Speed Test's ghost is off unless asked for (the passage's ghost button, or Race your ghost (G) on the card), and its caret and lines glide. Up to five tip cards before a page, so the spacebar card is back on page 1, and the space on drips is a wide drawn bar. "a L-Ink party" throughout. The snapshot tour adds `powers` and `wheel`, and `speed-test-ghost` now races with G.
+
 ## Keeping this up to date
 
 At the end of each milestone, run:
 
 ```bash
-npm run snapshots -- m45
+npm run snapshots -- m47
 ```
 
-That writes a standard set of shots to `docs/progression/m45/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, party-start, coop, coop-card, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, speed-test-menu, speed-test-passages, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m45 holidays` takes only the holiday shots. Then:
+That writes a standard set of shots to `docs/progression/m47/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, party-start, coop, coop-card, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, powers, wheel, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, speed-test-menu, speed-test-passages, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m47 holidays` takes only the holiday shots. Then:
 
 1. Run `npm run snapshots -- latest` too, so the "Latest" column matches.
 2. Add a section under **Milestone by milestone** with one or two shots and what's **New** or **Changed**.
