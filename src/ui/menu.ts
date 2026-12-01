@@ -192,7 +192,8 @@ export interface MenuHooks {
   selectedDifficulty(): Difficulty;
   onSelectDifficulty(difficulty: Difficulty): void;
   onContinue(): void;
-  onStart(): void;
+  /** Start a Free Play notebook; `together` with the L-Ink party (M45c). */
+  onStart(together?: boolean): void;
   onKeys(): void;
   onWordLists(): void;
   onSettings(): void;
@@ -542,6 +543,7 @@ export class Menu {
             detail: this.hooks.keysSummary(),
             key: t('menu.key.freeWrite'),
             primary: !cont,
+            together: true,
           }),
           this.tile('daily', 'half', t('menu.daily'), () => this.show('daily'), { detail: this.hooks.dailyDetail(), key: t('menu.key.daily') }),
         ]),
@@ -780,6 +782,8 @@ export class Menu {
     return [
       h('h2', { id: 'menu-title' }, [t('newNotebook.title')]),
       h('p', { className: 'tc-intro' }, [t('newNotebook.intro')]),
+      ...(this.partyChoice() ? [this.partyChoice()!] : []),
+      ...(this.playingTogether() ? [h('p', { className: 'tc-intro menu-party-note' }, [t('newNotebook.introTogether')])] : []),
       this.difficultyPicker(false),
       h('p', { className: 'menu-keys-line' }, [
         t('newNotebook.keys', { keys: this.hooks.keysSummary() }),
@@ -805,7 +809,7 @@ export class Menu {
       ]),
       h('div', { className: 'tc-actions' }, [
         h('button', { type: 'button', className: 'tc-secondary', 'data-id': 'back', onClick: () => this.show('title') }, [t('menu.back')]),
-        h('button', { type: 'button', className: 'tc-primary', 'data-id': 'start', 'data-autofocus': true, onClick: () => this.hooks.onStart() }, [
+        h('button', { type: 'button', className: 'tc-primary', 'data-id': 'start', 'data-autofocus': true, onClick: () => this.hooks.onStart(this.playingTogether()) }, [
           t('newNotebook.start'),
         ]),
       ]),
@@ -1609,7 +1613,7 @@ export class Menu {
     }
     if (event.key === 'Enter' && this.current === 'newNotebook' && !(event.target instanceof HTMLButtonElement)) {
       event.preventDefault();
-      this.hooks.onStart();
+      this.hooks.onStart(this.playingTogether());
       return;
     }
     // Shortcut letters (and 1–4 for difficulty).

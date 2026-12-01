@@ -171,6 +171,17 @@ function bumpKeys(layout: KeyboardLayout): { left: string; right: string } {
 }
 
 export function overlayContent(world: World, context: OverlayContext = NO_CONTEXT): OverlayContent | null {
+  const content = phaseContent(world, context);
+  // Co-op over L-Ink (M45c): only the host moves the game on. A guest's card says so and offers Leave.
+  if (!world.coop?.follower) return content;
+  if (world.phase === 'paused') {
+    return { title: t('coop.paused.title'), lines: [t('coop.paused.line')], buttons: [{ id: 'mainMenu', label: t('coop.leave'), icon: 'leave' }] };
+  }
+  if (!content) return null;
+  return { ...content, lines: [...content.lines, t('coop.waitingForHost')], buttons: [{ id: 'mainMenu', label: t('coop.leave'), icon: 'leave' }] };
+}
+
+function phaseContent(world: World, context: OverlayContext): OverlayContent | null {
   const chapter = world.page.chapter + 1;
   const page = world.page.index + 1;
   const extra = context.extraLines(world);
@@ -444,7 +455,8 @@ export class Overlay {
   }
 
   private refresh(world: World): void {
-    if (world.phase === 'playing' || world.phase === 'ready' || world.phase === 'paused' || world.phase === 'briefing') {
+    const hostPaused = world.phase === 'paused' && world.coop?.follower === true;
+    if (world.phase === 'playing' || world.phase === 'ready' || (world.phase === 'paused' && !hostPaused) || world.phase === 'briefing') {
       this.root.visible = false;
       this.shownKey = null;
       return;

@@ -9,6 +9,9 @@ import { HOST_ID, addPlayer, createLobby, isFull, removePlayer, sameStatus, setR
 import { PROTOCOL_VERSION, clockSample, readGuestMessage, writeMessage, type HostMessage } from '../core/net/protocol';
 import { applyFinish, applyProgress, createRace, isOver, markLeft, type Race, type RaceTest, type RacerResult } from '../core/race';
 import type { Language } from '../core/languages';
+import type { Difficulty } from '../core/config';
+import type { CoopPlayer } from '../core/coop';
+import type { PlayKey, Snapshot } from '../core/coopSync';
 import { PeerError, createInvite, type Invite, type Peer } from './peer';
 
 export interface Me {
@@ -48,6 +51,10 @@ export class HostGame {
   private standingsTimer: ReturnType<typeof setInterval> | null = null;
   private ended = false;
   private waiting = false;
+  /** Co-op Free Play (M45c): guests in the game, and listeners for their keys and leaving. */
+  private playing = new Set<string>();
+  private keyListeners: ((id: string, key: PlayKey) => void)[] = [];
+  private leftPlayListeners: ((id: string) => void)[] = [];
 
   constructor(private readonly options: HostOptions) {
     this.lobby = createLobby(options.me);
@@ -180,6 +187,10 @@ export class HostGame {
     } else if (message.t === 'finish' && this.race) {
       this.race = applyFinish(this.race, id, message.result, message.at);
       this.raceChanged();
+    } else if (message.t === 'playKey' && this.playing.has(id)) {
+      for (const l of this.keyListeners) l(id, message.key);
+    } else if (message.t === 'leavePlay' && this.playing.has(id)) {
+      this.leftPlay(id);
     } else if (message.t === 'leaveRace' && this.race) {
       this.race = markLeft(this.race, id);
       this.raceChanged();
@@ -246,6 +257,56 @@ export class HostGame {
     this.standingsTimer = null;
   }
 
+  // ---- Co-op Free Play (M45c) ----------------------------------------------
+
+  /** Starts co-op Free Play for these guests (the host is playing too). */
+  startPlay(difficulty: Difficulty, players: CoopPlayer[]): void {
+    this.setWaiting(false);
+    this.playing = new Set(players.filter((p) => p.id !== HOST_ID && this.seats.has(p.id)).map((p) => p.id));
+    const message = writeMessage({ t: 'play', difficulty, players });
+    for (const id of this.playing) this.seats.get(id)?.peer.send(message);
+  }
+
+  /** The page as it is now, to everyone in the game. */
+  sendPlayState(snap: Snapshot): void {
+    if (this.playing.size === 0) return;
+    const message = writeMessage({ t: 'playState', s: snap });
+    for (const id of this.playing) this.seats.get(id)?.peer.send(message);
+  }
+
+  /** The host left the game: everyone in it goes back to the menu. */
+  endPlay(): void {
+    const message = writeMessage({ t: 'playEnd' });
+    for (const id of this.playing) this.seats.get(id)?.peer.send(message);
+    this.playing.clear();
+  }
+
+  /** Guests still in the co-op game. */
+  get playingIds(): string[] {
+    return [...this.playing];
+  }
+
+  /** A guest pressed a key in the game. */
+  onPlayKey(listener: (id: string, key: PlayKey) => void): void {
+    this.keyListeners.push(listener);
+  }
+
+  /** A guest left the game (or the party). */
+  onLeftPlay(listener: (id: string) => void): void {
+    this.leftPlayListeners.push(listener);
+  }
+
+  /** Drops co-op listeners (before a new game registers its own). */
+  clearPlayListeners(): void {
+    this.keyListeners = [];
+    this.leftPlayListeners = [];
+  }
+
+  private leftPlay(id: string): void {
+    if (!this.playing.delete(id)) return;
+    for (const l of this.leftPlayListeners) l(id);
+  }
+
   private ping(): void {
     const now = performance.now();
     const ping = writeMessage({ t: 'ping', n: ++this.pingN, sentAt: clockNow() });
@@ -258,6 +319,7 @@ export class HostGame {
   private drop(id: string): void {
     if (!this.seats.delete(id)) return;
     this.lobby = removePlayer(this.lobby, id);
+    this.leftPlay(id);
     if (this.race) {
       this.race = markLeft(this.race, id);
       this.raceChanged();
@@ -282,6 +344,7 @@ export class HostGame {
     clearInterval(this.pinger);
     this.stopStandings();
     this.raceListeners = [];
+    this.clearPlayListeners();
     this.openInvite?.cancel();
     this.broadcast({ t: 'leave' });
     for (const seat of [...this.seats.values()]) seat.peer.close();

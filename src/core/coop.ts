@@ -48,6 +48,8 @@ export interface Coop {
   clockMs: number;
   /** First letters that just locked a creature, and who typed them (see clashForgiven). */
   takes: { char: string; at: number; by: string }[];
+  /** A guest's copy of the host's game (M45c, core/coopSync.ts): drawn, never stepped by the rules. */
+  follower?: boolean;
 }
 
 /** A game event, with who caused it when a teammate did (co-op). */
@@ -196,6 +198,18 @@ export function newTeamPage(world: World): void {
     m.state.pendingAccent = null;
     m.state.accentHint = null;
   }
+}
+
+/**
+ * A teammate left the game (M45c): their lock lets go, and their team words
+ * pass to the local player (the host), so no creature is left that nobody can type.
+ */
+export function removeTeammate(world: World, id: string): void {
+  const coop = world.coop;
+  if (!coop) return;
+  coop.teammates = coop.teammates.filter((m) => m.id !== id);
+  for (const t of world.targets) if (t.owner === id) t.owner = coop.local.id;
+  if (coop.teammates.length === 0 && !coop.follower) world.coop = null;
 }
 
 /** A new notebook: everyone starts from nothing. */

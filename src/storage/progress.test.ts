@@ -6,6 +6,7 @@ import { createStats } from '../core/stats';
 import { createPage, createWorld } from '../core/world';
 import { GAME_CONFIG } from '../core/config';
 import {
+  recordCoopBest,
   chapterBest,
   continueNotebook,
   currentStreak,
@@ -252,5 +253,16 @@ describe('recordFairCopy', () => {
     const save = defaultSave();
     expect(recordFairCopy(save, 60, { netWpm: 0, accuracy: 0 }).isNew).toBe(false);
     expect(save.fairCopy.best).toEqual({});
+  });
+});
+
+describe('recordCoopBest', () => {
+  it('keeps the team’s best game, and says when it’s new', () => {
+    const save = defaultSave();
+    expect(recordCoopBest(save, 900, 2, 3)).toBe(true);
+    expect(recordCoopBest(save, 500, 4, 2)).toBe(false);
+    expect(save.coopBest).toEqual({ score: 900, chapter: 2, players: 3 });
+    expect(recordCoopBest(save, 1200, 3, 2)).toBe(true);
+    expect(save.coopBest).toEqual({ score: 1200, chapter: 3, players: 2 });
   });
 });

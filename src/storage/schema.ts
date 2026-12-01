@@ -18,7 +18,7 @@ import { DEFAULT_LAYOUT_ID, isLayoutId } from '../content/layouts';
 import type { LayoutId } from '../content/layouts/types';
 import { DEFAULT_LANGUAGE, LANGUAGES, isLanguage, type Language } from '../core/languages';
 
-export const SAVE_VERSION = 18;
+export const SAVE_VERSION = 19;
 
 export interface KeyStat {
   /** Times typed correctly. */
@@ -211,6 +211,18 @@ export interface SaveData {
   accents: AccentProgress;
   /** Where recent runs ended, for the difficulty pass (added in version 17; core/runLog.ts). */
   runLog: RunEnd[];
+  /** Co-op Free Play's best game with an L-Ink party (added in version 19), or null before the first. */
+  coopBest: CoopBest | null;
+}
+
+/** The team's best co-op Free Play game (M45c): kept on every player's device. */
+export interface CoopBest {
+  /** Everyone's points together. */
+  score: number;
+  /** The chapter reached (from 1). */
+  chapter: number;
+  /** How many played. */
+  players: number;
 }
 
 export interface Tutorials {
@@ -260,6 +272,7 @@ export function defaultSave(): SaveData {
     wordsLanguage: DEFAULT_LANGUAGE,
     accents: { forgiving: false, seen: [] },
     runLog: [],
+    coopBest: null,
   };
 }
 
@@ -409,7 +422,17 @@ function sanitize(v: Json): SaveData {
     wordsLanguage: isLanguage(v.wordsLanguage) ? v.wordsLanguage : DEFAULT_LANGUAGE,
     accents: sanitizeAccents(v.accents),
     runLog: readRunLog(v.runLog),
+    coopBest: sanitizeCoopBest(v.coopBest),
   };
+}
+
+function sanitizeCoopBest(v: unknown): CoopBest | null {
+  if (!isObject(v)) return null;
+  const whole = (n: unknown, min: number, max: number) => (typeof n === 'number' && Number.isInteger(n) && n >= min && n <= max ? n : null);
+  const score = whole(v.score, 0, 100_000_000);
+  const chapter = whole(v.chapter, 1, 1000);
+  const players = whole(v.players, 2, 8);
+  return score === null || chapter === null || players === null ? null : { score, chapter, players };
 }
 
 function sanitizeAccents(v: unknown): AccentProgress {
@@ -607,6 +630,8 @@ const MIGRATIONS: Record<number, (save: Json) => Json> = {
   16: (save) => ({ ...save, version: 17, runLog: [] }),
   // v18 keeps the best run on each Speed Test passage (milestone 46); none were kept before.
   17: (save) => ({ ...save, version: 18, fairCopy: { ...(isObject(save.fairCopy) ? save.fairCopy : {}), passages: {} } }),
+  // v19 keeps the team's best co-op Free Play game (milestone 45c); there were none before.
+  18: (save) => ({ ...save, version: 19, coopBest: null }),
 };
 
 /** Load any supported save shape as the current version, or throw SaveFormatError. */

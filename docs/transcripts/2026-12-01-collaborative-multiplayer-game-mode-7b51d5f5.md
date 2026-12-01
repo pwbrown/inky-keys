@@ -1,6 +1,6 @@
 # Collaborative multiplayer game mode
 
-Claude Code session started 2026-12-01. 15 prompts.
+Claude Code session started 2026-12-01. 18 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -2887,6 +2887,932 @@ That finishes 45b's list. Should I commit 45b and release it?
 
   ```bash
   npm run check 2>&1 | grep -E "error|✗|FAIL|Tests |problem" | head && npm run build 2>&1 | tail -2 && npm run transcript 2>&1 | tail -1 && git status --short docs/transcripts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Checks and build pass. Now scanning the transcript export for private details before I commit.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Scan the transcript export for private details
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/transcripts && f=2026-12-01-collaborative-multiplayer-game-mode-7b51d5f5.md; echo "emails:"; grep -noE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" "$f" | grep -v "noreply@anthropic.com" | head; echo "home paths:"; grep -coE "/Users/[A-Za-z0-9_-]+" "$f"; echo "tokens:"; grep -noE "(sk-[A-Za-z0-9]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|[A-Fa-f0-9]{40,})" "$f" | head; echo "tmp paths:"; grep -coE "/private/tmp/|/var/folders/" "$f"; echo "long codes:"; grep -noE "[A-Za-z0-9_-]{90,}" "$f" | head -3
+  ```
+- **Shell:** Show the temporary paths found in the export
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && grep -noE "(/private/tmp/|/var/folders/)[^ )\`\"']*" docs/transcripts/2026-12-01-collaborative-multiplayer-game-mode-7b51d5f5.md
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Those three are just my own scan patterns quoted in the transcript, not real paths. Committing, merging and tagging:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Commit, fast-forward main, delete the branch and tag 2.44.1
+
+  ```bash
+  git add -A && git commit -q -F - <<'EOF'
+  Co-op Free Play rules (2.44.1)
+
+  - Co-op core (src/core/coop.ts): each player's lock, combo, runs and stats swapped into the world for their keys, so solo play is unchanged; shared ink, page and charges
+  - First letters skip creatures a teammate has locked; Tab does the same
+  - Clash grace: a first letter beaten to a creature by a teammate in the last 400 ms costs nothing
+  - No drip or symbol pages in co-op: Scrawler pages instead
+  - Team creatures: one word per player on every other lane, owner-only, moving as one, with a bonus for the last word
+  - Teammates
+  … (623 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've committed 45b as `2d76692` "Co-op Free Play rules (2.44.1)", fast-forwarded `main`, deleted the `feat/m45b-coop` branch, and tagged `v2.44.1`. Checks, all 711 tests and the production build passed. I scanned the transcript export and found no emails, home paths, tokens or codes.
+
+I made it a patch release with no player notes, only "Bug fixes and small improvements". Players can't reach co-op Free Play yet: it only runs in the bot demo, which exists in development builds alone, and it needs 45c's networking before anyone can play it together. So 2.44.1 looks the same to players as 2.44.0. 45c can be the minor release with the notes once co-op is playable. `docs/REQUIREMENTS.md` says the same.
+
+The requirements and design notes now describe what we settled on: no drip pages, the clash grace, team words on every other lane with an owner's band, and only your own typing saved.
+
+Nothing is pushed. Pushing `main` deploys the site and pushing the tag publishes the GitHub Release:
+
+```bash
+git push origin main
+```
+
+```bash
+git push origin v2.44.1
+```
+
+Should I push `main` and the tag?
+
+## 🧑 Prompt
+
+> Push both
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Push main and the tag, then list the workflow runs
+
+  ```bash
+  git push origin main 2>&1 | tail -1 && git push origin v2.44.1 2>&1 | tail -1 && gh run list --limit 3 --json name,status,headBranch
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I pushed both: `main` now points at `2d76692`, and the `v2.44.1` tag is on GitHub.
+
+When I checked, GitHub hadn't listed the new CI, Deploy and Release runs yet. The listing still showed the finished 2.44.0 runs. I haven't confirmed that the new runs started or passed, so the repo's Actions tab is the place to check.
+
+Next up is 45c: co-op Free Play over L-Ink, so players on separate devices can actually play it together. That's also where the team's best score gets saved, along with the save format change it needs.
+
+## 🧑 Prompt
+
+> Start 45c
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Create the 45c branch and read the game keyboard handler
+
+  ```bash
+  git checkout -q -b feat/m45c-coop-net && grep -n "bindKeyboard(" src/main.ts && sed -n '/const unbindGame = bindKeyboard\|bindKeyboard(window, {/,/^  );/p' src/main.ts | head -80
+  ```
+- **Shell:** Read the game keyboard handler and loop setup
+
+  ```bash
+  sed -n 2150,2245p src/main.ts; grep -n "new FixedStepLoop" -A3 src/main.ts
+  ```
+- **Shell:** Read the Free Play submenu
+
+  ```bash
+  grep -n "private newNotebook" -A45 src/ui/menu.ts | head -60; grep -n "onStart()" src/ui/menu.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I have the wiring map. Now the core sync module: what the host sends each tick, how a guest's copy takes it in, and the guest's instant letter prediction.
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Read smudge, phase and page parameter shapes
+
+  ```bash
+  sed -n '/^export interface Smudge/,/^}/p' src/core/world.ts; grep -n "export function setPhase" -A6 src/core/world.ts; grep -n "smudges" src/render/renderer.ts | head -3; sed -n '/^export interface PageParams/,/^}/p' src/core/config.ts
+  ```
+- **Wrote** `src/core/coopSync.ts`
+- **Shell:** Flag follower worlds, add snapshot timing and typecheck
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/coop.ts'
+  s=open(p).read()
+  a="""  /** First letters that just locked a creature, and who typed them (see clashForgiven). */
+    takes: { char: string; at: number; by: string }[];
+  }"""
+  assert a in s
+  s=s.replace(a,"""  /** First letters that just locked a creature, and who typed them (see clashForgiven). */
+    takes: { char: string; at: number; by: string }[];
+    /** A guest's copy of the host's game (M45c, core/coopSync.ts): drawn, never stepped by the rules. */
+    follower?: boolean;
+  }""")
+  open(p,'w').write(s)
+  p='src/core/config.ts'
+  s=open(p).read()
+  a="""    clashGraceM
+  … (315 more characters)
+  ```
+- **Shell:** Find where TargetKind is defined
+
+  ```bash
+  grep -n "TargetKind" src/core/world.ts | head -3; grep -rn "export type TargetKind" src/core
+  ```
+- **Shell:** Fix type imports and typecheck
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/coopSync.ts'
+  s=open(p).read()
+  s=s.replace("import { GAME_CONFIG, type Difficulty, DIFFICULTIES, type PagePool } from './config';\nimport type { BossKind } from './bosses';",
+  "import { GAME_CONFIG, DIFFICULTIES, type BossKind, type Difficulty, type PagePool, type TargetKind } from './config';")
+  s=s.replace("type PageState, type Smudge, type Target, type TargetKind, type World } from './world';","type PageState, type Smudge, type Target, type World } from './world';")
+  open(p,'w').write(s)
+  EOF
+  npx tsc --noEmit -p . 2>&1 | head -20
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Typechecks. Tests for the round trip (host's world → message → guest's copy), prediction, and rejecting bad snapshots:
+
+<details><summary>2 tool calls</summary>
+
+- **Wrote** `src/core/coopSync.test.ts`
+- **Shell:** Run the sync tests
+
+  ```bash
+  npx vitest run src/core/coopSync.test.ts 2>&1 | grep -E "✓|✗|×|FAIL|Tests |Error|expected|Received|→" | head -30
+  ```
+
+</details>
+
+### 🤖 Claude
+
+One test forgot that joining also adds a "playing" phase event, which is expected. Fixing the test:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Rerun the sync tests
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/coopSync.test.ts'
+  s=open(p).read()
+  a="""    const pending: PlayKey[] = [{ seq: 1, ch: 'a' }];
+      predictKey(guest, 'a');"""
+  assert a in s
+  s=s.replace(a,"""    const pending: PlayKey[] = [{ seq: 1, ch: 'a' }];
+      guest.events.length = 0;
+      predictKey(guest, 'a');""")
+  open(p,'w').write(s)
+  EOF
+  npx vitest run src/core/coopSync.test.ts 2>&1 | grep -E "×|FAIL|Tests " | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Sync core done, 8 tests pass. Now protocol version 6 with the play messages:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Add co-op play messages to the protocol
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/net/protocol.ts'
+  s=open(p).read()
+  def rep(a,b):
+      global s
+      assert a in s,a[:60]
+      s=s.replace(a,b,1)
+  rep("export const PROTOCOL_VERSION = 5;","export const PROTOCOL_VERSION = 6;")
+  rep("import { GAME_CONFIG } from '../config';","import { GAME_CONFIG, DIFFICULTIES, type Difficulty } from '../config';\nimport { readPlayKey, readSnapshot, type PlayKey, type Snapshot } from '../coopSync';\nimport type { CoopPlayer } from '../coop';")
+  rep("""  /** What this guest is doing now (milestone 42). */
+    | { t: 'status'; status: PlayerStatus }""","""  /** What this gues
+  … (2567 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the host and guest runtimes:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Add co-op messaging to the host and guest runtimes
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/net/host.ts'
+  s=open(p).read()
+  def rep(a,b):
+      global s
+      assert a in s,a[:60]
+      s=s.replace(a,b,1)
+  rep("""  private ended = false;
+    private waiting = false;""","""  private ended = false;
+    private waiting = false;
+    /** Co-op Free Play (M45c): guests in the game, and listeners for their keys and leaving. */
+    private playing = new Set<string>();
+    private keyListeners: ((id: string, key: PlayKey) => void)[] = [];
+    private leftPlayListeners: ((id: string) => void)[] = [];""")
+  rep("""    } else if (message.t === 'leaveRace' && this.race) {""","""    } else if (m
+  … (5088 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Adding protocol tests for the new messages:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Test the co-op protocol messages
+
+  ```bash
+  cat >> src/core/net/protocol.test.ts <<'EOF'
+
+  describe('co-op messages', () => {
+    it('round-trips, and turns away odd players', async () => {
+      const { createWorld } = await import('../world');
+      const { setCoop } = await import('../coop');
+      const { makeSnapshot } = await import('../coopSync');
+      const players = [
+        { id: 'host', name: 'Ada', badge: 'teal' },
+        { id: 'p1', name: 'Sam', badge: 'gold' },
+      ];
+      const play = { t: 'play' as const, difficulty: 'normal' as const, players };
+      expect(readHostMessage(writeMessage(play))).toEqual(play);
+      expect(readHostMessag
+  … (1069 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Protocol tests pass. Now the main.ts wiring. Reading the pieces it touches first:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Read menu sync, going to the menu and briefing logic
+
+  ```bash
+  sed -n '/  function syncMenu(): void {/,/^  }/p' src/main.ts; sed -n '/  const goToMenu = () => {/,/^  };/p' src/main.ts; grep -n "actions.onLink = \|onLink(id" src/main.ts | head -3; grep -n "pendingBriefings(world" src/core/*.ts
+  ```
+- **Shell:** Read beginPage briefing and the card link handler
+
+  ```bash
+  sed -n 572,600p src/core/world.ts; sed -n 1296,1312p src/main.ts; grep -n "export function removeTeammate" src/core/coop.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Core additions first: no briefing cards in co-op (a guest can't dismiss the host's), and removing a teammate who leaves:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Skip briefings in co-op, add teammate removal and test it
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/world.ts'
+  s=open(p).read()
+  a="""  world.briefing = world.tips ? pendingBriefings(world, world.seenMechanics) : [];
+    // A tougher creature with no card: its guided try's note teaches it, unless the card brings its own creature.
+    const note = world.tips && !world.briefing.some((id) => guidedSpawn(id)) ? pendingNote(world, world.seenMechanics) : null;"""
+  assert a in s
+  s=s.replace(a,"""  // No briefing cards or guided tries in co-op (M45c): one player's card would stop everyone's page.
+    const tips = world.tips && !world.coop;
+    world.briefing = tips ? pendingBriefi
+  … (1753 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the menu: the "1–4" badge on Free Play and Solo / With party on its submenu.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Add the party choice to the Free Play menu
+
+  ```bash
+  sed -n 1605,1616p src/ui/menu.ts && python3 - <<'EOF'
+  p='src/ui/menu.ts'
+  s=open(p).read()
+  def rep(a,b,c=1):
+      global s
+      assert a in s,a[:60]
+      s=s.replace(a,b,c)
+  rep("  onStart(): void;","  /** Start a Free Play notebook; `together` with the L-Ink party (M45c). */\n  onStart(together?: boolean): void;")
+  rep("""          this.tile('practice', 'half', t('menu.practice'), () => this.show('newNotebook'), {
+              icon: 'freeWrite',
+              detail: this.hooks.keysSummary(),
+              key: t('menu.key.freeWrite'),
+              primary: !cont,
+            }),""","""          this.tile(
+  … (905 more characters)
+  ```
+- **Shell:** Pass the party choice on Enter too
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/ui/menu.ts'
+  s=open(p).read()
+  a="""    if (event.key === 'Enter' && this.current === 'newNotebook' && !(event.target instanceof HTMLButtonElement)) {
+        event.preventDefault();
+        this.hooks.onStart();"""
+  assert a in s
+  s=s.replace(a,"""    if (event.key === 'Enter' && this.current === 'newNotebook' && !(event.target instanceof HTMLButtonElement)) {
+        event.preventDefault();
+        this.hooks.onStart(this.playingTogether());""")
+  open(p,'w').write(s)
+  EOF
+  grep -n "onStart" src/main.ts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the guest's cards: only the host moves the game on, so a guest gets Leave and a "waiting for the host" line:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Give guests a Leave button and a waiting note on cards
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/render/overlay.ts'
+  s=open(p).read()
+  def rep(a,b):
+      global s
+      assert a in s,a[:60]
+      s=s.replace(a,b,1)
+  rep("""export function overlayContent(world: World, context: OverlayContext = NO_CONTEXT): OverlayContent | null {""","""export function overlayContent(world: World, context: OverlayContext = NO_CONTEXT): OverlayContent | null {
+    const content = phaseContent(world, context);
+    // Co-op over L-Ink (M45c): only the host moves the game on. A guest's card says so and offers Leave.
+    if (!world.coop?.follower) return content;
+    if (world.phase === 'paused') {
+      
+  … (891 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now wiring main.ts: the host runs co-op from the Free Play menu, and a guest follows it. Checking a few anchors first:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Find pause, blur and party-ended hooks
+
+  ```bash
+  grep -n "actions.onPause = \|onPause: () =>\|const partyGone\|function partyGone\|window.addEventListener('blur'\|if (document.hidden) {" src/main.ts | head; sed -n '/const partyGone = /,/^  };/p' src/main.ts
+  ```
+- **Shell:** Read the actions object and pause action
+
+  ```bash
+  grep -n "actions.pause = " -A8 src/main.ts; grep -n "^  const actions\|  const actions" -A12 src/main.ts | head -16
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Writing the main.ts wiring:
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Wire co-op hosting and following into main.ts
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/main.ts'
+  s=open(p).read()
+  def rep(a,b):
+      global s
+      assert a in s,a[:70]
+      s=s.replace(a,b,1)
+
+  # imports
+  rep("import { nextKeyFor, setCoop, type TaggedEvent } from './core/coop';",
+      "import { nextKeyFor, removeTeammate, setCoop, type TaggedEvent } from './core/coop';\nimport { applySnapshot, followerCoop, makeSnapshot, predictKey, stepFollower, type PlayKey } from './core/coopSync';")
+  rep("  typeChar,\n  typeCharAs,","  typeChar,\n  typeCharAs,\n  editKeyAs,\n  cycleLockAs,")
+
+  # loop
+  rep("  const loop = new FixedStepLoop((stepMs) => stepWorld(game, stepMs));"
+  … (9981 more characters)
+  ```
+- **Shell:** Find the guest import and add GameEvent
+
+  ```bash
+  grep -n "from './net/guest'" src/main.ts && sed -i '' "s/import { createWorld, isLastPageOfChapter, isRevealed, setContent, stepWorld, switchKeys, type GamePhase } from '.\/core\/world';/import { createWorld, isLastPageOfChapter, isRevealed, setContent, stepWorld, switchKeys, type GameEvent, type GamePhase } from '.\/core\/world';/" src/main.ts && grep -n "type GameEvent, type GamePhase" src/main.ts
+  ```
+- **Shell:** Import PlayStart and typecheck
+
+  ```bash
+  sed -i '' "105s/.*/import type { GuestEnd, GuestGame, PlayStart, RaceStart } from '.\/net\/guest';/" src/main.ts && npx tsc --noEmit -p . 2>&1 | grep -v "coop\.\|newNotebook.introTogether" | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Only the new strings are missing now. Adding them in English, French and Spanish:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Add co-op strings and run the full check
+
+  ```bash
+  grep -n "'newNotebook.intro'" src/i18n/en.ts && python3 - <<'EOF'
+  NB=' '
+  vals={
+  'en':{
+   'newNotebook.introTogether':"Everyone in your party defends the same page, with your keys and difficulty. Type your own word on team creatures.",
+   'coop.paused.title':"Paused",
+   'coop.paused.line':"The host paused the game.",
+   'coop.waitingForHost':"Waiting for the host…",
+   'coop.leave':"Leave the game",
+   'coop.stay':"Keep playing",
+   'coop.leaveTitle':"Leave the game?",
+   'coop.leaveLine':"The page goes on for everyone else. You stay in the party.",
+   'coop.ended':"The host ended the game.",
+  },
+  'fr':{
+   'newNo
+  … (1488 more characters)
+  ```
+- **Shell:** Fix the unused variable and rerun the check
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/coopSync.ts'
+  s=open(p).read()
+  a="""      const { by: _by, ...own } = event;
+        world.events.push(own as GameEvent);"""
+  assert a in s
+  s=s.replace(a,"""      const own: TaggedEvent = { ...event };
+        delete own.by;
+        world.events.push(own);""")
+  open(p,'w').write(s)
+  EOF
+  npm run check 2>&1 | grep -E "error|✗|FAIL|Tests |problem" | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+All 721 tests pass. One fix in the menu: the Free Play intro asks "How hard should the ink push back?", so with a party that question should stay and the co-op line go under it, not replace it.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Keep the difficulty question and add the co-op line
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/ui/menu.ts'
+  s=open(p).read()
+  a="""      h('p', { className: 'tc-intro' }, [t(this.playingTogether() ? 'newNotebook.introTogether' : 'newNotebook.intro')]),
+        ...(this.partyChoice() ? [this.partyChoice()!] : []),"""
+  assert a in s
+  s=s.replace(a,"""      h('p', { className: 'tc-intro' }, [t('newNotebook.intro')]),
+        ...(this.partyChoice() ? [this.partyChoice()!] : []),
+        this.playingTogether() ? h('p', { className: 'tc-intro menu-party-note' }, [t('newNotebook.introTogether')]) : null,""")
+  open(p,'w').write(s)
+  EOF
+  npx tsc --noEmit -p . && echo ok
+  ```
+- **Shell:** Fix the optional line's type
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/ui/menu.ts'
+  s=open(p).read()
+  a="""      this.playingTogether() ? h('p', { className: 'tc-intro menu-party-note' }, [t('newNotebook.introTogether')]) : null,"""
+  s=s.replace(a,"""      ...(this.playingTogether() ? [h('p', { className: 'tc-intro menu-party-note' }, [t('newNotebook.introTogether')])] : []),""")
+  open(p,'w').write(s)
+  EOF
+  npx tsc --noEmit -p . && echo ok
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the real test: host and guest in two tabs, connected over WebRTC.
+
+<details><summary>3 tool calls</summary>
+
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/"}},{"name":"computer","input":{"action":"wait","duration":3}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"const wait=(ms)=>new Promise(r=>setTimeout(r,ms)); document.querySelector('.menu [data-id=\"togeth
+… (328 more characters)`
+- **tabs_create** `{"foreground":false}`
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/","tabId":"tab-1"}},{"name":"computer","input":{"action":"wait","duration":3,"tabId":"tab-1"}},{"name":"javascript_tool","input":{"action":"javascript_exec","tabId":"tab-1","text":"const wait=(ms)=>new Promise(r=>setTimeout(r,ms));
+… (1352 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Paired, and the host's Free Play menu offers Solo / With party (2). Screenshot of it, then Start:
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"screenshot","scale":0.5,"tabId":"seed"}},{"name":"javascript_tool","input":{"action":"javascript_exec","tabId":"seed","text":"document.querySelector('[data-id=\"start\"]').click(); await new Promise(r=>setTimeout(r,3000)); const w=window.inkling.worl
+… (505 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The game started for both: the guest's tab is following the host's page and sees the same creature ("Fuzz"). Now typing on the guest, through the game's hidden text field the way a real key arrives:
+
+<details><summary>1 tool call</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","tabId":"tab-1","text":"const wait=(ms)=>new Promise(r=>setTimeout(r,ms)); const w=window.inkling.world; for (let i=0;i<30 && !w.targets.some(t=>t.x<1150 && t.owner===undefined);i++) await wait(200); const t=w.targets.filter(t=>t.x<1150 && (t.owner===undefined||t.owner===
+… (740 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The letter inked in immediately on the guest (prediction) and was still there after the host's snapshots came back. Checking the host saw it, then finishing the word from the guest:
+
+<details><summary>2 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"const w=window.inkling.world; const m=w.coop.teammates[0].state; ({guestLock: m.lockedId, target: w.targets.find(t=>t.id===m.lockedId)?.text, typed: w.targets.find(t=>t.id===m.lockedId)?.typed, guestCorrect: m.stats.correct})"}`
+- **javascript_tool** `{"action":"javascript_exec","tabId":"tab-1","text":"const wait=(ms)=>new Promise(r=>setTimeout(r,ms)); const w=window.inkling.world; const field=document.querySelector('textarea.typing-field'); const typeOne=(ch)=>{ field.focus(); field.dispatchEvent(new InputEvent('beforeinput',{data:ch, inputType:
+… (383 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The guest finished "Fuzz": the host destroyed it and the guest's score (65) came back in the next snapshot. What the guest's screen looks like:
+
+<details><summary>7 tool calls</summary>
+
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"wait","duration":3,"tabId":"tab-1"}},{"name":"computer","input":{"action":"screenshot","scale":0.6,"tabId":"tab-1"}}]}`
+- **javascript_tool** `{"action":"javascript_exec","tabId":"tab-1","text":"const wait=(ms)=>new Promise(r=>setTimeout(r,ms)); window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true})); await wait(400); const title=document.querySelector('#choice-title')?.textContent; document.querySelect
+… (170 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"const w=window.inkling.world; ({phase:w.phase, coop: w.coop, ownedLeft: w.targets.filter(t=>t.owner && t.owner!=='host').length, owners: w.targets.map(t=>t.owner ?? '-')})"}`
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"const wait=(ms)=>new Promise(r=>setTimeout(r,ms)); window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true})); await wait(500); const quit=[...document.querySelectorAll('.menu button')].find(b=>b.offsetParent && /qu
+… (357 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","tabId":"tab-1","text":"const w=window.inkling.world; const before={phase:w.phase, follower:w.coop?.follower}; window.__b=before; JSON.stringify(before)"}`
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"const wait=(ms)=>new Promise(r=>setTimeout(r,ms)); window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true})); await wait(500); 'host paused: ' + window.inkling.world.phase"}`
+- **computer** `{"action":"screenshot","scale":0.6,"tabId":"tab-1"}`
+
+</details>
+
+### 🤖 Claude
+
+The host's pause reached the guest: "Paused · The host paused the game", with only a Leave button. Now the host quits to the menu:
+
+<details><summary>4 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"const wait=(ms)=>new Promise(r=>setTimeout(r,ms)); [...document.querySelectorAll('.menu button')].find(b=>b.offsetParent && /Quit to menu/i.test(b.textContent))?.click(); await wait(800); 'host: ' + window.inkling.world.phase + ' coop ' + window.ink
+… (17 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","tabId":"tab-1","text":"const w=window.inkling.world; ({phase:w.phase, coop:w.coop, menu: window.inkling.menu.visible, announce: document.querySelector('[aria-live]')?.textContent})"}`
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"const wait=(ms)=>new Promise(r=>setTimeout(r,ms)); document.querySelector('.menu [data-id=\"practice\"]')?.click(); await wait(600); document.querySelector('[data-id=\"start\"]')?.click(); await wait(1500); 'started: ' + window.inkling.world.phase +
+… (57 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","tabId":"tab-1","text":"window.__ks = JSON.stringify(window.inkling.store.data.keyStats); window.__ink = window.inkling.store.data.profile.ink; const wait=(ms)=>new Promise(r=>setTimeout(r,ms)); const w=window.inkling.world; const field=document.querySelector('textarea.ty
+… (624 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Now the host's tab clears the rest of the page:
+
+<details><summary>1 tool call</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"const wait=(ms)=>new Promise(r=>setTimeout(r,ms)); const w=window.inkling.world; const field=document.querySelector('textarea.typing-field'); const typeOne=(ch)=>{ field.focus(); field.dispatchEvent(new InputEvent('beforeinput',{data:ch, inputType:'
+… (576 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Only the guest's own team word is left, which only the guest can type. The guest's tab is in the background, so the browser slows its timers; bringing it forward to type it:
+
+<details><summary>3 tool calls</summary>
+
+- **tabs_select** `{"tabId":"tab-1"}`
+- **javascript_tool** `{"action":"javascript_exec","tabId":"tab-1","text":"const wait=(ms)=>new Promise(r=>setTimeout(r,ms)); const w=window.inkling.world; const field=document.querySelector('textarea.typing-field'); const typeOne=(ch)=>{ field.focus(); field.dispatchEvent(new InputEvent('beforeinput',{data:ch, inputType:
+… (864 more characters)`
+- **Shell:** Don't pause a co-op game when the host's window loses focus
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/main.ts'
+  s=open(p).read()
+  a="""  // (Not a guest in co-op: the host's page goes on.)
+    window.addEventListener('blur', () => after(() => !following && autoPause(game)));"""
+  assert a in s
+  s=s.replace(a,"""  // Not in co-op (M45c): the page goes on for the others. (A hidden tab still pauses: it can't run the game.)
+    window.addEventListener('blur', () => after(() => !following && !hosting && autoPause(game)));""")
+  open(p,'w').write(s)
+  EOF
+  npx tsc --noEmit -p . && echo ok
+  ```
+
+</details>
+
+### 🤖 Claude
+
+That reload drops the party, so pairing again for the page-and-save test:
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"tabs_select","input":{"tabId":"seed"}},{"name":"navigate","input":{"url":"http://localhost:5173/","tabId":"seed"}},{"name":"navigate","input":{"url":"http://localhost:5173/","tabId":"tab-1"}},{"name":"computer","input":{"action":"wait","duration":3,"tabId":"seed"}},{"name":"java
+… (2209 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Paired and playing again. The guest's tab now types its own team words in the background (slowly, since background tabs are throttled), while the host's tab clears everything else:
+
+<details><summary>2 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","tabId":"tab-1","text":"(async () => { const wait=(ms)=>new Promise(r=>setTimeout(r,ms)); const w=window.inkling.world; const field=document.querySelector('textarea.typing-field'); const typeOne=(ch)=>{ field.focus(); field.dispatchEvent(new InputEvent('beforeinput',{data
+… (519 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"const wait=(ms)=>new Promise(r=>setTimeout(r,ms)); const w=window.inkling.world; const field=document.querySelector('textarea.typing-field'); const typeOne=(ch)=>{ field.focus(); field.dispatchEvent(new InputEvent('beforeinput',{data:ch, inputType:'
+… (637 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The page cleared together, the guest with 18 correct keys. Bringing the guest's tab forward to check its card and what it saved:
+
+<details><summary>4 tool calls</summary>
+
+- **tabs_select** `{"tabId":"tab-1"}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"wait","duration":1.5,"tabId":"tab-1"}},{"name":"javascript_tool","input":{"action":"javascript_exec","tabId":"tab-1","text":"const d=window.inkling.store.data; const before=JSON.parse(window.__ks); let added=0, missesAdded=0; for (const [k,v] of Obje
+… (413 more characters)`
+- **tabs_select** `{"tabId":"seed"}`
+- **browser_batch** `{"actions":[{"name":"javascript_tool","input":{"action":"javascript_exec","tabId":"seed","text":"const wait=(ms)=>new Promise(r=>setTimeout(r,ms)); [...document.querySelectorAll('button')].filter(b=>b.offsetParent && /Keep going/.test(b.textContent)).forEach(b=>b.click()); await wait(400); window.di
+… (328 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Both tabs moved on to page 2 together. Last piece of 45c: the team's best score, kept on every device. That needs a save format change, so here's the save schema:
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Find the save version and latest migration
+
+  ```bash
+  grep -n "SAVE_VERSION\|v18\|version 18\|18:" src/storage/schema.ts | head -20; grep -n "^export interface SaveData" -A60 src/storage/schema.ts | grep -n "runLog\|fairCopy\|}" | head
+  ```
+- **Shell:** Read the save shape, defaults, validation and migrations
+
+  ```bash
+  sed -n 180,260p src/storage/schema.ts; sed -n 370,420p src/storage/schema.ts; sed -n 590,640p src/storage/schema.ts; grep -n "runLog" src/storage/schema.ts
+  ```
+- **Shell:** Read the best-score recorder and card news lines
+
+  ```bash
+  grep -n "export function recordResult" -B2 -A14 src/storage/*.ts | head -24; grep -n "extraLines" -A30 src/main.ts | grep -n "gameOver\|newBest" | head
+  ```
+- **Shell:** Read how card news lines are made
+
+  ```bash
+  grep -n "extraLines" src/main.ts | head -3; grep -n "    extraLines: (world)" -A30 src/main.ts | head -40
+  ```
+- **Shell:** Read the card news lines function
+
+  ```bash
+  sed -n '/const cardLines = /,/^  };/p' src/main.ts | head -50
+  ```
+- **Shell:** Read the card news lines function
+
+  ```bash
+  grep -n "cardLines" src/main.ts | head -3; sed -n "$(grep -n 'function cardLines' src/main.ts | cut -d: -f1),+40p" src/main.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Co-op over L-Ink works end to end in two tabs. Now adding the team's best score to the save (save version 19).
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Add the team best to the save with a version 19 migration
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert a in s,(p,a[:60])
+          s=s.replace(a,b,1)
+      open(p,'w').write(s)
+  edit('src/storage/schema.ts',[
+  ("export const SAVE_VERSION = 18;","export const SAVE_VERSION = 19;"),
+  ("""  /** Where recent runs ended, for the difficulty pass (added in version 17; core/runLog.ts). */
+    runLog: RunEnd[];
+  }""","""  /** Where recent runs ended, for the difficulty pass (added in version 17; core/runLog.ts). */
+    runLog: RunEnd[];
+    /** Co-op Free Play's best game with an L-Ink party (added in version 19), or null b
+  … (1895 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now recording it at game over (on the host and every guest), and showing it on the game-over card:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Record and show the team best at game over
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/main.ts'
+  s=open(p).read()
+  def rep(a,b):
+      global s
+      assert a in s,a[:70]
+      s=s.replace(a,b,1)
+  rep("""    if (phase === 'gameOver') store.update((save) => mergeKeyStats(save, game.pageStats));
+      lastPhase = phase;
+      refreshAbilities();
+    };""","""    if (phase === 'gameOver') {
+        store.update((save) => {
+          mergeKeyStats(save, game.pageStats);
+          // The team's best is kept on every player's device (M45c).
+          const previous = save.coopBest?.score ?? null;
+          teamBest = { isNew: recordCoopBest(save, teamScore(game), game.page.chapter + 1
+  … (1506 more characters)
+  ```
+- **Shell:** Add team best strings and run the full check
+
+  ```bash
+  sed -i '' '87s/.*/  recordResult,\n  recordCoopBest,/' src/main.ts && python3 - <<'EOF'
+  vals={
+  'en':[("overlay.teamBest.first","Your team’s first best score!"),("overlay.teamBest.new","New team best! (was {previous})"),("overlay.teamBest.best","Team best: {score}")],
+  'fr':[("overlay.teamBest.first","Premier record de ton équipe !"),("overlay.teamBest.new","Nouveau record d’équipe ! (avant : {previous})"),("overlay.teamBest.best","Record d’équipe : {score}")],
+  'es':[("overlay.teamBest.first","¡El primer récord de tu equipo!"),("overlay.teamBest.new","¡Nuevo récord del equipo! (era {previous})")
+  … (513 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Passing. Adding save tests for the new field and its migration:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Find the save tests
+
+  ```bash
+  ls src/storage/*.test.ts && grep -n "version 18\|v18\|passages: {}" src/storage/schema.test.ts | head -5; grep -n "^import" src/storage/schema.test.ts src/storage/progress.test.ts 2>/dev/null
+  ```
+- **Shell:** Test the team best save and migration
+
+  ```bash
+  cat >> src/storage/schema.test.ts <<'EOF'
+
+  describe('team best (version 19)', () => {
+    it('starts empty, migrates from 18, and keeps only a sensible best', () => {
+      expect(defaultSave().coopBest).toBeNull();
+      expect(migrate({ ...defaultSave(), version: 18, coopBest: undefined }).coopBest).toBeNull();
+      const best = { score: 4200, chapter: 3, players: 2 };
+      expect(migrate({ ...defaultSave(), coopBest: best }).coopBest).toEqual(best);
+      for (const bad of [{ score: -1, chapter: 1, players: 2 }, { score: 10, chapter: 0, players: 2 }, { score: 10, chapter: 1, players: 1 }, { score: 1.
+  … (818 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Save tests pass. Updating the requirements with what 45c does, then the final check and build:
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Record 45c in the requirements, then check and build
+
+  ```bash
+  python3 - <<'EOF'
+  p='docs/REQUIREMENTS.md'
+  s=open(p).read()
+  lines=s.split('\n')
+  i=[k for k,l in enumerate(lines) if l.startswith('- **Network (45c).**')][0]
+  lines[i]=("- **Network (45c).** The host picks **With party** in the Free Play menu (the same Start when everyone's free / Start anyway choice as the Speed Test); guests who are busy sit the game out. "
+  "The host runs the only game: guests send their keys, numbered, and the host sends everyone a snapshot of the page every 50 ms (`GAME_CONFIG.coop.snapshotMs`, `src/core/coopSync.ts`) with what happened since the last, each event tagged with
+  … (1397 more characters)
+  ```
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"localStorage.removeItem('m45-test-offer'); localStorage.removeItem('m45-test-answer'); 'cleaned'"}`
+- **tabs_close** `{"tabId":"tab-1"}`
+
+</details>
+
+### 🤖 Claude
+
+Co-op Free Play now works over L-Ink. I played a full page in two tabs on this Mac (one host, one guest) over a real WebRTC connection. Checks, all 723 tests and the production build pass; it's all uncommitted on `feat/m45c-coop-net`.
+
+**What I saw work in the two-tab game**
+- **Starting:** with a party, the host's Free Play menu offers Solo / With party (2), and Free Play now has the "1–4" badge too.
+- **Both screens:** the guest's tab followed the host's page live, team creatures included.
+- **Guest typing:** a guest's letter inked in at once, and the host's game applied it. Finishing a word scored for the guest on both sides.
+- **Page cards:** after a page cleared together, the guest's card showed the team score, both rows, "Waiting for the host…" and only a Leave button. When the host pressed Next, both tabs moved to page 2.
+- **Guest's save:** it gained exactly its own 18 keys and +58 ink, nothing from the host's typing.
+- **Pausing:** the host's pause gave the guest a "Paused · The host paused the game" card.
+- **Leaving:** a guest's Esc asks "Leave the game?" first. When the guest left, the host's game carried on alone, with the guest's team word handed to the host. When the host quit, the guest went back to its menu with "The host ended the game."
+
+**How it works**
+- **Who runs the game:** the host runs the only game. Guests send their keys, and the host sends a snapshot of the page to everyone 20 times a second (`src/core/coopSync.ts`).
+- **On a guest's screen:** creatures keep moving between snapshots, and a guest's own letters are shown straight away, until the host confirms them.
+- **Safety:** every snapshot is checked when it arrives, and unknown fields or events are dropped. The protocol is now version 6.
+- **Team best:** the team's best score, chapter reached and number of players is saved on every device. That's a new save version (19) with a migration, and the game-over card shows a new best or the best to beat.
+
+**Changes I made along the way**
+- **No briefing cards in co-op:** one player's briefing would stop everyone's page. Short tip toasts still show.
+- **No pause on focus loss:** the host's game no longer pauses when its window loses focus, since the others are still playing. A hidden tab still pauses, because it can't run the game.
+
+**Not done or not checked**
+- **Team best on screen:** I didn't play a co-op game to game over in the browser, so the team best line on that card is only covered by tests.
+- **Joining late:** a game already going can't be joined, and busy guests sit the game out.
+- **Offline service worker check:** the production preview with the service worker isn't checked.
+- **Release entry:** there's no release entry yet. This is the first co-op players can actually use, so I'd make it 2.45.0 with player notes.
+- **Left for 45d:** How to play and the site pages.
+
+Should I commit 45c and release it as 2.45.0?
+
+## 🧑 Prompt
+
+> Commit and release
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Add 2.45.0 release notes and bump the version
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/releases.ts'
+  s=open(p).read()
+  s=s.replace("""export const RELEASES: readonly Release[] = [
+    {""","""export const RELEASES: readonly Release[] = [
+    {
+      version: '2.45.0',
+      date: '2026-12-01',
+      notes: ['release.2.45.0.coop', 'release.2.45.0.team'],
+    },
+    {""",1)
+  open(p,'w').write(s)
+  p='src/i18n/en.ts'
+  lines=open(p).read().split('\n')
+  i=[k for k,l in enumerate(lines) if l.startswith("  'release.2.44.0.carets':")][0]
+  lines[i+1:i+1]=["  'release.2.45.0.coop': 'Free Play together: with an L-Ink party, everyone defends the same page and shares the ink.',",
+  "  
+  … (371 more characters)
+  ```
+- **Shell:** Check, build, export the transcript and scan it
+
+  ```bash
+  sed -i '' 's/\*\*45c built:\*\* co-op Free Play over L-Ink/**45c built (2.45.0):** co-op Free Play over L-Ink/' docs/REQUIREMENTS.md && npm run check 2>&1 | grep -E "error|✗|×|FAIL|Tests |problem" | head && npm run build 2>&1 | tail -1 && npm run transcript 2>&1 | tail -1 && cd docs/transcripts && f=2026-12-01-collaborative-multiplayer-game-mode-7b51d5f5.md; echo "emails:"; grep -noE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" "$f" | grep -v "noreply@anthropic.com" | head; echo "home paths: $(grep -coE '/Users/[A-Za-z0-9_-]+' "$f")"; echo "tokens:"; grep -noE "(sk-[A-Za-z0-9]{16,}|gh[pousr]_
+  … (203 more characters)
   ```
 
 </details>

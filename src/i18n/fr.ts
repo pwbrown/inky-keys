@@ -171,6 +171,9 @@ export const fr: Messages = {
   'settings.test': 'Écouter un son d’essai',
   'settings.close': 'Terminé',
   'overlay.gameOver.newBest': 'Nouveau record en {difficulty} !',
+  'overlay.teamBest.first': 'Premier record de ton équipe !',
+  'overlay.teamBest.new': 'Nouveau record d’équipe ! (avant : {previous})',
+  'overlay.teamBest.best': 'Record d’équipe : {score}',
 
   'saveData.title': 'Gérer les sauvegardes',
   'saveData.privacy': 'Tout ce dont Inky Keys se souvient reste dans ce navigateur, sur cet appareil. Rien n’est envoyé nulle part.',
@@ -722,6 +725,15 @@ export const fr: Messages = {
 
   'newNotebook.title': 'Jeu libre',
   'newNotebook.intro': 'Avec quelle force l’encre doit-elle résister ?',
+  'newNotebook.introTogether': 'Tout ton groupe défend la même page, avec tes touches et ta difficulté. Sur les créatures d’équipe, tape ton propre mot.',
+  'coop.paused.title': 'Pause',
+  'coop.paused.line': 'L’hôte a mis le jeu en pause.',
+  'coop.waitingForHost': 'On attend l’hôte…',
+  'coop.leave': 'Quitter la partie',
+  'coop.stay': 'Continuer',
+  'coop.leaveTitle': 'Quitter la partie ?',
+  'coop.leaveLine': 'La page continue pour les autres. Tu restes dans le groupe.',
+  'coop.ended': 'L’hôte a terminé la partie.',
 
   'contents.title': 'Sommaire',
   'contents.intro': 'Chaque chapitre apprend de nouvelles touches. Termine un chapitre pour ouvrir le suivant, et gagne jusqu’à trois étoiles par page.',

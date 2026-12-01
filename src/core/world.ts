@@ -577,9 +577,11 @@ export function beginPage(world: World): void {
   world.marginNote = null;
   world.eraserGraceMs = 0;
   world.smudges = [];
-  world.briefing = world.tips ? pendingBriefings(world, world.seenMechanics) : [];
+  // No briefing cards or guided tries in co-op (M45c): one player's card would stop everyone's page.
+  const tips = world.tips && !world.coop;
+  world.briefing = tips ? pendingBriefings(world, world.seenMechanics) : [];
   // A tougher creature with no card: its guided try's note teaches it, unless the card brings its own creature.
-  const note = world.tips && !world.briefing.some((id) => guidedSpawn(id)) ? pendingNote(world, world.seenMechanics) : null;
+  const note = tips && !world.briefing.some((id) => guidedSpawn(id)) ? pendingNote(world, world.seenMechanics) : null;
   if (note) {
     world.guide = { id: note, targetId: null, spawned: false };
     world.seenMechanics = [...world.seenMechanics, note];

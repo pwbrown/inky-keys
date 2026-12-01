@@ -7,10 +7,13 @@ import { GAME_CONFIG } from '../core/config';
 import { IN_MENU, sameStatus, type Lobby, type PlayerStatus } from '../core/net/lobby';
 import { PROTOCOL_VERSION, readHostMessage, writeMessage, type HostMessage } from '../core/net/protocol';
 import type { Racer, RacerResult } from '../core/race';
+import type { PlayKey, Snapshot } from '../core/coopSync';
 import { clockNow, type Me } from './host';
 
 /** A Speed Test together the host started; `startAt` is on this device's clock (clockNow). */
 export type RaceStart = Extract<HostMessage, { t: 'race' }>;
+/** Co-op Free Play the host started (M45c). */
+export type PlayStart = Extract<HostMessage, { t: 'play' }>;
 import type { Peer } from './peer';
 
 /** Why a guest's game ended. */
@@ -24,6 +27,10 @@ export class GuestGame {
   private raceListeners: ((race: RaceStart) => void)[] = [];
   private standingsListeners: ((racers: Racer[], over: boolean) => void)[] = [];
   private lobbyListeners: (() => void)[] = [];
+  /** Co-op Free Play (M45c). */
+  private playListeners: ((start: PlayStart) => void)[] = [];
+  private stateListeners: ((snap: Snapshot) => void)[] = [];
+  private playEndListeners: (() => void)[] = [];
   private lastHeard = performance.now();
   private watchdog: ReturnType<typeof setInterval>;
   private ended = false;
@@ -94,6 +101,15 @@ export class GuestGame {
       case 'refuse':
         this.refused = message.reason;
         break;
+      case 'play':
+        for (const l of this.playListeners) l(message);
+        break;
+      case 'playState':
+        for (const l of this.stateListeners) l(message.s);
+        break;
+      case 'playEnd':
+        for (const l of this.playEndListeners) l();
+        break;
       case 'waiting':
         this.waiting = message.on;
         for (const l of this.waitingListeners) l(message.on);
@@ -148,6 +164,31 @@ export class GuestGame {
 
   leaveRace(): void {
     this.peer.send(writeMessage({ t: 'leaveRace' }));
+  }
+
+  // ---- Co-op Free Play (M45c) ----
+
+  /** The host started co-op Free Play. Wired once per connection. */
+  onPlay(listener: (start: PlayStart) => void): void {
+    this.playListeners.push(listener);
+  }
+
+  /** The page, as the host has it. */
+  onPlayState(listener: (snap: Snapshot) => void): void {
+    this.stateListeners.push(listener);
+  }
+
+  /** The host left the game. */
+  onPlayEnd(listener: () => void): void {
+    this.playEndListeners.push(listener);
+  }
+
+  sendKey(key: PlayKey): void {
+    this.peer.send(writeMessage({ t: 'playKey', key }));
+  }
+
+  leavePlay(): void {
+    this.peer.send(writeMessage({ t: 'leavePlay' }));
   }
 
   private setLobby(lobby: Lobby): void {

@@ -1,5 +1,6 @@
 // Lets PixiJS run under our strict CSP (no 'unsafe-eval'). REQUIREMENTS §9.
-import { nextKeyFor, setCoop, type TaggedEvent } from './core/coop';
+import { coopPlayers, nextKeyFor, removeTeammate, setCoop, teamScore, type TaggedEvent } from './core/coop';
+import { applySnapshot, followerCoop, makeSnapshot, predictKey, stepFollower, type PlayKey } from './core/coopSync';
 import 'pixi.js/unsafe-eval';
 import './style.css';
 import { countTypeableWords, createContentSource, MIN_WORD_POOL } from './content/contentSource';
@@ -33,6 +34,8 @@ import {
   pressDeadKey,
   typeChar,
   typeCharAs,
+  editKeyAs,
+  cycleLockAs,
   type EditKey,
 } from './core/input';
 import { LETTERS_ACCENTS, apprenticePreset, builtInPresets, matchingPreset, remapSelection, type Preset } from './core/keySelection';
@@ -48,7 +51,7 @@ import { APPRENTICE_CHAPTERS, NEW_KEY_WEIGHT, lessonsFor, apprenticeKeys, appren
 import { pageGrade, type Grade } from './core/grade';
 import { DAILY_PAGES, MARK_SQUARES, dailyId, dailyKeys, dailyPages, dailySeed, streakWeek } from './core/daily';
 import { cleanChallengeName, decodeChallenge, encodeChallenge, type Challenge } from './core/challenge';
-import { createWorld, isLastPageOfChapter, isRevealed, setContent, stepWorld, switchKeys, type GamePhase } from './core/world';
+import { createWorld, isLastPageOfChapter, isRevealed, setContent, stepWorld, switchKeys, type GameEvent, type GamePhase } from './core/world';
 import { formatList, formatNumber, getLocale, setLocale, t, type MessageKey } from './i18n';
 import { NOTEBOOK_BONUS, inkForPage, levelForInk, levelProgress, newUnlocks, rankForLevel, stickerUnlocks } from './core/rewards';
 import { SaveFormatError, defaultSave, fairCopyKey, migrate, type SaveData } from './storage/schema';
@@ -82,6 +85,7 @@ import {
   nextPagePosition,
   recordApprenticePage,
   recordResult,
+  recordCoopBest,
   recordFairCopy,
   snapshotNotebook,
 } from './storage/progress';
@@ -99,7 +103,7 @@ import { RaceSession, type RaceSessionOptions } from './raceSession';
 import type { RaceLane } from './render/raceView';
 import { needsForgiving, racePassages, type RaceTest, type Racer } from './core/race';
 import { clockNow, type HostGame } from './net/host';
-import type { GuestEnd, GuestGame, RaceStart } from './net/guest';
+import type { GuestEnd, GuestGame, PlayStart, RaceStart } from './net/guest';
 import { isFree, type Lobby, type PlayerStatus } from './core/net/lobby';
 import { openWhatsNewDialog } from './ui/whatsNewDialog';
 import { showStickerToast } from './ui/stickerToast';
@@ -304,6 +308,9 @@ async function main(): Promise<void> {
   ]);
 
   /** A card's lines from the save and this session (records, ink, level-ups) for the phase. */
+  /** Co-op Free Play's game over (M45c): whether the team beat its best, and what that was. */
+  let teamBest: { isNew: boolean; previous: number | null } | null = null;
+
   function cardLines(w: { phase: GamePhase; mode: string; difficulty: typeof game.difficulty }): string[] {
         if (w.phase === 'pageCleared') {
           const lines = [];
@@ -333,6 +340,11 @@ async function main(): Promise<void> {
           ];
           if (dailyOutcome.streak > 1) lines.push(t('overlay.daily.streak', { streak: dailyOutcome.streak }));
           return lines;
+        }
+        if (w.phase === 'gameOver' && game.coop && teamBest) {
+          const best = store.data.coopBest;
+          if (teamBest.isNew) return [teamBest.previous === null ? t('overlay.teamBest.first') : t('overlay.teamBest.new', { previous: formatNumber(teamBest.previous) })];
+          return best ? [t('overlay.teamBest.best', { score: formatNumber(best.score) })] : [];
         }
         if (w.phase === 'gameOver') {
           return newBest ? [t('overlay.gameOver.newBest', { difficulty: difficultyLabel(w.difficulty) })] : [];
@@ -460,7 +472,8 @@ async function main(): Promise<void> {
   };
   applyLayout();
   game.forgivingAccents = store.data.accents.forgiving;
-  const loop = new FixedStepLoop((stepMs) => stepWorld(game, stepMs));
+  // A guest in co-op (M45c) only draws the host's game: its creatures carry on between snapshots.
+  const loop = new FixedStepLoop((stepMs) => (game.coop?.follower ? stepFollower(game, stepMs) : stepWorld(game, stepMs)));
 
   /** Re-read keys and difficulty from the save (after an import or erase). */
   const applySave = () => {
@@ -835,6 +848,7 @@ async function main(): Promise<void> {
   /** A guest's party ended (the host left, the connection dropped, or they were removed). */
   const partyGone = (why: GuestEnd) => {
     setParty(null);
+    if (following) endFollowing(false);
     if (race) {
       endRace();
       openLInkDialog({ ended: why });
@@ -847,6 +861,7 @@ async function main(): Promise<void> {
   /** What this tab's player is doing, for the party list (M42). */
   const myStatus = (): PlayerStatus => {
     if (race) return { s: 'inGame', game: 'speedTest' };
+    if (hosting || following) return { s: 'inGame', game: 'freePlay' };
     if (fairCopy) return { s: 'playing', mode: 'speedTest', page: null };
     // In the menu, and free to be pulled into a race when nothing but L-Ink is open.
     if (game.phase === 'ready') return { s: 'menu', free: menu.visible && (!dialogOpen || lInkDialog !== null) };
@@ -912,6 +927,8 @@ async function main(): Promise<void> {
   function setParty(next: Party | null): void {
     for (const stop of partyUnlisten) stop();
     partyUnlisten = [];
+    // The host's party ended mid-game: carry on alone.
+    if (hosting && (!next || !('host' in next) || next.host !== hosting.host)) stopHosting(false);
     party = next;
     partySize = partyLobby()?.players.length ?? 0;
     clearInterval(partyTicker);
@@ -936,6 +953,24 @@ async function main(): Promise<void> {
           if (!race) return;
           endRace();
           menu.show('fairCopy');
+        });
+        // Co-op Free Play (M45c): the host started a game, sent the page, or ended it.
+        guest.onPlay((start) => {
+          if (!party || !('guest' in party) || party.guest !== guest) return;
+          closeJoinPrompt();
+          // Busy playing something else: sit this one out, so the others aren't kept waiting.
+          if (race || following || !freeToRace()) return guest.leavePlay();
+          lInkDialog?.close();
+          beginFollowing(guest, start);
+        });
+        guest.onPlayState((snap) => {
+          if (following?.guest !== guest) return;
+          if (applySnapshot(game, snap, following.last, following.pending)) following.last = snap.n;
+        });
+        guest.onPlayEnd(() => {
+          if (following?.guest !== guest) return;
+          announcer.textContent = t('coop.ended');
+          endFollowing(false);
         });
       }
     }
@@ -1268,6 +1303,9 @@ async function main(): Promise<void> {
   };
 
   const goToMenu = () => {
+    // A guest leaving co-op (M45c); a host leaving takes everyone back to their menu.
+    if (following) return endFollowing(true);
+    if (hosting) stopHosting(true);
     // Left part way (not from an ending's card, nor from a chapter's new-keys card before playing).
     // A run left before a single key was typed isn't one worth counting.
     const leftPartWay = game.phase !== 'ready' && game.phase !== 'intro' && game.phase !== 'gameOver' && game.phase !== 'notebookComplete';
@@ -1289,6 +1327,8 @@ async function main(): Promise<void> {
   // The HUD's Pause button (M44), as Escape does mid-page.
   actions.pause = () =>
     after(() => {
+      // A guest can't pause everyone's page: Pause offers to leave instead (M45c).
+      if (following) return confirmLeaveCoop();
       if (game.phase !== 'playing') return;
       togglePause(game);
       loop.reset();
@@ -1391,6 +1431,114 @@ async function main(): Promise<void> {
       },
     });
     host.onRace((r, over) => race?.setStandings(r.racers, over));
+  }
+
+  // ---- Co-op Free Play over L-Ink (M45c) ---------------------------------
+
+  /** The co-op game this tab hosts: snapshots go out on a timer, with what happened since the last. */
+  let hosting: { host: HostGame; timer: number; n: number; acks: Map<string, number>; events: GameEvent[] } | null = null;
+  /** The co-op game this tab follows as a guest: the last snapshot shown and the keys the host hasn't applied yet. */
+  let following: { guest: GuestGame; last: number; seq: number; pending: PlayKey[] } | null = null;
+
+  /** The host picked With party in the Free Play menu: start now, or ask how if someone's busy. */
+  function startPartyFreePlay(): void {
+    const host = party && 'host' in party ? party.host : null;
+    if (!host) return after(actions.start);
+    startTogether(document.body, host, {
+      start: () => beginHosting(host),
+      alone: () => after(actions.start),
+      onDialog: (open) => (dialogOpen = open),
+    });
+  }
+
+  function beginHosting(host: HostGame): void {
+    const players = host.lobby.players.map(({ id, name, badge }) => ({ id, name, badge }));
+    const [me, ...guests] = players;
+    if (!me || guests.length === 0) return after(actions.start);
+    setCoop(game, me, guests);
+    host.clearPlayListeners();
+    const acks = new Map<string, number>();
+    host.onPlayKey((id, key) => {
+      if (!game.coop?.teammates.some((m) => m.id === id)) return;
+      if ('ch' in key) typeCharAs(game, id, key.ch);
+      else if ('edit' in key) editKeyAs(game, id, key.edit);
+      else cycleLockAs(game, id);
+      acks.set(id, key.seq);
+    });
+    host.onLeftPlay((id) => {
+      removeTeammate(game, id);
+      // Everyone else left: the game carries on alone.
+      if (!game.coop) stopHosting(false);
+    });
+    host.startPlay(game.selectedDifficulty, players);
+    const state = { host, n: 0, acks, events: [] as GameEvent[], timer: 0 };
+    state.timer = window.setInterval(() => {
+      host.sendPlayState(makeSnapshot(game, ++state.n, acks, state.events));
+      state.events = [];
+    }, GAME_CONFIG.coop.snapshotMs);
+    hosting = state;
+    after(actions.start);
+  }
+
+  /** The host stops running a co-op game; `tell`: guests go back to their menus. */
+  function stopHosting(tell: boolean): void {
+    if (!hosting) return;
+    clearInterval(hosting.timer);
+    if (tell) hosting.host.endPlay();
+    hosting.host.clearPlayListeners();
+    hosting = null;
+    game.coop = null;
+  }
+
+  /** A guest joins the host's co-op game: its world now only follows the host's snapshots. */
+  function beginFollowing(guest: GuestGame, start: PlayStart): void {
+    const me = start.players.find((p) => p.id === guest.you);
+    if (!me) return guest.leavePlay();
+    quitToMenu(game);
+    followerCoop(game, me, start.players);
+    game.difficulty = start.difficulty;
+    game.mode = 'practice';
+    following = { guest, last: 0, seq: 0, pending: [] };
+    menu.hide();
+    loop.reset();
+  }
+
+  /** A guest's co-op game ends: they left (`tell` the host), or the host ended it. */
+  function endFollowing(tell: boolean): void {
+    if (!following) return;
+    if (tell) following.guest.leavePlay();
+    following = null;
+    game.coop = null;
+    quitToMenu(game);
+    loop.reset();
+    menu.show('title');
+  }
+
+  /** A guest's key: sent to the host, and its letter inked in at once. */
+  function sendCoopKey(key: { ch: string } | { edit: 'backspace' } | { tab: true }): void {
+    if (!following || game.phase !== 'playing') return;
+    const numbered = { seq: ++following.seq, ...key } as PlayKey;
+    if ('ch' in numbered) {
+      following.pending.push(numbered);
+      predictKey(game, numbered.ch);
+    }
+    following.guest.sendKey(numbered);
+  }
+
+  /** A guest's Pause (or Esc): the page goes on for everyone, so it asks before leaving. */
+  function confirmLeaveCoop(): void {
+    if (!following || dialogOpen) return;
+    dialogOpen = true;
+    openChoiceDialog(document.body, {
+      title: t('coop.leaveTitle'),
+      lines: [t('coop.leaveLine')],
+      choices: [
+        { id: 'coop-leave', label: t('coop.leave'), onPick: () => endFollowing(true) },
+        { id: 'coop-stay', label: t('coop.stay'), primary: true, onPick: () => {} },
+      ],
+      escapeId: 'coop-stay',
+      onClose: () => (dialogOpen = false),
+    });
   }
 
   /**
@@ -1556,7 +1704,7 @@ async function main(): Promise<void> {
     selectedDifficulty: () => game.selectedDifficulty,
     onSelectDifficulty: (d) => selectDifficulty(game, d),
     onContinue: () => after(continueSaved),
-    onStart: () => after(actions.start),
+    onStart: (together) => (together ? startPartyFreePlay() : after(actions.start)),
     onKeys: () => openKeys(),
     onWordLists: () => openVocab(),
     onSettings: () => openSettingsDialog(),
@@ -1778,7 +1926,8 @@ async function main(): Promise<void> {
     }
     if (game.phase === 'ready') {
       if (!menu.visible || menu.screen === 'pause') menu.show('title');
-    } else if (game.phase === 'paused') {
+    } else if (game.phase === 'paused' && !following) {
+      // (A guest's card says the host paused: only the host can resume.)
       if (menu.screen !== 'pause') menu.show('pause');
     } else if (menu.visible) {
       menu.hide();
@@ -2144,7 +2293,14 @@ async function main(): Promise<void> {
       });
       showUnlocks();
     }
-    if (phase === 'gameOver') store.update((save) => mergeKeyStats(save, game.pageStats));
+    if (phase === 'gameOver') {
+      store.update((save) => {
+        mergeKeyStats(save, game.pageStats);
+        // The team's best is kept on every player's device (M45c).
+        const previous = save.coopBest?.score ?? null;
+        teamBest = { isNew: recordCoopBest(save, teamScore(game), game.page.chapter + 1, coopPlayers(game).length), previous };
+      });
+    }
     lastPhase = phase;
     refreshAbilities();
   };
@@ -2173,6 +2329,11 @@ async function main(): Promise<void> {
   /** While playing, these keys edit Run-ons, and Tab switches target. */
   const handleSpecial = (key: SpecialKey): boolean => {
     if (game.phase !== 'playing') return false;
+    if (following) {
+      if (key === 'Tab') sendCoopKey({ tab: true });
+      else if (key === 'Backspace') sendCoopKey({ edit: 'backspace' });
+      return true;
+    }
     if (key === 'Tab') {
       cycleLock(game);
       return true;
@@ -2194,6 +2355,12 @@ async function main(): Promise<void> {
     window,
     {
       onChar: (char, code) => {
+        // A guest in co-op (M45c): keys go to the host; M leaves from a card.
+        if (following) {
+          if (game.phase === 'playing') sendCoopKey({ ch: char });
+          else if (char.toLowerCase() === 'm' && (game.phase === 'pageCleared' || game.phase === 'gameOver')) endFollowing(true);
+          return;
+        }
         // Number keys pick a difficulty on the new-notebook screen, with or without Shift.
         const digit = digitOf(code);
         if (game.phase === 'ready' && digit) {
@@ -2220,11 +2387,13 @@ async function main(): Promise<void> {
         }
         typeChar(game, char);
       },
-      onConfirm: () => after(actions.start),
+      // Only the host moves a co-op game on.
+      onConfirm: () => (following ? undefined : after(actions.start)),
       onSpecial: (key) => handleSpecial(key),
       onDeadKey: (press) => pressDeadKey(game, deadKeyMark(layout(), press.code, press.shift, press.altGr)),
       onPause: () =>
         after(() => {
+          if (following) return confirmLeaveCoop();
           // On a chapter's new-keys card, Esc backs out to the menu instead.
           if (game.phase === 'intro') goToMenu();
           else togglePause(game);
@@ -2236,10 +2405,11 @@ async function main(): Promise<void> {
   );
 
   // Pause when the player looks away (REQUIREMENTS §10), and make sure the save is written.
-  window.addEventListener('blur', () => after(() => autoPause(game)));
+  // Not in co-op (M45c): the page goes on for the others. (A hidden tab still pauses: it can't run the game.)
+  window.addEventListener('blur', () => after(() => !following && !hosting && autoPause(game)));
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-      autoPause(game);
+      if (!following) autoPause(game);
       void store.flush();
     }
     loop.reset();
@@ -2315,6 +2485,8 @@ async function main(): Promise<void> {
       if (sound) sfx.play(sound, event.type === 'comboStep' ? event.multiplier : game.stats.combo);
       if (event.type === 'ability') sfx.play(event.id === 'blotter' ? 'blotter' : 'ability');
     }
+    // A co-op host (M45c) sends what happened with the next snapshot.
+    if (hosting) hosting.events.push(...game.events);
     renderer.sync(game, alpha, ticker.deltaMS);
     fairCopy?.update(ticker.deltaMS);
     race?.update(ticker.deltaMS);

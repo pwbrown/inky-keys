@@ -646,6 +646,8 @@ export const GAME_CONFIG = {
      * locked that creature this recently isn't a mistake (no cost, not counted).
      */
     clashGraceMs: 400,
+    /** Over L-Ink (M45c): the host sends everyone a snapshot of the page this often. */
+    snapshotMs: 50,
   },
   /** Ink Race (src/core/race.ts, src/raceSession.ts; REQUIREMENTS §13e). */
   race: {

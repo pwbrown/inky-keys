@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_CONFIG } from './config';
-import { lockedByOthers, locks, setCoop, teamScore, type TaggedEvent } from './coop';
+import { lockedByOthers, locks, removeTeammate, setCoop, teamScore, type TaggedEvent } from './coop';
 import { cycleLockAs, typeChar, typeCharAs } from './input';
 import { createWorld, spawnTarget, spawnTeam, stepWorld, type World } from './world';
 
@@ -188,5 +188,17 @@ describe('clash grace', () => {
     typeChar(world, 'a'); // pops it
     typeChar(world, 'a'); // nothing left: your own slip, not a clash
     expect(world.stats.errors).toBe(1);
+  });
+});
+
+describe('leaving', () => {
+  it('passes a leaving teammate’s team words to the host, and goes solo when nobody is left', () => {
+    const world = coopWorld([SAM, KIT]);
+    spawnTeam(world);
+    removeTeammate(world, 'p1');
+    expect(world.targets.map((t) => t.owner)).toEqual(['host', 'host', 'p2']);
+    expect(world.coop!.teammates.map((m) => m.id)).toEqual(['p2']);
+    removeTeammate(world, 'p2');
+    expect(world.coop).toBeNull();
   });
 });

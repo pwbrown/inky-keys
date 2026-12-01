@@ -291,3 +291,14 @@ describe('export files', () => {
     expect(() => fromExport(JSON.stringify({ version: 1 }))).toThrow(SaveFormatError);
   });
 });
+
+describe('team best (version 19)', () => {
+  it('starts empty, migrates from 18, and keeps only a sensible best', () => {
+    expect(defaultSave().coopBest).toBeNull();
+    expect(migrate({ ...defaultSave(), version: 18, coopBest: undefined }).coopBest).toBeNull();
+    const best = { score: 4200, chapter: 3, players: 2 };
+    expect(migrate({ ...defaultSave(), coopBest: best }).coopBest).toEqual(best);
+    for (const bad of [{ score: -1, chapter: 1, players: 2 }, { score: 10, chapter: 0, players: 2 }, { score: 10, chapter: 1, players: 1 }, { score: 1.5, chapter: 1, players: 2 }, 'lots'])
+      expect(migrate({ ...defaultSave(), coopBest: bad }).coopBest).toBeNull();
+  });
+});

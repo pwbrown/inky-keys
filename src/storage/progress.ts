@@ -38,6 +38,13 @@ export function recordResult(save: SaveData, difficulty: Difficulty, score: numb
   return false;
 }
 
+/** Co-op Free Play (M45c): keep the team's best game. Returns true for a new best. */
+export function recordCoopBest(save: SaveData, score: number, chapter: number, players: number): boolean {
+  if (save.coopBest && score <= save.coopBest.score) return false;
+  save.coopBest = { score, chapter, players };
+  return true;
+}
+
 /** The page after this one: the next page, or the first page of the next chapter. */
 export function nextPagePosition(page: PageState): { chapter: number; page: number } {
   return isLastPageOfChapter(page) ? { chapter: page.chapter + 1, page: 0 } : { chapter: page.chapter, page: page.index + 1 };

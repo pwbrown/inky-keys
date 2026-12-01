@@ -11,10 +11,12 @@ import { ACTIVITIES, GAMES, IN_MENU, LOOK_VERSION, type Activity, type Game, typ
 import type { RaceTest, Racer, RacerResult } from '../race';
 import { LANGUAGES, type Language } from '../languages';
 import { isPassageId } from '../fairCopy';
-import { GAME_CONFIG } from '../config';
+import { GAME_CONFIG, DIFFICULTIES, type Difficulty } from '../config';
+import { readPlayKey, readSnapshot, type PlayKey, type Snapshot } from '../coopSync';
+import type { CoopPlayer } from '../coop';
 
 /** Bump when a message changes shape. Devices on different protocols can't play together. */
-export const PROTOCOL_VERSION = 5;
+export const PROTOCOL_VERSION = 6;
 
 /** Why a host turned a player away. */
 export type RefuseReason = 'version' | 'full';
@@ -29,6 +31,10 @@ export type GuestMessage =
   | { t: 'leaveRace' }
   /** What this guest is doing now (milestone 42). */
   | { t: 'status'; status: PlayerStatus }
+  /** Co-op Free Play (M45c): a key this guest pressed. */
+  | { t: 'playKey'; key: PlayKey }
+  /** This guest left the co-op game (they stay in the party). */
+  | { t: 'leavePlay' }
   | { t: 'leave' };
 
 export type HostMessage =
@@ -40,14 +46,20 @@ export type HostMessage =
   | { t: 'race'; test: RaceTest; lang: Language; startAt: number; ids: string[] }
   | { t: 'standings'; racers: Racer[]; over: boolean }
   | { t: 'toLobby' }
+  /** Co-op Free Play starts (M45c): who's playing, at the host's difficulty. */
+  | { t: 'play'; difficulty: Difficulty; players: CoopPlayer[] }
+  /** The co-op page as the host has it (core/coopSync.ts). */
+  | { t: 'playState'; s: Snapshot }
+  /** The host left the co-op game: back to the menu. */
+  | { t: 'playEnd' }
   /** The host is waiting for busy players before starting a race (or stopped waiting). */
   | { t: 'waiting'; on: boolean }
   /** The host took this guest out of the party. */
   | { t: 'removed' }
   | { t: 'leave' };
 
-/** The longest message accepted; a lobby of four is well under 1 KB. */
-const MAX_MESSAGE_LENGTH = 16_000;
+/** The longest message accepted: a lobby of four is well under 1 KB; a busy co-op page's snapshot is a few. */
+const MAX_MESSAGE_LENGTH = 96_000;
 
 type Fields = Record<string, unknown>;
 
@@ -158,11 +170,29 @@ export function readGuestMessage(data: unknown): GuestMessage | null {
       const status = readStatus(m.status);
       return status ? { t: 'status', status } : null;
     }
+    case 'playKey': {
+      const key = readPlayKey(m.key);
+      return key ? { t: 'playKey', key } : null;
+    }
+    case 'leavePlay':
+      return { t: 'leavePlay' };
     case 'leave':
       return { t: 'leave' };
     default:
       return null;
   }
+}
+
+function readCoopPlayers(v: unknown): CoopPlayer[] | null {
+  if (!Array.isArray(v) || v.length < 2 || v.length > 8) return null;
+  const out: CoopPlayer[] = [];
+  for (const p of v as unknown[]) {
+    if (p === null || typeof p !== 'object') return null;
+    const { id, name, badge } = p as Fields;
+    if (!isId(id) || !isText(name, 40) || !isBadge(badge)) return null;
+    out.push({ id, name, badge });
+  }
+  return out;
 }
 
 /** The host's message as a guest reads it, or null if it isn't one. */
@@ -194,6 +224,17 @@ export function readHostMessage(data: unknown): HostMessage | null {
     }
     case 'toLobby':
       return { t: 'toLobby' };
+    case 'play': {
+      const players = readCoopPlayers(m.players);
+      const difficulty = DIFFICULTIES.find((d) => d === m.difficulty);
+      return players && difficulty ? { t: 'play', difficulty, players } : null;
+    }
+    case 'playState': {
+      const snap = readSnapshot(m.s);
+      return snap ? { t: 'playState', s: snap } : null;
+    }
+    case 'playEnd':
+      return { t: 'playEnd' };
     case 'waiting':
       return typeof m.on === 'boolean' ? { t: 'waiting', on: m.on } : null;
     case 'removed':

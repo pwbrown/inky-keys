@@ -156,3 +156,29 @@ describe('race messages', () => {
     expect(readHostMessage(JSON.stringify({ t: 'standings', racers: [{ id: 'p1', at: 1, ms: 1, result: { ms: 'fast' }, left: false }], over: true }))).toBeNull();
   });
 });
+
+describe('co-op messages', () => {
+  it('round-trips, and turns away odd players', async () => {
+    const { createWorld } = await import('../world');
+    const { setCoop } = await import('../coop');
+    const { makeSnapshot } = await import('../coopSync');
+    const players = [
+      { id: 'host', name: 'Ada', badge: 'teal' },
+      { id: 'p1', name: 'Sam', badge: 'gold' },
+    ];
+    const play = { t: 'play' as const, difficulty: 'normal' as const, players };
+    expect(readHostMessage(writeMessage(play))).toEqual(play);
+    expect(readHostMessage(JSON.stringify({ ...play, players: players.slice(0, 1) }))).toBeNull();
+    expect(readHostMessage(JSON.stringify({ ...play, difficulty: 'nightmare' }))).toBeNull();
+    expect(readHostMessage(JSON.stringify({ ...play, players: [players[0], { id: 'p1', name: 'Sam', badge: '<b>' }] }))).toBeNull();
+
+    const world = createWorld({ random: () => 0.5, keys: ['a'] });
+    setCoop(world, players[0]!, [players[1]!]);
+    const state = readHostMessage(writeMessage({ t: 'playState', s: makeSnapshot(world, 1, new Map(), []) }));
+    expect(state?.t).toBe('playState');
+    expect(readHostMessage(writeMessage({ t: 'playEnd' }))).toEqual({ t: 'playEnd' });
+    expect(readGuestMessage(writeMessage({ t: 'playKey', key: { seq: 1, ch: 'a' } }))).toEqual({ t: 'playKey', key: { seq: 1, ch: 'a' } });
+    expect(readGuestMessage(JSON.stringify({ t: 'playKey', key: { seq: 1, ch: 'abc' } }))).toBeNull();
+    expect(readGuestMessage(writeMessage({ t: 'leavePlay' }))).toEqual({ t: 'leavePlay' });
+  });
+});
