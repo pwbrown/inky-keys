@@ -629,6 +629,24 @@ export const GAME_CONFIG = {
   },
   /** Where runs end (src/core/runLog.ts, M43): each player's most recent run endings kept for the difficulty pass. */
   runLog: { max: 50 },
+  /** Co-op Free Play (src/core/coop.ts, M45b). */
+  coop: {
+    /** Chance that a spawn on a Scrawler page is a team creature (one word per player). */
+    teamChance: 0.3,
+    /** A team creature's words go on every `laneGap`-th lane, so they don't crowd each other (2: every other lane). */
+    laneGap: 2,
+    /** Team words are shorter than the page's own: its word complexity times this. */
+    wordComplexity: 0.6,
+    /** And a little slower, since everyone has to get to theirs. */
+    speedFactor: 0.85,
+    /** Points for the player who types a team creature's last word. */
+    teamBonus: 60,
+    /**
+     * Clash grace: a first letter that finds nothing because a teammate
+     * locked that creature this recently isn't a mistake (no cost, not counted).
+     */
+    clashGraceMs: 400,
+  },
   /** Ink Race (src/core/race.ts, src/raceSession.ts; REQUIREMENTS §13e). */
   race: {
     /** Keys that still land after a mistake (shown in red) before the rest are blocked until Backspace. */

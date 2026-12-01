@@ -793,9 +793,12 @@ export const es: Messages = {
 
   'overlay.stats': 'Puntos {score} · {wpm} PPM · {accuracy}% de precisión',
   'popup.ink': '+{ink} de tinta',
+  'popup.team': '¡Juntos! +{points}',
   'overlay.circled': 'Teclas a vigilar:',
   'boss.squidOpen': '¡Burbuja reventada!',
   'overlay.tile.score': 'Puntos',
+  'overlay.tile.teamScore': 'Puntos del equipo',
+  'overlay.team.stats': '{score} puntos · {wpm} ppm · {accuracy} % · {creatures} atrapadas',
   'overlay.tile.wpm': 'PPM',
   'overlay.tile.accuracy': 'Precisión',
   'overlay.tile.combo': 'Combo',

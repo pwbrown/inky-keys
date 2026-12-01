@@ -8,6 +8,9 @@
 // PixiJS's browser setup, bundled with the game (M29). PixiJS would
 // otherwise fetch it on its own during start-up, after the fonts, adding a
 // round trip before the menu can show.
+import { TeamNibs, type ShownCreature } from './teamNibs';
+import { coopPlayers, type TaggedEvent } from '../core/coop';
+import { badgeColor } from './raceView';
 import { charAt } from '../core/text';
 import 'pixi.js/browser';
 import { Application, Container, Graphics, Text } from 'pixi.js';
@@ -297,6 +300,8 @@ export async function createRenderer(
   let squidBubble!: Graphics;
   let nib!: Container;
   let nibFace!: Graphics;
+  /** Co-op (M45b): teammates' Nibs, their locks and team creature marks. */
+  let teamNibs!: TeamNibs;
   let nibStyle: Cosmetics['nib'] = DEFAULT_COSMETICS.nib;
   /** A dead key's accent waiting for its letter, beside the Nib. */
   let accentMark!: Text;
@@ -354,6 +359,7 @@ export async function createRenderer(
     nibFace = new Graphics();
     nib.addChild(drawNib(nibStyle), nibFace, drawNibHat(nibStyle, cosmetics.hat ?? 'none'));
     nib.position.set(NIB_HOME.x, NIB_HOME.y);
+    teamNibs = new TeamNibs(reducedMotion);
     accentMark = new Text({ text: '', style: { fontFamily: TEXT_FONT, fontSize: 40, fontWeight: '700', fill: COLORS.ink } });
     accentMark.anchor.set(0.5);
     accentMark.visible = false;
@@ -384,7 +390,7 @@ export async function createRenderer(
     calloutId = null;
     slowWash = wash(COLORS.inkFaded);
     glowWash = wash(COLORS.highlighter);
-    scene.addChild(drawPage(cosmetics.paper), decor.root, manuscript.root, scribe.root, glowWash, slowWash, effects.stainLayer, guide, targetLayer, smudgeLayer, nib, accentMark, shots.layer, effects.particleLayer, callout);
+    scene.addChild(drawPage(cosmetics.paper), decor.root, manuscript.root, scribe.root, glowWash, slowWash, effects.stainLayer, guide, targetLayer, teamNibs.marks, smudgeLayer, teamNibs.root, nib, accentMark, shots.layer, effects.particleLayer, callout);
     vignette = new Graphics();
     const bands = 7;
     for (let i = 0; i < bands; i++) {
@@ -466,15 +472,18 @@ export async function createRenderer(
     letter: number,
     onLand: (at: Point) => void,
     missBy = 0,
+    /** Co-op: the teammate whose Nib it's flicked from (the local player's otherwise). */
+    by?: string,
   ): void => {
+    const tip = (by && teamNibs.tipOf(by)) || nibTip();
     const point = { x: from.x + view.letterX(letter), y: from.y - LINE_SPACING / 2 + missBy };
-    const aim = intercept(nibTip(), point, -from.speed, 0, SHOT_SPEED);
-    kickMs = reducedMotion ? 0 : 90;
-    shots.fire(nibTip(), aim, aim.t, onLand);
+    const aim = intercept(tip, point, -from.speed, 0, SHOT_SPEED);
+    if (!by) kickMs = reducedMotion ? 0 : 90;
+    shots.fire(tip, aim, aim.t, onLand);
   };
 
   /** A wrong key still fires, but the ink misses and splats on the page. */
-  const missShot = (world: World, targetId: number | null): void => {
+  const missShot = (world: World, targetId: number | null, by?: string): void => {
     const visible = world.targets.filter((t) => t.x < WORLD_WIDTH);
     const target =
       world.targets.find((t) => t.id === targetId) ??
@@ -486,7 +495,7 @@ export async function createRenderer(
     };
     if (target && view) {
       const side = Math.random() < 0.5 ? -1 : 1;
-      shoot(target, view, target.typed, splat, side * (30 + Math.random() * 16));
+      shoot(target, view, target.typed, splat, side * (30 + Math.random() * 16), by);
       // The creature it was meant for grins, and the letter that was wanted gets a red cross.
       reactionFor(target.id).tauntMs = 450;
       effects.cross(target.x + view.letterX(target.typed), target.y - LINE_SPACING / 2 - view.height / 2 - 14);
@@ -499,7 +508,23 @@ export async function createRenderer(
     shots.fire(tip, to, Math.hypot(to.x - tip.x, to.y - tip.y) / SHOT_SPEED, splat);
   };
 
+  /** Co-op (M45b): a team word is drawn in its owner's ink colour. */
+  const ownerTint = (world: World, target: Target): number | null => {
+    if (target.owner === undefined) return null;
+    const owner = coopPlayers(world).find((p) => p.id === target.owner);
+    return owner ? badgeColor(owner.badge) : null;
+  };
+
   const handleEvent = (world: World, event: GameEvent) => {
+    // Co-op (M45b): what a teammate's keys did shows as their ink, without the local Nib's reactions.
+    const by = (event as TaggedEvent).by;
+    if (by) {
+      if (event.type === 'error') {
+        if ([...event.key].length === 1) missShot(world, event.targetId, by);
+        return;
+      }
+      if (event.type === 'locked' || event.type === 'comboStep' || event.type === 'comboBroken' || event.type === 'eraserUsed') return;
+    }
     switch (event.type) {
       case 'progress': {
         // Each correct key flicks ink at the letter just typed.
@@ -508,10 +533,17 @@ export async function createRenderer(
         const view = target && views.get(target.id);
         if (target && view) {
           const char = glyph([...target.text][target.typed - 1] ?? '');
-          shoot(target, view, target.typed - 1, (at) => {
-            effects.splatter(at.x, at.y, 3);
-            effects.letterPop(at.x, at.y, char, 26 * textScale * sizeScale(target));
-          });
+          shoot(
+            target,
+            view,
+            target.typed - 1,
+            (at) => {
+              effects.splatter(at.x, at.y, 3);
+              effects.letterPop(at.x, at.y, char, 26 * textScale * sizeScale(target));
+            },
+            0,
+            by,
+          );
         }
         break;
       }
@@ -536,11 +568,18 @@ export async function createRenderer(
         view.root.zIndex = -1;
         const ghost = { view, target: event.target, x: event.target.x, y: event.target.y, speed: event.target.speed, sinceMs: 0 };
         dying.push(ghost);
-        shoot(ghost, view, -1, () => {
-          finish({ x: ghost.x + view.width / 2, y: ghost.y - LINE_SPACING / 2 });
-          view.root.destroy({ children: true });
-          dying = dying.filter((d) => d !== ghost);
-        });
+        shoot(
+          ghost,
+          view,
+          -1,
+          () => {
+            finish({ x: ghost.x + view.width / 2, y: ghost.y - LINE_SPACING / 2 });
+            view.root.destroy({ children: true });
+            dying = dying.filter((d) => d !== ghost);
+          },
+          0,
+          by,
+        );
         break;
       }
       case 'knockback': {
@@ -694,6 +733,13 @@ export async function createRenderer(
         break;
       case 'comboBroken':
         break;
+      case 'teamDone': {
+        // Co-op: the whole team creature is done.
+        const at = center(event.target, undefined);
+        effects.ring(at.x + 40, at.y, COLORS.highlighter, 36, 420);
+        effects.popup(at.x + 40, at.y - 52, t('popup.team', { points: event.points }), { color: COLORS.margin, size: 24 });
+        break;
+      }
       case 'inkRestored': {
         // Fresh ink flies from where it was won into the well.
         const from = event.target ? center(event.target, views.get(event.target.id)) : nibTip();
@@ -1042,6 +1088,7 @@ export async function createRenderer(
       const playing = world.phase === 'playing';
       if (playing) timeMs += frameMs;
       const live = new Set<number>();
+      const shownAt = new Map<number, ShownCreature>();
       let locked: { x: number; y: number } | null = null;
       let lockedView: CreatureView | null = null;
       // Line boil (DESIGN §7): drawings jitter a hair a few times a second, like hand-drawn animation.
@@ -1050,7 +1097,7 @@ export async function createRenderer(
         live.add(target.id);
         let view = views.get(target.id);
         if (!view) {
-          view = createCreature(target, textScale, season);
+          view = createCreature(target, textScale, season, ownerTint(world, target));
           views.set(target.id, view);
           targetLayer.addChild(view.root);
         }
@@ -1088,12 +1135,14 @@ export async function createRenderer(
           guarded: target.bossKind === 'squid' && target.partOf === undefined && !canStart(world, target),
           warning: aboutToSquirt(world, target),
         });
+        shownAt.set(target.id, { x, y, width: view.width, height: view.height });
         if (isLocked) {
           locked = { x, y };
           lockedView = view;
         }
       }
       drawSquids(world);
+      teamNibs.sync(world, (id) => shownAt.get(id) ?? null, frameMs);
       for (const [id, view] of views) {
         if (!live.has(id)) {
           view.root.destroy({ children: true });

@@ -17,6 +17,7 @@ import { knockBack, stall } from './pushBack';
 import { createStats, earnPoints, type Stats } from './stats';
 import { charAt, charCount } from './text';
 import { needsKeySteps, plainLetter } from './accents';
+import { asPlayer, clashForgiven, mayStart, newTeamPage, noteTake } from './coop';
 import {
   REVEALED_X,
   WORLD_WIDTH,
@@ -224,6 +225,12 @@ function destroyTarget(world: World, target: Target, scoreBefore: number): void 
   });
   if (target.boss) onBossPartDone(world, target, () => splitBoss(world, target));
   if (target.bottle) restoreInk(world, GAME_CONFIG.recovery.bottle.ink, 'bottle', target);
+  // Co-op: the last word of a team creature earns a bonus for the one who typed it.
+  if (target.team !== undefined && !world.targets.some((t) => t.team === target.team)) {
+    const before = world.stats.score;
+    bothStats(world, (s) => earnPoints(s, GAME_CONFIG.coop.teamBonus));
+    world.events.push({ type: 'teamDone', target, points: world.stats.score - before });
+  }
   // Points from the finishing keystroke plus the completion bonus.
   world.events.push({ type: 'destroyed', target, points: world.stats.score - scoreBefore });
 }
@@ -252,7 +259,8 @@ function bufferExpects(target: Target): string | undefined {
 /** Can this keystroke start on a target that isn't locked yet? */
 function startsWith(world: World, target: Target, key: string): boolean {
   // Ghost text can't be typed before it shows, and some boss parts must wait their turn.
-  if (!isRevealed(target) || !canStart(world, target)) return false;
+  // In co-op, a creature a teammate has locked, or a team word that's theirs, isn't yours to start.
+  if (!isRevealed(target) || !canStart(world, target) || !mayStart(world, target)) return false;
   const first = charAt(target.text, target.kind === 'runon' ? 0 : target.typed);
   if (target.kind === 'runon') return target.buffer === '' && forgiven(world, key, first) === first;
   return forgiven(world, key, first) === first;
@@ -322,6 +330,21 @@ export function pressDeadKey(world: World, mark: string | null): void {
   world.pendingAccent = world.phase === 'playing' ? mark : null;
 }
 
+/** Co-op (M45b): a teammate typed a character. */
+export function typeCharAs(world: World, playerId: string, key: string): void {
+  asPlayer(world, playerId, () => typeChar(world, key));
+}
+
+/** Co-op: a teammate pressed Backspace (or another edit key). */
+export function editKeyAs(world: World, playerId: string, key: EditKey): void {
+  asPlayer(world, playerId, () => editKey(world, key));
+}
+
+/** Co-op: a teammate pressed Tab. */
+export function cycleLockAs(world: World, playerId: string): void {
+  asPlayer(world, playerId, () => cycleLock(world));
+}
+
 /** Handle one typed character. */
 export function typeChar(world: World, key: string): void {
   world.pendingAccent = null;
@@ -340,10 +363,13 @@ export function typeChar(world: World, key: string): void {
     // Lock onto the closest visible target this key can start…
     target = mostUrgent(visibleTargets(world).filter((t) => startsWith(world, t, key)));
     if (!target) {
+      // Co-op: a teammate got to that creature a moment ago, so this key isn't held against you.
+      if (clashForgiven(world, key)) return;
       registerError(world, key, undefined);
       return;
     }
     lock(world, target);
+    noteTake(world, key);
   }
 
   if (isBufferKind(target.kind)) {
@@ -386,7 +412,7 @@ export function editKey(world: World, key: EditKey): void {
 export function cycleLock(world: World): void {
   if (world.phase !== 'playing') return;
   const order = visibleTargets(world)
-    .filter((t) => isRevealed(t) && canStart(world, t))
+    .filter((t) => isRevealed(t) && canStart(world, t) && mayStart(world, t))
     .sort((a, b) => a.x - b.x);
   if (order.length === 0) return;
   const i = order.findIndex((t) => t.id === world.lockedId);
@@ -414,6 +440,7 @@ function turnPage(world: World): void {
   if (newChapter && world.mode === 'apprentice') useApprenticeKeys(world, chapter + 1);
   world.page = newChapter ? pageFor(world, chapter + 1, 0) : pageFor(world, chapter, index + 1);
   world.pageStats = createStats();
+  newTeamPage(world);
   world.inkRefilled = 0;
   world.shieldEarned = false;
 }
@@ -459,6 +486,8 @@ export function startAccents(world: World, chapter: number, letters: readonly st
 export function startPractice(world: World, difficulty: Difficulty = world.selectedDifficulty): void {
   resetWorld(world, difficulty);
   world.mode = 'practice';
+  // Co-op has its own page plan (no drip pages).
+  if (world.coop) world.page = pageFor(world, 0, 0);
   markPageStart(world);
   beginPage(world);
 }
@@ -538,6 +567,7 @@ function restoreTo(world: World, snapshot: StartSnapshot): void {
   world.inkRefilled = 0;
   world.stats = structuredClone(snapshot.stats);
   world.pageStats = createStats();
+  newTeamPage(world);
   world.guide = null;
   world.events.push({ type: 'reset' });
   markPageStart(world);

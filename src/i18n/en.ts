@@ -907,9 +907,12 @@ export const en = {
 
   'overlay.stats': 'Score {score} · {wpm} WPM · {accuracy}% accuracy',
   'popup.ink': '+{ink} ink',
+  'popup.team': 'Together! +{points}',
   'overlay.circled': 'Keys to watch:',
   'boss.squidOpen': 'Bubble popped!',
   'overlay.tile.score': 'Score',
+  'overlay.tile.teamScore': 'Team score',
+  'overlay.team.stats': '{score} points · {wpm} WPM · {accuracy}% · {creatures} caught',
   'overlay.tile.wpm': 'WPM',
   'overlay.tile.accuracy': 'Accuracy',
   'overlay.tile.combo': 'Combo',

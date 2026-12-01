@@ -793,9 +793,12 @@ export const fr: Messages = {
 
   'overlay.stats': 'Score {score} · {wpm} MPM · {accuracy} % de précision',
   'popup.ink': '+{ink} d’encre',
+  'popup.team': 'Ensemble ! +{points}',
   'overlay.circled': 'Touches à surveiller :',
   'boss.squidOpen': 'Bulle éclatée !',
   'overlay.tile.score': 'Score',
+  'overlay.tile.teamScore': 'Score d’équipe',
+  'overlay.team.stats': '{score} points · {wpm} mots/min · {accuracy} % · {creatures} attrapées',
   'overlay.tile.wpm': 'MPM',
   'overlay.tile.accuracy': 'Précision',
   'overlay.tile.combo': 'Combo',

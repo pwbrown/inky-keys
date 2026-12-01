@@ -1,4 +1,5 @@
 /** Heads-up display: ink well (health), score, combo and page progress (DESIGN §6). */
+import { teamScore } from '../core/coop';
 import { Container, Graphics, Text } from 'pixi.js';
 import { APPRENTICE_CHAPTERS, newKeysFor } from '../core/campaign';
 import { ACTIVE_ABILITIES, abilityCost, isActive, type AbilityId } from '../core/abilities';
@@ -258,7 +259,8 @@ export class Hud {
 
   /** The score counts up to its new value and gives a little kick as it grows. */
   private updateScore(world: World, dtMs: number, reducedMotion: boolean): void {
-    const score = world.stats.score;
+    // Co-op (M45b): the team's score, everyone's together.
+    const score = teamScore(world);
     if (reducedMotion || dtMs <= 0 || Math.abs(score - this.shownScore) > 5000) {
       this.shownScore = score;
     } else {

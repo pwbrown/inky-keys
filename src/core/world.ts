@@ -36,6 +36,7 @@ import { heldBack } from './pushBack';
 import { seeded } from './rng';
 import { createStats, type Stats } from './stats';
 import { charAt } from './text';
+import { breakTeamCombos, coopPlayers, resetTeam, stepCoop, teamChance, type Coop } from './coop';
 
 /** Logical play-field size. The renderer scales this to fit the window. */
 export const WORLD_WIDTH = 1280;
@@ -121,6 +122,10 @@ export interface Target {
   speed: number;
   /** Still rushing in from the right edge (GAME_CONFIG.entry); cleared once fully on the page. */
   entering?: boolean;
+  /** Co-op (M45b): a team creature's word, which only this player can type. */
+  owner?: string;
+  /** Co-op: the team creature this word belongs to (its first word's id). Its words move as one. */
+  team?: number;
 }
 
 /**
@@ -147,6 +152,8 @@ export type GameEvent =
   | { type: 'boss'; target: Target }
   /** The Spill was blotted and split into smaller creatures. */
   | { type: 'split'; target: Target }
+  /** Co-op: the last word of a team creature was typed, for a bonus. */
+  | { type: 'teamDone'; target: Target; points: number }
   /** The last of a boss (other than the Spill) was beaten. */
   | { type: 'bossDefeated'; target: Target }
   /** The Shuffler mixed up its untyped letters. */
@@ -329,6 +336,8 @@ export interface World {
   daily: { id: number; counted: boolean } | null;
   /** A friend's score to beat, from a challenge link (core/challenge.ts), or null. */
   challenge: { score: number; name: string | null } | null;
+  /** Co-op Free Play (M45b, core/coop.ts): the teammates, or null when playing alone. */
+  coop: Coop | null;
 }
 
 /**
@@ -367,6 +376,11 @@ export function createPage(
   mode: GameMode = 'practice',
   /** Shifts which boss comes (the Daily Page's number, so it changes day to day). */
   bossTurn = 0,
+  /**
+   * Co-op Free Play (M45b): no drip pages. A drip takes one key, so a lock
+   * can't keep two players off the same one; Scrawler pages take their place.
+   */
+  together = false,
 ): PageState {
   const apprentice = mode === 'apprentice';
   const accents = mode === 'accents';
@@ -385,7 +399,8 @@ export function createPage(
       : mode === 'daily'
         ? GAME_CONFIG.daily.plan
         : chapterPlan(chapter);
-  const plan = separate ? fullPlan : fullPlan.filter((kind) => kind !== 'symbols');
+  const solo = separate ? fullPlan : fullPlan.filter((kind) => kind !== 'symbols');
+  const plan = together && !apprentice && !accents ? solo.filter((kind) => kind !== 'symbols').map((kind) => (kind === 'drip' ? 'blotling' : kind)) : solo;
   const canUse = content ? (kind: TargetKind) => content.supports(kind) : undefined;
   let params: PageParams;
   if (apprentice || accents) {
@@ -453,6 +468,7 @@ export function createWorld(options: WorldOptions = {}): World {
     page: createPage(difficulty, 0, 0, content),
     targets: [],
     lockedId: null,
+    coop: null,
     ink: GAME_CONFIG.maxInk,
     maxInk: GAME_CONFIG.maxInk,
     inkRefilled: 0,
@@ -499,7 +515,7 @@ export function createWorld(options: WorldOptions = {}): World {
 
 /** A page of the notebook being played, in its mode (and, on the Daily Page, with its boss). */
 export function pageFor(world: World, chapter: number, index: number): PageState {
-  return createPage(world.difficulty, chapter, index, world.content, world.mode, world.daily?.id ?? 0);
+  return createPage(world.difficulty, chapter, index, world.content, world.mode, world.daily?.id ?? 0, world.coop !== null);
 }
 
 /** Load the keys for an Apprentice chapter, its new keys weighted up. */
@@ -587,7 +603,9 @@ export function resetWorld(world: World, difficulty: Difficulty = world.difficul
   fresh.targetScale = world.targetScale;
   fresh.tips = world.tips;
   fresh.seenMechanics = world.seenMechanics;
+  fresh.coop = world.coop;
   Object.assign(world, fresh);
+  resetTeam(world);
 }
 
 /**
@@ -834,12 +852,61 @@ function updateSpawner(world: World, stepMs: number): void {
 
   if (page.spawnTimerMs > 0 || page.spawned >= size || world.targets.length >= maxOnScreen) return;
 
+  // Co-op: now and then a team creature, one word for each player.
+  const chance = teamChance(world);
+  if (chance > 0 && rngFor(world, 'team', page.chapter, page.index, page.spawned)() < chance && spawnTeam(world)) {
+    page.spawned++;
+    page.spawnTimerMs = spawnIntervalMs;
+    return;
+  }
   // If no lane is free, try again next step.
   if (spawnTarget(world)) {
     page.spawned++;
     page.spawnTimerMs = spawnIntervalMs;
     maybeSpawnBottle(world);
   }
+}
+
+/**
+ * Co-op (M45b): a team creature, one short word for each player on every
+ * other lane (`GAME_CONFIG.coop.laneGap`), so the words don't crowd each
+ * other. Each word can only be typed by its owner, and they move as one.
+ * Returns false if those lanes aren't all free.
+ */
+export function spawnTeam(world: World): boolean {
+  const players = coopPlayers(world);
+  const n = players.length;
+  if (n < 2) return false;
+  const free = new Set(freeLanes(world));
+  const starts: number[] = [];
+  const gap = GAME_CONFIG.coop.laneGap;
+  for (let lane = 0; lane + (n - 1) * gap < laneCount(world.laneStep); lane++) {
+    if (Array.from({ length: n }, (_, i) => lane + i * gap).every((l) => free.has(l))) starts.push(lane);
+  }
+  if (starts.length === 0) return false;
+  const page = world.page;
+  const random = rngFor(world, 'teamSpawn', page.chapter, page.index, page.spawned);
+  const start = pick(starts, random);
+  const complexity = page.params.complexity * GAME_CONFIG.coop.wordComplexity;
+  const lanes = players.map((_, i) => start + i * gap);
+  const leader = Math.min(...world.targets.filter((t) => lanes.includes(t.lane)).map((t) => t.speed));
+  const speed = Math.min(leader, page.params.speed * GAME_CONFIG.coop.speedFactor);
+  let team: number | undefined;
+  players.forEach((player, i) => {
+    const target = spawnTarget(world, {
+      kind: 'blotling',
+      lane: lanes[i]!,
+      text: world.content.nextWord(complexity, random),
+      lives: 1,
+      ghost: false,
+      owner: player.id,
+      speed,
+    });
+    if (!target) return;
+    team ??= target.id;
+    target.team = team;
+  });
+  return true;
 }
 
 /**
@@ -946,6 +1013,7 @@ export function stepWorld(world: World, stepMs: number): void {
   // Timed abilities run down; the Paperweight makes everything crawl meanwhile.
   const slow = world.slowMs > 0 ? GAME_CONFIG.abilities.paperweight.speedFactor : 1;
   world.eraserGraceMs = Math.max(0, world.eraserGraceMs - stepMs);
+  stepCoop(world, stepMs);
   stepBosses(world, stepMs);
   for (const [timer, id] of [
     ['slowMs', 'paperweight'],
@@ -960,11 +1028,22 @@ export function stepWorld(world: World, stepMs: number): void {
   const survivors: Target[] = [];
 
   const byId = new Map(world.targets.map((t) => [t.id, t]));
+  // Co-op: a team creature's words move as one, led by the first still on the page.
+  const teamLeads = new Map<number, Target>();
+  for (const t of world.targets) if (t.team !== undefined && !teamLeads.has(t.team)) teamLeads.set(t.team, t);
   for (const target of world.targets) {
     target.prevX = target.x;
     // A Squid's tentacles keep their place beside its body (moved earlier in this loop).
-    const anchor = target.partDx !== undefined && target.partOf !== undefined ? byId.get(target.partOf) : undefined;
-    if (anchor) {
+    const anchor =
+      target.partDx !== undefined && target.partOf !== undefined
+        ? byId.get(target.partOf)
+        : target.team !== undefined && teamLeads.get(target.team) !== target
+          ? teamLeads.get(target.team)
+          : undefined;
+    if (anchor && target.team !== undefined) {
+      target.x = anchor.x;
+      target.entering = anchor.entering;
+    } else if (anchor) {
       target.x = anchor.x + target.partDx!;
       target.entering = false;
     } else if (target.entering) enter(world, target, dt);
@@ -999,6 +1078,7 @@ export function stepWorld(world: World, stepMs: number): void {
     world.pageStats.combo = 0;
     world.stats.leaks++;
     world.pageStats.leaks++;
+    breakTeamCombos(world);
     if (world.lockedId === target.id) world.lockedId = null;
     world.events.push({ type: 'marginHit', target, inkLost });
   }

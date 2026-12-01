@@ -16,7 +16,8 @@ export function stall(world: World, target: Target): void {
   const group = bossGroup(target);
   for (const t of world.targets) {
     // Restarted by each key, never added up.
-    if (t === target || (target.boss && t.boss && bossGroup(t) === group)) t.stallMs = ms;
+    // A team creature's words (co-op) hold still together.
+    if (t === target || (target.boss && t.boss && bossGroup(t) === group) || (target.team !== undefined && t.team === target.team)) t.stallMs = ms;
   }
 }
 

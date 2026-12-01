@@ -1,4 +1,5 @@
 // Lets PixiJS run under our strict CSP (no 'unsafe-eval'). REQUIREMENTS §9.
+import { nextKeyFor, setCoop, type TaggedEvent } from './core/coop';
 import 'pixi.js/unsafe-eval';
 import './style.css';
 import { countTypeableWords, createContentSource, MIN_WORD_POOL } from './content/contentSource';
@@ -31,6 +32,7 @@ import {
   togglePause,
   pressDeadKey,
   typeChar,
+  typeCharAs,
   type EditKey,
 } from './core/input';
 import { LETTERS_ACCENTS, apprenticePreset, builtInPresets, matchingPreset, remapSelection, type Preset } from './core/keySelection';
@@ -46,7 +48,7 @@ import { APPRENTICE_CHAPTERS, NEW_KEY_WEIGHT, lessonsFor, apprenticeKeys, appren
 import { pageGrade, type Grade } from './core/grade';
 import { DAILY_PAGES, MARK_SQUARES, dailyId, dailyKeys, dailyPages, dailySeed, streakWeek } from './core/daily';
 import { cleanChallengeName, decodeChallenge, encodeChallenge, type Challenge } from './core/challenge';
-import { createWorld, isLastPageOfChapter, setContent, stepWorld, switchKeys, type GamePhase } from './core/world';
+import { createWorld, isLastPageOfChapter, isRevealed, setContent, stepWorld, switchKeys, type GamePhase } from './core/world';
 import { formatList, formatNumber, getLocale, setLocale, t, type MessageKey } from './i18n';
 import { NOTEBOOK_BONUS, inkForPage, levelForInk, levelProgress, newUnlocks, rankForLevel, stickerUnlocks } from './core/rewards';
 import { SaveFormatError, defaultSave, fairCopyKey, migrate, type SaveData } from './storage/schema';
@@ -1269,7 +1271,8 @@ async function main(): Promise<void> {
     // Left part way (not from an ending's card, nor from a chapter's new-keys card before playing).
     // A run left before a single key was typed isn't one worth counting.
     const leftPartWay = game.phase !== 'ready' && game.phase !== 'intro' && game.phase !== 'gameOver' && game.phase !== 'notebookComplete';
-    if (leftPartWay && game.stats.correct + game.stats.errors > 0) logRun('quit');
+    // Co-op runs aren't solo runs, so they stay out of the run log (M43).
+    if (leftPartWay && !game.coop && game.stats.correct + game.stats.errors > 0) logRun('quit');
     const wasDaily = game.mode === 'daily';
     const wasAccents = game.mode === 'accents';
     // Leaving the day's Daily Page part way still uses up its one go.
@@ -1986,6 +1989,9 @@ async function main(): Promise<void> {
 
   /** Save progress when the game moves between screens (REQUIREMENTS §8). */
   const onPhase = (phase: GamePhase) => {
+    // Co-op Free Play (M45b) is a party game: only this player's own key stats and ink (XP) are saved.
+    // Their solo notebook (Continue), best scores, stickers, nudges and run log are left as they were.
+    if (game.coop) return onCoopPhase(phase);
     if (phase === 'gameOver') logRun('ink');
     else if (phase === 'notebookComplete') logRun('done');
     switch (phase) {
@@ -2112,6 +2118,34 @@ async function main(): Promise<void> {
     }
     lastPhase = phase;
     // A new chapter or level may have just unlocked an ability.
+    refreshAbilities();
+  };
+
+  /**
+   * Co-op Free Play (M45b, REQUIREMENTS §13e "Playing together"): what a
+   * page or a game over saves. Only this player's own typing counts (the
+   * world's stats are theirs; teammates' are kept apart in core/coop.ts):
+   * their key stats, and ink for their own points.
+   */
+  const onCoopPhase = (phase: GamePhase) => {
+    if (phase === 'briefing') showBriefing();
+    if (phase === 'playing' && lastPhase !== 'paused') {
+      recentStickers = [];
+      pendingNudge = null;
+      newBest = false;
+    }
+    if (phase === 'pageCleared') {
+      pageBest = null;
+      store.update((save) => {
+        const before = structuredClone(save.keyStats);
+        mergeKeyStats(save, game.pageStats);
+        newlyMastered = improvedKeys(before, save.keyStats);
+        reward = earnInk(save, inkForPage(game.pageStats.score));
+      });
+      showUnlocks();
+    }
+    if (phase === 'gameOver') store.update((save) => mergeKeyStats(save, game.pageStats));
+    lastPhase = phase;
     refreshAbilities();
   };
 
@@ -2264,8 +2298,11 @@ async function main(): Promise<void> {
           save.tutorials.seen = [...game.seenMechanics];
         });
       }
+      // A teammate's keys (co-op, M45b) bring their ink on the page, but not this player's tips or key sounds.
+      const by = (event as TaggedEvent).by;
+      if (by && event.type !== 'destroyed' && event.type !== 'teamDone' && event.type !== 'hit') continue;
       // Things taught when they first happen: a one-line toast, and play goes on.
-      const tip = game.tips ? tipForEvent(event) : null;
+      const tip = game.tips && !by ? tipForEvent(event) : null;
       if (tip && !game.seenMechanics.includes(tip)) {
         game.seenMechanics = [...game.seenMechanics, tip];
         store.update((save) => {
@@ -2462,6 +2499,27 @@ async function main(): Promise<void> {
         });
       };
       startDemo();
+    }
+    // `?coop=demo` plays co-op Free Play (M45b) with bot teammates (no network), for screenshots:
+    // `&bots=40,30` sets their WPM. They type the most urgent creature they may start, with a slip now and then.
+    if (params.get('coop') === 'demo') {
+      const speeds = (params.get('bots') ?? '40,30').split(',').map(Number).filter((n) => n > 0).slice(0, 3);
+      const bots = speeds.map((wpm, i) => ({ id: `p${i + 1}`, wpm, name: ['Ada', 'Sam', 'Kit'][i] ?? `Bot ${i + 1}`, badge: ['teal', 'crimson', 'gold'][i] ?? 'moss', nextAt: 0 }));
+      setCoop(game, { id: 'host', name: players.active.name, badge: players.active.badge }, bots);
+      void packReady().then(() => after(actions.start));
+      let clock = 0;
+      renderer.app.ticker.add((ticker) => {
+        if (game.phase !== 'playing' || !game.coop) return;
+        clock += ticker.deltaMS;
+        for (const bot of bots) {
+          if (clock < bot.nextAt) continue;
+          // A key every so often at the bot's speed, a little uneven, like a person.
+          bot.nextAt = clock + (60_000 / (bot.wpm * 5)) * (0.6 + Math.random() * 0.8);
+          const key = nextKeyFor(game, bot.id, (t) => t.x < 1180 && isRevealed(t));
+          if (key === null) continue;
+          typeCharAs(game, bot.id, Math.random() < 0.04 ? 'q' : key);
+        }
+      });
     }
     (window as unknown as { inkling: unknown }).inkling = { world: game, loop, renderer, get pack() { return pack; }, store, menu, openKeys, openSaves, openSettings: openSettingsDialog, openVocab };
   }

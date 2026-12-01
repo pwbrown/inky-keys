@@ -30,7 +30,8 @@ import {
   type FrameContext,
 } from './common';
 
-export function createBlotling(target: Target, scale: number, season: SeasonId | null = null): CreatureView {
+/** `tint`: co-op (M45b), a team word wears a band in its owner's ink colour. */
+export function createBlotling(target: Target, scale: number, season: SeasonId | null = null, tint: number | null = null): CreatureView {
   const height = 46 * scale;
   const padX = 20 * scale;
   const fontSize = 26 * scale;
@@ -216,6 +217,14 @@ export function createBlotling(target: Target, scale: number, season: SeasonId |
       if (variant === 'violet') drawHem(body, height * 0.3, width - height * 0.3, height / 2 - 2 * scale, 7 * scale, color, wave(ctx, 0.006, phase));
       // A drip hanging off the back.
       body.circle(width + -2 * scale, height * 0.15, 5 * scale).fill(color);
+      // Co-op: a team word's owner, as a band of their ink round its middle, under the letters,
+      // edged in paper so it shows on any body (and a blue-black owner's still shows on blue-black).
+      if (tint !== null) {
+        const bandH = 7 * scale;
+        const bandY = height / 2 - bandH - 3 * scale;
+        const inset = height * 0.3;
+        body.roundRect(inset, bandY, width - inset * 2, bandH, bandH / 2).fill(tint).stroke({ width: 1.5 * scale, color: COLORS.paper, alpha: 0.8 });
+      }
 
       // Legs scurry: alternate pairs lift in turn. (Violet ones glide on their hem.)
       legs.clear();

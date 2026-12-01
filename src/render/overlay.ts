@@ -10,6 +10,8 @@ import { findKey, layoutById } from '../content/layouts';
 import type { KeyboardLayout, LayoutId } from '../content/layouts/types';
 import { accuracy, topMissedKeys, wpm, type Stats } from '../core/stats';
 import { WORLD_HEIGHT, WORLD_WIDTH, isLastPageOfChapter, type World } from '../core/world';
+import { teamScore } from '../core/coop';
+import { badgeColor } from './raceView';
 import { formatNumber, t, type MessageKey } from '../i18n';
 import { handsArt, type HandsArt, type HandsOptions } from './handsArt';
 import { COLORS, DISPLAY_FONT, DISPLAY_PADDING, TEXT_FONT, keyLabel } from './theme';
@@ -62,6 +64,8 @@ export interface OverlayContent {
   lines: string[];
   /** The numbers, each in its own labelled box (Score, WPM, …). */
   tiles?: StatTile[];
+  /** Co-op (M45b): a row per player under the boxes, the local player first. */
+  team?: TeamRow[];
   /** Short news under the boxes: new best, level up, a sticker. */
   chips?: string[];
   /** Keys drawn circled in red, the teacher's way of flagging them. */
@@ -74,6 +78,37 @@ export interface OverlayContent {
   hands?: { layout: LayoutId; keys: string[] };
   /** The card's buttons, the Enter action first (drawn solid). */
   buttons: OverlayButton[];
+}
+
+/** One player's page in co-op, on the page card. */
+export interface TeamRow {
+  name: string;
+  /** Ink-drop colour (storage/profiles.ts Badge). */
+  badge: string;
+  you: boolean;
+  score: number;
+  wpm: number;
+  /** 0..1. */
+  accuracy: number;
+  /** Creatures they finished. */
+  creatures: number;
+}
+
+/** Co-op: everyone's page (or whole notebook), the local player first. Null when playing alone. */
+function teamRows(world: World, page: boolean): TeamRow[] | null {
+  const coop = world.coop;
+  if (!coop) return null;
+  const row = (p: { name: string; badge: string }, s: Stats, you: boolean): TeamRow => ({
+    name: p.name,
+    badge: p.badge,
+    you,
+    score: s.score,
+    wpm: wpm(s),
+    accuracy: accuracy(s),
+    creatures: s.destroyed,
+  });
+  const of = (state: { stats: Stats; pageStats: Stats }) => (page ? state.pageStats : state.stats);
+  return [row(coop.local, of(world), true), ...coop.teammates.map((m) => row(m, of(m.state), false))];
 }
 
 /** One labelled number on the card. */
@@ -151,6 +186,10 @@ export function overlayContent(world: World, context: OverlayContext = NO_CONTEX
       if (world.shieldEarned) chips.push(t('overlay.shieldEarned'));
       chips.push(...extra);
       const daily = world.mode === 'daily' && world.daily;
+      // Co-op: the first box is the team's score; the rest are this player's, and everyone gets a row.
+      const team = teamRows(world, true);
+      const tiles = statTiles(stats, { leaks: true });
+      if (team) tiles[0] = { label: t('overlay.tile.teamScore'), value: formatNumber(teamScore(world, (s) => s.score, true)) };
       return {
         title: daily
           ? t('overlay.daily.pageTitle', { id: daily.id, page, pages: world.page.pageCount })
@@ -160,7 +199,8 @@ export function overlayContent(world: World, context: OverlayContext = NO_CONTEX
         grade,
         ...(world.mode === 'apprentice' ? { stars: starsForGrade(grade) } : {}),
         lines: [],
-        tiles: statTiles(stats, { leaks: true }),
+        tiles,
+        ...(team ? { team } : {}),
         chips,
         circled: topMissedKeys(stats),
         note: t(`note.${note.kind}` as MessageKey, { key: note.key ? keyLabel(note.key) : '' }),
@@ -174,7 +214,7 @@ export function overlayContent(world: World, context: OverlayContext = NO_CONTEX
         ],
       };
     }
-    case 'gameOver':
+    case 'gameOver': {
       if (world.mode === 'daily' && world.daily) {
         return {
           title: t('overlay.gameOver.title'),
@@ -185,14 +225,20 @@ export function overlayContent(world: World, context: OverlayContext = NO_CONTEX
           buttons: [{ id: 'confirm', label: t('overlay.button.practice'), icon: 'retry' }, mainMenu()],
         };
       }
+      // Co-op: the team's score for the whole notebook first, then a row per player.
+      const team = teamRows(world, false);
+      const tiles = statTiles(world.stats);
+      if (team) tiles[0] = { label: t('overlay.tile.teamScore'), value: formatNumber(teamScore(world)) };
       return {
         title: t('overlay.gameOver.title'),
         lines: [t('overlay.gameOver.reached', { difficulty: difficultyLabel(world.difficulty), chapter, page })],
-        tiles: statTiles(world.stats),
+        tiles,
+        ...(team ? { team } : {}),
         chips: extra,
         circled: topMissedKeys(world.stats),
         buttons: [{ id: 'confirm', label: t('overlay.button.retry'), icon: 'retry' }, mainMenu()],
       };
+    }
     case 'intro': {
       const keys = newKeysFor(world.layout, world.page.chapter);
       const fingers = keys.map((key) => {
@@ -266,6 +312,8 @@ export class Overlay {
   private readonly circledLayer = new Container();
   private readonly tilesLayer = new Container();
   private readonly chipsLayer = new Container();
+  /** Co-op: a row per player (M45b). */
+  private readonly teamLayer = new Container();
   /** Three stars under the title; the earned ones fill in one by one. */
   private readonly starsLayer = new Container();
   private starsEarned = 0;
@@ -325,6 +373,7 @@ export class Overlay {
       this.starsLayer,
       this.body,
       this.tilesLayer,
+      this.teamLayer,
       this.chipsLayer,
       this.circledLayer,
       this.hands,
@@ -413,6 +462,7 @@ export class Overlay {
     this.body.visible = content.lines.length > 0;
     const bodyHeight = this.body.visible ? this.body.height + 12 : 0;
     const tilesHeight = this.layoutTiles(content.tiles ?? []);
+    const teamHeight = this.layoutTeam(content.team ?? []);
     const chipsHeight = this.layoutChips(content.chips ?? []);
     const buttonsHeight = layoutButtons(
       this.buttonsLayer,
@@ -439,6 +489,7 @@ export class Overlay {
       starsHeight +
       bodyHeight +
       tilesHeight +
+      teamHeight +
       chipsHeight +
       4 +
       circledHeight +
@@ -465,7 +516,8 @@ export class Overlay {
 
     this.gradeText.position.set(left + CARD_WIDTH - 62, top + 52);
     this.tilesLayer.position.set(cx, this.body.y + bodyHeight);
-    this.chipsLayer.position.set(cx, this.tilesLayer.y + tilesHeight);
+    this.teamLayer.position.set(cx, this.tilesLayer.y + tilesHeight);
+    this.chipsLayer.position.set(cx, this.teamLayer.y + teamHeight);
     this.circledLayer.position.set(cx, this.chipsLayer.y + chipsHeight);
     this.hands.position.set(cx, this.circledLayer.y + circledHeight);
     this.note.position.set(cx, this.hands.y + handsHeight);
@@ -548,6 +600,47 @@ export class Overlay {
     });
     const rows = Math.ceil(tiles.length / perRow);
     return rows * h + (rows - 1) * gap + 12;
+  }
+
+  /**
+   * Co-op: a row per player, like the Speed Test together's card: their ink
+   * drop and name, then their points, speed, accuracy and creatures caught.
+   * Returns the height used.
+   */
+  private layoutTeam(rows: TeamRow[]): number {
+    for (const child of this.teamLayer.removeChildren()) child.destroy({ children: true });
+    if (rows.length === 0) return 0;
+    const width = CARD_WIDTH - PAD * 2;
+    const h = 34;
+    rows.forEach((r, i) => {
+      const row = new Container();
+      row.y = i * h;
+      const dot = new Graphics().circle(-width / 2 + 9, h / 2, 8).fill(badgeColor(r.badge));
+      const name = new Text({
+        text: r.you ? t('race.you', { name: r.name }) : r.name,
+        style: { fontFamily: TEXT_FONT, fontSize: 17, fontWeight: r.you ? '700' : '600', fill: COLORS.ink },
+      });
+      name.anchor.set(0, 0.5);
+      name.position.set(-width / 2 + 26, h / 2);
+      const stats = new Text({
+        text: t('overlay.team.stats', {
+          score: formatNumber(r.score),
+          wpm: formatNumber(Math.round(r.wpm)),
+          accuracy: formatNumber(Math.round(r.accuracy * 100)),
+          creatures: formatNumber(r.creatures),
+        }),
+        style: { fontFamily: TEXT_FONT, fontSize: 15, fill: COLORS.inkLight },
+      });
+      stats.anchor.set(1, 0.5);
+      stats.position.set(width / 2, h / 2);
+      // Long names and longer languages: the numbers keep their room, the name shrinks.
+      const room = width - 26 - stats.width - 16;
+      if (name.width > room) name.scale.set(Math.max(0.6, room / name.width));
+      const rule = new Graphics().moveTo(-width / 2, h).lineTo(width / 2, h).stroke({ width: 1, color: COLORS.rule });
+      row.addChild(rule, dot, name, stats);
+      this.teamLayer.addChild(row);
+    });
+    return rows.length * h + 14;
   }
 
   /** Short news as highlighter pills, wrapped and centred. Returns the height used. */
