@@ -33,3 +33,4 @@ Each file is exported from the session log with `npm run transcript` (see `scrip
 - [2026-12-01-collaborative-multiplayer-game-mode-7b51d5f5](2026-12-01-collaborative-multiplayer-game-mode-7b51d5f5.md)
 - [2026-12-01-typing-test-passage-selection-and-history-995e11cb](2026-12-01-typing-test-passage-selection-and-history-995e11cb.md)
 - [2026-12-01-user-feedback-changes-5125c412](2026-12-01-user-feedback-changes-5125c412.md)
+- [2026-12-02-teaching-tip-wheel-persistence-bug-e6c4d86a](2026-12-02-teaching-tip-wheel-persistence-bug-e6c4d86a.md)

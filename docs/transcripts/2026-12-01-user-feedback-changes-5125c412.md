@@ -1,6 +1,6 @@
 # User feedback changes
 
-Claude Code session started 2026-12-01. 5 prompts.
+Claude Code session started 2026-12-01. 10 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -2719,3 +2719,365 @@ Progression entry added. Running the final check and build, then exporting the t
   ```
 
 </details>
+
+### 🤖 Claude
+
+Scanning the new export for private details (generic patterns only):
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Scan transcript for emails, paths and tokens
+
+  ```bash
+  F="docs/transcripts/2026-12-01-user-feedback-changes-5125c412.md"; for pat in '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}' '/Users/[A-Za-z]' '/private/tmp' '(sk|ghp|gho|xox[bp])[-_][A-Za-z0-9]{10,}' '[A-Za-z0-9+/]{40,}={0,2}' 'BEGIN [A-Z ]*PRIVATE'; do printf '%s: ' "$pat"; grep -cE "$pat" "$F"; done; git diff --stat docs/transcripts
+  ```
+- **Shell:** Scan the updated transcript diff too
+
+  ```bash
+  F=docs/transcripts/2026-12-01-collaborative-multiplayer-game-mode-7b51d5f5.md; git diff $F | grep "^+" | grep -cE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|/Users/[A-Za-z]|/private/tmp|[A-Za-z0-9+/]{40,}'; grep -c "[removed]\|[removed]" docs/transcripts/2026-12-01-user-feedback-changes-5125c412.md
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Clean. Committing on the branch:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Commit the release on the branch
+
+  ```bash
+  git add -A && git status --short | wc -l && git commit -q -F - <<'EOF'
+  Power wheel, Pen Pals and player feedback (2.47.0)
+
+  - Power wheel: hold Enter while playing for a wheel in the middle of the page; the game runs at a tenth of its speed (not in co-op) and nothing types meanwhile. A power's number (1-4) highlights it and letting go uses it; letting go with none picked, a tap or Escape cancels. Powers have no other keys
+  - HUD shows each power as a line icon, underlined when ready; a red-pen "Hold Enter for your powers" note points at them until the wheel is first used
+  - Pen Pals, a sixth powe
+  … (1232 more characters)
+  ```
+- **Shell:** Fast-forward main, delete branch, tag release
+
+  ```bash
+  git checkout -q main && git merge --ff-only feat/feedback-round | tail -1 && git branch -d feat/feedback-round && npm run release:tag 2>&1 | tail -4 && git tag --points-at HEAD && git status --short | wc -l
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Version 2.47.0 is committed on `main` as `87cdc16` and tagged `v2.47.0`, but nothing has been pushed yet. `npm run check` (736 tests) and `npm run build` passed. The branch was fast-forwarded into `main` and deleted.
+
+- **Progression snapshots:** I took the m47 and latest sets and added an M47 entry to `docs/progression/README.md`. It shows the power icons with the "Hold Enter" note, the wheel, page 1's two tip cards, and the Speed Test card with Race your ghost.
+- **Snapshot tour:** it now captures the icons and the wheel. Its ghost step pressed R to retry, which no longer brings the ghost, so it now presses G.
+- **Fix found along the way:** the snapshots showed "Hold Enter for your powers" landing on top of the margin warning. That note now waits while another red-pen note is on screen.
+- **Transcript:** this session's export is included. I scanned it for emails, file paths, keys and the like, and it was clean.
+
+Should I push `main` and the `v2.47.0` tag to `origin`? Pushing the tag creates the GitHub Release.
+
+## 🧑 Prompt
+
+> Yes, push both
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Push main and the release tag
+
+  ```bash
+  git push origin main 2>&1 | tail -2 && git push origin v2.47.0 2>&1 | tail -2
+  ```
+- **Shell:** Check the triggered workflow runs
+
+  ```bash
+  sleep 20; gh run list --limit 4 2>&1 | head -6
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I pushed `main` and the `v2.47.0` tag to `origin`. The Release workflow has already finished and created the GitHub Release for v2.47.0. The CI and Deploy runs for `main` were still running when I checked, so they haven't succeeded or failed yet.
+
+## 🧑 Prompt
+
+> Can you setup an environment where I can test the smoothness of the typing test cursor now compared to the previous version
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Create a worktree of v2.46.0 and compare dependencies
+
+  ```bash
+  W=<temp file> && git worktree add --detach "$W" v2.46.0 2>&1 | tail -1 && git diff --quiet v2.46.0 v2.47.0 -- package.json package-lock.json; echo "deps-differ=$?"; git diff v2.46.0 v2.47.0 -- package.json | grep '^[-+] ' 
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Only the version differs, so the old copy can share the current `node_modules`. Linking it and adding launch configs:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Share node_modules with the old checkout
+
+  ```bash
+  W=<temp file> && ln -s /Users/[removed]/projects/inky-keys/node_modules "$W/node_modules" && ls "$W" | head -5 && cd /Users/[removed]/projects/inky-keys && git status --short | head
+  ```
+- **Shell:** Check whether launch.json is tracked
+
+  ```bash
+  git ls-files .claude/launch.json; git check-ignore -v .claude/launch.json
+  ```
+
+</details>
+
+### 🤖 Claude
+
+`.claude/launch.json` is tracked, so I'll add the two entries and leave them uncommitted.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Add launch configs for both versions
+
+  ```bash
+  python3 - <<'EOF'
+  import json
+  p='.claude/launch.json'; d=json.load(open(p))
+  W='<temp file>'
+  d['configurations'] += [
+   {"name":"caret-before-v2.46.0","runtimeExecutable":"npm","runtimeArgs":["--prefix",W,"run","dev","--","--port","5191","--strictPort"],"port":5191},
+   {"name":"caret-now-v2.47.0","runtimeExecutable":"npm","runtimeArgs":["run","dev","--","--port","5192","--strictPort"],"port":5192},
+  ]
+  open(p,'w').write(json.dumps(d,indent=2)+'\n')
+  EOF
+  tail -25 .claude/launch.json | head -
+  … (2 more characters)
+  ```
+- **preview_start** `{"name":"caret-before-v2.46.0"}`
+- **preview_start** `{"name":"caret-now-v2.47.0"}`
+
+</details>
+
+### 🤖 Claude
+
+Both servers are up. Opening the same 30-second test in each:
+
+<details><summary>2 tool calls</summary>
+
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"tabId":"seed","url":"http://localhost:5191/?fairCopy=30&passage=0&season=none"}},{"name":"navigate","input":{"tabId":"tab-1","url":"http://localhost:5192/?fairCopy=30&passage=0&season=none"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":
+… (464 more characters)`
+- **tabs_select** `{"tabId":"seed"}`
+
+</details>
+
+### 🤖 Claude
+
+The comparison is set up: the browser pane now has the same 30-second Speed Test open in two tabs, the old version (2.46.0) and the current one (2.47.0). Both start on the Pride and Prejudice passage, so you're typing the same text. I confirmed each tab is running its own version; the old one lacks the Steady WPM save data.
+
+| Tab | Version | Address |
+|---|---|---|
+| `seed` (in front) | 2.46.0, before the change | http://localhost:5191/?fairCopy=30&passage=0&season=none |
+| `tab-1` | 2.47.0, now | http://localhost:5192/?fairCopy=30&passage=0&season=none |
+
+- **Typing:** click into a tab and start typing. In 2.46.0 the caret jumps to each letter and the lines snap when the text scrolls. In 2.47.0 the caret slides to each letter and the lines glide up.
+- **Easiest place to see it:** past the second line, where the timed test starts scrolling.
+- **For a single passage** instead of a timed test, change `fairCopy=30` to `fairCopy=passage` in either address.
+- **Reduced motion:** if your Settings or your computer ask for reduced motion, 2.47.0 turns the glide off and you won't see a difference.
+- **Saves:** each version keeps its own save (different ports), so nothing you do here touches the other.
+- **Tuning:** the glide speeds are `caretGlideMs` (22) and `scrollGlideMs` (55) in `src/core/config.ts`. Smaller numbers are snappier. The 2.47.0 tab reloads as soon as the file is saved.
+
+To support this I made three changes that are still in place:
+- The old version is checked out in a scratch folder at `<temp file>`, sharing the project's `node_modules`. It's registered as a git worktree.
+- I added two entries, `caret-before-v2.46.0` and `caret-now-v2.47.0`, to `.claude/launch.json`. That file is tracked and the change isn't committed.
+- Both servers are still running.
+
+When you're done, should I stop the servers, remove the worktree and undo the `launch.json` change?
+
+## 🧑 Prompt
+
+> could you record a video of each version and put them side by side
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Check ffmpeg and how snapshots drive Chrome
+
+  ```bash
+  which ffmpeg; ffmpeg -version 2>/dev/null | head -1; grep -n "import\|CHROME_PATH\|chrome" scripts/snapshots.ts | head -20; ls node_modules | grep -iE "puppeteer|playwright|chrome" 
+  ```
+
+</details>
+
+### 🤖 Claude
+
+There's no ffmpeg, but Chrome can record video itself (MediaRecorder on the game's canvas), so I can do this without installing anything. Checking how the snapshot script drives Chrome:
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Read the snapshot script's Chrome driver
+
+  ```bash
+  sed -n 575,700p scripts/snapshots.ts
+  ```
+- **Shell:** Read gitignore
+
+  ```bash
+  cat .gitignore
+  ```
+- **Wrote** `<temp file>`
+
+</details>
+
+### 🤖 Claude
+
+Running it against both servers (60-second test, so neither ends mid-recording):
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Record both versions and compose side by side
+
+  ```bash
+  S=<temp file> cd $S && node record-caret.ts "http://localhost:5191/?fairCopy=60&passage=0&season=none" "http://localhost:5192/?fairCopy=60&passage=0&season=none" $S/caret-comparison.mp4 2>&1 | tail -6; ls -la $S | grep caret
+  ```
+- **Shell:** Type faster and longer, re-record
+
+  ```bash
+  S=<temp file> cd $S && sed -i '' 's/const TYPE_MS = 26_000;/const TYPE_MS = 32_000;/; s/at += 95 + rand() \* 90 + (ch === . . ? 60 : 0) + (rand() < 0.03 ? 450 : 0);/at += 85 + rand() * 60 + (ch === " " ? 40 : 0) + (rand() < 0.02 ? 400 : 0);/' record-caret.ts && grep -n "at += \|TYPE_MS =" record-caret.ts && rm -f caret-comparison*.mp4 && node record-caret.ts "http://localhost:5191/?fairCopy=60&passage=0&season=none" "http://localhost:5192/?fairCopy=60&passage=0&season=none" $S/caret-comparison.mp
+  … (16 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+All 235 keys landed in both versions, enough to scroll. Copying the video into the project so I can check it in the browser pane and send it:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Copy the side-by-side video into the project
+
+  ```bash
+  S=<temp file> cp $S/caret-comparison.mp4 /Users/[removed]/projects/inky-keys/caret-comparison.mp4 && ls -la /Users/[removed]/projects/inky-keys/caret-comparison.mp4
+  ```
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"tabId":"tab-1","url":"http://localhost:5192/caret-comparison.mp4"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"javascript_tool","input":{"tabId":"tab-1","action":"javascript_exec","text":"const v = document.querySelector('video'); v.p
+… (288 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+That navigation was refused, so I'll load the video inside the page instead:
+
+<details><summary>3 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","tabId":"tab-1","text":"document.body.innerHTML = ''; document.body.style.cssText = 'margin:0;background:#111'; const v = document.createElement('video'); v.src = '/caret-comparison.mp4'; v.muted = true; v.style.cssText = 'width:100vw;display:block;position:relative;z-ind
+… (263 more characters)`
+- **computer** `{"action":"screenshot","tabId":"tab-1"}`
+- **tabs_context** `{}`
+
+</details>
+
+### 🤖 Claude
+
+The pane tab closed and the pane is hidden, so I'll check the video headlessly instead: load it in Chrome, seek to a few moments and screenshot each.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Grab still frames from the side-by-side video
+
+  ```bash
+  S=<temp file> python3 - "$S" <<'EOF'
+  import sys,re
+  S=sys.argv[1]
+  src=open(f'{S}/record-caret.ts').read()
+  head=src[:src.index('/**\n * The same keystroke times')]
+  head=head.replace("const [beforeUrl, afterUrl, outFile] = process.argv.slice(2);\nif (!beforeUrl || !afterUrl || !outFile) throw new Error('usage: record-caret.ts <before-url> <after-url> <out-file>');","const [pageUrl, videoPath, outDir, ...times] = process.argv.slice(2);")
+  body='''
+  try {
+    await send('Emulation.setDeviceMetricsOverride
+  … (1420 more characters)
+  ```
+- **Read** `<temp file>`
+- **Read** `<temp file>`
+
+</details>
+
+### 🤖 Claude
+
+Both sides stay in step (same time left and same run count in every frame), and the lines scroll by the end. Sending the video:
+
+<details><summary>1 tool call</summary>
+
+- **SendUserFile** `{"files":["/Users/[removed]/projects/inky-keys/caret-comparison.mp4"],"caption":"2.46.0 (left) vs 2.47.0 (right): the same 235 keys at about 90 WPM in a 60-second Speed Test","status":"normal","display":"render"}`
+
+</details>
+
+### 🤖 Claude
+
+I've recorded both versions typing the same keys and put them side by side: 2.46.0 on the left, 2.47.0 on the right. The video is 33 seconds, saved as `caret-comparison.mp4` in the project root. I sent it above.
+
+- **How it was made:** headless Chrome typed the same 235 keys into a 60-second Speed Test in each version, with identical timing. That's about 90 WPM, with small random variations and an occasional short pause. Each version received every key.
+- **What to watch:**
+  - The caret on each letter: it jumps on the left and slides on the right.
+  - The moment the text scrolls, about 20 seconds in: it snaps on the left and glides on the right.
+- **Same timing:** I checked still frames, and both sides show the same time left and the same run count throughout.
+- **Different later passages:** both start on Pride and Prejudice, but the passages after it are dealt at random, so they differ.
+- **Recording quality:** both were captured at up to 60 frames a second at full game size.
+- **Files:** the video is untracked, so it isn't part of any commit. The two separate recordings and the recording scripts are in `<temp file>`.
+- **Leftovers:** the test setup from before is still in place: both dev servers, the 2.46.0 worktree, and the uncommitted `.claude/launch.json` entries.
+
+Should I clean all that up, including the video?
+
+## 🧑 Prompt
+
+> Yes, clean up
+
+<details><summary>4 tool calls</summary>
+
+- **preview_list** `{}`
+- **preview_stop** `{"serverId":"4e3e21d5-7260-4e28-8b39-94f6df797079"}`
+- **preview_stop** `{"serverId":"17d268b1-8097-4efc-83f8-137399ef85ef"}`
+- **Shell:** Remove worktree, revert launch.json, delete video files
+
+  ```bash
+  W=<temp file> && rm "$W/node_modules" && git worktree remove "$W" && git worktree prune && git checkout -- .claude/launch.json && rm caret-comparison.mp4 && S=<temp file> && rm -f $S/caret-comparison-*.mp4 $S/caret-comparison.mp4 $S/frame-*.png $S/record-caret.ts $S/frames.ts && git worktree list && git status --short && ls $S
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've stopped both servers, removed the 2.46.0 worktree, deleted the videos and recording scripts, and restored `.claude/launch.json`. The working tree on `main` is clean.
+
+One other worktree is still listed: `.claude/worktrees/m34-espanol-16812e`, on branch `claude/m34-espanol-16812e`. It's from an earlier session, so I didn't touch it.
+
+## 🧑 Prompt
+
+> remove the old m34 worktree too
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Check the m34 worktree for unsaved or unmerged work
+
+  ```bash
+  W=.claude/worktrees/m34-espanol-16812e && git -C $W status --short | head; echo "---merged?"; git branch --merged main | grep m34-espanol; git log --oneline main..claude/m34-espanol-16812e | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+It has no uncommitted changes and its branch is already merged into `main`, so nothing will be lost. Removing it:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Remove the m34 worktree and its merged branch
+
+  ```bash
+  git worktree remove .claude/worktrees/m34-espanol-16812e && git branch -d claude/m34-espanol-16812e && git worktree prune && git worktree list && git status --short
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I removed the m34 worktree and deleted its branch, `claude/m34-espanol-16812e`. Before removing anything I checked that it had no uncommitted changes and that the branch was already merged into `main`, so nothing was lost. The main checkout is now the only worktree, and it's clean.

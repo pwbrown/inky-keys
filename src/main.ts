@@ -2362,16 +2362,17 @@ async function main(): Promise<void> {
     if (!wheel.held) return;
     const picked = wheel.selected;
     closeWheel();
-    if (!picked || lostFocus || game.phase !== 'playing') return;
-    if (useAbility(game, picked) && !game.seenMechanics.includes('wheel')) {
-      // Used from the wheel once: the note that teaches it can go.
+    // Opened once: the note that teaches it can go, power used or not.
+    if (!lostFocus && !game.seenMechanics.includes('wheel')) {
       game.seenMechanics = [...game.seenMechanics, 'wheel'];
       store.update((save) => {
         save.tutorials.seen = [...game.seenMechanics];
       });
     }
+    if (!picked || lostFocus || game.phase !== 'playing') return;
+    useAbility(game, picked);
   };
-  /** The red-pen note "Hold Enter for your powers": while a power is ready and the wheel hasn't been used yet. */
+  /** The red-pen note "Hold Enter for your powers": while a power is ready and the wheel hasn't been opened yet. */
   const wantsCoach = () =>
     game.tips &&
     !following &&
