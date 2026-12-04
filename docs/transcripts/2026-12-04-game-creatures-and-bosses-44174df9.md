@@ -1,6 +1,6 @@
 # Game creatures and bosses
 
-Claude Code session started 2026-12-04. 29 prompts.
+Claude Code session started 2026-12-04. 31 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -4028,6 +4028,101 @@ The Finale keeps its fixed line-up: the Spill, the Squid and the Doubler, 21 wor
   ```bash
   npm run transcript >/dev/null 2>&1; F=docs/transcripts/2026-12-04-game-creatures-and-bosses-44174df9.md; git diff -U0 -- $F | grep '^+' > <temp file> wc -l < <temp file> grep -nEi '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|/Users/[a-z]|sk-[A-Za-z0-9]{10,}|gh[pousr]_[A-Za-z0-9]{10,}|AKIA[0-9A-Z]{12,}|password|token[=:]' <temp file> | grep -v "noreply@anthropic" | head; grep -niF -f .private-words <temp file>
   … (36 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The scan found nothing private. Committing:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Commit the Finale trial and the writing fix
+
+  ```bash
+  git add -A && git commit -q -F - <<'EOF'
+  Finale boss page, on trial; fix page writing on boss pages
+
+  - The Finale: the Spill, the Squid and the Doubler back to back on one
+    page, each 1.5 s after the last is beaten, one counter for all 21 words
+  - Placement (last Learn to Type chapter, every tenth Free Play chapter)
+    is ready in isFinale but off while it's on trial; ?boss=finale in dev
+  - bossWordsFor gives a boss's word count before it arrives
+  - Fix: the background writing on a boss page started over whenever one
+    of the boss's own creatures (Spill drips, Lamp-snuffer Scrawlers) was
+    cleare
+  … (156 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The Finale is committed as a trial: `92c27a6` on `feat/finale`. The background writing fix is in the same commit, and the trial section in REQUIREMENTS now covers the Finale.
+
+Nothing is merged into `main` yet. The three trial commits sit in a chain on top of 2.49.0:
+- `a38cb31` Vanishing Ink (on `feat/vanishing-ink`)
+- `8f7282a` the Lamp-snuffer (on `feat/lamp-snuffer`)
+- `92c27a6` the Finale and the writing fix (on `feat/finale`)
+
+Because the writing fix sits on top of those, players won't get it until `feat/finale` is merged. `main` and the `v2.48.0` and `v2.49.0` tags also haven't been pushed.
+
+## 🧑 Prompt
+
+> merge it into main
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Fast-forward main and delete the merged branches
+
+  ```bash
+  git checkout -q main && git merge --ff-only feat/finale 2>&1 | tail -1 && git branch -d feat/finale feat/lamp-snuffer feat/vanishing-ink && git log --oneline -4 && git branch
+  ```
+
+</details>
+
+### 🤖 Claude
+
+`main` now includes all three trial commits and the background writing fix, merged as a fast-forward. I deleted `feat/finale`, `feat/lamp-snuffer` and `feat/vanishing-ink`, since all three are merged. Nothing is pushed.
+
+The trial bosses and the Finale stay dev-only, so players won't see them. The writing fix is the one thing players will notice, but there's no release entry for it yet. The project's rule is that player-visible changes get a release entry and a version bump, so `main` is ahead of 2.49.0 without one.
+
+Should I add a 2.49.1 release entry ("bug fixes") and tag it?
+
+## 🧑 Prompt
+
+> Yes, add 2.49.1
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Branch, then check how fix-only releases are written
+
+  ```bash
+  git checkout -q -b fix/boss-page-writing && grep -n "notes: \[\]" src/core/releases.ts | head -3; grep -n "fixes\|notes" src/core/releases.test.ts | head
+  ```
+- **Shell:** Add the 2.49.1 entry and bump the version
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/releases.ts'; s=open(p).read()
+  a="export const RELEASES: readonly Release[] = [\n"
+  assert a in s
+  s=s.replace(a,a+"""  {
+      version: '2.49.1',
+      date: '2026-12-04',
+      notes: [],
+      fixes: true,
+    },
+  """,1); open(p,'w').write(s)
+  EOF
+  npm version 2.49.1 --no-git-tag-version >/dev/null && grep '"version"' package.json package-lock.json | head -2
+  ```
+- **Shell:** Check, build, export and scan the transcript
+
+  ```bash
+  npm run check 2>&1 | grep -E "error|FAIL|×|Tests |problems" | head; npm run build 2>&1 | grep -iE "error|built in"; npm run transcript >/dev/null 2>&1; F=docs/transcripts/2026-12-04-game-creatures-and-bosses-44174df9.md; git diff -U0 -- $F | grep '^+' > <temp file> grep -nEi '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|/Users/[a-z]|sk-[A-Za-z0-9]{10,}|gh[pousr]_[A-Za-z0-9]{10,}|AKIA[0-9A-Z]{12,}|password|token[=:]' <temp file> | grep -v "noreply@anthropic" | head; grep -niF -f .private-words /priva
+  … (83 more characters)
   ```
 
 </details>
