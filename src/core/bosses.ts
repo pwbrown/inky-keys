@@ -61,9 +61,10 @@ export function spawnBoss(world: World, kind: BossKind): Target {
           ghost: false,
           boss: true,
           bossKind: kind,
-          speed: params.speed * b.speedFactor,
+          speed: params.speed * (kind === 'lamp' ? b.lamp.speedFactor : b.speedFactor),
           ...(kind === 'spill' ? { bossTimerMs: b.spill.dripMs, dripped: 0 } : {}),
           ...(kind === 'vanish' ? { seepTo: 0, slips: 0 } : {}),
+          ...(kind === 'lamp' ? { bossTimerMs: b.lamp.everyMs, dripped: 0, lureMs: 0 } : {}),
         })!;
   world.page.bossSpawned = true;
   world.page.bossTotal = bossWordCount(main);
@@ -171,6 +172,8 @@ export function stepBosses(world: World, stepMs: number): void {
       stepSpill(world, t, stepMs);
     } else if (t.bossKind === 'vanish') {
       stepVanish(world, t, stepMs);
+    } else if (t.bossKind === 'lamp') {
+      stepLamp(world, t, stepMs);
     } else if (t.bossKind === 'squid' && t.partOf !== undefined) {
       // A tentacle you're typing doesn't squirt.
       if (world.lockedId === t.id) continue;
@@ -250,6 +253,64 @@ function stepVanish(world: World, t: Target, stepMs: number): void {
   t.bossTimerMs = pause;
   // Another letter, if any are still out of sight.
   if (vanishShown(world, t) !== undefined) seep(t, 1);
+}
+
+/**
+ * Where the Lamp-snuffer's lure is, relative to its nose: it swings far
+ * ahead and back, and up and down, so its light sweeps the page.
+ */
+export function lureOffset(lamp: Target): { dx: number; dy: number } {
+  const l = GAME_CONFIG.boss.lamp.lure;
+  const s = (lamp.lureMs ?? 0) / 1000;
+  const ahead = l.reach[0] + (l.reach[1] - l.reach[0]) * (0.5 + 0.5 * Math.sin(s * l.reachRate));
+  return { dx: -ahead, dy: l.sway * Math.sin(s * l.swayRate + 1) };
+}
+
+/** Where the Lamp-snuffer's lure is on the page, kept on it. */
+export function lureAt(world: World, lamp: Target): { x: number; y: number } {
+  const { dx, dy } = lureOffset(lamp);
+  return {
+    x: Math.max(MARGIN_X + 40, lamp.x + dx),
+    y: Math.min(laneY(laneCount(world.laneStep) - 1, world.laneStep), Math.max(laneY(0, world.laneStep), lamp.y + dy)),
+  };
+}
+
+/**
+ * The Lamp-snuffer swims on, swinging its lure, and every
+ * GAME_CONFIG.boss.lamp.everyMs it spits out a Scrawler in its own ink:
+ * violet while it's violet, crimson while it's crimson, plain while it's plain.
+ */
+function stepLamp(world: World, lamp: Target, stepMs: number): void {
+  const l = GAME_CONFIG.boss.lamp;
+  lamp.lureMs = (lamp.lureMs ?? 0) + stepMs;
+  lamp.bossTimerMs = (lamp.bossTimerMs ?? l.everyMs) - stepMs;
+  if (lamp.bossTimerMs > 0) return;
+  const lanes = laneCount(world.laneStep);
+  // Out of its mouth, on a lane clear of its big body.
+  const x = lamp.x - 30;
+  const hasRoom = (lane: number) =>
+    lane >= 0 &&
+    lane < lanes &&
+    !world.targets.some((t) => t.lane === lane && t.x < x + 140 && t.x + estimateWidth(t, world.targetScale) > x - 20);
+  const options: number[] = [];
+  for (let d = 2; d <= l.laneReach; d++) options.push(lamp.lane - d, lamp.lane + d);
+  const free = options.filter(hasRoom);
+  // No room: try again in a moment.
+  if (free.length === 0) {
+    lamp.bossTimerMs = 200;
+    return;
+  }
+  const lane = free[Math.floor(rngFor(world, 'lamp', world.page.chapter, world.page.index, lamp.dripped ?? 0)() * free.length)]!;
+  const count = (lamp.dripped ?? 0) + 1;
+  const spawned = spawnTarget(
+    world,
+    { kind: 'blotling', lane, x, prevX: x, y: laneY(lane, world.laneStep), lives: lamp.lives, ghost: false },
+    `lamp${count}`,
+  );
+  lamp.bossTimerMs = l.everyMs;
+  if (!spawned) return;
+  lamp.dripped = count;
+  world.events.push({ type: 'spillDrip', target: lamp, drip: spawned });
 }
 
 /** A right key on a boss: Vanishing Ink's pause starts again. */

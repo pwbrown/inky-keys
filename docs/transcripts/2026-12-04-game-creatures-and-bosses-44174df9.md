@@ -1,6 +1,6 @@
 # Game creatures and bosses
 
-Claude Code session started 2026-12-04. 18 prompts.
+Claude Code session started 2026-12-04. 24 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -2823,13 +2823,823 @@ Should I move Vanishing Ink into the game as 2.50.0?
 
 I'll commit Vanishing Ink as a trial on its branch, then start Correction Tape. Since nothing changes for players, it doesn't need a release entry.
 
-<details><summary>1 tool call</summary>
+<details><summary>3 tool calls</summary>
 
 - **Shell:** Export and scan the transcript, list changes
 
   ```bash
   npm run transcript >/dev/null 2>&1; F=docs/transcripts/2026-12-04-game-creatures-and-bosses-44174df9.md; git diff -U0 -- $F | grep '^+' > <temp file> wc -l < <temp file> grep -nEi '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|/Users/[a-z]|sk-[A-Za-z0-9]{10,}|gh[pousr]_[A-Za-z0-9]{10,}|AKIA[0-9A-Z]{12,}|password|token[=:]' <temp file> | grep -v "noreply@anthropic" | head; grep -niF -f .private-words <temp file>
   … (36 more characters)
+  ```
+- **Shell:** Commit the trial, branch for Correction Tape, read stall code
+
+  ```bash
+  git add -A && git commit -q -F - <<'EOF'
+  Vanishing Ink boss, on trial (dev builds only)
+
+  - A three-stage boss whose word vanishes once you type its first letter
+  - Letters seep back: one per pause (shorter on easier settings), one on
+    a slip, and the rest on a second slip; the Highlighter shows it all
+  - Hidden letters fade out and leave a faint dot each; wisps rise off it
+  - Listed in BOSS_TRIALS: playable with ?boss=vanish in dev builds, not
+    in the rotation, How to play or the stickers
+  - Boss ranks renumbered to fit it in second
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  EOF
+  gi
+  … (188 more characters)
+  ```
+- **Shell:** Add Correction Tape rules, event, sync field and strings
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  C='src/core/config.ts'
+  edit(C,""" * - vanish: its word vanishes once you start it, so you read it whole first (on trial).
+   * (The Bookworm, Shuffler and Rival Quill retired in 2.48.0.)
+   */
+  export type BossKind = 'spill' | 'squid' | 'doubler' | 'carbon' | 'vanish';""",""" * - vanish: its word vanishes once you start it, so you read it whole first (on trial).
+   * - tape: stop mid-word and its correction tape rolls back over your letters (on trial).
+   * (The Bookworm, Shuffler and 
+  … (5649 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Rules typecheck. Now drawing: a tape roller on its tail, and while rolling, a pale strip of tape under the letters it has rolled back, with the roller at its front.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Draw the tape roller and rolled-back strip, add portrait
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  P='src/render/creatures/blotling.ts'
+  edit(P,"""  let vanishedAt = -Infinity;
+  ""","""  let vanishedAt = -Infinity;
+    /** Correction Tape: how far its word was typed when the tape started rolling back. */
+    let rollFrom = 0;
+  """)
+  edit(P,"""      case 'vanish': {""","""      case 'tape': {
+          // A roll of correction tape on its tail.
+          const rx = width + 4 * scale;
+          const ry = -height / 2 + 2 * scale;
+          extras.circle(rx, ry, 9 * scale).fill(COLORS.paper).s
+  … (1416 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now tests:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Add Correction Tape tests and run them
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  T='src/core/bosses.test.ts'
+  edit(T,"""describe('Carbon Copy', () => {""","""describe('Correction Tape (on trial)', () => {
+    const tape = GAME_CONFIG.boss.tape;
+    const started = (letters = 3) => {
+      const { world, boss } = bossWorld('tape');
+      settle(world);
+      boss.speed = 0;
+      type(world, boss.text.slice(0, letters));
+      return { world, boss, hold: tape.holdMs[world.difficulty] };
+    };
+
+    it('leaves your letters alone while you keep typing', () => {
+      const { worl
+  … (1487 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Once the tape has rolled everything back it should stop at once, not one step later. Fixing that:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Stop rolling once nothing typed is left; run check and build
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/bosses.ts'; s=open(p).read()
+  a="""  t.rolling = true;
+    t.typed--;"""
+  assert a in s
+  s=s.replace(a,"""  t.typed--;
+    t.rolling = t.typed > 0;""",1); open(p,'w').write(s)
+  EOF
+  npm run check 2>&1 | grep -E "error|FAIL|×|Tests |problems" | head; npm run build 2>&1 | grep -iE "error|built in"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Check and build pass. Playing it:
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/?boss=tape"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"find","input":{"query":"Got it"}}]}`
+
+</details>
+
+### 🤖 Claude
+
+You've been using this tab, so I'll do my testing in a separate one:
+
+<details><summary>4 tool calls</summary>
+
+- **tabs_create** `{"foreground":true}`
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/?boss=tape","tabId":"tab-1"}},{"name":"computer","input":{"action":"wait","duration":2,"tabId":"tab-1"}},{"name":"find","input":{"query":"Got it","tabId":"tab-1"}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"zoom","region":[100,250,700,650],"scale":0.6,"tabId":"tab-1"}},{"name":"computer","input":{"action":"left_click","ref":"ref_4068","action_summary":"Dismisses the tip card","tabId":"tab-1"}},{"name":"computer","input":{"action":"wait","duration":3,"ta
+… (602 more characters)`
+- **computer** `{"action":"zoom","region":[500,360,680,460],"tabId":"tab-1"}`
+
+</details>
+
+### 🤖 Claude
+
+The rollback works ("loyal" went back to "loy"), but the roller sat on top of the next letter you need to type. Moving it up to the creature's top edge:
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Move the tape roller to the top edge
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/render/creatures/blotling.ts'; s=open(p).read()
+  a="""        extras.circle(from, 0, 8 * scale).fill(COLORS.paper).stroke({ width: 2 * scale, color: COLORS.ink });
+          extras.moveTo(from, 0).lineTo(from + Math.cos(spin) * 6 * scale, Math.sin(spin) * 6 * scale).stroke({ width: 2 * scale, color: COLORS.ink });"""
+  assert a in s
+  s=s.replace(a,"""        // The roller rides the top edge, clear of the letter to type next.
+          const top = -height / 2 - 2 * scale;
+          extras.moveTo(from, top).lineTo(from, -12 * scale).stroke({ width: 2 * scale, color: COLORS.paper, 
+  … (386 more characters)
+  ```
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/?boss=tape","tabId":"tab-1"}},{"name":"computer","input":{"action":"wait","duration":4,"tabId":"tab-1"}},{"name":"javascript_tool","input":{"action":"javascript_exec","tabId":"tab-1","text":"const press = (k) => window.dispatchEven
+… (514 more characters)`
+- **computer** `{"action":"zoom","region":[460,360,650,460],"tabId":"tab-1"}`
+
+</details>
+
+### 🤖 Claude
+
+In the full screenshot, "pebb" stays typed, the roller sits on the top edge, and a pale strip of tape marks "li", the letters it undid. Finishing the boss to check the page clears:
+
+<details><summary>2 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","tabId":"tab-1","text":"const press = (k) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k, code: 'Key' + k.toUpperCase(), shiftKey: k !== k.toLowerCase() }));\nconst w = window.inkling.world; const sleep = (ms) => new Promise(r => setTimeout(r, ms));\nconst 
+… (431 more characters)`
+- **Shell:** Final check and build
+
+  ```bash
+  npm run check 2>&1 | grep -E "error|FAIL|×|Tests |problems" | head; npm run build 2>&1 | grep -iE "error|built in"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Correction Tape is ready to try at `http://localhost:5173/?boss=tape` in the dev build. It's on trial, so it stays out of the normal game. I tested in a separate browser tab, since you had been using the first one. `npm run check` (754 tests) and `npm run build` pass. The work is on `feat/correction-tape`, which builds on the Vanishing Ink branch; nothing is committed yet.
+
+**How it plays:**
+- **Three stages,** like the Spill: violet → crimson → plain, one long word each.
+- **Pausing rolls the tape back:** stop mid-word for 0.9 s and the tape rolls back over your typed letters, one every 0.38 s.
+- **The next right key stops it,** and you carry on from wherever it got to. It stops by itself once nothing typed is left.
+- **The pause is set per difficulty:** 1.3 s on Relaxed, 0.9 s on Normal, 0.75 s on Hard and 0.6 s on Expert.
+- **Look:**
+  - A roll of correction tape on its tail.
+  - While rolling, a small roller rides along its top edge.
+  - A pale strip of tape marks the letters it has undone.
+
+**What I saw in the browser:**
+- I typed "pebbli", waited, and the tape rolled it back to "pebb".
+- I then typed all three words ("pebbling", "Strutting", "grouts") with no errors, and the page cleared.
+- Fixed while playing: the roller first sat on top of the next letter you needed to type, so I moved it up to the top edge.
+
+**Things to tune once you've tried it** (all numbers are in `GAME_CONFIG.boss.tape`):
+- How long a pause it allows.
+- How fast it rolls back.
+- Points: letters it undoes keep the points they earned, so retyping them scores again. Easy to change if that feels wrong.
+- **Rank:** I placed it third, after Vanishing Ink.
+
+How does it feel when you play it?
+
+## 🧑 Prompt
+
+> I don't like it, let's forget about that boss and move on to the next
+
+### 🤖 Claude
+
+Dropping Correction Tape. None of it was committed, so I'll throw away its changes and delete its branch. Vanishing Ink is safe in its own commit.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Discard the Correction Tape changes and delete its branch
+
+  ```bash
+  git status --short && git restore . && git checkout -q feat/vanishing-ink && git branch -d feat/correction-tape && git status --short && git log --oneline -2 && grep -n "Correction Tape\|Lamp" docs/REQUIREMENTS.md | head
+  ```
+- **Shell:** Branch, then read stall movement and renderer layers
+
+  ```bash
+  git checkout -q -b feat/lamp-snuffer && sed -n 55,80p src/core/pushBack.ts; grep -n "addChild\|new Container()\|Layer\b\|layer" src/render/renderer.ts | head -40; grep -n "smudge" src/render/renderer.ts | head
+  ```
+- **Shell:** Read the layer setup and end of the target loop
+
+  ```bash
+  sed -n 355,370p src/render/renderer.ts; sed -n 1140,1185p src/render/renderer.ts; grep -n "^import.*world'" src/render/renderer.ts; grep -n "shownAt = \|const shownAt" src/render/renderer.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the core rules:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Add Lamp-snuffer config, shadows, hold and guard
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  C='src/core/config.ts'
+  edit(C,""" * - vanish: its word vanishes once you start it, so you read it whole first (on trial).
+   * (The Bookworm, Shuffler and Rival Quill retired in 2.48.0.)
+   */
+  export type BossKind = 'spill' | 'squid' | 'doubler' | 'carbon' | 'vanish';""",""" * - vanish: its word vanishes once you start it, so you read it whole first (on trial).
+   * - lamp: darkens the page; shadows step out of its lantern's light into the dark (on trial).
+   * (The Bookworm, Shuffler
+  … (5584 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Core rules typecheck. Adding the tip card, strings, and the "faded until it can be typed" look the Squid already uses:
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Add Lamp-snuffer card, strings and guarded look
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  M='src/core/mechanics.ts'
+  edit(M,"  | 'vanish'\n","  | 'vanish'\n  | 'lamp'\n")
+  edit(M,"  'vanish',\n","  'vanish',\n  'lamp',\n")
+  edit(M,"  vanish: 'card',\n","  vanish: 'card',\n  lamp: 'card',\n")
+  edit(M,"    vanish: page.bossKind === 'vanish',\n","    vanish: page.bossKind === 'vanish',\n    lamp: page.bossKind === 'lamp',\n")
+  edit('src/main.ts',"`?boss=spill|vanish|squid|carbon|doubler`","`?boss=spill|vanish|squid|carbon|doubler|lamp`")
+  edit('src/render/renderer.ts',"guar
+  … (1400 more characters)
+  ```
+- **Shell:** Find where creatures reach the margin
+
+  ```bash
+  grep -n "MARGIN_X" src/core/world.ts | head -20
+  ```
+- **Shell:** Find margin crossing handling
+
+  ```bash
+  grep -n "reachedMargin\|pastMargin\|function.*Margin" src/core/world.ts | head; grep -n "onBossPartDone" src/core/*.ts | grep -v test
+  ```
+- **Shell:** Read what happens past the margin
+
+  ```bash
+  sed -n 1100,1140p src/core/world.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now drawing it: a dark wash over the page with soft edges, a flickering hole around the lantern, a lit strip by the margin, and the lantern itself.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Check sizes, Pixi version and helpers
+
+  ```bash
+  grep -n "export const WORLD_WIDTH\|export const WORLD_HEIGHT" src/core/world.ts; grep -n "\"pixi.js\"" package.json; grep -n "^function approach\|const approach\|function approach" src/render/*.ts | head -3; grep -n "^import.*core/world'" src/render/renderer.ts; grep -n "let smudgeLayer\|let squidBubble" src/render/renderer.ts
+  ```
+- **Shell:** Check imports and where drawSquids lives
+
+  ```bash
+  grep -n "MARGIN_X\|WORLD_WIDTH" src/render/renderer.ts | head -3; grep -n "function drawSquids" src/render/renderer.ts; grep -n "timeMs" src/render/renderer.ts | sed -n 1,5p
+  ```
+- **Shell:** See how drawSquids is declared
+
+  ```bash
+  sed -n 960,975p src/render/renderer.ts
+  ```
+- **Shell:** Draw the dark layer, lantern, shadows and portrait
+
+  ```bash
+  python3 - <<'EOF'
+  import re
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  R='src/render/renderer.ts'
+  edit(R,"  let smudgeLayer!: Graphics;\n","  let smudgeLayer!: Graphics;\n  /** The Lamp-snuffer's dark, with a hole of light round its lantern and a lit strip by the margin. */\n  let darkLayer!: Graphics;\n  let darkness = 0;\n  let lanternAt = { x: WORLD_WIDTH / 2, y: WORLD_HEIGHT / 2 };\n")
+  edit(R,"    smudgeLayer = new Graphics();\n","    smudgeLayer = new Graphics();\n    darkLayer = new Graphics();\n")
+  edit(R,"targetLayer, teamNibs.ma
+  … (4455 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Typechecks. Now tests:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Add Lamp-snuffer tests and run them
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  T='src/core/bosses.test.ts'
+  edit(T,"""describe('Carbon Copy', () => {""","""describe('the Lamp-snuffer (on trial)', () => {
+    const l = GAME_CONFIG.boss.lamp;
+    const shadows = (world: World, lamp: Target) => world.targets.filter((t) => t.partOf === lamp.id);
+
+    it('holds its lantern up partway in while its shadows step out of the light, one at a time', () => {
+      const { world, boss } = bossWorld('lamp');
+      settle(world);
+      for (let ms = 0; ms < 30000 && shadows(world, b
+  … (1821 more characters)
+  ```
+- **Shell:** Spawn only at the stop; count shadows by id
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  edit('src/core/bosses.ts',"  if (count >= l.shadows || lamp.x > WORLD_WIDTH * l.holdAt + 40) return;","  if (count >= l.shadows || lamp.x > WORLD_WIDTH * l.holdAt) return;")
+  T='src/core/bosses.test.ts'
+  edit(T,"""    let typedShadows = 0;
+      for (let ms = 0; ms < 60000 && !canStart(world, boss); ms += 50) {
+        stepWorld(world, 50);
+        for (const s of shadows(world, boss)) {
+          for (const t of world.targets) if (t !== boss) t.speed = 0;
+          type(world, s.text);
+   
+  … (598 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Both are test mistakes again: the shadow takes a step in the same tick it appears, and I asked for the word count after the boss had already lost its lives. Fixing the tests:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Fix the two tests, run check and build
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  T='src/core/bosses.test.ts'
+  edit(T,"    expect(Math.abs(first[0]!.x - boss.x)).toBeLessThan(1);","    // It steps out right by the lantern.\n    expect(Math.abs(first[0]!.x - boss.x)).toBeLessThan(20);")
+  edit(T,"""    expect(world.page.bossWords).toBe(bossWordCount(boss));
+      expect(world.events.filter((e) => e.type === 'bossDefeated')).toHaveLength(1);
+    });
+  });
+
+  describe('Carbon Copy', () => {""","""    expect(world.page.bossWords).toBe(l.shadows + GAME_CONFIG.boss.lives);
+
+  … (319 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Check and build pass. Playing it in my own tab:
+
+<details><summary>6 tool calls</summary>
+
+- **tabs_context** `{}`
+- **preview_start** `{"name":"inky-keys-dev"}`
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/?boss=lamp"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"find","input":{"query":"Got it"}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"left_click","ref":"ref_5068","action_summary":"Dismisses the tip card"}},{"name":"computer","input":{"action":"wait","duration":8}},{"name":"computer","input":{"action":"screenshot"}}]}`
+- **Shell:** Darker page, recentred light, wider lanes, keep HUD clear
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  C='src/core/config.ts'
+  edit(C,"""     * `shadows` shadow Scrawlers step out of the light, one every `everyMs`,
+       * on lanes within `laneReach` of it, and walk off into the dark.""","""     * `shadows` shadow Scrawlers step out of the light, one every `everyMs`,
+       * on lanes 2 to `laneReach` away from it (clear of its big body), and
+       * walk off into the dark.""")
+  edit(C,"      darkness: 0.9,","      darkness: 0.97,")
+  B='src/core/bosses.ts'
+  edit(B,"  for (let d = 1; d 
+  … (1541 more characters)
+  ```
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/?boss=lamp"}},{"name":"computer","input":{"action":"wait","duration":10}},{"name":"computer","input":{"action":"screenshot"}}]}`
+
+</details>
+
+### 🤖 Claude
+
+The game paused because the pane went out of view. Bringing it back and resuming:
+
+<details><summary>4 tool calls</summary>
+
+- **show_pane** `{"pane":"preview"}`
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/?boss=lamp"}},{"name":"computer","input":{"action":"wait","duration":10}},{"name":"computer","input":{"action":"screenshot"}}]}`
+- **javascript_tool** `{"action":"javascript_exec","text":"const press = (k) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k, code: 'Key' + k.toUpperCase(), shiftKey: k !== k.toLowerCase() }));\nconst w = window.inkling.world; const sleep = (ms) => new Promise(r => setTimeout(r, ms));\nconst typed = [];\nfor
+… (701 more characters)`
+- **Shell:** Final check and build
+
+  ```bash
+  npm run check 2>&1 | grep -E "error|FAIL|×|Tests |problems" | head; npm run build 2>&1 | grep -iE "error|built in"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The Lamp-snuffer is ready to try at `http://localhost:5173/?boss=lamp` in the dev build. It's on trial, so it stays out of the normal game. `npm run check` (752 tests) and `npm run build` pass. The work is on `feat/lamp-snuffer`, which builds on the Vanishing Ink branch; nothing is committed yet. Correction Tape is gone: its changes and branch are deleted.
+
+**How it plays:**
+- **The page goes dark** as it walks in, except for a strip by the margin.
+- **It stops about two-thirds of the way across** and holds up a lantern on a crooked pole, with a pool of light round it that flickers.
+- **Six shadow Scrawlers step out of its light,** one every 2.6 s, two or three lanes away from it. They walk off into the dark and can be read again in the strip by the margin, so nobody is truly stuck.
+- **Its own word is faded until every shadow is gone.** Then it walks on, and its three words are typed like any boss: nine words in all.
+- **When it's beaten, the dark fades away.** The Highlighter thins the dark while it's on.
+
+**What I changed after the first look:**
+- The dark was see-through enough to read the shadows, so I made it darker.
+- I moved the light down onto the boss.
+- I kept shadows two or more lanes away, because the nearest lane overlapped its body.
+- I kept the dark off the score and page counter.
+
+**Numbers to tune** (all in `GAME_CONFIG.boss.lamp`):
+- How big the light is.
+- How wide the margin strip is.
+- How dark the page gets.
+- How many shadows, and how often they come.
+- How fast they walk.
+- Where it stops.
+
+How does it feel when you play it?
+
+## 🧑 Prompt
+
+> It would be cooler if the creature was almost like an angler fish with the light but the creature is always slowly moving across the screen, but the light is moving any way to expose different parts of the screen. The scrawlers spawned by the boss are a level down from its current state, so the violet state of the boss spawns crimson, the crimson spawns standards, and the standard spawns drips. Those spawned creatures should come in more frequently. Also the light by the margin should look like it is coming from the nib. Also the transitions from light to dark should like more like a gradient
+
+### 🤖 Claude
+
+Good ideas. Here's how I'll rework it:
+- **Angler fish:** a lure on a long stalk from its head carries the light. As it swims slowly across the page, the lure swings far ahead and up and down, so the light sweeps over different parts of the page.
+- **Spawns step down a stage:** whatever it brings is one stage weaker than it is: crimson while it's violet, plain while it's crimson, drips while it's plain. They come out of the lure's light, more often than before. It can be typed at any time, like the Spill, so the extra creatures don't count towards its words.
+- **Nib light:** the margin light becomes a glow from the Nib, so it follows the Nib up and down.
+- **Real gradients:** the light fades smoothly into the dark at every edge.
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Find the current Lamp-snuffer code and config
+
+  ```bash
+  grep -n "Lamp-snuffer\|lamp" src/core/bosses.ts | head -20; grep -n "lamp: {" -B12 -A16 src/core/config.ts | head -40
+  ```
+- **Shell:** Rework the Lamp-snuffer rules: swim, swinging lure, stepped-down spawns
+
+  ```bash
+  python3 - <<'EOF'
+  import re
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  C='src/core/config.ts'
+  s=open(C).read()
+  start=s.index("    /**\n     * The Lamp-snuffer (on trial)")
+  end=s.index("    },\n",s.index("    lamp: {"))+len("    },\n")
+  s=s[:start]+"""    /**
+       * The Lamp-snuffer (on trial): an angler fish of a boss. It darkens the
+       * page and swims slowly across it, swinging the lure on its stalk far
+       * ahead and up and down (`lure`), so its light sweeps the page. Every
+       * `everyMs` something steps out of the lure's light,
+  … (4730 more characters)
+  ```
+- **Shell:** Read pixi imports and the current dark drawing
+
+  ```bash
+  grep -n "^import {[^}]*} from 'pixi.js'" src/render/renderer.ts; grep -n "^import" src/render/renderer.ts | grep "pixi\|bosses"; sed -n 975,1022p src/render/renderer.ts
+  ```
+- **Shell:** Gradient dark layer, Nib glow, lure stalk and angler jaw
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  R='src/render/renderer.ts'
+  edit(R,"import { Application, Container, Graphics, Text } from 'pixi.js';","import { AlphaFilter, Application, Container, Graphics, Sprite, Text, Texture } from 'pixi.js';")
+  edit(R,"import { aboutToSquirt, canStart, squidGuards, vanishShown } from '../core/bosses';","import { aboutToSquirt, canStart, lureOffset, squidGuards, vanishShown } from '../core/bosses';")
+  edit(R,"""  /** The Lamp-snuffer's dark, with a hole of light round its lantern and a li
+  … (5693 more characters)
+  ```
+- **Shell:** Move the fangs below its word
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/render/creatures/blotling.ts'; s=open(p).read()
+  a="""        // An angler fish: a wide jaw of teeth at the front (its lure is drawn by the renderer, over the dark).
+          const jawY = 6 * scale;
+          extras.moveTo(2 * scale, jawY).lineTo(width * 0.28, jawY + 3 * scale).stroke({ width: 2 * scale, color: COLORS.paper, alpha: 0.7 });
+          for (let i = 0; i < 4; i++) {
+            const tx = 6 * scale + i * width * 0.06;
+            extras.poly([tx, jawY - 1 * scale, tx + 5 * scale, jawY - 1 * scale, tx + 2.5 * scale, jawY + 7 * scale]).fill(COLORS.paper);
+          }"""
+  … (497 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now updating the tests and the tip-card text:
+
+<details><summary>7 tool calls</summary>
+
+- **Shell:** Rewrite the Lamp-snuffer tests and tip text, run tests
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  T='src/core/bosses.test.ts'
+  s=open(T).read()
+  start=s.index("describe('the Lamp-snuffer (on trial)'")
+  end=s.index("describe('Carbon Copy', () => {")
+  s=s[:start]+"""describe('the Lamp-snuffer (on trial)', () => {
+    const l = GAME_CONFIG.boss.lamp;
+    /** Step until it brings something, and return it (or undefined). */
+    const nextSpawn = (world: World): Target | undefined => {
+      world.events.length = 0;
+      for (let ms = 0; ms < l.everyMs * 3; ms += 50) {
+        stepWorld(world,
+  … (2902 more characters)
+  ```
+- **Shell:** Run check and build
+
+  ```bash
+  npm run check 2>&1 | grep -E "error|FAIL|×|Tests |problems" | head; npm run build 2>&1 | grep -iE "error|built in"
+  ```
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/?boss=lamp"}},{"name":"computer","input":{"action":"wait","duration":7}},{"name":"computer","input":{"action":"screenshot"}},{"name":"computer","input":{"action":"wait","duration":3}},{"name":"computer","input":{"action":"screensho
+… (6 more characters)`
+- **Shell:** Smaller lights, slower swim, spawn from its mouth
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  C='src/core/config.ts'
+  edit(C,"""     * ahead and up and down (`lure`), so its light sweeps the page. Every
+       * `everyMs` something steps out of the lure's light, one stage weaker
+       * than it is: crimson while it's violet, plain while it's crimson, drips
+       * while it's plain.""","""     * ahead and up and down (`lure`), so its light sweeps the page. Every
+       * `everyMs` it spits something out of its mouth, on a lane 2 to
+       * `laneReach` away (clear of its big bod
+  … (2934 more characters)
+  ```
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/?boss=lamp"}},{"name":"computer","input":{"action":"wait","duration":7}},{"name":"computer","input":{"action":"screenshot"}},{"name":"computer","input":{"action":"wait","duration":4}},{"name":"computer","input":{"action":"screensho
+… (6 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","text":"const press = (k) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k, code: k === ' ' ? 'Space' : 'Key' + k.toUpperCase(), shiftKey: k !== k.toLowerCase() }));\nconst w = window.inkling.world; const sleep = (ms) => new Promise(r => setTimeout(r, ms));\n
+… (561 more characters)`
+- **Shell:** Final check and build
+
+  ```bash
+  npm run check 2>&1 | grep -E "error|FAIL|×|Tests |problems" | head; npm run build 2>&1 | grep -iE "error|built in"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I reworked the Lamp-snuffer as you described; try it at `http://localhost:5173/?boss=lamp`. `npm run check` (753 tests) and `npm run build` pass. It's still a trial on `feat/lamp-snuffer`, with nothing committed.
+
+**What changed:**
+- **Angler fish:** a long stalk arches from its head to a glowing lure. It has fangs under its front, below its word.
+- **Always moving:** it swims slowly across the page without stopping, taking about 30 seconds to cross.
+- **The light sweeps the page:** the lure swings far ahead of it, between 100 and 480 px, and well up and down, so the light keeps uncovering different parts of the page. The Angler itself is mostly in the dark; you can read its word when the lure swings back near it.
+- **Spawns step down a stage:** crimson while it's violet, plain while it's crimson, drips while it's plain. One comes every 1.7 s instead of 2.6 s. They come out of its mouth, two or three lanes away from it. When I let them come out of the lure, they could appear right next to the margin, which wasn't fair.
+- **It can be typed at any time,** like the Spill, and its extra creatures don't count towards its words.
+- **Nib glow:** the margin strip is now a glow from the Nib that follows it up and down.
+- **Gradients:** both lights fade smoothly into the dark.
+
+**What I saw in the browser:** the lure light and the Nib glow fade softly, and creatures came out of its mouth as crimson. I played it through: its three words beat it, the page cleared, and the dark faded away.
+
+**Things to tune** (all in `GAME_CONFIG.boss.lamp`):
+- **Load:** the violet stage brings a crimson creature every 1.7 s, which is a lot of two-word creatures at once.
+- **Darkness:** at 0.97 you can just make out faint word shapes in the dark. 1.0 would hide them completely.
+- **Name:** with the new look, "the Angler" might fit better than "the Lamp-snuffer".
+
+How does it feel when you play it?
+
+## 🧑 Prompt
+
+> The light coming from the creature is too far the left side of the page along with the creatures. the light should float closer to the creature so it's own text can be seen as well
+
+### 🤖 Claude
+
+I'll keep the lure close to the creature instead. It will swing from over its own body to a short way ahead of its nose, so its own word is lit much of the time, and the light still roams around it.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Keep the lure close, swinging back over its body
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  C='src/core/config.ts'
+  edit(C,"""        /** How far ahead of its nose the lure reaches, between these (px). */
+          reach: [100, 480] as const,
+          /** How far up and down the lure swings from its line (px). */
+          sway: 230,""","""        /** How far ahead of its nose the lure reaches, between these (px; less than 0 is back over its own body, lighting its word). */
+          reach: [-120, 200] as const,
+          /** How far up and down the lure swings from its line (
+  … (124 more characters)
+  ```
+- **Shell:** Update the lure test and run it
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  T='src/core/bosses.test.ts'
+  edit(T,"""  it('keeps swimming while its lure swings ahead and up and down', () => {
+      const { world, boss } = bossWorld('lamp');
+      settle(world);
+      const x = boss.x;
+      const lures = new Set<string>();
+      for (let i = 0; i < 100; i++) {
+        stepWorld(world, 100);
+        const { x: lx, y: ly } = lureAt(world, boss);
+        expect(lx).toBeLessThan(boss.x);
+        lures.add(`${Math.round(lx / 80)},${Math.round(ly / 80)}`);
+      }
+      expect(boss
+  … (1031 more characters)
+  ```
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/?boss=lamp"}},{"name":"computer","input":{"action":"wait","duration":6}},{"name":"computer","input":{"action":"screenshot","scale":0.7}},{"name":"computer","input":{"action":"wait","duration":3}},{"name":"computer","input":{"action
+… (153 more characters)`
+- **Shell:** Check and build
+
+  ```bash
+  npm run check 2>&1 | grep -E "error|FAIL|×|Tests |problems" | head; npm run build 2>&1 | grep -iE "error|built in"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The light now stays near the Angler; try it at `http://localhost:5173/?boss=lamp`. `npm run check` and `npm run build` pass. It's still a trial on `feat/lamp-snuffer`, with nothing committed.
+
+- **Closer lure:** it swings from 120 px back over its own body to at most 200 px ahead of its nose (before, it reached up to 480 px ahead). The up-and-down swing is narrower too: 150 px each way instead of 230.
+- **Its word is lit:** in the screenshots, its word ("ergonomic") sits in the light much of the time.
+- **Spawns stay nearby:** what it spits out starts near it, so they begin in or near the light.
+
+The light's reach is set by `reach` and `sway` in `GAME_CONFIG.boss.lamp.lure`, if you want it tighter still.
+
+How does it feel now?
+
+## 🧑 Prompt
+
+> Let's make it so that the current state of the create spawns the same state. So violet spawns violet, crimson spawns crimson, and standard spawns standard.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Spawn Scrawlers in its own ink; update tests and tip
+
+  ```bash
+  python3 - <<'EOF'
+  import re
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  B='src/core/bosses.ts'
+  edit(B,"""  const kind = lamp.lives >= 2 ? 'blotling' : 'drip';
+    const spawned = spawnTarget(
+      world,
+      { kind, lane, x, prevX: x, y: laneY(lane, world.laneStep), lives: Math.max(1, lamp.lives - 1), ghost: false },""","""  const spawned = spawnTarget(
+      world,
+      { kind: 'blotling', lane, x, prevX: x, y: laneY(lane, world.laneStep), lives: lamp.lives, ghost: false },""")
+  edit(B,""" * GAME_CONFIG.boss.lamp.everyMs it spits out something
+  … (2832 more characters)
+  ```
+- **Shell:** Check the French Scrawler name, run check and build
+
+  ```bash
+  grep -n "'tutorial.blotling.title'" src/i18n/fr.ts; npm run check 2>&1 | grep -E "error|FAIL|×|Tests |problems|Assertion" | head; npm run build 2>&1 | grep -iE "error|built in"
+  ```
+- **Shell:** Use the game's French name for Scrawlers
+
+  ```bash
+  sed -i '' "s/des Gribouilleurs de sa propre encre/des Gribouillis de sa propre encre/" src/i18n/fr.ts && grep -c "Gribouillis de sa propre" src/i18n/fr.ts
+  ```
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/?boss=lamp"}},{"name":"computer","input":{"action":"wait","duration":7}},{"name":"computer","input":{"action":"screenshot","scale":0.7}}]}`
+
+</details>
+
+### 🤖 Claude
+
+The change is in: the Angler now spits out Scrawlers in its own ink, so violet brings violet, crimson brings crimson, and plain brings plain. `npm run check` and `npm run build` pass. I updated the tests and the tip card (en/es/fr) to match. It's still a trial on `feat/lamp-snuffer`, with nothing committed.
+
+Sorry: I reloaded the preview tab with `?boss=lamp` while you were playing in it, so I may have cut your game short. The screenshot I took a few seconds later showed you'd started playing again, with the boss at its plain stage spitting out plain Scrawlers. I've left the tab alone since then, and from now on I'll test in a separate tab.
+
+How does it feel now?
+
+## 🧑 Prompt
+
+> Feels good
+
+### 🤖 Claude
+
+Glad it feels good. It's still a dev-only trial on `feat/lamp-snuffer`, with nothing committed. That branch also holds the Vanishing Ink trial, which stays dev-only whatever we decide here.
+
+Moving it into the game for everyone would mean:
+- **Rotation:** it joins at its rank, last after the Doubler as the hardest boss. Which chapter gets which boss shifts again.
+- **Boss Collector sticker:** this would then need it too. Players who already earned it keep it.
+- **How to play:** an entry in the game and on the site, in en/es/fr.
+- **Docs:** README, DESIGN and REQUIREMENTS updated.
+- **Release:** a 2.50.0 entry.
+
+One thing to decide on the way: with the angler look, it could be renamed "the Angler" instead of "the Lamp-snuffer".
+
+Should I move it into the game as 2.50.0, or commit it as a trial and move on to the Finale?
+
+## 🧑 Prompt
+
+> Keep as trial
+
+### 🤖 Claude
+
+I'll commit the Lamp-snuffer as a trial, then move on to the Finale. In the same commit I'll update the boss ideas in REQUIREMENTS: Correction Tape was tried and dropped, and Vanishing Ink and the Lamp-snuffer are on trial.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Read the boss ideas and trial notes in REQUIREMENTS
+
+  ```bash
+  sed -n 410,420p docs/REQUIREMENTS.md; tail -12 docs/REQUIREMENTS.md
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The Carbon Copy section I added last time landed after "Open Questions" at the very end of the file. I'll move it up to sit with the other boss sections, and add a short section on the trials.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Move the Carbon Copy section up and add the trials section
+
+  ```bash
+  python3 - <<'EOF'
+  p='docs/REQUIREMENTS.md'; s=open(p).read()
+  i=s.index("\n## Carbon Copy (2.49.0)")
+  carbon=s[i:].rstrip('\n')+'\n'
+  s=s[:i].rstrip('\n')+'\n'
+  trials="""
+  ## Boss trials
+
+  New bosses start on trial (`BOSS_TRIALS` in `config.ts`): playable with `?boss=` in a development build, but left out of the rotation, How to play and the stickers until they're kept.
+
+  - **Vanishing Ink** (`?boss=vanish`): a three-stage boss whose word vanishes once you type its first letter, so it's read whole first. Letters seep back so nobody is stuck: one per pause (`pauseMs`, shorter on easier settings), the
+  … (1067 more characters)
+  ```
+- **Shell:** Export and scan the transcript
+
+  ```bash
+  npm run transcript >/dev/null 2>&1; F=docs/transcripts/2026-12-04-game-creatures-and-bosses-44174df9.md; git diff -U0 -- $F | grep '^+' > <temp file> grep -nEi '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|/Users/[a-z]|sk-[A-Za-z0-9]{10,}|gh[pousr]_[A-Za-z0-9]{10,}|AKIA[0-9A-Z]{12,}|password|token[=:]' <temp file> | grep -v "noreply@anthropic" | head; grep -niF -f .private-words <temp file> | head -3; git status --short | wc -l
   ```
 
 </details>

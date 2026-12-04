@@ -115,6 +115,8 @@ export interface Target {
   seepTo?: number;
   /** Vanishing Ink: slips on its current word (enough of them shows the whole word). */
   slips?: number;
+  /** The Lamp-snuffer: how long its lure has been swinging (sets where it is). */
+  lureMs?: number;
   /** An ink bottle: typing it restores ink, and it costs nothing if it gets away. */
   bottle?: boolean;
   /** Current position (left edge of the target body). */

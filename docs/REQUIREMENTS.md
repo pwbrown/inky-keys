@@ -412,7 +412,26 @@ Three bosses took turns in 2.48.0: **the Spill**, **the Inkwell Squid** and **th
 - Co-op protocol version 7 (the boss list and Spill drips changed shape).
 - `?boss=spill|squid|doubler` (development builds only) starts a Free Play boss page, for testing and screenshots.
 
-Ideas for later bosses that teach a technique or are a real challenge: **Carbon Copy** (the same word again and again, faster each time, the last one in invisible ink), **the Nemesis** (words from your weakest keys), **Vanishing Ink** (the word fades once you start it), **Correction Tape** (stall mid-word and it rolls back your letters), **the Red Pen** (a run-on that heals from slips you leave), **the Postmaster** (capitals typed with the opposite-hand Shift), **the Lamp-snuffer** (a dark page lit only around its lantern), **the Bottle Imp** (drains ink and drinks bottles) and **the Finale** (the bosses back to back).
+Ideas for later bosses that teach a technique or are a real challenge: **Carbon Copy** (the same word again and again, faster each time, the last one in invisible ink), **the Nemesis** (words from your weakest keys), **Vanishing Ink** (the word fades once you start it), **the Red Pen** (a run-on that heals from slips you leave), **the Postmaster** (capitals typed with the opposite-hand Shift), **the Lamp-snuffer** (a dark page lit only around its lantern), **the Bottle Imp** (drains ink and drinks bottles) and **the Finale** (the bosses back to back).
+
+## Carbon Copy (2.49.0)
+
+A fourth boss, for muscle memory: **Carbon Copy** stamps two words, five copies each (`GAME_CONFIG.boss.carbon`), ten words in all.
+
+- Each copy is a plain boss Scrawler on a free lane, a little faster than the one before. The next copy comes on a timer (`stampMs`), or at once when no copy is on the page.
+- The last two copies of each word are **blank** (`Target.memory`): a dash for each letter still to type, typed from memory. A blank copy waits until no copy with its letters showing is left, so it can't be read off a neighbour, and the second word waits until the first word's copies are all gone.
+- A wrong key on a blank copy shows its word again, so nobody gets stuck.
+- Its state (the word, how many copies so far, the timer) lives on the page (`PageState.carbon`), and the page doesn't clear, nor the boss count as beaten, while copies are still to come (`bossToCome`). Each copy costs ordinary ink at the margin.
+- Rank 3, between the Squid and the Doubler. The Boss Collector sticker now needs it too (a sticker already earned stays), and which chapter gets which boss shifts again.
+- `BOSS_TRIALS` in `config.ts` lists bosses still on trial: playable with `?boss=` in a development build, but left out of the rotation, How to play and the stickers. It's empty now; new bosses start there.
+
+## Boss trials
+
+New bosses start on trial (`BOSS_TRIALS` in `config.ts`): playable with `?boss=` in a development build, but left out of the rotation, How to play and the stickers until they're kept.
+
+- **Vanishing Ink** (`?boss=vanish`): a three-stage boss whose word vanishes once you type its first letter, so it's read whole first. Letters seep back so nobody is stuck: one per pause (`pauseMs`, shorter on easier settings), the next one on a slip, and the rest on a second slip. Hidden letters fade out and leave a faint dot each. The Highlighter shows it all.
+- **The Lamp-snuffer** (`?boss=lamp`): an angler fish of a boss. The page goes dark but for the light of the lure on its stalk and a glow round the Nib, both fading softly into the dark. It swims slowly across, its lure swinging round it (sometimes back over its own word), and every `everyMs` it spits out a Scrawler in its own ink (violet, then crimson, then plain) on a lane clear of its body. It can be typed any time; its three words beat it, and the dark lifts. The lure's path is worked out in `bosses.ts` (`lureOffset`), so everyone in a party sees the same light.
+- **Correction Tape** (stop mid-word and it rolls back your letters) was tried and dropped.
 
 ## 14. Open Questions / TODO
 
@@ -431,14 +450,3 @@ Ideas for later bosses that teach a technique or are a real challenge: **Carbon 
 - [ ] Pick the public repo/site name (§12). Host: GitHub Pages via `.github/workflows/deploy.yml` (any static host works).
 - [ ] Playing together (milestone 35 spike): do `.local` mDNS candidates connect between Chrome, Safari and Firefox on a home network with no ICE servers? How long does sound pairing take for a code, and how often does it fail on laptop speakers, in a quiet room and with talking nearby? If sound isn't reliable, milestone 35 ships links and pasting, and sound waits.
 - [x] An endless or practice mode alongside the campaign? Yes: Free Write (formerly Practice), listed first since milestone 17.
-
-## Carbon Copy (2.49.0)
-
-A fourth boss, for muscle memory: **Carbon Copy** stamps two words, five copies each (`GAME_CONFIG.boss.carbon`), ten words in all.
-
-- Each copy is a plain boss Scrawler on a free lane, a little faster than the one before. The next copy comes on a timer (`stampMs`), or at once when no copy is on the page.
-- The last two copies of each word are **blank** (`Target.memory`): a dash for each letter still to type, typed from memory. A blank copy waits until no copy with its letters showing is left, so it can't be read off a neighbour, and the second word waits until the first word's copies are all gone.
-- A wrong key on a blank copy shows its word again, so nobody gets stuck.
-- Its state (the word, how many copies so far, the timer) lives on the page (`PageState.carbon`), and the page doesn't clear, nor the boss count as beaten, while copies are still to come (`bossToCome`). Each copy costs ordinary ink at the margin.
-- Rank 3, between the Squid and the Doubler. The Boss Collector sticker now needs it too (a sticker already earned stays), and which chapter gets which boss shifts again.
-- `BOSS_TRIALS` in `config.ts` lists bosses still on trial: playable with `?boss=` in a development build, but left out of the rotation, How to play and the stickers. It's empty now; new bosses start there.

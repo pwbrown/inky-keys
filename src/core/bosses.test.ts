@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createContentSource } from '../content/contentSource';
-import { aboutToSquirt, bossToCome, bossWordCount, vanishShown, vanished, canStart, squidGuards } from './bosses';
+import { aboutToSquirt, bossToCome, bossWordCount, lureAt, vanishShown, vanished, canStart, squidGuards } from './bosses';
 import { GAME_CONFIG, type BossKind } from './config';
 import { typeChar, useBlotter } from './input';
 import { MARGIN_X, WORLD_WIDTH, createPage, createWorld, estimateWidth, pageDone, pageTotal, spawnBoss, stepWorld, type Target, type World } from './world';
@@ -210,6 +210,69 @@ describe('Vanishing Ink (on trial)', () => {
   });
 });
 
+describe('the Lamp-snuffer (on trial)', () => {
+  const l = GAME_CONFIG.boss.lamp;
+  /** Step until it brings something, and return it (or undefined). */
+  const nextSpawn = (world: World): Target | undefined => {
+    world.events.length = 0;
+    for (let ms = 0; ms < l.everyMs * 3; ms += 50) {
+      stepWorld(world, 50);
+      const e = world.events.find((ev) => ev.type === 'spillDrip');
+      if (e && e.type === 'spillDrip') return e.drip;
+    }
+    return undefined;
+  };
+
+  it('keeps swimming while its lure swings round it, sometimes back over its own word', () => {
+    const { world, boss } = bossWorld('lamp');
+    settle(world);
+    const x = boss.x;
+    const { reach } = GAME_CONFIG.boss.lamp.lure;
+    const lures = new Set<string>();
+    let overItself = false;
+    for (let i = 0; i < 100; i++) {
+      stepWorld(world, 100);
+      const { x: lx, y: ly } = lureAt(world, boss);
+      // It stays close: never further ahead of its nose than it reaches.
+      expect(boss.x - lx).toBeLessThanOrEqual(reach[1] + 1);
+      if (lx > boss.x) overItself = true;
+      lures.add(`${Math.round(lx / 60)},${Math.round(ly / 60)}`);
+    }
+    expect(boss.x).toBeLessThan(x);
+    expect(overItself).toBe(true);
+    // The light gets about.
+    expect(lures.size).toBeGreaterThan(6);
+  });
+
+  it('spits out Scrawlers in its own ink, clear of its body: violet, then crimson, then plain', () => {
+    const { world, boss } = bossWorld('lamp');
+    settle(world);
+    boss.speed = 0;
+    const violet = nextSpawn(world)!;
+    expect(violet.kind).toBe('blotling');
+    expect(violet.lives).toBe(3);
+    expect(violet.boss).toBeUndefined();
+    expect(Math.abs(violet.x - boss.x)).toBeLessThan(60);
+    expect(Math.abs(violet.lane - boss.lane)).toBeGreaterThanOrEqual(2);
+    expect(Math.abs(violet.lane - boss.lane)).toBeLessThanOrEqual(GAME_CONFIG.boss.lamp.laneReach);
+    type(world, boss.text);
+    expect(nextSpawn(world)!.lives).toBe(2);
+    type(world, boss.text);
+    const plain = nextSpawn(world)!;
+    expect(plain.kind).toBe('blotling');
+    expect(plain.lives).toBe(1);
+  });
+
+  it('can be typed any time, and is beaten after its own words', () => {
+    const { world, boss } = bossWorld('lamp');
+    settle(world);
+    expect(canStart(world, boss)).toBe(true);
+    for (let life = 0; life < GAME_CONFIG.boss.lives; life++) type(world, boss.text);
+    expect(world.targets).not.toContain(boss);
+    expect(world.events.some((e) => e.type === 'bossDefeated')).toBe(true);
+  });
+});
+
 describe('Carbon Copy', () => {
   const c = GAME_CONFIG.boss.carbon;
   const copies = (world: World) => world.targets.filter((t) => t.bossKind === 'carbon');
@@ -405,6 +468,7 @@ describe('a boss page', () => {
     expect(words('squid')).toBe(GAME_CONFIG.boss.squid.tentacles + GAME_CONFIG.boss.squid.lives);
     expect(words('doubler')).toBe(13);
     expect(words('vanish')).toBe(GAME_CONFIG.boss.lives);
+    expect(words('lamp')).toBe(GAME_CONFIG.boss.lives);
     expect(words('carbon')).toBe(GAME_CONFIG.boss.carbon.words * GAME_CONFIG.boss.carbon.copies);
   });
 });

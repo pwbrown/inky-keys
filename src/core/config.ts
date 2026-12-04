@@ -45,15 +45,16 @@ export type PageKind = TargetKind | 'symbols';
  * - doubler: each word steps it down a stage and brings two copies (13 words in all).
  * - carbon: two words, each stamped five times, faster each time, the last copies blank.
  * - vanish: its word vanishes once you start it, so you read it whole first (on trial).
+ * - lamp: darkens the page; shadows step out of its lantern's light into the dark (on trial).
  * (The Bookworm, Shuffler and Rival Quill retired in 2.48.0.)
  */
-export type BossKind = 'spill' | 'squid' | 'doubler' | 'carbon' | 'vanish';
+export type BossKind = 'spill' | 'squid' | 'doubler' | 'carbon' | 'vanish' | 'lamp';
 
 /**
  * Bosses still on trial: playable with `?boss=` in a development build, but
  * never in the rotation, How to play or the stickers until they're kept.
  */
-export const BOSS_TRIALS: readonly BossKind[] = ['vanish'];
+export const BOSS_TRIALS: readonly BossKind[] = ['vanish', 'lamp'];
 
 /**
  * How hard each boss is, 1 being the easiest. Bosses take turns in this
@@ -63,8 +64,9 @@ export const BOSS_TRIALS: readonly BossKind[] = ['vanish'];
  * - squid (3): five words, which must be typed in order, and squirts that hide lanes.
  * - carbon (4): ten words, but only two different ones, typed faster and faster, the last from memory.
  * - doubler (5): thirteen words, which spread across the page and speed up.
+ * - lamp (6): nine words, six of them read in a moment of light before they walk into the dark.
  */
-export const BOSS_RANK: Readonly<Record<BossKind, number>> = { spill: 1, vanish: 2, squid: 3, carbon: 4, doubler: 5 };
+export const BOSS_RANK: Readonly<Record<BossKind, number>> = { spill: 1, vanish: 2, squid: 3, carbon: 4, doubler: 5, lamp: 6 };
 /** Every boss, trials included, easiest first. */
 export const ALL_BOSS_KINDS: readonly BossKind[] = (Object.keys(BOSS_RANK) as BossKind[]).sort((a, b) => BOSS_RANK[a] - BOSS_RANK[b]);
 /** The bosses that take turns in the game, easiest first. */
@@ -409,6 +411,36 @@ export const GAME_CONFIG = {
     vanish: {
       pauseMs: { relaxed: 1000, normal: 1500, hard: 2000, expert: 2500 } as Record<Difficulty, number>,
       slipsToShowAll: 2,
+    },
+    /**
+     * The Lamp-snuffer (on trial): an angler fish of a boss. It darkens the
+     * page and swims slowly across it, swinging the lure on its stalk far
+     * ahead and up and down (`lure`), so its light sweeps the page. Every
+     * `everyMs` it spits something out of its mouth, on a lane 2 to
+     * `laneReach` away (clear of its big body), a Scrawler in its own ink:
+     * violet while it's violet, crimson while it's crimson, plain while it's
+     * plain. It swims at `speedFactor` of the page's speed. Words can be read within `lightRadius` of the lure,
+     * or in the Nib's glow (`nibGlow`, an ellipse round the Nib). `darkness`
+     * is how dark the rest of the page is.
+     */
+    lamp: {
+      everyMs: 1700,
+      laneReach: 3,
+      speedFactor: 0.45,
+      lure: {
+        /** How far ahead of its nose the lure reaches, between these (px; less than 0 is back over its own body, lighting its word). */
+        reach: [-120, 200] as const,
+        /** How far up and down the lure swings from its line (px). */
+        sway: 150,
+        /** How fast it swings ahead and back, and up and down (radians a second). */
+        reachRate: 0.7,
+        swayRate: 0.53,
+      },
+      lightRadius: 120,
+      nibGlow: { rx: 170, ry: 230 },
+      darkness: 0.97,
+      /** While the Highlighter is on. */
+      highlightDarkness: 0.45,
     },
     /** First chapter (0-based) whose last page has a boss: Apprentice, and Free Write. */
     fromApprenticeChapter: 2,

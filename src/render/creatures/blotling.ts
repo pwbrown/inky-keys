@@ -94,6 +94,16 @@ export function createBlotling(target: Target, scale: number, season: SeasonId |
         }
         break;
       }
+      case 'lamp': {
+        // An angler fish: fangs hanging under its front, clear of its word (its lure is drawn by the renderer, over the dark).
+        const jawY = height / 2 - 3 * scale;
+        for (let i = 0; i < 5; i++) {
+          const tx = 8 * scale + i * 9 * scale;
+          const long = i % 2 === 0 ? 9 : 6;
+          extras.poly([tx, jawY, tx + 6 * scale, jawY, tx + 3 * scale, jawY + long * scale]).fill(COLORS.paper);
+        }
+        break;
+      }
       case 'vanish': {
         // Wisps rising off its back as it evaporates.
         for (let i = 0; i < 3; i++) {

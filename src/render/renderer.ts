@@ -15,7 +15,7 @@ import { coopPlayers, type TaggedEvent } from '../core/coop';
 import { badgeColor } from './raceView';
 import { charAt } from '../core/text';
 import 'pixi.js/browser';
-import { Application, Container, Graphics, Text } from 'pixi.js';
+import { AlphaFilter, Application, Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 import {
   FIRST_LINE_Y,
   LINE_SPACING,
@@ -45,7 +45,7 @@ import { t, type MessageKey } from '../i18n';
 import type { MechanicId } from '../core/mechanics';
 import { intercept, type Point } from './aim';
 import { GAME_CONFIG } from '../core/config';
-import { aboutToSquirt, canStart, squidGuards, vanishShown } from '../core/bosses';
+import { aboutToSquirt, canStart, lureOffset, squidGuards, vanishShown } from '../core/bosses';
 import { createCreature, type CreatureView } from './creatures';
 import { SeasonDecor } from './seasonDecor';
 import { HOLIDAY, drawLeaf, drawPilgrimHat, drawSantaHat, drawSnowflake } from './holidayArt';
@@ -185,6 +185,26 @@ function drawNibHat(style: Cosmetics['nib'], hat: Cosmetics['hat']): Graphics {
   return g;
 }
 
+/** How far out (a share of its radius) a soft light stays full before fading. */
+const LIGHT_CORE = 0.55;
+
+/** A round light, solid in the middle and fading smoothly to nothing at its edge. */
+function softLight(): Texture {
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+  const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(LIGHT_CORE * 0.6, 'rgba(255,255,255,1)');
+  g.addColorStop(LIGHT_CORE, 'rgba(255,255,255,0.85)');
+  g.addColorStop(0.8, 'rgba(255,255,255,0.3)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  return Texture.from(canvas);
+}
+
 /** The Nib, the player: a pen that points at what you're typing, in the equipped style. */
 function drawNib(style: Cosmetics['nib']): Graphics {
   const g = new Graphics();
@@ -242,6 +262,8 @@ function portraitTarget(id: MechanicId): Target | null {
       return { ...base, text: 'copy', boss: true, bossKind: 'carbon' };
     case 'vanish':
       return { ...base, text: 'vanish', lives: 3, maxLives: 3, boss: true, bossKind: 'vanish' };
+    case 'lamp':
+      return { ...base, text: 'lamp', lives: 3, maxLives: 3, boss: true, bossKind: 'lamp' };
     case 'runon':
       return { ...base, kind: 'runon', text: 'ink dries', buffer: 'ink d', cursor: 5, typed: 5 };
     case 'recovery':
@@ -303,6 +325,15 @@ export async function createRenderer(
   let targetLayer!: Container;
   /** Squid ink squirted over a lane, drawn on top of the creatures in it. */
   let smudgeLayer!: Graphics;
+  /** The Lamp-snuffer's dark, with soft holes of light round its lure and the Nib. */
+  let darkLayer!: Container;
+  let darkSheet!: Graphics;
+  let lureLight!: Sprite;
+  let nibLight!: Sprite;
+  /** Its lure's stalk and glowing bulb, drawn over the dark. */
+  let lureLayer!: Graphics;
+  let darkness = 0;
+  let lureSeen = { x: WORLD_WIDTH / 2, y: WORLD_HEIGHT / 2 };
   /** Squid arms, behind the creatures, and its bubble and lock, in front of its body. */
   let squidArms!: Graphics;
   let squidBubble!: Graphics;
@@ -366,6 +397,20 @@ export async function createRenderer(
     squidBubble.zIndex = 2;
     targetLayer.addChild(squidArms, squidBubble);
     smudgeLayer = new Graphics();
+    // The dark is drawn on its own (the filter), so the lights can erase holes in it with soft edges.
+    darkLayer = new Container();
+    darkLayer.filters = [new AlphaFilter()];
+    darkSheet = new Graphics();
+    const glow = softLight();
+    lureLight = new Sprite(glow);
+    nibLight = new Sprite(glow);
+    for (const light of [lureLight, nibLight]) {
+      light.anchor.set(0.5);
+      light.blendMode = 'erase';
+    }
+    darkLayer.addChild(darkSheet, lureLight, nibLight);
+    darkLayer.visible = false;
+    lureLayer = new Graphics();
     nibStyle = cosmetics.nib;
     nib = new Container();
     nibFace = new Graphics();
@@ -403,7 +448,7 @@ export async function createRenderer(
     calloutId = null;
     slowWash = wash(COLORS.inkFaded);
     glowWash = wash(COLORS.highlighter);
-    scene.addChild(drawPage(cosmetics.paper), decor.root, manuscript.root, scribe.root, glowWash, slowWash, effects.stainLayer, guide, targetLayer, teamNibs.marks, smudgeLayer, teamNibs.root, nib, accentMark, shots.layer, effects.particleLayer, callout);
+    scene.addChild(drawPage(cosmetics.paper), decor.root, manuscript.root, scribe.root, glowWash, slowWash, effects.stainLayer, guide, targetLayer, teamNibs.marks, smudgeLayer, darkLayer, lureLayer, teamNibs.root, nib, accentMark, shots.layer, effects.particleLayer, callout);
     vignette = new Graphics();
     const bands = 7;
     for (let i = 0; i < bands; i++) {
@@ -963,6 +1008,51 @@ export async function createRenderer(
   const bubbleAngle = (index: number, total: number) => -Math.PI / 2 + ((index + 0.5) / total) * Math.PI * 2;
 
   /**
+   * The Lamp-snuffer's dark (GAME_CONFIG.boss.lamp): the page is dark but
+   * for a pool of light round its swinging lure and a glow round the Nib,
+   * both fading softly into the dark. Fades in as it arrives and out once
+   * it's beaten; the Highlighter thins it. Its stalk and lure glow over it.
+   */
+  const drawDark = (world: World, shownAt: Map<number, ShownCreature>, frameMs: number) => {
+    const l = GAME_CONFIG.boss.lamp;
+    const lamp = world.targets.find((t) => t.bossKind === 'lamp' && t.partOf === undefined);
+    const at = lamp ? shownAt.get(lamp.id) : undefined;
+    lureLayer.clear();
+    if (lamp && at) {
+      const { dx, dy } = lureOffset(lamp);
+      lureSeen = {
+        x: Math.max(MARGIN_X + 40, at.x + dx),
+        y: Math.min(WORLD_HEIGHT - 70, Math.max(70, at.y + dy)),
+      };
+      // The stalk: from the top of its head, arching up and forward to the lure.
+      const headX = at.x + 26;
+      const headY = at.y - at.height / 2;
+      const midX = (headX + lureSeen.x) / 2;
+      const midY = Math.min(headY, lureSeen.y) - 60;
+      lureLayer.moveTo(headX, headY).quadraticCurveTo(midX, midY, lureSeen.x, lureSeen.y - 10).stroke({ width: 3, color: COLORS.inkViolet, cap: 'round' });
+      const pulse = reducedMotion ? 1 : 0.9 + 0.1 * Math.sin(timeMs / 160);
+      lureLayer.circle(lureSeen.x, lureSeen.y, 16 * pulse).fill({ color: COLORS.highlighter, alpha: 0.45 });
+      lureLayer.circle(lureSeen.x, lureSeen.y, 8).fill(COLORS.highlighter).stroke({ width: 2, color: COLORS.inkViolet });
+    }
+    const goal = at ? (world.highlightMs > 0 ? l.highlightDarkness : l.darkness) : 0;
+    darkness = approach(darkness, goal, 2.5, frameMs);
+    darkLayer.visible = darkness >= 0.01;
+    if (!darkLayer.visible) return;
+    darkLayer.alpha = darkness;
+    // Clear of the ink bar and score at the top and the page counter at the bottom.
+    const top = 40;
+    darkSheet.clear().rect(0, top, WORLD_WIDTH, WORLD_HEIGHT - top * 2).fill(COLORS.ink);
+    const flicker = reducedMotion ? 1 : 1 + 0.03 * Math.sin(timeMs / 90) + 0.02 * Math.sin(timeMs / 37);
+    // The light texture fades out from LIGHT_CORE of its radius, so it's drawn that much bigger.
+    const size = (l.lightRadius / LIGHT_CORE) * 2 * flicker;
+    lureLight.position.set(lureSeen.x, lureSeen.y);
+    lureLight.width = lureLight.height = size;
+    nibLight.position.set(nib.x, nib.y);
+    nibLight.width = (l.nibGlow.rx / LIGHT_CORE) * 2;
+    nibLight.height = (l.nibGlow.ry / LIGHT_CORE) * 2;
+  };
+
+  /**
    * The Inkwell Squid's guard: an arm from its body to each tentacle, and an
    * ink bubble round the body with one piece per tentacle. Beaten tentacles
    * take their piece with them; a padlock sits on top while any are left.
@@ -1135,7 +1225,7 @@ export async function createRenderer(
           lookY: nib.y - y,
           reducedMotion,
           taunting,
-          guarded: target.bossKind === 'squid' && target.partOf === undefined && !canStart(world, target),
+          guarded: target.boss === true && target.partOf === undefined && !canStart(world, target),
           warning: aboutToSquirt(world, target),
           shownUpTo: vanishShown(world, target),
         });
@@ -1146,6 +1236,7 @@ export async function createRenderer(
         }
       }
       drawSquids(world);
+      drawDark(world, shownAt, frameMs);
       teamNibs.sync(world, (id) => shownAt.get(id) ?? null, frameMs);
       for (const [id, view] of views) {
         if (!live.has(id)) {

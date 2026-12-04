@@ -25,6 +25,7 @@ export type MechanicId =
   | 'doubler'
   | 'carbon'
   | 'vanish'
+  | 'lamp'
   | 'runon'
   | 'violet'
   | 'bottle'
@@ -53,6 +54,7 @@ export const MECHANICS: readonly MechanicId[] = [
   'doubler',
   'carbon',
   'vanish',
+  'lamp',
   'ghost',
   'runon',
   'violet',
@@ -92,6 +94,7 @@ export const TIP_STYLE: Record<MechanicId, TipStyle> = {
   doubler: 'card',
   carbon: 'card',
   vanish: 'card',
+  lamp: 'card',
   runon: 'card',
   blotter: 'card',
   paperweight: 'card',
@@ -142,6 +145,7 @@ export function mechanicsForPage(world: PageWorld): MechanicId[] {
     doubler: page.bossKind === 'doubler',
     carbon: page.bossKind === 'carbon',
     vanish: page.bossKind === 'vanish',
+    lamp: page.bossKind === 'lamp',
     runon: ordinary && (kind === 'runon' || sprinkles.runon > 0),
     blotter: abilities.includes('blotter'),
     eraser: abilities.includes('eraser'),
