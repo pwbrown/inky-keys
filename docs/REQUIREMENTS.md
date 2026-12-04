@@ -402,7 +402,7 @@ Each mode is named for what a player gets out of it:
 
 ### Boss rework (2.48.0)
 
-Three bosses now take turns: **the Spill**, **the Inkwell Squid** and **the Doubler**. The Bookworm was too much like typing words in a row, and the Shuffler and the Rival Quill are retired. Saved tutorial ids for them are dropped on load, and the Boss Collector sticker now needs the three that are left (a sticker already earned stays). With a shorter rotation, which chapter and which Daily gets which boss changes.
+Three bosses took turns in 2.48.0: **the Spill**, **the Inkwell Squid** and **the Doubler**. The Bookworm was too much like typing words in a row, and the Shuffler and the Rival Quill are retired. Saved tutorial ids for them are dropped on load, and the Boss Collector sticker now needs the three that are left (a sticker already earned stays). With a shorter rotation, which chapter and which Daily gets which boss changes.
 
 - **The Spill** keeps its three lives (violet, then crimson, then plain) and no longer splits. While it's violet it drips crimson drips, while it's crimson plain drips, and once it's plain it stops (`GAME_CONFIG.boss.spill`). A drip lands just behind it, in its own lane (where it trails at the Spill's pace) or three lanes away, clear of its big body. This is the one time drips share a page with Scrawlers, co-op included (the clash grace covers two players going for the same drip).
 - **The Doubler** is a violet boss Scrawler with a fold down its middle. Each word typed on a violet or crimson part steps it down a stage and slides it back, like any crimson or violet creature, and two copies in its new ink appear either side of it, a little faster (`GAME_CONFIG.boss.doubler`). The tree: 1 violet word makes 3 crimson creatures (itself and two copies); 1 word on each crimson makes 3 plain ones; 1 word on each of the 9 plain ones, which bring nothing more. Thirteen words in all. The first part costs boss ink at the margin, its copies ordinary ink, and copies carry ordinary words. It's defeated with its last part.
@@ -431,3 +431,14 @@ Ideas for later bosses that teach a technique or are a real challenge: **Carbon 
 - [ ] Pick the public repo/site name (§12). Host: GitHub Pages via `.github/workflows/deploy.yml` (any static host works).
 - [ ] Playing together (milestone 35 spike): do `.local` mDNS candidates connect between Chrome, Safari and Firefox on a home network with no ICE servers? How long does sound pairing take for a code, and how often does it fail on laptop speakers, in a quiet room and with talking nearby? If sound isn't reliable, milestone 35 ships links and pasting, and sound waits.
 - [x] An endless or practice mode alongside the campaign? Yes: Free Write (formerly Practice), listed first since milestone 17.
+
+## Carbon Copy (2.49.0)
+
+A fourth boss, for muscle memory: **Carbon Copy** stamps two words, five copies each (`GAME_CONFIG.boss.carbon`), ten words in all.
+
+- Each copy is a plain boss Scrawler on a free lane, a little faster than the one before. The next copy comes on a timer (`stampMs`), or at once when no copy is on the page.
+- The last two copies of each word are **blank** (`Target.memory`): a dash for each letter still to type, typed from memory. A blank copy waits until no copy with its letters showing is left, so it can't be read off a neighbour, and the second word waits until the first word's copies are all gone.
+- A wrong key on a blank copy shows its word again, so nobody gets stuck.
+- Its state (the word, how many copies so far, the timer) lives on the page (`PageState.carbon`), and the page doesn't clear, nor the boss count as beaten, while copies are still to come (`bossToCome`). Each copy costs ordinary ink at the margin.
+- Rank 3, between the Squid and the Doubler. The Boss Collector sticker now needs it too (a sticker already earned stays), and which chapter gets which boss shifts again.
+- `BOSS_TRIALS` in `config.ts` lists bosses still on trial: playable with `?boss=` in a development build, but left out of the rotation, How to play and the stickers. It's empty now; new bosses start there.

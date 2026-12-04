@@ -40,7 +40,7 @@ import {
 } from './core/input';
 import { LETTERS_ACCENTS, apprenticePreset, builtInPresets, matchingPreset, remapSelection, type Preset } from './core/keySelection';
 import { ACTIVE_ABILITIES, abilityCost, enabledAbilities, isActive, unlockedAbilities, wheelPick, type ActiveAbility } from './core/abilities';
-import { BOSS_KINDS, GAME_CONFIG, type BossKind } from './core/config';
+import { ALL_BOSS_KINDS, GAME_CONFIG, type BossKind } from './core/config';
 import { tipForEvent } from './core/mechanics';
 import { guessSetup, isBrandNew, opensFromLink, startPlan } from './core/onboarding';
 import { FixedStepLoop } from './core/loop';
@@ -2765,9 +2765,9 @@ async function main(): Promise<void> {
         }
       });
     }
-    // `?boss=spill|squid|doubler` starts a Free Play page with that boss (development builds only), for testing and screenshots.
+    // `?boss=spill|squid|doubler|carbon` starts a Free Play page with that boss (development builds only), for testing and screenshots.
     const bossParam = params.get('boss') as BossKind | null;
-    if (import.meta.env.DEV && bossParam && BOSS_KINDS.includes(bossParam)) {
+    if (import.meta.env.DEV && bossParam && ALL_BOSS_KINDS.includes(bossParam)) {
       void packReady().then(() =>
         after(() => {
           setContent(game, contentFor(store.data.keys));

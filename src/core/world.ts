@@ -29,7 +29,7 @@ import {
   type PageParams,
   type TargetKind,
 } from './config';
-import { costsBossInk, spawnBoss as spawnBossOf, stepBosses } from './bosses';
+import { bossToCome, costsBossInk, spawnBoss as spawnBossOf, stepBosses } from './bosses';
 import { ABILITIES, type AbilityId, type ActiveAbility } from './abilities';
 import { guidedSpawn, pendingBriefings, pendingNote, type MechanicId } from './mechanics';
 import { heldBack } from './pushBack';
@@ -109,6 +109,8 @@ export interface Target {
   bossTimerMs?: number;
   /** The Spill: how many drips it has dropped (numbers them, for seeded pages). */
   dripped?: number;
+  /** A blank Carbon Copy: its letters are hidden until typed (typed from memory). A wrong key shows them. */
+  memory?: boolean;
   /** An ink bottle: typing it restores ink, and it costs nothing if it gets away. */
   bottle?: boolean;
   /** Current position (left edge of the target body). */
@@ -233,6 +235,8 @@ export interface PageState {
    */
   bossWords?: number;
   bossTotal?: number;
+  /** Carbon Copy: the word being stamped, how many copies so far, and the time to the next one. */
+  carbon?: { word: string; stamped: number; timerMs: number; root: number | null };
 }
 
 /**
@@ -660,6 +664,8 @@ export function resetWorld(world: World, difficulty: Difficulty = world.difficul
 export function sizeScale(target: Partial<Pick<Target, 'boss' | 'bossKind' | 'partOf' | 'maxLives'>>): number {
   const s = GAME_CONFIG.boss.scale;
   if (!target.boss) return 1;
+  // Carbon Copy's copies are all the same size, the first included.
+  if (target.bossKind === 'carbon') return s.part;
   if (target.partOf === undefined) return s.main;
   // A Doubler copy keeps the size it came in at: crimson ones a little bigger than plain ones.
   return target.bossKind === 'doubler' && (target.maxLives ?? 1) > 1 ? s.half : s.part;
@@ -1134,7 +1140,7 @@ export function stepWorld(world: World, realStepMs: number): void {
   } else if (
     world.page.spawned >= world.page.params.size &&
     world.targets.length === 0 &&
-    (!world.page.hasBoss || world.page.bossSpawned)
+    (!world.page.hasBoss || (world.page.bossSpawned && !bossToCome(world)))
   ) {
     if (isLastPageOfChapter(world.page)) {
       // A reward for finishing a chapter.

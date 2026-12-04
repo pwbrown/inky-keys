@@ -1,6 +1,6 @@
 # Game creatures and bosses
 
-Claude Code session started 2026-12-04. 9 prompts.
+Claude Code session started 2026-12-04. 15 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -1727,6 +1727,757 @@ The release steps say `package-lock.json` must match the new version too, so I'l
 
   ```bash
   npm run transcript 2>&1 | grep -v "npm notice" | tail -5; git status --short docs/transcripts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The export also picked up two other recent sessions that weren't published yet. Scanning all the new and changed transcripts for private details, using generic patterns only.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Scan transcripts for emails, home paths, tokens and the git user name
+
+  ```bash
+  files=$(git status --porcelain docs/transcripts | awk '{print $2}'); for f in $files; do echo "== $f"; grep -noE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' "$f" | grep -vE 'noreply@anthropic|@anthropic-ai|@types|@pixi|@vitest|@eslint' | head -5; grep -noE '/Users/[A-Za-z0-9._-]+|/home/[A-Za-z0-9._-]+' "$f" | head -3; grep -noE 'ghp_[A-Za-z0-9]{10,}|github_pat_[A-Za-z0-9_]{10,}|sk-[A-Za-z0-9-]{16,}|AKIA[0-9A-Z]{16}|xox[bp]-[A-Za-z0-9-]+' "$f" | head -3; done; git config user.name | xargs -I{} sh -c 'git status --porcelain docs/transcripts | awk "{print \$2}" | xargs grep -c "{}" | grep -v
+  … (15 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+That loop mangled the file list. Rescanning with an explicit list.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Scan the five transcripts with generic patterns
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/transcripts && F="2026-12-02-teaching-tip-wheel-persistence-bug-e6c4d86a.md README.md 2026-12-03-game-animations-and-pixie-js-capabilities-fb0f87b1.md 2026-12-03-old-sessions-cleanup-strategy-e89c8bec.md 2026-12-04-game-creatures-and-bosses-44174df9.md"; echo "-- emails"; grep -noE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' $F | grep -vE 'noreply@anthropic|example\.(com|org)' | head; echo "-- home paths"; grep -noE '/Users/[A-Za-z0-9._-]+|/home/[A-Za-z0-9._-]+' $F | sort -u | head; echo "-- tokens"; grep -noE 'ghp_[A-Za-z0-9]{10,}|github_pat_
+  … (190 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The shell (zsh) doesn't split that list into separate files. Using an array.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Scan the five transcripts with generic patterns
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/transcripts && F=(2026-12-02-teaching-tip-wheel-persistence-bug-e6c4d86a.md README.md 2026-12-03-game-animations-and-pixie-js-capabilities-fb0f87b1.md 2026-12-03-old-sessions-cleanup-strategy-e89c8bec.md 2026-12-04-game-creatures-and-bosses-44174df9.md); echo "-- emails"; grep -noE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' $F | grep -vE 'noreply@anthropic|example\.(com|org)' | head; echo "-- home paths"; grep -hoE '/Users/[A-Za-z0-9._-]+|/home/[A-Za-z0-9._-]+' $F | sort | uniq -c | head; echo "-- tokens"; grep -noE 'ghp_[A-Za-z0-9]{10,}|gith
+  … (221 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The scan is clean: no emails, home-folder paths, tokens or your name in any of them. Committing.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Commit all changes on the feature branch
+
+  ```bash
+  git add -A && git status --short | wc -l && git commit -q -F - <<'EOF'
+  Boss rework: new Spill, the Doubler, boss-only pages (2.48.0)
+
+  - Retire the Bookworm, Shuffler and Rival Quill (code, art, strings, docs); saved tips for them drop on load
+  - The Spill drips as it goes: crimson drips while violet, plain while crimson, none once plain; drips land in its lane or three lanes away
+  - New boss, the Doubler: each word steps a part down (violet, crimson, plain) and brings two staggered copies, 13 words in all
+  - Rank bosses by difficulty (BOSS_RANK: Spill, Squid, Doubler) and take turns easiest first
+  … (365 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Committed. Fast-forwarding `main`, deleting the branch, and tagging the release locally (no push).
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Fast-forward main, delete branch, tag release
+
+  ```bash
+  git checkout -q main && git merge --ff-only feat/boss-rework 2>&1 | tail -2 && git branch -d feat/boss-rework && npm run release:tag 2>&1 | grep -v "npm notice" | tail -4; git log --oneline -1; git tag --points-at HEAD; git status --short | wc -l
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The boss rework is committed and merged into `main` as `24de91b`, version 2.48.0. Checks and the build passed before the commit.
+
+- **Commit:** all 37 changed files, including the session transcripts. I scanned the transcripts for emails, home-folder paths, tokens and your name, and found none.
+- **Version files:** `package-lock.json` was still on 2.47.1, so I set it to 2.48.0 to match `package.json`, as the release steps require.
+- **Other transcripts:** the export also added two other recent sessions that hadn't been published yet (the PixiJS animations chat and the old-sessions cleanup chat). They went into the same commit.
+- **Merge:** `main` was fast-forwarded to the branch and `feat/boss-rework` was deleted with `-d`. The working tree is clean.
+- **Tag:** `v2.48.0` is tagged on `main` locally. Nothing has been pushed (not `main` and not the tag), since you didn't ask.
+
+To push, which publishes the release:
+
+```bash
+git push origin main
+```
+
+```bash
+git push origin v2.48.0
+```
+
+## 🧑 Prompt
+
+> Let's wait to push and instead move onto brainstorming more bosses
+
+### 🤖 Claude
+
+Here are boss ideas built around a typing skill or a real challenge, reusing the game's existing mechanics where possible.
+
+Boss pages now hold nothing but the boss, so each boss has to fill a whole page. These are sized at roughly 8–15 words, like the Doubler's 13.
+
+## Skills worth practising
+
+**1. Carbon Copy: muscle memory**
+- One word, stamped out again and again: five copies arrive one after another on different lanes, each a little faster.
+- If you type a copy faster than the one before, it gets pushed back further. If you slow down, the next copy comes in sooner.
+- The last two copies are in invisible ink, so you type them from memory.
+- **Builds on:** ghosts, push-back, copies arriving in waves like the Doubler's.
+- **Rank:** 2. It's easy to read, and the challenge is your own speed.
+
+**2. The Nemesis: your weakest keys**
+- Its words are built from your three least-mastered keys, so every player meets a different boss.
+- Each colour stage (violet, crimson, plain) leans on a different one of those keys.
+- Afterwards the page card says which key got better.
+- **Builds on:** key mastery tracking and the weak-key word choice the game already does.
+- **Rank:** it adjusts itself; I'd place it around 2.
+
+**3. Vanishing Ink: reading whole words**
+- A word is clear as it comes in, but fades out the moment you type its first letter, so you have to read the whole word first and then type it. That's the habit that separates hunting for letters from real typing.
+- The violet stage fades straight away, crimson after a short delay, and plain never fades.
+- The Highlighter power counters it.
+- **Builds on:** invisible ink, played the other way round.
+- **Rank:** 3.
+
+**4. Correction Tape: steady rhythm**
+- A few long words. If you pause too long between keys, the tape rolls back over your last typed letter, and keeps going one letter per beat until you type again.
+- An even pace beats bursts and stops.
+- **Builds on:** the hold-still timing from push-back, run the other way.
+- **Rank:** 2. It's harsh on beginners, but the pause allowed can stretch on Relaxed.
+
+**5. The Red Pen: accuracy and fixing slips**
+- A Run-on boss: a sentence typed in phrases, with Backspace.
+- Any slip you leave unfixed when you press space heals it back up a stage. Fixing slips quickly is what wins.
+- It could also teach Ctrl or Alt+Backspace to delete a whole word. That's a real advanced technique, but the game doesn't support it yet.
+- **Builds on:** Run-ons and the Backspace editing.
+- **Rank:** 4.
+
+**6. The Postmaster: proper Shift**
+- Its words have capitals and punctuation, like the address on a letter.
+- A capital only hurts it when typed with the Shift on the other hand from the letter. Browsers can tell left Shift from right; we'd need a left/right-hand map for each keyboard layout.
+- Using the wrong-hand Shift could just do less damage, so it isn't a wall.
+- **Builds on:** the capital tick marks and the symbols key pool.
+- **Rank:** 3.
+
+**7. The Ledger: numbers and symbols**
+- The top row of the keyboard, typed without looking: prices, dates and sums (for example "£4.50", "12/03", "7+5").
+- **Builds on:** the separate symbol pages.
+- **Rank:** 2–3, and only once a player has learned those keys.
+
+## A real challenge
+
+**8. The Lamp-snuffer**
+- It darkens the page, so only words near its lantern can be read. It drifts between lanes, lighting different creatures.
+- It drops drips like the Spill, and the drips sit in the dark until the lantern passes.
+- **Builds on:** ghost-style hiding and the Spill's drips.
+- **Rank:** 4.
+
+**9. The Bottle Imp**
+- It drains your ink the whole time it's on the page and drinks any bottles that roll by.
+- Every word typed on it gives some ink back, so it's a race against the drain.
+- **Builds on:** ink, bottles, mistake ink.
+- **Rank:** 2.
+
+**10. The Finale**
+- Every boss you've met, one after another on a single page.
+- Only on the last chapter of Learn to Type, or every tenth chapter in Free Play.
+- **Rank:** 5.
+
+## Fitting them into the order
+
+With more bosses, each one comes round less often. I'd tie rank to when a boss first shows up: rank 1–2 from the first boss chapter, rank 3 a few chapters later, rank 4 later still, and the Finale only where noted. The rotation stays easiest first and keeps widening as you progress.
+
+My picks for the next round would be **Carbon Copy** and **Vanishing Ink**. They teach the two most useful habits (repetition and reading whole words), and both reuse a lot of what's already built.
+
+Which of these do you want to develop further, or are there any you'd change or drop?
+
+## 🧑 Prompt
+
+> * I like carbon copy, but I think I want to see it first before I commit to it.
+> * I like the Vanishing Ink, but I think there needs to be a mechanic to allow the letters to be revealed if someone gets stuck or makes repeated mistakes. One that doesn't rely on an ability alone.
+> * I'm having trouble understanding what correction tape looks like, but it sounds interesting
+> * I like the idea of the Lamp snuffer but I'm guessing it will need some fine tuning once it is built
+> * I like the Finale idea as well
+
+<details><summary>2 tool calls</summary>
+
+- **read_me** `{"modules":["interactive","mockup"],"platform":"desktop"}`
+- **show_widget** `{"title":"vanishing_ink_and_correction_tape_demo","loading_messages":["Rolling out the correction tape","Mixing some vanishing ink","Blotting the demo page"],"widget_code":"<h2 class=\"sr-only\">Two small typing demos: Correction Tape erases letters when you pause, and Vanishing Ink hides a word onc
+… (5047 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+In the mockups, the pause meter fills as you hesitate and the tape erases a letter roughly every 0.4 seconds after a 0.9-second pause. Vanishing Ink brings letters back after a slip, and brings back the rest of the word after a second slip.
+
+For the other two you liked:
+- **Lamp-snuffer:** I'd build it with the lantern size, the darkness and its speed between lanes all as settings in the config file. Then the fine tuning is changing numbers while you play.
+- **Finale:** it would be the Spill, then the Squid, then the Doubler on one page, about 21 words. Each boss arrives only once the one before is beaten, so they stay readable. It would come at the end of Learn to Type, plus every tenth chapter in Free Play.
+
+For Carbon Copy, I suggest building it as a test version only: in the game, but reachable only through `?boss=carbon` in the dev build, and left out of the boss rotation. You'd play it and look at screenshots before deciding whether it joins the line-up.
+
+Shall I build the Carbon Copy test version now?
+
+## 🧑 Prompt
+
+> Yes, build it
+
+### 🤖 Claude
+
+Before writing code, I'm settling the details: copies arriving over time need state that lives on the page rather than on a creature, and the "type from memory" copies need a new way to hide text that can still be typed. Reading the ghost rendering and the page-clear check first.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Branch and read ghost rendering and page clear
+
+  ```bash
+  git checkout -q -b feat/carbon-copy && grep -n "export function applyGhost" -A22 src/render/creatures/common.ts; grep -n "pageCleared" src/core/world.ts | head; sed -n '/world.page.spawned >= world.page.params.size &&/,+6p' src/core/world.ts
+  ```
+- **Shell:** Find wrong-key handling in input
+
+  ```bash
+  grep -n "type: 'error'" src/core/input.ts; grep -n "function mistake\|function wrongKey\|function onError\|const miss" src/core/input.ts | head
+  ```
+- **Shell:** Read the wrong-key function
+
+  ```bash
+  sed -n 70,110p src/core/input.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Writing the Carbon Copy logic.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Add Carbon Copy config, page state, slip reveal and wiring
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  C='src/core/config.ts'
+  edit(C,""" * - doubler: each word steps it down a stage and brings two copies (13 words in all).
+   * (The Bookworm, Shuffler and Rival Quill retired in 2.48.0.)
+   */
+  export type BossKind = 'spill' | 'squid' | 'doubler';""",""" * - doubler: each word steps it down a stage and brings two copies (13 words in all).
+   * - carbon: one word stamped again and again, faster each time, the last copies blank (on trial).
+   * (The Bookworm, Shuffler and Rival Quill retir
+  … (4492 more characters)
+  ```
+
+</details>
+
+---
+
+*The conversation grew too long here, so Claude Code summarized the earlier part and carried on from the summary.*
+
+---
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Outline the bosses module
+
+  ```bash
+  grep -n "export function\|^function\|^import\|stepBosses\|onBossPartDone\|bossDefeated\|bossWordCount" src/core/bosses.ts | head -60 && wc -l src/core/bosses.ts
+  ```
+- **Shell:** Read the bosses module sections to change
+
+  ```bash
+  sed -n 14,95p src/core/bosses.ts && sed -n 148,240p src/core/bosses.ts && sed -n 245,311p src/core/bosses.ts
+  ```
+- **Shell:** Check size scale, spawn defaults and co-op page spec
+
+  ```bash
+  grep -n "function sizeScale" -A 14 src/core/world.ts && grep -n "export function spawnTarget" -A 50 src/core/world.ts | grep -n "lane\|x:\|entering\|speed" | head -30 && grep -n "bossWords\|bossTotal" src/core/coopSync.ts
+  ```
+- **Shell:** Add Carbon Copy stamping, word count and page-clear guard
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  B='src/core/bosses.ts'
+  edit(B,"""  const main =
+      kind === 'squid'
+        ? spawnSquid(world, middle)
+        : spawnTarget(world, {""","""  const main =
+      kind === 'squid'
+        ? spawnSquid(world, middle)
+        : kind === 'carbon'
+          ? stampCarbon(world)
+          : spawnTarget(world, {""")
+  edit(B,"""    case 'doubler': {""","""    case 'carbon':
+        return GAME_CONFIG.boss.carbon.words * GAME_CONFIG.boss.carbon.copies;
+      case 'doubler': {""")
+  edit(B,"""  world.smudg
+  … (3438 more characters)
+  ```
+- **Shell:** Tidy null handling and ink cost, then typecheck
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  B='src/core/bosses.ts'
+  edit(B,"        ? stampCarbon(world)\n","        ? stampCarbon(world)!\n")
+  edit(B,"function stampCarbon(world: World): Target {","function stampCarbon(world: World): Target | null {")
+  edit(B,"  if (!copy) return copy!;\n","  if (!copy) return null;\n")
+  edit(B,"""/** Does this boss target cost extra ink at the margin? Only a boss's main body does. */
+  export function costsBossInk(target: Target): boolean {
+    return target.boss === true && target.partOf ===
+  … (341 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The Carbon Copy logic is in and typechecks. Next I'm adding its strings and drawing the blank copies.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Find string keys and render spots for bosses
+
+  ```bash
+  grep -n "banner.boss\|tutorial.doubler\|how.boss.doubler" src/i18n/en.ts src/render/*.ts src/ui/*.ts src/main.ts | head; grep -n "'doubler'" src/render/*.ts src/render/creatures/*.ts src/ui/*.ts | head -20; grep -n "function isRevealed" -A6 src/core/*.ts; grep -n "applyGhost\|labels" src/render/creatures/blotling.ts | head
+  ```
+- **Shell:** Read blotling drawing and portrait code
+
+  ```bash
+  sed -n 60,140p src/render/creatures/blotling.ts && sed -n 200,260p src/render/creatures/blotling.ts && sed -n 225,250p src/render/renderer.ts && grep -n "tutorial.doubler\|tutorial.\${" src/render/*.ts src/ui/*.ts src/main.ts | head
+  ```
+- **Shell:** Read the label update code
+
+  ```bash
+  sed -n 140,200p src/render/creatures/blotling.ts
+  ```
+- **Shell:** Check layers and the color palette
+
+  ```bash
+  grep -n "behind\b\|const behind\|letterCenter" src/render/creatures/blotling.ts | head -8; grep -n "^  [a-zA-Z]*:" src/render/theme.ts 2>/dev/null | head -30 || grep -rn "export const COLORS" src/render
+  ```
+- **Shell:** Draw the carbon sheet, blank dashes, and the portrait
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  P='src/render/creatures/blotling.ts'
+  edit(P,"""      case 'squid':
+          if (t.partOf === undefined) {""","""      case 'carbon': {
+          // A carbon sheet peeking out behind it, offset up and back: it's a copy of a copy.
+          const off = 7 * scale;
+          behind
+            .roundRect(off, -height / 2 - off, width, height, height / 2)
+            .fill({ color: COLORS.ink, alpha: 0.18 })
+            .stroke({ width: 1.5 * scale, color: COLORS.ink, alpha: 0.35 });
+          if
+  … (1382 more characters)
+  ```
+- **Shell:** Add Carbon Copy strings in English, French and Spanish
+
+  ```bash
+  python3 - <<'EOF'
+  import re
+  S={
+   'en':("  'banner.boss.carbon': 'Carbon Copy!',\n",
+         "  'tutorial.carbon.title': 'Boss: Carbon Copy',\n  'tutorial.carbon.body': 'Two words, five copies each, faster every time. The last two copies are blank: type them from memory.',\n"),
+   'fr':("  'banner.boss.carbon': 'Papier carbone !',\n",
+         "  'tutorial.carbon.title': 'Boss : Papier carbone',\n  'tutorial.carbon.body': 'Deux mots, cinq copies chacun, de plus en plus vite. Les deux dernières copies sont vierges : tape-les de mémoire.',\n"),
+   'es':("  'banner.boss.carbon': '¡Papel carbón!',\n",
+     
+  … (658 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Strings and drawing are in and the code typechecks. Now writing tests for Carbon Copy.
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Add Carbon Copy tests and run the boss tests
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  T='src/core/bosses.test.ts'
+  edit(T,"import { GAME_CONFIG, type BossKind } from './config';","import { BOSS_KINDS, GAME_CONFIG, type BossKind } from './config';")
+  edit(T,"import { typeChar, useBlotter } from './input';","import { typeChar, useBlotter, wrongKey } from './input';")
+  edit(T,"""describe('the Inkwell Squid', () => {""","""describe('Carbon Copy (on trial)', () => {
+    const c = GAME_CONFIG.boss.carbon;
+    const copies = (world: World) => world.targets.filter((t) => t.bo
+  … (3279 more characters)
+  ```
+- **Shell:** See the first failure and spawnTarget/wrongKey code
+
+  ```bash
+  npx vitest run src/core/bosses.test.ts 2>&1 | grep -A25 "1/3\]" | head -30; sed -n 805,870p src/core/world.ts; sed -n 55,80p src/core/input.ts
+  ```
+- **Shell:** Debug Carbon Copy speed in a scratch test
+
+  ```bash
+  cat > <temp file> <<'EOF'
+  import { it } from 'vitest';
+  import { createContentSource } from '../../../../../../../Users/[removed]/projects/inky-keys/src/content/contentSource';
+  EOF
+  cat > src/core/zz_dbg.test.ts <<'EOF'
+  import { it } from 'vitest';
+  import { createContentSource } from '../content/contentSource';
+  import { typeChar } from './input';
+  import { createWorld, spawnBoss, stepWorld } from './world';
+  it('dbg', () => {
+    let s = 7; const random = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+    const world = c
+  … (704 more characters)
+  ```
+- **Shell:** Show the debug test output
+
+  ```bash
+  rm <temp file> npx vitest run src/core/zz_dbg.test.ts 2>&1 | grep -A3 "stdout" 
+  ```
+- **Shell:** Show the debug test output
+
+  ```bash
+  npx vitest run src/core/zz_dbg.test.ts --reporter=verbose 2>&1 | grep -v "Add the file extension\|configLoader\|^ *$" | head -30
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The boss was still rushing in, so typing didn't reach it. That's a mistake in the test, not the game. Adding a settle step:
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Settle copies before typing in tests, rerun
+
+  ```bash
+  rm src/core/zz_dbg.test.ts && python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  T='src/core/bosses.test.ts'
+  edit(T,"""    const { world, boss } = bossWorld('carbon');
+      const first = boss.speed;
+      type(world, boss.text);""","""    const { world, boss } = bossWorld('carbon');
+      settle(world);
+      const first = boss.speed;
+      type(world, boss.text);""")
+  edit(T,"""    const blank = copies(world).find((t) => t.memory)!;
+      expect(blank).toBeDefined();
+      for (const t of world.targets) if (t !== blank) world.targets.splic
+  … (533 more characters)
+  ```
+- **Shell:** Keep the test looping while copies are to come
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  T='src/core/bosses.test.ts'
+  edit(T,"for (let i = 0; i < 4000 && world.targets.length > 0; i++) {","for (let i = 0; i < 4000 && (world.targets.length > 0 || bossToCome(world)); i++) {")
+  edit(T,"import { aboutToSquirt, bossWordCount,","import { aboutToSquirt, bossToCome, bossWordCount,")
+  EOF
+  npx vitest run src/core/bosses.test.ts 2>&1 | grep -E "FAIL|×|Tests|Assertion|❯ src" | head -20
+  ```
+- **Shell:** Run typecheck, lint, tests and the build
+
+  ```bash
+  npm run check 2>&1 | grep -E "error|✗|FAIL|Tests |problems|warning" | head -20; npm run build 2>&1 | tail -4
+  ```
+- **Shell:** Drop the unused import and rerun check and build
+
+  ```bash
+  sed -i '' "s/import { typeChar, useBlotter, wrongKey } from '.\/input';/import { typeChar, useBlotter } from '.\/input';/" src/core/bosses.test.ts && npm run check 2>&1 | grep -E "error|FAIL|Tests |problems" | head -20; npm run build 2>&1 | tail -3
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Check and build both pass. Now I'll play it in the browser.
+
+<details><summary>3 tool calls</summary>
+
+- **tabs_context** `{}`
+- **preview_start** `{"name":"inky-keys-dev"}`
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/?boss=carbon"}},{"name":"computer","input":{"action":"wait","duration":3}},{"name":"computer","input":{"action":"screenshot","scale":0.6}}]}`
+
+</details>
+
+### 🤖 Claude
+
+The card shows up. Dismissing it to watch the copies come in.
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"left_click","coordinate":[581,368],"action_summary":"Dismisses the Carbon Copy tip card"}},{"name":"computer","input":{"action":"wait","duration":4}},{"name":"computer","input":{"action":"screenshot"}}]}`
+
+</details>
+
+### 🤖 Claude
+
+Two copies are on the page and the counter reads 0/10. Typing through the first copies to reach the blank ones:
+
+<details><summary>3 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const press = (k) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k, code: 'Key' + k.toUpperCase() }));\nconst w = window.inkling.world;\nconst sleep = (ms) => new Promise(r => setTimeout(r, ms));\nfor (let n = 0; n < 3; n++) {\n  const t = w.targets.f
+… (364 more characters)`
+- **computer** `{"action":"screenshot"}`
+- **Shell:** Hold blank copies and new words back, shrink copies, test
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  B='src/core/bosses.ts'
+  edit(B,"""/** Carbon Copy: the next copy comes when its timer runs out, or at once when none is on the page. */
+  function stepCarbon(world: World, stepMs: number): void {
+    const carbon = world.page.carbon;
+    if (!carbon || !bossToCome(world)) return;
+    carbon.timerMs -= stepMs;
+    const onPage = world.targets.some((t) => t.bossKind === 'carbon');
+    if (carbon.timerMs > 0 && onPage) return;""","""/**
+   * Carbon Copy: the next copy comes when its timer runs 
+  … (1862 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+That test put a blank copy beside the first copy, which the new rule now holds back. Clearing the page first in the test:
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Clear the page before the slip test, rerun
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/bosses.test.ts'; s=open(p).read()
+  a="""    world.page.carbon!.stamped = c.copies - c.blank;
+      world.page.carbon!.timerMs = 0;
+      stepWorld(world, 16);"""
+  assert a in s
+  s=s.replace(a,"""    world.page.carbon!.stamped = c.copies - c.blank;
+      world.targets = [];
+      stepWorld(world, 16);""",1); open(p,'w').write(s)
+  EOF
+  npx vitest run src/core/bosses.test.ts 2>&1 | grep -E "FAIL|×|Tests|Assertion" | head
+  ```
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/?boss=carbon"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"find","input":{"query":"Got it"}}]}`
+- **javascript_tool** `{"action":"javascript_exec","text":"const press = (k) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k, code: 'Key' + k.toUpperCase() }));\nconst w = window.inkling.world;\nconst sleep = (ms) => new Promise(r => setTimeout(r, ms));\nlet typed = 0;\nfor (let n = 0; n < 60 && typed < 3; n
+… (410 more characters)`
+- **computer** `{"action":"screenshot","scale":0.6}`
+
+</details>
+
+### 🤖 Claude
+
+The game paused itself because the browser pane is hidden. Bringing the pane up:
+
+<details><summary>2 tool calls</summary>
+
+- **show_pane** `{"pane":"preview"}`
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/?boss=carbon"}},{"name":"computer","input":{"action":"wait","duration":3}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"const press = (k) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k, code:
+… (659 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Now the first blank copy arrives on its own. Zooming in on it, then making a deliberate slip on it:
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"zoom","region":[560,280,760,370],"scale":0.6}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"const press = (k) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k, code: 'Key' + k.toUpperCase() }));\nconst w = window
+… (286 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The slip brought the word back. Here's the page:
+
+<details><summary>1 tool call</summary>
+
+- **computer** `{"action":"screenshot"}`
+
+</details>
+
+### 🤖 Claude
+
+That shows both blank looks: the top copy got its word back after the slip, and the bottom one is still blank. Typing out the rest to check the page clears:
+
+<details><summary>1 tool call</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const press = (k) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k, code: k.length === 1 && /[a-z]/i.test(k) ? 'Key' + k.toUpperCase() : '' , shiftKey: k !== k.toLowerCase() }));\nconst w = window.inkling.world;\nconst sleep = (ms) => new Promise(r =>
+… (536 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+All 10 words went through, the page cleared, and the one error was my deliberate slip. Running the full check and build again:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Run check and build after the changes
+
+  ```bash
+  npm run check 2>&1 | grep -E "error|FAIL|Tests |problems" | head; npm run build 2>&1 | grep -iE "error|built in" | head -3
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Carbon Copy is ready to try. Open `?boss=carbon` in the dev build (`http://localhost:5173/?boss=carbon`). It's left out of the normal boss rotation, How to play and the stickers. `npm run check` (745 tests) and `npm run build` pass. Nothing is committed; the work is on `feat/carbon-copy`.
+
+**How it plays:**
+- Two words, each stamped 5 times, for 10 words in all.
+- Each copy comes in on a free lane, about 12% faster than the one before.
+- A new copy comes every 2.2 s, or at once when no copy is on the page.
+- The last 2 copies of each word are **blank**: a dash for each letter, and the letters appear as you type them.
+- A wrong key on a blank copy shows its word again.
+- Every copy is drawn with a faint carbon sheet peeking out behind it, offset up and back.
+
+**What I changed after playing it:** the first version let blank copies arrive while a copy with its letters showing was still on the page, so you could read the word off that one. Now:
+- A blank copy waits until no copy with its letters showing is left.
+- The second word waits until all copies of the first are gone.
+- I made the copies a little smaller, because neighbouring lanes overlapped.
+
+**Played in the browser:** in the dev build I went through all 10 words and the page cleared. A deliberate wrong key on a blank copy brought its word back. In the screenshot above, the top creature has its word back after that slip and the bottom one is still blank.
+
+**Things to tune once you've tried it** (all numbers are in `GAME_CONFIG.boss.carbon`):
+- **Timer:** 2.2 s between copies.
+- **Speed step:** 12% faster per copy.
+- **Copies:** 5 per word, 2 of them blank.
+- **Carbon sheet:** quite faint on the dark body, and in the tip card's portrait it's barely visible.
+- **One edge case:** if the timer brings the second blank copy while you're still on the first, they arrive together.
+
+How does it feel when you play it?
+
+## 🧑 Prompt
+
+> Feels good
+
+### 🤖 Claude
+
+Glad it plays well. It's still a dev-only trial on `feat/carbon-copy`, with nothing committed. Moving it into the game for everyone would mean:
+- **Rotation:** it would join the bosses that take turns at its rank, so the order becomes Spill → Squid → Carbon Copy → Doubler.
+- **Boss Collector sticker:** this would then need Carbon Copy too. A sticker already earned stays.
+- **How to play:** an entry in the menu and on the site's how-to-play pages, in en/es/fr.
+- **Docs:** README, DESIGN and REQUIREMENTS updated.
+- **Release:** a 2.49.0 entry ("New boss: Carbon Copy").
+
+Should I move Carbon Copy into the game as 2.49.0, or commit it as a trial for now?
+
+## 🧑 Prompt
+
+> Add it as 2.49.0
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Find trial wiring and places that list bosses
+
+  ```bash
+  grep -rn "BOSS_TRIALS\|ALL_BOSS_KINDS\|on trial" src --include=*.ts | grep -v test; grep -n "bossCollector\|bossesBeaten" src/core/stickers.ts | head; grep -n "doubler\|Doubler" README.md docs/DESIGN.md site/*/how-to-play.html src/ui/menu.ts | head -30; grep -n "2.48.0" src/core/releases.ts src/i18n/en.ts | head
+  ```
+- **Shell:** Read release, rank, README and site context
+
+  ```bash
+  sed -n 20,32p src/core/releases.ts; sed -n 55,68p src/core/config.ts; sed -n 78,84p README.md; grep -n "Doubler\|Duplicador\|Doubleur" site/*/how-to-play.html docs/REQUIREMENTS.md | head; grep -n "how.boss.doubler" src/i18n/*.ts
+  ```
+- **Shell:** Promote Carbon Copy: rank, How to play, strings, site, docs, release
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  C='src/core/config.ts'
+  edit(C,"export const BOSS_TRIALS: readonly BossKind[] = ['carbon'];","export const BOSS_TRIALS: readonly BossKind[] = [];")
+  edit(C," * - carbon: one word stamped again and again, faster each time, the last copies blank (on trial).\n"," * - carbon: two words, each stamped five times, faster each time, the last copies blank.\n")
+  edit(C,""" * - carbon (2): ten words, but only two different ones, typed faster and faster, the last from memory.
+   * - doubler (3
+  … (6066 more characters)
+  ```
+- **Shell:** Run check and build
+
+  ```bash
+  npm run check 2>&1 | grep -E "error|FAIL|×|Tests |problems|Assertion" | head -20; npm run build 2>&1 | grep -iE "error|built in" | head -3
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Check and build pass. Now looking at How to play in the browser:
+
+<details><summary>4 tool calls</summary>
+
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"find","input":{"query":"How to play"}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"left_click","ref":"ref_1050","action_summary":"Opens How to play"}},{"name":"computer","input":{"action":"wait","duration":1}},{"name":"find","input":{"query":"Carbon Copy"}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"scroll_to","ref":"ref_1118"}},{"name":"computer","input":{"action":"screenshot"}}]}`
+- **computer** `{"action":"key","text":"Escape","action_summary":"Closes the How to play dialog"}`
+
+</details>
+
+### 🤖 Claude
+
+Carbon Copy is now a regular boss in 2.49.0, on `feat/carbon-copy`. `npm run check` (745 tests) and `npm run build` pass. I checked How to play in the browser and it shows Carbon Copy with its portrait, between the Squid and the Doubler.
+
+What changed:
+- **Order:** bosses now go Spill → Squid → Carbon Copy → Doubler. Because the line-up is longer, which chapter and which Daily gets which boss shifts again.
+- **Boss Collector sticker:** it now needs Carbon Copy too. Players who already earned it keep it.
+- **How to play:** a Carbon Copy entry in the game in en/es/fr, and on the site's how-to-play pages in all three languages.
+- **Release:** version 2.49.0, with one note: "New boss: Carbon Copy. Type its words again and again, the last ones from memory."
+- **Docs:** the README and DESIGN updated, plus a "Carbon Copy (2.49.0)" section in REQUIREMENTS.
+- **Trials:** the trial list in `config.ts` is still there but empty, so the next new boss can start as a dev-only trial the same way.
+
+Should I commit this and merge it into `main`?
+
+## 🧑 Prompt
+
+> Yes, commit and merge
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Export the session transcript and list changes
+
+  ```bash
+  npm run transcript 2>&1 | tail -3 && git status --short | head -30
   ```
 
 </details>

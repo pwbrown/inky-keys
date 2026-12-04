@@ -73,6 +73,9 @@ function registerError(world: World, key: string, target: Target | undefined, ex
   // A miss on an accented letter (or ¿ ¡): that creature shows the keys for it.
   if (intended && expected !== undefined && needsKeySteps(expected)) world.accentHint = { targetId: intended.id, char: expected, key };
 
+  // A slip on a blank Carbon Copy shows its word again.
+  if (intended?.memory) intended.memory = false;
+
   // An armed Eraser rubs the slip out: no cost, and the run carries on. The
   // key is still noted, so practice keeps focusing on it.
   if (world.eraser) {

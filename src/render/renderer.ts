@@ -238,6 +238,8 @@ function portraitTarget(id: MechanicId): Target | null {
       return { ...base, text: 'squid', lives: 2, maxLives: 2, boss: true, bossKind: 'squid' };
     case 'doubler':
       return { ...base, text: 'double', lives: 3, maxLives: 3, boss: true, bossKind: 'doubler' };
+    case 'carbon':
+      return { ...base, text: 'copy', boss: true, bossKind: 'carbon' };
     case 'runon':
       return { ...base, kind: 'runon', text: 'ink dries', buffer: 'ink d', cursor: 5, typed: 5 };
     case 'recovery':

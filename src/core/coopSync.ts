@@ -13,7 +13,7 @@
  * Everything a snapshot carries is checked when it arrives (readSnapshot),
  * as every L-Ink message is: another device could be running anything.
  */
-import { BOSS_KINDS, GAME_CONFIG, DIFFICULTIES, type BossKind, type Difficulty, type PagePool, type TargetKind } from './config';
+import { ALL_BOSS_KINDS, GAME_CONFIG, DIFFICULTIES, type BossKind, type Difficulty, type PagePool, type TargetKind } from './config';
 import { canStart } from './bosses';
 import { coopPlayers, freshState, type CoopPlayer, type PlayerState, type TaggedEvent } from './coop';
 import { createStats, type Stats } from './stats';
@@ -275,7 +275,7 @@ const isBadge = (v: unknown): v is string => typeof v === 'string' && /^[a-z]{1,
 
 const PHASES: readonly GamePhase[] = ['ready', 'intro', 'briefing', 'playing', 'paused', 'pageCleared', 'gameOver', 'notebookComplete'];
 const KINDS: readonly TargetKind[] = ['drip', 'blotling', 'runon'];
-const BOSSES: readonly BossKind[] = BOSS_KINDS;
+const BOSSES: readonly BossKind[] = ALL_BOSS_KINDS;
 const POOLS: readonly PagePool[] = ['all', 'letters', 'symbols'];
 
 /** Copies the fields of `from` that pass `check`, so nothing unexpected comes along. */
@@ -336,6 +336,7 @@ const TARGET_SPEC: Record<string, (v: unknown) => boolean> = {
   guards: int,
   bossTimerMs: num,
   dripped: int,
+  memory: bool,
   bottle: bool,
   x: num,
   y: num,

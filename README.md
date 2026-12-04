@@ -79,8 +79,9 @@ Around Thanksgiving (from two weeks before through the Sunday after) and through
 - **Bosses:** the last page of each chapter is a boss, alone (its counter counts the boss's words), from chapter 2 in Free Play and chapter 3 in Learn to Type. They take turns, one per chapter, and the Blotter can't touch any of them.
   - **The Spill:** a big, slow word that needs three words in a row, and costs double ink if it reaches the margin. It drips as it goes: crimson drips while it's violet, plain drips while it's crimson, and none once it's plain. Its drips are the one time drips share a page with Scrawlers.
   - **The Inkwell Squid:** a body word guarded by three tentacle words in nearby lines, which must be typed first. A tentacle left alone squirts ink that hides a line of words for a few seconds.
+  - **Carbon Copy:** two words, each stamped five times. Each copy comes on a lane of its own, a little faster than the last, on a timer or at once when none is left. The last two copies of each word are blank (a dash for each letter, shown as you type), so they're typed from memory; a blank copy waits until no copy with its letters showing is left, and a slip on one shows its word again. Ten words in all.
   - **The Doubler:** a violet word with a fold down its middle. Each word typed on it steps it down a stage (violet, crimson, plain) and slides it back like any crimson or violet creature, and two copies in its new ink appear either side of it, a little faster. One violet word makes three crimson creatures; one word on each of those makes nine plain ones: thirteen words in all.
-  - **Order:** bosses are ranked by difficulty (`BOSS_RANK`: the Spill, then the Squid, then the Doubler) and take turns in that order, so a notebook meets them easiest first.
+  - **Order:** bosses are ranked by difficulty (`BOSS_RANK`: the Spill, then the Squid, then Carbon Copy, then the Doubler) and take turns in that order, so a notebook meets them easiest first.
   - The Bookworm, the Shuffler and the Rival Quill retired in 2.48.0.
 
 ### Ink shots

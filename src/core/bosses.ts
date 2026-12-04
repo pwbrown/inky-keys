@@ -50,7 +50,9 @@ export function spawnBoss(world: World, kind: BossKind): Target {
   const main =
     kind === 'squid'
       ? spawnSquid(world, middle)
-      : spawnTarget(world, {
+      : kind === 'carbon'
+        ? stampCarbon(world)!
+        : spawnTarget(world, {
           kind: 'blotling',
           lane: middle,
           text: bossWord(world),
@@ -73,6 +75,8 @@ export function bossWordCount(main: Target): number {
   switch (main.bossKind) {
     case 'squid':
       return (main.guards ?? 0) + main.lives;
+    case 'carbon':
+      return GAME_CONFIG.boss.carbon.words * GAME_CONFIG.boss.carbon.copies;
     case 'doubler': {
       // A word on a part of `lives` steps it down and brings two copies: words(1) = 1, words(n) = 1 + 3 × words(n − 1).
       let words = 1;
@@ -156,6 +160,7 @@ export function canStart(world: World, target: Target): boolean {
 export function stepBosses(world: World, stepMs: number): void {
   const b = GAME_CONFIG.boss;
   world.smudges = world.smudges.map((s) => ({ ...s, ms: s.ms - stepMs })).filter((s) => s.ms > 0);
+  stepCarbon(world, stepMs);
   if (!world.targets.some((t) => t.boss)) return;
 
   // A copy: the Spill's drips join the list as it's walked.
@@ -232,10 +237,74 @@ function squirtLane(world: World, tentacle: Target): number {
   return busy[Math.floor(world.random() * Math.min(2, busy.length))]!;
 }
 
-/** A boss part was beaten and removed: when nothing of its boss is left, it's defeated. */
+/** A boss part was beaten and removed: when nothing of its boss is left (or still to come), it's defeated. */
 export function onBossPartDone(world: World, target: Target): void {
   const group = bossGroup(target);
+  if (bossToCome(world)) return;
   if (!world.targets.some((t) => t.boss && bossGroup(t) === group)) world.events.push({ type: 'bossDefeated', target });
+}
+
+/** Is more of this page's boss still to arrive? (Carbon Copy stamps its copies one at a time.) */
+export function bossToCome(world: World): boolean {
+  const c = GAME_CONFIG.boss.carbon;
+  const carbon = world.page.carbon;
+  return carbon !== undefined && carbon.stamped < c.words * c.copies;
+}
+
+/**
+ * Carbon Copy stamps its word again and again: `copies` times for each of
+ * its `words` words. Each copy comes on a lane of its own (the spawner
+ * picks a free one), a little faster than the one before, and the last
+ * `blank` copies of each word are blank, typed from memory. Returns the copy
+ * (the first one is the boss's main target).
+ */
+function stampCarbon(world: World): Target | null {
+  const b = GAME_CONFIG.boss;
+  const c = b.carbon;
+  const page = world.page;
+  const stamped = page.carbon?.stamped ?? 0;
+  const nth = stamped % c.copies;
+  const word = nth === 0 ? bossWord(world, page.carbon?.word ?? '') : page.carbon!.word;
+  const root = page.carbon?.root ?? null;
+  const copy = spawnTarget(
+    world,
+    {
+      kind: 'blotling',
+      text: word,
+      lives: 1,
+      maxLives: 1,
+      ghost: false,
+      boss: true,
+      bossKind: 'carbon',
+      speed: page.params.speed * c.speedFactor * (1 + c.speedStep * stamped),
+      ...(root === null ? {} : { partOf: root }),
+      ...(nth >= c.copies - c.blank ? { memory: true } : {}),
+    },
+    `carbon${stamped}`,
+  );
+  if (!copy) return null;
+  page.carbon = { word, stamped: stamped + 1, timerMs: c.stampMs, root: root ?? copy.id };
+  return copy;
+}
+
+/**
+ * Carbon Copy: the next copy comes when its timer runs out, or at once when
+ * none is on the page. A blank copy waits until no copy with its letters
+ * showing is left (so it's typed from memory, not read off a neighbour), and
+ * a new word waits until the last word's copies are all gone.
+ */
+function stepCarbon(world: World, stepMs: number): void {
+  const c = GAME_CONFIG.boss.carbon;
+  const carbon = world.page.carbon;
+  if (!carbon || !bossToCome(world)) return;
+  carbon.timerMs -= stepMs;
+  const onPage = world.targets.filter((t) => t.bossKind === 'carbon');
+  const nth = carbon.stamped % c.copies;
+  if (nth === 0 && onPage.length > 0) return;
+  if (nth >= c.copies - c.blank && onPage.some((t) => !t.memory)) return;
+  if (carbon.timerMs > 0 && onPage.length > 0) return;
+  // No free lane: try again next step.
+  if (stampCarbon(world) === null) carbon.timerMs = 0;
 }
 
 /**
@@ -305,7 +374,7 @@ export function doubleUp(world: World, parent: Target): Target[] {
   return copies;
 }
 
-/** Does this boss target cost extra ink at the margin? Only a boss's main body does. */
+/** Does this boss target cost extra ink at the margin? Only a boss's main body does (each Carbon Copy is an ordinary word). */
 export function costsBossInk(target: Target): boolean {
-  return target.boss === true && target.partOf === undefined;
+  return target.boss === true && target.partOf === undefined && target.bossKind !== 'carbon';
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createContentSource } from '../content/contentSource';
-import { aboutToSquirt, bossWordCount, canStart, squidGuards } from './bosses';
+import { aboutToSquirt, bossToCome, bossWordCount, canStart, squidGuards } from './bosses';
 import { GAME_CONFIG, type BossKind } from './config';
 import { typeChar, useBlotter } from './input';
 import { MARGIN_X, WORLD_WIDTH, createPage, createWorld, estimateWidth, pageDone, pageTotal, spawnBoss, stepWorld, type Target, type World } from './world';
@@ -141,6 +141,91 @@ describe('the Doubler', () => {
   });
 });
 
+describe('Carbon Copy', () => {
+  const c = GAME_CONFIG.boss.carbon;
+  const copies = (world: World) => world.targets.filter((t) => t.bossKind === 'carbon');
+
+  it('stamps each word again and again, faster each time, the last copies blank, and is beaten after them all', () => {
+    const { world, boss } = bossWorld('carbon');
+    const seen: Target[] = [boss];
+    let typedWords = 0;
+    world.events.length = 0;
+    for (let i = 0; i < 4000 && (world.targets.length > 0 || bossToCome(world)); i++) {
+      stepWorld(world, 16);
+      for (const t of copies(world)) if (!seen.includes(t)) seen.push(t);
+      // Type each copy as soon as it's in, so the next one comes at once.
+      const ready = copies(world).find((t) => !t.entering);
+      if (ready) {
+        for (const t of world.targets) t.speed = 0;
+        type(world, ready.text);
+        typedWords++;
+      }
+    }
+    expect(typedWords).toBe(c.words * c.copies);
+    expect(seen).toHaveLength(c.words * c.copies);
+    expect(new Set(seen.map((t) => t.text)).size).toBe(c.words);
+    for (let w = 0; w < c.words; w++) {
+      const stamp = seen.slice(w * c.copies, (w + 1) * c.copies);
+      expect(new Set(stamp.map((t) => t.text)).size).toBe(1);
+      expect(stamp.map((t) => t.memory === true)).toEqual(stamp.map((_, i) => i >= c.copies - c.blank));
+    }
+    expect(world.events.filter((e) => e.type === 'bossDefeated')).toHaveLength(1);
+    expect(world.page.bossWords).toBe(bossWordCount(boss));
+    expect(world.stats.errors).toBe(0);
+  });
+
+  it('brings each copy faster than the last', () => {
+    const { world, boss } = bossWorld('carbon');
+    settle(world);
+    const first = boss.speed;
+    type(world, boss.text);
+    stepWorld(world, 16);
+    expect(copies(world)[0]!.speed).toBeGreaterThan(first);
+  });
+
+  it('stamps the next copy on a timer even while one is still on the page', () => {
+    const { world } = bossWorld('carbon');
+    for (let ms = 0; ms < c.stampMs + 100; ms += 50) stepWorld(world, 50);
+    expect(c.copies - c.blank).toBeGreaterThanOrEqual(2);
+    expect(copies(world).length).toBeGreaterThanOrEqual(2);
+    expect(new Set(copies(world).map((t) => t.lane)).size).toBe(copies(world).length);
+  });
+
+  it('holds a blank copy back while a copy with its letters showing is on the page, and a new word until the last is gone', () => {
+    const { world } = bossWorld('carbon');
+    for (let ms = 0; ms < c.stampMs * (c.copies + 2); ms += 50) stepWorld(world, 50);
+    expect(copies(world)).toHaveLength(c.copies - c.blank);
+    expect(copies(world).some((t) => t.memory)).toBe(false);
+    world.targets = [];
+    stepWorld(world, 16);
+    expect(copies(world).every((t) => t.memory)).toBe(true);
+  });
+
+  it('shows a blank copy again after a slip on it', () => {
+    const { world } = bossWorld('carbon');
+    world.page.carbon!.stamped = c.copies - c.blank;
+    world.targets = [];
+    stepWorld(world, 16);
+    const blank = copies(world).find((t) => t.memory)!;
+    expect(blank).toBeDefined();
+    world.targets = [blank];
+    settle(world);
+    typeChar(world, blank.text[0]!);
+    const wrong = [...'zqxjkv'].find((k) => k !== blank.text[1])!;
+    typeChar(world, wrong);
+    expect(blank.memory).toBe(false);
+  });
+
+  it('keeps the page from clearing while copies are still to come', () => {
+    const { world, boss } = bossWorld('carbon');
+    settle(world);
+    type(world, boss.text);
+    world.targets.length = 0;
+    stepWorld(world, 16);
+    expect(world.phase).toBe('playing');
+  });
+});
+
 describe('the Inkwell Squid', () => {
   it('guards its body with tentacles that must go first', () => {
     const { world, boss } = bossWorld('squid');
@@ -250,5 +335,6 @@ describe('a boss page', () => {
     expect(words('spill')).toBe(GAME_CONFIG.boss.lives);
     expect(words('squid')).toBe(GAME_CONFIG.boss.squid.tentacles + GAME_CONFIG.boss.squid.lives);
     expect(words('doubler')).toBe(13);
+    expect(words('carbon')).toBe(GAME_CONFIG.boss.carbon.words * GAME_CONFIG.boss.carbon.copies);
   });
 });

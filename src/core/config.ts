@@ -43,19 +43,30 @@ export type PageKind = TargetKind | 'symbols';
  * - spill: a big slow word with three lives that drips as it goes.
  * - squid: a body word guarded by tentacle words that squirt ink.
  * - doubler: each word steps it down a stage and brings two copies (13 words in all).
+ * - carbon: two words, each stamped five times, faster each time, the last copies blank.
  * (The Bookworm, Shuffler and Rival Quill retired in 2.48.0.)
  */
-export type BossKind = 'spill' | 'squid' | 'doubler';
+export type BossKind = 'spill' | 'squid' | 'doubler' | 'carbon';
+
+/**
+ * Bosses still on trial: playable with `?boss=` in a development build, but
+ * never in the rotation, How to play or the stickers until they're kept.
+ */
+export const BOSS_TRIALS: readonly BossKind[] = [];
 
 /**
  * How hard each boss is, 1 being the easiest. Bosses take turns in this
  * order, so a notebook meets them easiest first.
  * - spill (1): three words in one place, plus drips to clear as it goes.
  * - squid (2): five words, which must be typed in order, and squirts that hide lanes.
- * - doubler (3): thirteen words, which spread across the page and speed up.
+ * - carbon (3): ten words, but only two different ones, typed faster and faster, the last from memory.
+ * - doubler (4): thirteen words, which spread across the page and speed up.
  */
-export const BOSS_RANK: Readonly<Record<BossKind, number>> = { spill: 1, squid: 2, doubler: 3 };
-export const BOSS_KINDS: readonly BossKind[] = (Object.keys(BOSS_RANK) as BossKind[]).sort((a, b) => BOSS_RANK[a] - BOSS_RANK[b]);
+export const BOSS_RANK: Readonly<Record<BossKind, number>> = { spill: 1, squid: 2, carbon: 3, doubler: 4 };
+/** Every boss, trials included, easiest first. */
+export const ALL_BOSS_KINDS: readonly BossKind[] = (Object.keys(BOSS_RANK) as BossKind[]).sort((a, b) => BOSS_RANK[a] - BOSS_RANK[b]);
+/** The bosses that take turns in the game, easiest first. */
+export const BOSS_KINDS: readonly BossKind[] = ALL_BOSS_KINDS.filter((k) => !BOSS_TRIALS.includes(k));
 
 /** Which keys a drip page draws from (see CharPool in contentSource.ts). */
 export type PagePool = 'all' | 'letters' | 'symbols';
@@ -379,6 +390,14 @@ export const GAME_CONFIG = {
      * hat and eyes clear the word in the lane above.
      */
     doubler: { laneSpread: { 2: 3, 1: 1 } as Record<number, number>, speedStep: 0.15, staggerPx: 70 },
+    /**
+     * Carbon Copy: `words` words, each stamped `copies` times. A
+     * copy comes every `stampMs`, or at once when none is left on the page,
+     * each on a lane of its own and `speedStep` faster than the one before.
+     * The last `blank` copies of each word are blank: typed from memory, and
+     * a wrong key shows the word again.
+     */
+    carbon: { words: 2, copies: 5, blank: 2, speedFactor: 0.75, speedStep: 0.12, stampMs: 2200 },
     /** First chapter (0-based) whose last page has a boss: Apprentice, and Free Write. */
     fromApprenticeChapter: 2,
     fromChapter: 1,

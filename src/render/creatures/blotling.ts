@@ -89,6 +89,26 @@ export function createBlotling(target: Target, scale: number, season: SeasonId |
         }
         break;
       }
+      case 'carbon': {
+        // A carbon sheet peeking out behind it, offset up and back: it's a copy of a copy.
+        const off = 7 * scale;
+        behind
+          .roundRect(off, -height / 2 - off, width, height, height / 2)
+          .fill({ color: COLORS.ink, alpha: 0.18 })
+          .stroke({ width: 1.5 * scale, color: COLORS.ink, alpha: 0.35 });
+        if (t.memory) {
+          // A blank copy: a dash for each letter still to type, typed from memory.
+          const chars = [...t.text];
+          const y = 8 * scale;
+          for (let i = t.typed; i < chars.length; i++) {
+            if (chars[i] === ' ') continue;
+            const cx = letterCenter(shownText, i, padX, restStyle);
+            extras.moveTo(cx - 5 * scale, y).lineTo(cx + 5 * scale, y);
+          }
+          extras.stroke({ width: 2.5 * scale, color: COLORS.paper, alpha: 0.85, cap: 'round' });
+        }
+        break;
+      }
       case 'squid':
         if (t.partOf === undefined) {
           // Tentacles curling out underneath.
@@ -235,6 +255,9 @@ export function createBlotling(target: Target, scale: number, season: SeasonId |
       highlight.visible = ctx.locked;
       caps.visible = !applyGhost(t, root, [typedLabel, restLabel], ctx.timeMs, ctx.reducedMotion);
       restLabel.alpha = ctx.guarded ? 0.45 : 1;
+      // A blank Carbon Copy hides what's left of its word (and the capital ticks that would give it away).
+      restLabel.visible = !t.memory;
+      if (t.memory) caps.visible = false;
     },
   };
   view.update(target, { timeMs: 0, dtMs: 0, locked: false, lookX: -500, lookY: 0, reducedMotion: true });
