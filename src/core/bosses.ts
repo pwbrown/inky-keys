@@ -1,6 +1,7 @@
 /**
  * Bosses (GAME_CONFIG.boss): one arrives first on the last page of a
- * chapter, taking turns chapter by chapter (bossFor in campaign.ts).
+ * chapter, taking turns chapter by chapter (bossFor in campaign.ts): the
+ * Spill, the Inkwell Squid and the Doubler.
  *
  * Every boss is made of ordinary Scrawler targets with `boss: true`, so
  * typing, the zoom-in, the Blotter (which can't touch them) and page
@@ -8,8 +9,8 @@
  * here: how it arrives, what it does each step, which of its parts can be
  * started, and what happens when a part is beaten.
  */
-import { DIFFICULTY_PROFILES, GAME_CONFIG, type BossKind } from './config';
-import { MARGIN_X, SPAWN_X, WORLD_WIDTH, estimateWidth, laneCount, laneY, rngFor, spawnTarget, type Target, type World } from './world';
+import { GAME_CONFIG, type BossKind } from './config';
+import { MARGIN_X, WORLD_WIDTH, estimateWidth, laneCount, laneY, rngFor, spawnTarget, type Target, type World } from './world';
 
 /** The word complexity bosses use: a notch above the page. */
 function bossComplexity(world: World): number {
@@ -24,8 +25,8 @@ export function bossWord(world: World, previous = '', complexity = bossComplexit
   return word;
 }
 
-/** A short, easy word for a Bookworm segment or Squid tentacle (`part` numbers them, for seeded pages). */
-export function partWord(world: World, part = 0): string {
+/** A short, easy word for a Squid tentacle or a plain Doubler part (`part` numbers them, for seeded pages). */
+export function partWord(world: World, part: number | string = 0): string {
   const max = GAME_CONFIG.boss.partWordMax;
   const random = rngFor(world, 'part', world.page.chapter, world.page.index, part);
   let best = world.content.nextWord(0, random);
@@ -46,61 +47,41 @@ export function spawnBoss(world: World, kind: BossKind): Target {
   const b = GAME_CONFIG.boss;
   const { params } = world.page;
   const middle = Math.floor(laneCount(world.laneStep) / 2);
-  let main: Target;
-  switch (kind) {
-    case 'bookworm':
-      main = spawnBookworm(world, middle);
-      break;
-    case 'squid':
-      main = spawnSquid(world, middle);
-      break;
-    default:
-      main = spawnTarget(world, {
-        kind: 'blotling',
-        lane: middle,
-        text: bossWord(world),
-        lives: b.lives,
-        ghost: false,
-        boss: true,
-        bossKind: kind,
-        speed: params.speed * b.speedFactor,
-        ...(kind === 'shuffler' ? { bossTimerMs: b.shuffler.shuffleMs } : {}),
-        ...(kind === 'quill' ? { rival: 0, bossTimerMs: b.quill.startDelayMs } : {}),
-      })!;
-  }
+  const main =
+    kind === 'squid'
+      ? spawnSquid(world, middle)
+      : spawnTarget(world, {
+          kind: 'blotling',
+          lane: middle,
+          text: bossWord(world),
+          lives: b.lives,
+          maxLives: b.lives,
+          ghost: false,
+          boss: true,
+          bossKind: kind,
+          speed: params.speed * b.speedFactor,
+          ...(kind === 'spill' ? { bossTimerMs: b.spill.dripMs, dripped: 0 } : {}),
+        })!;
   world.page.bossSpawned = true;
+  world.page.bossTotal = bossWordCount(main);
   world.events.push({ type: 'boss', target: main });
   return main;
 }
 
-/** A chain of short-word segments in one lane, nose to tail, typed head first. */
-function spawnBookworm(world: World, lane: number): Target {
-  const w = GAME_CONFIG.boss.bookworm;
-  const count = Math.min(w.segmentsMax, w.segmentsMin + Math.floor(world.page.chapter / 3));
-  const speed = world.page.params.speed * w.speedFactor;
-  let head: Target | null = null;
-  let x = SPAWN_X;
-  for (let i = 0; i < count; i++) {
-    const segment: Target = spawnTarget(world, {
-      kind: 'blotling',
-      lane,
-      x,
-      prevX: x,
-      y: laneY(lane, world.laneStep),
-      text: partWord(world, i),
-      lives: 1,
-      ghost: false,
-      boss: true,
-      bossKind: 'bookworm',
-      speed,
-      entering: true,
-      partIndex: i,
-      ...(head ? { partOf: head.id } : { head: true }),
-    })!;
-    head ??= segment;
-    x += estimateWidth(segment, world.targetScale) + GAME_CONFIG.entry.gapPx;
+/** Every word a boss takes to beat, once it has arrived (its main target). */
+export function bossWordCount(main: Target): number {
+  switch (main.bossKind) {
+    case 'squid':
+      return (main.guards ?? 0) + main.lives;
+    case 'doubler': {
+      // A word on a part of `lives` steps it down and brings two copies: words(1) = 1, words(n) = 1 + 3 × words(n − 1).
+      let words = 1;
+      for (let lives = 2; lives <= main.lives; lives++) words = 1 + 3 * words;
+      return words;
+    }
+    default:
+      return main.lives;
   }
-  return head!;
 }
 
 /**
@@ -163,31 +144,11 @@ export function squidGuards(world: World, body: Target): { left: Set<number>; to
   return { left, total: body.guards ?? left.size };
 }
 
-/** Can typing start on this target? Only a Bookworm's head, and a Squid's body once its tentacles are gone. */
+/** Can typing start on this target? Not a Squid's body while any of its tentacles are left. */
 export function canStart(world: World, target: Target): boolean {
-  if (target.bossKind === 'bookworm') return target.head === true;
   if (target.bossKind === 'squid' && target.partOf === undefined) {
     return !world.targets.some((t) => t.partOf === target.id);
   }
-  return true;
-}
-
-/** Shuffle the letters not yet typed, so the rest reads differently (when it can). */
-export function shuffleRest(target: Target, random: () => number): boolean {
-  const chars = [...target.text];
-  const done = chars.slice(0, target.typed);
-  const rest = chars.slice(target.typed);
-  if (new Set(rest).size < 2) return false;
-  const before = rest.join('');
-  for (let attempt = 0; attempt < 8; attempt++) {
-    for (let i = rest.length - 1; i > 0; i--) {
-      const j = Math.floor(random() * (i + 1));
-      [rest[i], rest[j]] = [rest[j]!, rest[i]!];
-    }
-    if (rest.join('') !== before) break;
-  }
-  if (rest.join('') === before) return false;
-  target.text = [...done, ...rest].join('');
   return true;
 }
 
@@ -197,23 +158,11 @@ export function stepBosses(world: World, stepMs: number): void {
   world.smudges = world.smudges.map((s) => ({ ...s, ms: s.ms - stepMs })).filter((s) => s.ms > 0);
   if (!world.targets.some((t) => t.boss)) return;
 
-  // The Bookworm's head is whichever segment is nearest the margin.
-  const heads = new Map<number, Target>();
-  for (const t of world.targets) {
-    if (t.bossKind !== 'bookworm') continue;
-    const best = heads.get(bossGroup(t));
-    if (!best || t.x < best.x) heads.set(bossGroup(t), t);
-  }
-  for (const t of world.targets) if (t.bossKind === 'bookworm') t.head = heads.get(bossGroup(t)) === t;
-
-  for (const t of world.targets) {
+  // A copy: the Spill's drips join the list as it's walked.
+  for (const t of [...world.targets]) {
     if (!t.boss || t.entering) continue;
-    if (t.bossKind === 'shuffler') {
-      t.bossTimerMs = (t.bossTimerMs ?? b.shuffler.shuffleMs) - stepMs;
-      if (t.bossTimerMs <= 0) {
-        t.bossTimerMs = b.shuffler.shuffleMs;
-        if (shuffleRest(t, world.random)) world.events.push({ type: 'bossShuffled', target: t });
-      }
+    if (t.bossKind === 'spill') {
+      stepSpill(world, t, stepMs);
     } else if (t.bossKind === 'squid' && t.partOf !== undefined) {
       // A tentacle you're typing doesn't squirt.
       if (world.lockedId === t.id) continue;
@@ -227,10 +176,41 @@ export function stepBosses(world: World, stepMs: number): void {
         world.smudges = [...world.smudges.filter((s) => s.lane !== lane), smudge];
         world.events.push({ type: 'squirt', target: t, lane });
       }
-    } else if (t.bossKind === 'quill') {
-      stepQuill(world, t, stepMs);
     }
   }
+}
+
+/**
+ * The Spill drips as it goes: while it's violet it drops crimson drips,
+ * while it's crimson plain ones, and once it's plain it stops. Each drip
+ * lands just behind it, in one of GAME_CONFIG.boss.spill.dripLanes with room.
+ */
+function stepSpill(world: World, spill: Target, stepMs: number): void {
+  const s = GAME_CONFIG.boss.spill;
+  if (spill.lives < 2) return;
+  spill.bossTimerMs = (spill.bossTimerMs ?? s.dripMs) - stepMs;
+  if (spill.bossTimerMs > 0) return;
+  spill.bossTimerMs = s.dripMs;
+  const count = (spill.dripped ?? 0) + 1;
+  spill.dripped = count;
+  const x = Math.min(WORLD_WIDTH - 40, spill.x + estimateWidth(spill, world.targetScale) + 12);
+  const lanes = laneCount(world.laneStep);
+  const hasRoom = (lane: number) =>
+    lane >= 0 &&
+    lane < lanes &&
+    !world.targets.some(
+      (t) => t !== spill && t.lane === lane && t.x < x + 70 && t.x + estimateWidth(t, world.targetScale) > x - 12,
+    );
+  const options = s.dripLanes.map((d) => spill.lane + d).filter(hasRoom);
+  if (options.length === 0) return;
+  const random = rngFor(world, 'spillDrip', world.page.chapter, world.page.index, count);
+  const lane = options[Math.floor(random() * options.length)]!;
+  const drip = spawnTarget(
+    world,
+    { kind: 'drip', lane, x, prevX: x, y: laneY(lane, world.laneStep), lives: spill.lives - 1, ghost: false },
+    `spill${count}`,
+  );
+  if (drip) world.events.push({ type: 'spillDrip', target: spill, drip });
 }
 
 /** Is this tentacle about to squirt (GAME_CONFIG.boss.squid.warnMs)? Not while it's being typed. */
@@ -252,65 +232,80 @@ function squirtLane(world: World, tentacle: Target): number {
   return busy[Math.floor(world.random() * Math.min(2, busy.length))]!;
 }
 
-/** Letters a second the rival quill writes on this page. */
-export function quillSpeed(world: World): number {
-  const base = GAME_CONFIG.base.blotling.speed * DIFFICULTY_PROFILES[world.difficulty].speed;
-  const pace = Math.min(1.6, Math.max(0.6, world.page.params.speed / base));
-  return GAME_CONFIG.boss.quill.cps * pace;
-}
-
-function stepQuill(world: World, t: Target, stepMs: number): void {
-  const q = GAME_CONFIG.boss.quill;
-  if ((t.bossTimerMs ?? 0) > 0) {
-    t.bossTimerMs = Math.max(0, (t.bossTimerMs ?? 0) - stepMs);
-    return;
-  }
-  t.rival = (t.rival ?? 0) + (quillSpeed(world) * stepMs) / 1000;
-  if (t.rival < [...t.text].length) return;
-  // The rival finished first: a splash of ink, and a new race.
-  const inkLost = Math.min(q.inkLoss, world.ink);
-  world.ink -= inkLost;
-  world.cleanRun = 0;
-  world.events.push({ type: 'quillWins', target: t, inkLost });
-  if (world.lockedId === t.id) world.lockedId = null;
-  t.text = bossWord(world, t.text);
-  t.typed = 0;
-  t.rival = 0;
-  t.bossTimerMs = q.startDelayMs;
-}
-
-/** A boss word was finished and has lives left: reset whatever its race or timer was. */
-export function bossNextLife(target: Target): void {
-  const b = GAME_CONFIG.boss;
-  if (target.bossKind === 'quill') {
-    target.rival = 0;
-    target.bossTimerMs = b.quill.startDelayMs;
-  } else if (target.bossKind === 'shuffler') {
-    target.bossTimerMs = b.shuffler.shuffleMs;
-  }
+/** A boss part was beaten and removed: when nothing of its boss is left, it's defeated. */
+export function onBossPartDone(world: World, target: Target): void {
+  const group = bossGroup(target);
+  if (!world.targets.some((t) => t.boss && bossGroup(t) === group)) world.events.push({ type: 'bossDefeated', target });
 }
 
 /**
- * A boss part was beaten and removed. The Spill splits; a Bookworm's other
- * segments hurry up; and when nothing of a boss is left, it's defeated.
+ * A Doubler part just stepped down a stage (violet to crimson, or crimson to
+ * plain): two copies in its new ink appear either side of it, a little
+ * quicker. Copies that are crimson step down and double up in turn, so the
+ * whole boss is 1 violet word, then 3 crimson, then 9 plain. Returns the copies.
  */
-export function onBossPartDone(world: World, target: Target, splitSpill: () => void): void {
-  if (target.bossKind === undefined || target.bossKind === 'spill') {
-    splitSpill();
-    return;
+export function doubleUp(world: World, parent: Target): Target[] {
+  const d = GAME_CONFIG.boss.doubler;
+  const lives = parent.lives;
+  const spread = d.laneSpread[lives] ?? 1;
+  const lanes = laneCount(world.laneStep);
+  const root = bossGroup(parent);
+  const { chapter, index } = world.page;
+  // Lanes the boss already holds, so its parts spread out instead of piling up.
+  const held = new Set(world.targets.filter((t) => t.boss && bossGroup(t) === root).map((t) => t.lane));
+  const laneFor = (want: number, side: number): number => {
+    const clamped = Math.min(lanes - 1, Math.max(0, want));
+    // The nearest free lane, looking outward from the one wanted (towards its side first).
+    for (let step = 0; step < lanes; step++) {
+      for (const lane of [clamped + side * step, clamped - side * step]) {
+        if (lane >= 0 && lane < lanes && !held.has(lane)) return lane;
+      }
+    }
+    return clamped;
+  };
+  const copies: Target[] = [];
+  for (const [i, side] of [-1, 1].entries()) {
+    const lane = laneFor(parent.lane + side * spread, side);
+    held.add(lane);
+    const part = `${parent.id}-${lives}-${i}`;
+    // Like any spawn, prefer a first letter nothing else on the page starts with.
+    const taken = new Set(world.targets.map((t) => [...t.text][t.typed]));
+    const make = (n: number) =>
+      lives > 1
+        ? world.content.nextWord(world.page.params.complexity, rngFor(world, 'doubler', chapter, index, part, n))
+        : partWord(world, `${part}-${n}`);
+    let text = make(0);
+    for (let n = 1; n < 8 && taken.has([...text][0]); n++) text = make(n);
+    // Above (side -1, a lower lane number) lands behind it, below lands ahead, kept on the page.
+    const width = estimateWidth({ kind: 'blotling', text, boss: true, bossKind: 'doubler', partOf: root, maxLives: lives }, world.targetScale);
+    const right = WORLD_WIDTH - GAME_CONFIG.entry.marginPx - width;
+    const x = Math.max(MARGIN_X + 120, Math.min(right, parent.x - side * d.staggerPx));
+    const copy = spawnTarget(
+      world,
+      {
+        kind: 'blotling',
+        lane,
+        x,
+        prevX: x,
+        y: laneY(lane, world.laneStep),
+        text,
+        lives,
+        maxLives: lives,
+        ghost: false,
+        boss: true,
+        bossKind: 'doubler',
+        partOf: root,
+        speed: parent.speed * (1 + d.speedStep),
+      },
+      part,
+    );
+    if (copy) copies.push(copy);
   }
-  const group = bossGroup(target);
-  const rest = world.targets.filter((t) => t.boss && bossGroup(t) === group);
-  if (target.bossKind === 'bookworm') {
-    for (const t of rest) t.speed *= 1 + GAME_CONFIG.boss.bookworm.speedStep;
-    // The next segment is the head straight away, so typing can go on.
-    const next = rest.reduce<Target | null>((best, t) => (!best || t.x < best.x ? t : best), null);
-    for (const t of rest) t.head = t === next;
-  }
-  if (rest.length === 0) world.events.push({ type: 'bossDefeated', target });
+  world.events.push({ type: 'split', target: parent });
+  return copies;
 }
 
-/** Does this boss target cost extra ink at the margin? Only the one-word bosses and the Squid's body do. */
+/** Does this boss target cost extra ink at the margin? Only a boss's main body does. */
 export function costsBossInk(target: Target): boolean {
-  return target.boss === true && target.bossKind !== 'bookworm' && target.partOf === undefined;
+  return target.boss === true && target.partOf === undefined;
 }

@@ -40,14 +40,22 @@ export type PageKind = TargetKind | 'symbols';
 
 /**
  * Bosses, one on the last page of a chapter (GAME_CONFIG.boss):
- * - spill: a big slow word with three lives that splits into Inkmites.
- * - shuffler: its untyped letters reshuffle every few seconds.
- * - bookworm: a chain of short-word segments, typed head first.
+ * - spill: a big slow word with three lives that drips as it goes.
  * - squid: a body word guarded by tentacle words that squirt ink.
- * - quill: a rival pen racing you to write the same word.
+ * - doubler: each word steps it down a stage and brings two copies (13 words in all).
+ * (The Bookworm, Shuffler and Rival Quill retired in 2.48.0.)
  */
-export type BossKind = 'spill' | 'shuffler' | 'bookworm' | 'squid' | 'quill';
-export const BOSS_KINDS: readonly BossKind[] = ['spill', 'bookworm', 'shuffler', 'squid', 'quill'];
+export type BossKind = 'spill' | 'squid' | 'doubler';
+
+/**
+ * How hard each boss is, 1 being the easiest. Bosses take turns in this
+ * order, so a notebook meets them easiest first.
+ * - spill (1): three words in one place, plus drips to clear as it goes.
+ * - squid (2): five words, which must be typed in order, and squirts that hide lanes.
+ * - doubler (3): thirteen words, which spread across the page and speed up.
+ */
+export const BOSS_RANK: Readonly<Record<BossKind, number>> = { spill: 1, squid: 2, doubler: 3 };
+export const BOSS_KINDS: readonly BossKind[] = (Object.keys(BOSS_RANK) as BossKind[]).sort((a, b) => BOSS_RANK[a] - BOSS_RANK[b]);
 
 /** Which keys a drip page draws from (see CharPool in contentSource.ts). */
 export type PagePool = 'all' | 'letters' | 'symbols';
@@ -344,31 +352,42 @@ export const GAME_CONFIG = {
   },
 
   /**
-   * The Spill: a boss on the last page of every Apprentice chapter. A big,
-   * slow Scrawler with three lives and longer words, which splits into small
-   * Inkmites (little Scrawlers) when finally blotted.
+   * Bosses: one on the last page of a chapter, taking turns (bosses.ts).
    */
   boss: {
-    /** The Spill (lives, speed and complexity are shared by the one-word bosses). */
+    /** Lives, speed and word complexity shared by the one-word bosses (the Spill and the Doubler). */
     lives: 3,
     speedFactor: 0.6,
     complexityBonus: 0.3,
     inkLossFactor: 2,
-    splits: 3,
-    splitSpeedFactor: 1.4,
+    /**
+     * The Spill drips as it goes: every `dripMs` while it's violet or crimson, a
+     * drip one stage weaker than it (crimson, then plain) lands just behind it,
+     * in one of `dripLanes` (lanes from its own) that has room. Once it's plain it stops.
+     * Not the lanes near it: its big body covers them, and a drip there (even
+     * two lanes away) would slide across it. One in its own lane trails behind it at its pace.
+     */
+    spill: { dripMs: 1600, dripLanes: [0, -3, 3] as readonly number[] },
+    /**
+     * The Doubler: a violet boss Scrawler. Each word typed on a violet or
+     * crimson part steps it down a stage and slides it back, like any crimson
+     * or violet creature, and two copies in its new ink appear
+     * `laneSpread[new lives]` lanes either side of it, each `speedStep` faster.
+     * So 1 violet word, then 3 crimson, then 9 plain: 13 words in all.
+     * The copy above a part lands `staggerPx` behind it and the one below
+     * `staggerPx` ahead, so they read as a swarm, not a wall, and each one's
+     * hat and eyes clear the word in the lane above.
+     */
+    doubler: { laneSpread: { 2: 3, 1: 1 } as Record<number, number>, speedStep: 0.15, staggerPx: 70 },
     /** First chapter (0-based) whose last page has a boss: Apprentice, and Free Write. */
     fromApprenticeChapter: 2,
     fromChapter: 1,
-    /** Longest word (letters) a Bookworm segment or Squid tentacle should carry, when one can be found. */
+    /** Longest word (letters) a Squid tentacle or plain Doubler part should carry, when one can be found. */
     partWordMax: 5,
-    /** Drawing size: the main body, a Bookworm segment, a Squid tentacle. */
-    scale: { main: 1.5, segment: 1.15, part: 1 },
-    /** Bosses take turns in this order, one per chapter, starting with the first. */
+    /** Drawing size: the main body, and a Squid tentacle or Doubler part. A crimson Doubler part is `half`. */
+    scale: { main: 1.5, half: 1.2, part: 1 },
+    /** Bosses take turns in this order (easiest first, BOSS_RANK), one per chapter, starting with the first. */
     order: BOSS_KINDS,
-    /** Untyped letters reshuffle this often. */
-    shuffler: { shuffleMs: 2600 },
-    /** Segments grow with the chapter; the rest speed up by `speedStep` each time the head pops. */
-    bookworm: { segmentsMin: 4, segmentsMax: 6, speedFactor: 0.75, speedStep: 0.12 },
     /**
      * Tentacles guard the body. One left alone for `squirtMs` squirts ink
      * that hides a lane's words for `smudgeMs`, after `warnMs` of warning. They sit in lanes
@@ -388,11 +407,6 @@ export const GAME_CONFIG = {
       tentacleDx: 0.6,
       tentacleDxStep: 40,
     },
-    /**
-     * The rival writes `cps` letters a second (scaled with the page's speed)
-     * after `startDelayMs`; if it finishes first it splashes you for `inkLoss`.
-     */
-    quill: { cps: 1.5, startDelayMs: 1500, inkLoss: 12 },
   },
 
   /**

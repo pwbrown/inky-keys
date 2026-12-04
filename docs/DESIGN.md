@@ -18,7 +18,7 @@
 ## 2. Setting & Player
 
 - **The page:** a ruled notebook page on cream paper. The red **margin line** on the left is the line you defend.
-- **The manuscript (what you defend):** a little ink-drop **scribe** with a quill sits on the free line below the last lane and fills the page with faint, illegible cursive as you clear it. The writing grows with each creature cleared, not with time, so the last stroke lands with the last one (on a boss page the last bit waits for the boss). A creature that reaches the margin drops an ink blot on the writing on its line, and the scribe winces. It also looks up when one gets close, and cheers when the page is done. At the start of a page it writes the heading ("Chapter 3 · Page 2"). The writing is scribbles, never words, so it can't compete with text you read; it's very faint (`GAME_CONFIG.manuscript`) and can be switched off in Settings (**Page writing**), which keeps the heading.
+- **The manuscript (what you defend):** a little ink-drop **scribe** with a quill sits on the free line below the last lane and fills the page with faint, illegible cursive as you clear it. The writing grows with each creature cleared, not with time, so the last stroke lands with the last one (a boss page has only its boss, so there the writing grows with the boss's words). A creature that reaches the margin drops an ink blot on the writing on its line, and the scribe winces. It also looks up when one gets close, and cheers when the page is done. At the start of a page it writes the heading ("Chapter 3 · Page 2"). The writing is scribbles, never words, so it can't compete with text you read; it's very faint (`GAME_CONFIG.manuscript`) and can be switched off in Settings (**Page writing**), which keeps the heading.
 - **The player, "the Nib":** a small fountain-pen nib character that sits in the left margin. It leans toward the target it's locked onto.
 - **Health, the ink reservoir:** an ink gauge shown as a small inkwell in the corner. Every blot that reaches the margin drains ink, and the game is over when the well runs dry. *(This settles the "health vs lives" question in REQUIREMENTS §13 unless we change it.)*
 
@@ -32,7 +32,7 @@
 | Level | **Chapter** | Shown as a notebook tab. Finishing one refills 30% of the ink well. |
 | Wave | **Page** | Single target type per page |
 | Summary screen | **Graded page** | See §6 |
-| Bosses | **The Spill**, **Bookworm**, **Shuffler**, **Inkwell Squid**, **Rival Quill** | One opens the last page of each chapter, taking turns (the Spill from milestone 13, the rest from milestone 19) |
+| Bosses | **The Spill**, **Inkwell Squid**, **The Doubler** | One opens the last page of each chapter, taking turns. The Spill drips crimson, then plain drips as it goes, with drops gathering under its belly while it can. The Doubler has a Rorschach fold down its middle; each word steps it down from violet to crimson to plain, and two copies burst out either side, staggered so the swarm reads as a slope, not a wall. Crimson copies are drawn a little bigger than plain ones. (The Bookworm, Shuffler and Rival Quill retired in 2.48.0.) |
 
 ---
 
@@ -62,7 +62,7 @@ This is where the Spellbook mechanic comes in. The key-selection screen is a **l
 | **T3** phrase | **Run-ons** | A centipede where each segment is one word | Typos *smear* the segment, and Backspace acts as an **eraser** to clean it. Clearing a segment detaches it. |
 | ~~T4 correction~~ | ~~Misprints~~ | Removed in milestone 17: too out of place beside the other creatures. A new kind may take this slot later. | |
 
-*Code names:* Scrawlers were called Blotlings until 2026-11-15 (the name belongs to Disney's *Epic Mickey* enemies). The code still uses `blotling` for the target kind, because saves and the progression snapshots of older milestones depend on it. When the Spill splits, its small Scrawlers are called **Inkmites**.
+*Code names:* Scrawlers were called Blotlings until 2026-11-15 (the name belongs to Disney's *Epic Mickey* enemies). The code still uses `blotling` for the target kind, because saves and the progression snapshots of older milestones depend on it.
 
 **Personality:** every creature has a face. Eyes follow the Nib, and they blink. A creature looks worried near the margin, wide-eyed when you lock onto it, and happy for a moment with each correct key. Drips bob and squash, Scrawlers wobble and scurry on little legs, Run-ons ripple like centipedes, and Misprints hop like stamps. Reduced motion stops the movement but keeps the faces.
 

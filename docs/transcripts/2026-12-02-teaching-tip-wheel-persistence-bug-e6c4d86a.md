@@ -479,3 +479,69 @@ Checks and build pass. Now the transcript, commit, merge and tag.
   ```
 
 </details>
+
+### 🤖 Claude
+
+Scanning the new transcript for private details before committing.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  f=docs/transcripts/2026-12-02-teaching-tip-wheel-persistence-bug-e6c4d86a.md; grep -n -i -E "[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|/Users/|/private/tmp|token|secret|password|api[_-]?key" $f | head; git diff --stat docs/transcripts/2026-12-01-user-feedback-changes-5125c412.md
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  git diff docs/transcripts/ | grep "^+" | grep -n -i -E "[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|/Users/|/private/tmp|token|secret|password|api[_-]?key" | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Only the exporter's own redactions and earlier scan commands turn up, nothing private. Committing, merging and tagging.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  git add -A && git commit -q -F - <<'EOF'
+  Power wheel tip goes away once opened (2.47.1)
+
+  - The red "Hold Enter for your powers" note now goes away after the wheel is opened and let go, even when no power is used (before, only using a power dismissed it)
+  - 2.47.1 release entry (bug fixes) and version bump
+  - Build transcripts
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  EOF
+  git checkout -q main && git merge --ff-only fix/wheel-tip-release -q && git branch -d fix/wheel-tip-release && npm run release:tag 2>&1 | tail -3 && git log --oneline -1 && git tag --points-at HEAD
+  ```
+
+</details>
+
+### 🤖 Claude
+
+You said "ship it", so I'm pushing `main` and the tag.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  git push origin main 2>&1 | tail -2 && git push origin v2.47.1 2>&1 | tail -2
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I fixed it and shipped it as 2.47.1. The red "Hold Enter for your powers" note now goes away once you hold Enter and let go, even if you don't use a power. Before, only using a power got rid of it.
+
+I checked it in the game. With the note showing, I held Enter and let go without picking anything. The note disappeared, no charges were spent, and the game went back to full speed. It stays gone after a reload too. `npm run check` and `npm run build` both pass.
+
+- **The fix:** a few lines in `releaseEnter` in [main.ts](src/main.ts).
+- **Release:** 2.47.1, listed in-game as "Bug fixes and small improvements", with the version bumped and the transcripts included.
+- **Shipped:** the branch was merged into `main` and deleted. `main` and the `v2.47.1` tag are pushed, so the Release workflow will make the GitHub Release.

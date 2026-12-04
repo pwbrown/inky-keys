@@ -878,7 +878,7 @@ export class Menu {
         h(
           'ul',
           { className: 'how-creatures' },
-          (['spill', 'bookworm', 'shuffler', 'squid', 'quill'] as const).map((id) => creature(id, `how.boss.${id}`)),
+          (['spill', 'squid', 'doubler'] as const).map((id) => creature(id, `how.boss.${id}`)),
         ),
       ),
       section(

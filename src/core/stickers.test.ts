@@ -69,7 +69,7 @@ describe('stickers', () => {
     expect(earned(boss)).toEqual(expect.arrayContaining(['firstBoss', 'spotless']));
     expect(earned(boss)).not.toContain('bossCollector');
     expect(earned(facts({ bossesBeaten: [...BOSS_KINDS] }))).toContain('bossCollector');
-    expect(earned(facts({ bossesBeaten: ['quill'], page: page({ errors: 1 }, { boss: 'quill' }) }))).not.toContain('spotless');
+    expect(earned(facts({ bossesBeaten: ['squid'], page: page({ errors: 1 }, { boss: 'squid' }) }))).not.toContain('spotless');
   });
 
   it('follows the Apprentice course and level', () => {

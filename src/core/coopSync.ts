@@ -13,7 +13,8 @@
  * Everything a snapshot carries is checked when it arrives (readSnapshot),
  * as every L-Ink message is: another device could be running anything.
  */
-import { GAME_CONFIG, DIFFICULTIES, type BossKind, type Difficulty, type PagePool, type TargetKind } from './config';
+import { BOSS_KINDS, GAME_CONFIG, DIFFICULTIES, type BossKind, type Difficulty, type PagePool, type TargetKind } from './config';
+import { canStart } from './bosses';
 import { coopPlayers, freshState, type CoopPlayer, type PlayerState, type TaggedEvent } from './coop';
 import { createStats, type Stats } from './stats';
 import { isRevealed, WORLD_WIDTH, type GameEvent, type GamePhase, type PageState, type Smudge, type Target, type World } from './world';
@@ -113,6 +114,7 @@ const SENT_EVENTS = new Set<GameEvent['type']>([
   'teamDone',
   'phase',
   'split',
+  'spillDrip',
   'boss',
   'bossDefeated',
   'squirt',
@@ -221,7 +223,7 @@ export function predictKey(world: World, ch: string, show = true): void {
     for (const t of world.targets) {
       if (t.x >= WORLD_WIDTH || !isRevealed(t) || t.kind === 'runon' || others.has(t.id)) continue;
       if (t.owner !== undefined && t.owner !== coop.local.id) continue;
-      if (t.boss && t.bossKind !== 'spill' && !t.head && t.partOf !== undefined) continue;
+      if (!canStart(world, t)) continue;
       if ([...t.text][t.typed] !== ch) continue;
       if (!best || t.x < best.x) best = t;
     }
@@ -273,7 +275,7 @@ const isBadge = (v: unknown): v is string => typeof v === 'string' && /^[a-z]{1,
 
 const PHASES: readonly GamePhase[] = ['ready', 'intro', 'briefing', 'playing', 'paused', 'pageCleared', 'gameOver', 'notebookComplete'];
 const KINDS: readonly TargetKind[] = ['drip', 'blotling', 'runon'];
-const BOSSES: readonly BossKind[] = ['spill', 'bookworm', 'shuffler', 'squid', 'quill'];
+const BOSSES: readonly BossKind[] = BOSS_KINDS;
 const POOLS: readonly PagePool[] = ['all', 'letters', 'symbols'];
 
 /** Copies the fields of `from` that pass `check`, so nothing unexpected comes along. */
@@ -328,13 +330,12 @@ const TARGET_SPEC: Record<string, (v: unknown) => boolean> = {
   bossKind: (v) => BOSSES.includes(v as BossKind),
   partOf: int,
   partIndex: int,
-  head: bool,
   partDx: num,
   stallMs: num,
   knockPx: num,
   guards: int,
   bossTimerMs: num,
-  rival: num,
+  dripped: int,
   bottle: bool,
   x: num,
   y: num,
@@ -378,6 +379,8 @@ function readPage(v: unknown): PageState | null {
       sprinkled: n,
       bottleSpawned: bool,
       spawnTimerMs: num,
+      bossWords: n,
+      bossTotal: n,
     },
     ['chapter', 'index', 'pageCount', 'hasBoss', 'bossKind', 'bossSpawned', 'spawned', 'sprinkled', 'bottleSpawned', 'spawnTimerMs'],
   );
@@ -440,6 +443,10 @@ function readEvent(v: unknown): TaggedEvent | null {
       return target ? tag({ type: o.type, target }) : null;
     case 'clashForgiven':
       return text(o.key, 12) ? tag({ type: 'clashForgiven', key: o.key }) : null;
+    case 'spillDrip': {
+      const drip = readTarget(o.drip);
+      return target && drip ? tag({ type: 'spillDrip', target, drip }) : null;
+    }
     case 'squirt':
       return target && int(o.lane) ? tag({ type: 'squirt', target, lane: o.lane }) : null;
     case 'inkRestored':

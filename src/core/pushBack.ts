@@ -23,7 +23,8 @@ export function stall(world: World, target: Target): void {
 
 /** A word was finished on a crimson or violet creature that has more to go: send it sliding back. */
 export function knockBack(world: World, target: Target): void {
-  if (target.boss || target.bottle) return;
+  // Bosses hold their ground, except the Doubler, whose parts are ordinary crimson and violet creatures.
+  if ((target.boss && target.bossKind !== 'doubler') || target.bottle) return;
   target.knockPx = GAME_CONFIG.pushBack.knockbackPx;
   world.events.push({ type: 'knockback', target, fromX: target.x });
 }

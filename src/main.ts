@@ -40,7 +40,7 @@ import {
 } from './core/input';
 import { LETTERS_ACCENTS, apprenticePreset, builtInPresets, matchingPreset, remapSelection, type Preset } from './core/keySelection';
 import { ACTIVE_ABILITIES, abilityCost, enabledAbilities, isActive, unlockedAbilities, wheelPick, type ActiveAbility } from './core/abilities';
-import { GAME_CONFIG } from './core/config';
+import { BOSS_KINDS, GAME_CONFIG, type BossKind } from './core/config';
 import { tipForEvent } from './core/mechanics';
 import { guessSetup, isBrandNew, opensFromLink, startPlan } from './core/onboarding';
 import { FixedStepLoop } from './core/loop';
@@ -51,7 +51,7 @@ import { APPRENTICE_CHAPTERS, NEW_KEY_WEIGHT, lessonsFor, apprenticeKeys, appren
 import { pageGrade, type Grade } from './core/grade';
 import { DAILY_PAGES, MARK_SQUARES, dailyId, dailyKeys, dailyPages, dailySeed, streakWeek } from './core/daily';
 import { cleanChallengeName, decodeChallenge, encodeChallenge, type Challenge } from './core/challenge';
-import { createWorld, isLastPageOfChapter, isRevealed, setContent, stepWorld, switchKeys, type GameEvent, type GamePhase } from './core/world';
+import { beginPage, createWorld, isLastPageOfChapter, pageTotal, isRevealed, setContent, stepWorld, switchKeys, type GameEvent, type GamePhase } from './core/world';
 import { formatList, formatNumber, getLocale, setLocale, t, type MessageKey } from './i18n';
 import { NOTEBOOK_BONUS, inkForPage, levelForInk, levelProgress, newUnlocks, rankForLevel, stickerUnlocks } from './core/rewards';
 import { SaveFormatError, defaultSave, fairCopyKey, migrate, type SaveData } from './storage/schema';
@@ -2121,7 +2121,7 @@ async function main(): Promise<void> {
       page: {
         mode: game.mode,
         difficulty: game.difficulty,
-        grade: pageGrade(game.pageStats, game.page.params.size),
+        grade: pageGrade(game.pageStats, pageTotal(game.page)),
         stats: game.pageStats,
         notebookScore: game.stats.score,
         boss,
@@ -2194,13 +2194,13 @@ async function main(): Promise<void> {
           pageBest = null;
           if (game.mode === 'daily') {
             // The Daily Page keeps its own records (finishDaily), not the notebook's.
-            dailyGrades.push(pageGrade(game.pageStats, game.page.params.size));
+            dailyGrades.push(pageGrade(game.pageStats, pageTotal(game.page)));
             reward = earnInk(save, inkForPage(game.pageStats.score));
             return;
           }
           if (game.mode === 'accents') {
             // Accent chapters keep their stars per words language (recorded when the chapter ends).
-            const earned = starsForGrade(pageGrade(game.pageStats, game.page.params.size));
+            const earned = starsForGrade(pageGrade(game.pageStats, pageTotal(game.page)));
             accentRunStars[game.page.index] = earned;
             reward = earnInk(save, inkForPage(game.pageStats.score, earned));
             return;
@@ -2210,13 +2210,13 @@ async function main(): Promise<void> {
           pageBest = { ...recordPageBest(save, key, score), score };
           let stars = 0;
           if (game.mode === 'apprentice') {
-            const earned = starsForGrade(pageGrade(game.pageStats, game.page.params.size));
+            const earned = starsForGrade(pageGrade(game.pageStats, pageTotal(game.page)));
             stars = earned;
             recordApprenticePage(save, game.page.chapter, game.page.index, earned, isLastPageOfChapter(game.page));
           }
           // "Ready for more?": every Free Write page's grade, for the check when its chapter ends.
           if (game.mode === 'practice') {
-            const grade = pageGrade(game.pageStats, game.page.params.size);
+            const grade = pageGrade(game.pageStats, pageTotal(game.page));
             if (game.page.index === 0 || chapterGrades.chapter !== game.page.chapter) chapterGrades = { chapter: game.page.chapter, grades: [] };
             chapterGrades.grades.push(grade);
             if (isLastPageOfChapter(game.page)) {
@@ -2764,6 +2764,22 @@ async function main(): Promise<void> {
           typeCharAs(game, bot.id, Math.random() < 0.04 ? 'q' : key);
         }
       });
+    }
+    // `?boss=spill|squid|doubler` starts a Free Play page with that boss (development builds only), for testing and screenshots.
+    const bossParam = params.get('boss') as BossKind | null;
+    if (import.meta.env.DEV && bossParam && BOSS_KINDS.includes(bossParam)) {
+      void packReady().then(() =>
+        after(() => {
+          setContent(game, contentFor(store.data.keys));
+          startPractice(game);
+          Object.assign(game.page, { hasBoss: true, bossKind: bossParam, bossSpawned: false });
+          // Like a real boss page: a Scrawler page with nothing but the boss.
+          game.page.params.kind = 'blotling';
+          game.page.params.size = 0;
+          beginPage(game);
+          loop.reset();
+        }),
+      );
     }
     (window as unknown as { inkling: unknown }).inkling = { world: game, loop, renderer, get pack() { return pack; }, store, menu, openKeys, openSaves, openSettings: openSettingsDialog, openVocab };
   }

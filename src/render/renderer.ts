@@ -30,6 +30,8 @@ import {
   type GamePhase,
   type Target,
   type World,
+  pageDone,
+  pageTotal,
 } from '../core/world';
 import { Effects } from './effects';
 import { Manuscript } from './manuscript';
@@ -232,14 +234,10 @@ function portraitTarget(id: MechanicId): Target | null {
       return { ...base, ghost: true, x: WORLD_WIDTH };
     case 'spill':
       return { ...base, text: 'spill', lives: 3, maxLives: 3, boss: true, bossKind: 'spill' };
-    case 'shuffler':
-      return { ...base, text: 'lsfhuef', lives: 3, maxLives: 3, boss: true, bossKind: 'shuffler' };
-    case 'bookworm':
-      return { ...base, text: 'book', boss: true, bossKind: 'bookworm', head: true };
     case 'squid':
       return { ...base, text: 'squid', lives: 2, maxLives: 2, boss: true, bossKind: 'squid' };
-    case 'quill':
-      return { ...base, text: 'quill', lives: 3, maxLives: 3, boss: true, bossKind: 'quill', rival: 2.5 };
+    case 'doubler':
+      return { ...base, text: 'double', lives: 3, maxLives: 3, boss: true, bossKind: 'doubler' };
     case 'runon':
       return { ...base, kind: 'runon', text: 'ink dries', buffer: 'ink d', cursor: 5, typed: 5 };
     case 'recovery':
@@ -629,13 +627,6 @@ export async function createRenderer(
         startShake(220, 4);
         break;
       }
-      case 'bossShuffled': {
-        // The letters jumble with a little shudder.
-        const reaction = reactionFor(event.target.id);
-        reaction.tauntMs = Math.max(reaction.tauntMs, 260);
-        reaction.punch.hit();
-        break;
-      }
       case 'squirt': {
         const at = center(event.target, views.get(event.target.id));
         effects.splatter(at.x, at.y, 12);
@@ -643,24 +634,17 @@ export async function createRenderer(
         startShake(140, 3);
         break;
       }
-      case 'quillWins': {
-        const at = center(event.target, views.get(event.target.id));
-        effects.splatter(at.x, at.y, 14);
-        effects.banner(WORLD_WIDTH / 2, WORLD_HEIGHT / 2 - 40, t('banner.quillWins'), COLORS.margin);
-        if (event.inkLost > 0) {
-          const well = hud.inkPoint();
-          effects.ring(well.x, well.y, COLORS.margin, 16, HIGHLIGHT_RING_MS, HIGHLIGHT_RING_HOLD);
-          effects.popup(well.x + 40, well.y + 30, `−${event.inkLost}`, { color: COLORS.margin, size: 20 });
-        }
-        if (!reducedMotion) wobbleMs = 220;
-        startShake(200, 5);
-        break;
-      }
       case 'split': {
         const at = center(event.target, views.get(event.target.id));
         effects.splatter(at.x, at.y, 22);
         effects.ring(at.x, at.y, COLORS.ink, 70, 460);
         startShake(260, 5);
+        break;
+      }
+      case 'spillDrip': {
+        // A little splash where the drop lands.
+        const at = center(event.drip, views.get(event.drip.id));
+        effects.splatter(at.x, at.y, 5);
         break;
       }
       case 'ability':
@@ -861,8 +845,11 @@ export async function createRenderer(
               : 'manuscript.heading';
       scribe.start(t(headingKey, heading), reducedMotion);
     }
-    const bossShare = hasBoss ? GAME_CONFIG.manuscript.bossShare : 0;
-    const share = params.size > 0 ? Math.min(1, manuscriptCleared / params.size) : 0;
+    // A boss page has no creatures of its own: its writing grows with the boss's words.
+    const bossOnly = hasBoss && params.size === 0;
+    const bossShare = hasBoss && !bossOnly ? GAME_CONFIG.manuscript.bossShare : 0;
+    const total = pageTotal(world.page);
+    const share = total > 0 ? Math.min(1, pageDone(world.page, manuscriptCleared) / total) : 0;
     const fraction = world.phase === 'pageCleared' ? 1 : share * (1 - bossShare) + (manuscriptBossDone ? bossShare : 0);
     const playing = world.phase === 'playing';
     const danger = world.targets.some((target) => !target.bottle && target.x < MARGIN_X + GAME_CONFIG.manuscript.glanceDistance);
@@ -890,8 +877,6 @@ export async function createRenderer(
         scribe.wince();
         break;
       case 'bossDefeated':
-      case 'split':
-        // The Spill splits when beaten; the other bosses are defeated.
         manuscriptBossDone = true;
         scribe.write();
         break;

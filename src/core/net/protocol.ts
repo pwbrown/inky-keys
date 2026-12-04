@@ -16,7 +16,7 @@ import { readPlayKey, readSnapshot, type PlayKey, type Snapshot } from '../coopS
 import type { CoopPlayer } from '../coop';
 
 /** Bump when a message changes shape. Devices on different protocols can't play together. */
-export const PROTOCOL_VERSION = 6;
+export const PROTOCOL_VERSION = 7;
 
 /** Why a host turned a player away. */
 export type RefuseReason = 'version' | 'full';

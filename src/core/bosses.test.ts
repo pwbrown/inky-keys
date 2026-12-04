@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createContentSource } from '../content/contentSource';
-import { aboutToSquirt, canStart, shuffleRest, squidGuards } from './bosses';
+import { aboutToSquirt, bossWordCount, canStart, squidGuards } from './bosses';
 import { GAME_CONFIG, type BossKind } from './config';
 import { typeChar, useBlotter } from './input';
-import { MARGIN_X, WORLD_WIDTH, createWorld, estimateWidth, spawnBoss, stepWorld, type Target, type World } from './world';
+import { MARGIN_X, WORLD_WIDTH, createPage, createWorld, estimateWidth, pageDone, pageTotal, spawnBoss, stepWorld, type Target, type World } from './world';
 
 /** A small seeded random source, so runs repeat but never get stuck on one value. */
 function seeded(seed = 7): () => number {
@@ -34,63 +34,110 @@ const type = (world: World, text: string) => {
   for (const ch of text) typeChar(world, ch);
 };
 
-describe('the Shuffler', () => {
-  it('reshuffles only the letters not yet typed', () => {
-    const target = { text: 'pencil', typed: 2 } as Target;
-    expect(shuffleRest(target, seeded())).toBe(true);
-    expect(target.text.slice(0, 2)).toBe('pe');
-    expect([...target.text.slice(2)].sort().join('')).toBe('ciln');
-    expect(target.text.slice(2)).not.toBe('ncil');
-    expect(shuffleRest({ text: 'aaa', typed: 0 } as Target, seeded())).toBe(false);
+describe('the Spill', () => {
+  /** Step until the Spill drips, and return the drip (or undefined). */
+  const nextDrip = (world: World): Target | undefined => {
+    world.events.length = 0;
+    for (let ms = 0; ms < GAME_CONFIG.boss.spill.dripMs * 2; ms += 50) {
+      stepWorld(world, 50);
+      const e = world.events.find((ev) => ev.type === 'spillDrip');
+      if (e && e.type === 'spillDrip') return e.drip;
+    }
+    return undefined;
+  };
+
+  it('drips crimson while violet, plain while crimson, and stops once plain', () => {
+    const { world, boss } = bossWorld('spill');
+    settle(world);
+    boss.speed = 0;
+    const crimson = nextDrip(world);
+    expect(crimson?.kind).toBe('drip');
+    expect(crimson?.lives).toBe(2);
+    expect(crimson!.x).toBeGreaterThan(boss.x);
+    expect(GAME_CONFIG.boss.spill.dripLanes).toContain(crimson!.lane - boss.lane);
+    type(world, boss.text);
+    expect(boss.lives).toBe(2);
+    expect(nextDrip(world)?.lives).toBe(1);
+    type(world, boss.text);
+    expect(boss.lives).toBe(1);
+    expect(nextDrip(world)).toBeUndefined();
   });
 
-  it('mixes up its word every few seconds while you type it', () => {
-    const { world, boss } = bossWorld('shuffler');
+  it('is defeated with its last word, and its drips are left to clear', () => {
+    const { world, boss } = bossWorld('spill');
     settle(world);
-    boss.text = 'abcdefgh';
-    typeChar(world, 'a');
-    expect(boss.typed).toBe(1);
-    stepWorld(world, GAME_CONFIG.boss.shuffler.shuffleMs + 16);
-    expect(boss.text[0]).toBe('a');
-    expect(boss.text).not.toBe('abcdefgh');
-    expect([...boss.text].sort().join('')).toBe('abcdefgh');
-    expect(world.events.some((e) => e.type === 'bossShuffled')).toBe(true);
+    boss.speed = 0;
+    expect(nextDrip(world)).toBeDefined();
+    world.events.length = 0;
+    for (let life = 0; life < GAME_CONFIG.boss.lives; life++) type(world, boss.text);
+    expect(world.targets).not.toContain(boss);
+    expect(world.events.some((e) => e.type === 'bossDefeated')).toBe(true);
+    expect(world.targets.some((t) => t.kind === 'drip')).toBe(true);
   });
 });
 
-describe('the Bookworm', () => {
-  it('comes in nose to tail, and only its head can be typed', () => {
-    const { world } = bossWorld('bookworm');
-    settle(world);
-    const segments = world.targets.filter((t) => t.bossKind === 'bookworm').sort((a, b) => a.x - b.x);
-    expect(segments.length).toBeGreaterThanOrEqual(GAME_CONFIG.boss.bookworm.segmentsMin);
-    expect(new Set(segments.map((t) => t.lane)).size).toBe(1);
-    for (let i = 1; i < segments.length; i++) {
-      const ahead = segments[i - 1]!;
-      expect(segments[i]!.x).toBeGreaterThanOrEqual(ahead.x + estimateWidth(ahead, world.targetScale) - 0.5);
-    }
-    expect(segments.filter((t) => t.head)).toEqual([segments[0]]);
-    expect(canStart(world, segments[1]!)).toBe(false);
-  });
+describe('the Doubler', () => {
+  /** Type a part's current word, letting it settle first so its next word is on the page. */
+  const typeWord = (world: World, part: Target) => {
+    type(world, part.text);
+    for (let i = 0; i < 10; i++) stepWorld(world, 16);
+    for (const t of world.targets) t.speed = 0;
+  };
+  const parts = (world: World) => world.targets.filter((t) => t.bossKind === 'doubler');
 
-  it('pops head first, speeds the rest up, and is defeated with the last segment', () => {
-    const { world } = bossWorld('bookworm');
+  it('steps down and doubles up with each word: 1 violet, 3 crimson, then 9 plain, 13 words in all', () => {
+    const { world, boss } = bossWorld('doubler');
     settle(world);
-    const segments = world.targets.filter((t) => t.bossKind === 'bookworm').sort((a, b) => a.x - b.x);
-    const speed = segments[1]!.speed;
-    type(world, segments[0]!.text);
-    expect(world.targets).not.toContain(segments[0]);
-    expect(segments[1]!.head).toBe(true);
-    expect(segments[1]!.speed).toBeCloseTo(speed * (1 + GAME_CONFIG.boss.bookworm.speedStep));
-    // The rest slide onto the page one by one; type each head as it shows.
-    for (const segment of segments.slice(1)) {
-      for (let i = 0; i < 2000 && segment.x + estimateWidth(segment, world.targetScale) > WORLD_WIDTH; i++) stepWorld(world, 16);
-      expect(segment.head).toBe(true);
-      type(world, segment.text);
+    for (const t of world.targets) t.speed = 0;
+    let words = 0;
+    expect(boss.lives).toBe(3);
+
+    // One word on the violet one: it turns crimson, slides back, and two crimson copies join it.
+    const x = boss.x;
+    typeWord(world, boss);
+    words++;
+    expect(boss.lives).toBe(2);
+    expect(boss.x).toBeGreaterThan(x);
+    const crimson = parts(world);
+    expect(crimson).toHaveLength(3);
+    expect(crimson.every((t) => t.lives === 2)).toBe(true);
+    expect(crimson.filter((t) => t !== boss).every((t) => t.partOf === boss.id && canStart(world, t))).toBe(true);
+    expect(new Set(crimson.map((t) => t.lane)).size).toBe(3);
+    // Staggered: the copy above sits behind it, the one below ahead.
+    const above = crimson.find((t) => t.lane < boss.lane)!;
+    const below = crimson.find((t) => t.lane > boss.lane)!;
+    expect(above.x).toBeGreaterThan(below.x);
+
+    // One word on each crimson: each turns plain and brings two plain copies.
+    for (const part of crimson) {
+      typeWord(world, part);
+      words++;
+      expect(part.lives).toBe(1);
     }
+    const plain = parts(world);
+    expect(plain).toHaveLength(9);
+    expect(plain.every((t) => t.lives === 1)).toBe(true);
+    expect(new Set(plain.map((t) => t.lane)).size).toBe(9);
+    expect(world.events.some((e) => e.type === 'bossDefeated')).toBe(false);
+
+    // One word each on the nine plain ones, and nothing more comes.
+    for (const part of plain) {
+      typeWord(world, part);
+      words++;
+    }
+    expect(words).toBe(13);
     expect(world.targets).toEqual([]);
     expect(world.stats.errors).toBe(0);
-    expect(world.events.some((e) => e.type === 'bossDefeated')).toBe(true);
+    expect(world.events.filter((e) => e.type === 'bossDefeated')).toHaveLength(1);
+  });
+
+  it('gives its copies first letters nothing else on the page starts with', () => {
+    const { world, boss } = bossWorld('doubler');
+    settle(world);
+    for (const t of world.targets) t.speed = 0;
+    typeWord(world, boss);
+    const firsts = parts(world).map((t) => t.text[0]);
+    expect(new Set(firsts).size).toBe(firsts.length);
   });
 });
 
@@ -157,39 +204,6 @@ describe('the Inkwell Squid', () => {
   });
 });
 
-describe('the Rival Quill', () => {
-  it('splashes you and starts a new word if it finishes first', () => {
-    const { world, boss } = bossWorld('quill');
-    settle(world);
-    boss.speed = 0;
-    const word = boss.text;
-    const ink = world.ink;
-    let won = false;
-    for (let ms = 0; ms < 30_000 && !won; ms += 50) {
-      stepWorld(world, 50);
-      won = world.events.some((e) => e.type === 'quillWins');
-      world.events.length = won ? world.events.length : 0;
-    }
-    expect(won).toBe(true);
-    expect(world.ink).toBe(ink - GAME_CONFIG.boss.quill.inkLoss);
-    expect(boss.text).not.toBe(word);
-    expect(boss.rival).toBe(0);
-    expect(boss.lives).toBe(GAME_CONFIG.boss.lives);
-  });
-
-  it('loses a round when you finish first, and restarts its race', () => {
-    const { world, boss } = bossWorld('quill');
-    settle(world);
-    stepWorld(world, GAME_CONFIG.boss.quill.startDelayMs);
-    stepWorld(world, 500);
-    expect(boss.rival).toBeGreaterThan(0);
-    type(world, boss.text);
-    expect(boss.lives).toBe(GAME_CONFIG.boss.lives - 1);
-    expect(boss.rival).toBe(0);
-    expect(boss.bossTimerMs).toBe(GAME_CONFIG.boss.quill.startDelayMs);
-  });
-});
-
 describe('every boss', () => {
   it('rushes in fully on the page, and the Blotter cannot touch any part of it', () => {
     for (const kind of GAME_CONFIG.boss.order) {
@@ -201,5 +215,40 @@ describe('every boss', () => {
       useBlotter(world);
       expect(world.targets).toHaveLength(count);
     }
+  });
+});
+
+describe('a boss page', () => {
+  it('brings the boss alone, and clears once it is beaten', () => {
+    const world = createWorld({ random: seeded(), content: createContentSource({ keys: [...'abcdefghijklmnopqrstuvwxyz'] }) });
+    const chapter = GAME_CONFIG.boss.fromChapter;
+    const last = createPage(world.difficulty, chapter, 0, world.content).pageCount - 1;
+    world.page = createPage(world.difficulty, chapter, last, world.content);
+    expect(world.page.hasBoss).toBe(true);
+    expect(world.page.params.size).toBe(0);
+    world.page.bossKind = 'squid';
+    world.phase = 'playing';
+    for (let i = 0; i < 300; i++) stepWorld(world, 16);
+    expect(world.targets.length).toBeGreaterThan(0);
+    expect(world.targets.every((t) => t.boss)).toBe(true);
+    const body = world.targets.find((t) => t.partOf === undefined)!;
+    expect(pageTotal(world.page)).toBe(bossWordCount(body));
+    expect(pageDone(world.page, 0)).toBe(0);
+    for (const t of world.targets.filter((t) => t.partOf === body.id)) {
+      for (const t2 of world.targets) t2.speed = 0;
+      for (const ch of t.text) typeChar(world, ch);
+    }
+    expect(pageDone(world.page, 0)).toBe(GAME_CONFIG.boss.squid.tentacles);
+    for (let life = 0; life < GAME_CONFIG.boss.squid.lives; life++) for (const ch of body.text) typeChar(world, ch);
+    expect(world.page.bossWords).toBe(pageTotal(world.page));
+    stepWorld(world, 16);
+    expect(world.phase).toBe('pageCleared');
+  });
+
+  it('counts every word its boss takes', () => {
+    const words = (kind: BossKind) => bossWordCount(bossWorld(kind).boss);
+    expect(words('spill')).toBe(GAME_CONFIG.boss.lives);
+    expect(words('squid')).toBe(GAME_CONFIG.boss.squid.tentacles + GAME_CONFIG.boss.squid.lives);
+    expect(words('doubler')).toBe(13);
   });
 });

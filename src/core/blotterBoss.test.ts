@@ -94,7 +94,7 @@ describe('the Spill', () => {
     expect(createPage('normal', 1, 0, undefined, 'practice').hasBoss).toBe(false);
   });
 
-  it('splits into Inkmites when its last word is typed', () => {
+  it('is defeated when its last word is typed', () => {
     const world = playingWorld();
     const boss = spawnBoss(world);
     boss.x = boss.prevX = 600;
@@ -102,10 +102,7 @@ describe('the Spill', () => {
       for (const ch of boss.text) typeChar(world, ch);
     }
     expect(world.targets).not.toContain(boss);
-    const splits = world.targets.filter((t) => t.kind === 'blotling');
-    expect(splits).toHaveLength(GAME_CONFIG.boss.splits);
-    expect(splits.every((t) => !t.boss && t.lives === 1)).toBe(true);
-    expect(world.events).toContainEqual(expect.objectContaining({ type: 'split' }));
+    expect(world.events).toContainEqual(expect.objectContaining({ type: 'bossDefeated' }));
   });
 
   it('costs extra ink if it reaches the margin', () => {

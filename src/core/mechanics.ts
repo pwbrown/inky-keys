@@ -21,10 +21,8 @@ export type MechanicId =
   | 'crimson'
   | 'ghost'
   | 'spill'
-  | 'bookworm'
-  | 'shuffler'
   | 'squid'
-  | 'quill'
+  | 'doubler'
   | 'runon'
   | 'violet'
   | 'bottle'
@@ -49,10 +47,8 @@ export const MECHANICS: readonly MechanicId[] = [
   'margin',
   'crimson',
   'spill',
-  'bookworm',
-  'shuffler',
   'squid',
-  'quill',
+  'doubler',
   'ghost',
   'runon',
   'violet',
@@ -88,10 +84,8 @@ export const TIP_STYLE: Record<MechanicId, TipStyle> = {
   violet: 'note',
   ghost: 'note',
   spill: 'card',
-  bookworm: 'card',
-  shuffler: 'card',
   squid: 'card',
-  quill: 'card',
+  doubler: 'card',
   runon: 'card',
   blotter: 'card',
   paperweight: 'card',
@@ -115,12 +109,14 @@ export function mechanicsForPage(world: PageWorld): MechanicId[] {
   const { page, mode, difficulty, abilities } = world;
   const hasSpace = world.keys?.includes(' ') ?? false;
   const { kind, variants, sprinkles } = page.params;
-  const word = kind === 'blotling';
-  const plain = kind === 'drip' || kind === 'blotling';
+  // A boss page brings no ordinary creatures, so it has none of theirs to teach.
+  const ordinary = page.params.size > 0;
+  const word = ordinary && kind === 'blotling';
+  const plain = ordinary && (kind === 'drip' || kind === 'blotling');
   const has: Record<MechanicId, boolean> = {
     basics: true,
     // A drip showing ␣, or a Run-on phrase with spaces in it.
-    space: hasSpace && ((kind === 'drip' && page.params.pool !== 'symbols') || kind === 'runon' || sprinkles.runon > 0),
+    space: ordinary && hasSpace && ((kind === 'drip' && page.params.pool !== 'symbols') || kind === 'runon' || sprinkles.runon > 0),
     blotling: word,
     // A run of keys only matters once there's a page behind you.
     combo: page.index > 0 || page.chapter > 0,
@@ -136,11 +132,9 @@ export function mechanicsForPage(world: PageWorld): MechanicId[] {
     violet: plain && variants.violet > 0,
     ghost: plain && variants.ghost > 0,
     spill: page.bossKind === 'spill',
-    bookworm: page.bossKind === 'bookworm',
-    shuffler: page.bossKind === 'shuffler',
     squid: page.bossKind === 'squid',
-    quill: page.bossKind === 'quill',
-    runon: kind === 'runon' || sprinkles.runon > 0,
+    doubler: page.bossKind === 'doubler',
+    runon: ordinary && (kind === 'runon' || sprinkles.runon > 0),
     blotter: abilities.includes('blotter'),
     eraser: abilities.includes('eraser'),
     paperweight: abilities.includes('paperweight'),

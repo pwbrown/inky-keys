@@ -5,7 +5,7 @@ import { APPRENTICE_CHAPTERS, newKeysFor } from '../core/campaign';
 import { ACTIVE_ABILITIES, abilityCost, isActive, type AbilityId } from '../core/abilities';
 import { GAME_CONFIG } from '../core/config';
 import { multiplier } from '../core/input';
-import { WORLD_HEIGHT, WORLD_WIDTH, type World } from '../core/world';
+import { WORLD_HEIGHT, WORLD_WIDTH, pageDone, pageTotal, type World } from '../core/world';
 import { formatNumber, t } from '../i18n';
 import { COLORS, TEXT_FONT, keyLabel } from './theme';
 import { cornerButton, iconSprite } from './cardButton';
@@ -110,14 +110,15 @@ export class Hud {
     this.updateCombo(world, dtMs, reducedMotion);
     this.updateTarget(world);
 
-    const { spawned, params, chapter, index, pageCount } = world.page;
+    const { spawned, chapter, index, pageCount } = world.page;
     const progress = {
       chapter: chapter + 1,
       page: index + 1,
       pages: pageCount,
-      // Inkmites (from a split Spill) aren't counted in `spawned`, so don't let them take this below zero.
-      done: Math.max(0, spawned - world.targets.filter((target) => !target.bottle).length),
-      total: params.size,
+      // A boss's own drips and copies aren't counted in `spawned`, so don't let them take this below zero.
+      // On a boss page it's the boss's words instead.
+      done: pageDone(world.page, Math.max(0, spawned - world.targets.filter((target) => !target.bottle).length)),
+      total: pageTotal(world.page),
     };
     // In the Apprentice campaign, say what this chapter is teaching.
     setText(

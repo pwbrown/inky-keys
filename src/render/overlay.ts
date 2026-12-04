@@ -9,7 +9,7 @@ import { pageGrade, teacherNote, type Grade } from '../core/grade';
 import { findKey, layoutById } from '../content/layouts';
 import type { KeyboardLayout, LayoutId } from '../content/layouts/types';
 import { accuracy, topMissedKeys, wpm, type Stats } from '../core/stats';
-import { WORLD_HEIGHT, WORLD_WIDTH, isLastPageOfChapter, type World } from '../core/world';
+import { WORLD_HEIGHT, WORLD_WIDTH, isLastPageOfChapter, pageTotal, type World } from '../core/world';
 import { teamScore } from '../core/coop';
 import { badgeColor } from './raceView';
 import { formatNumber, t, type MessageKey } from '../i18n';
@@ -189,7 +189,7 @@ function phaseContent(world: World, context: OverlayContext): OverlayContent | n
   switch (world.phase) {
     case 'pageCleared': {
       const stats = world.pageStats;
-      const grade = pageGrade(stats, world.page.params.size);
+      const grade = pageGrade(stats, pageTotal(world.page));
       const note = teacherNote(stats, grade);
       const lastPage = isLastPageOfChapter(world.page);
       const chips: string[] = [];

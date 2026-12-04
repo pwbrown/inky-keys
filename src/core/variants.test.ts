@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_CONFIG, pageParams, variantChances } from './config';
 import { typeChar } from './input';
-import { GHOST_REVEAL_MAX_X, GHOST_REVEAL_MIN_X, createWorld, ghostRevealX, isRevealed, spawnTarget, type World } from './world';
+import { GHOST_REVEAL_MAX_X, GHOST_REVEAL_MIN_X, SPAWN_X, createWorld, ghostRevealX, isRevealed, revealLoneGhosts, spawnTarget, type World } from './world';
 
 function playingWorld(random: () => number = () => 0.5): World {
   const world = createWorld({ random, keys: [...'abcdefghijklmnopqrstuvwxyz'] });
@@ -145,5 +145,39 @@ describe('ghosts', () => {
     expect(isRevealed(g)).toBe(true);
     typeChar(world, 'q');
     expect(world.targets).not.toContain(g);
+  });
+});
+
+describe('ghosts at the end of a page', () => {
+  const ghost = (world: World, lane: number) => spawnTarget(world, { kind: 'blotling', text: 'quiet', lane, ghost: true, revealX: GHOST_REVEAL_MIN_X, x: SPAWN_X - 100 })!;
+
+  it('show straight away once nothing else is left to come', () => {
+    const world = playingWorld();
+    world.page.hasBoss = false;
+    world.page.spawned = world.page.params.size;
+    const a = ghost(world, 0);
+    const b = ghost(world, 2);
+    revealLoneGhosts(world);
+    expect(isRevealed(a)).toBe(true);
+    expect(isRevealed(b)).toBe(true);
+  });
+
+  it('keep hiding while more creatures are still to come', () => {
+    const world = playingWorld();
+    world.page.hasBoss = false;
+    world.page.spawned = world.page.params.size - 1;
+    const a = ghost(world, 0);
+    revealLoneGhosts(world);
+    expect(isRevealed(a)).toBe(false);
+  });
+
+  it('keep hiding while another creature can be typed', () => {
+    const world = playingWorld();
+    world.page.hasBoss = false;
+    world.page.spawned = world.page.params.size;
+    const a = ghost(world, 0);
+    spawnTarget(world, { kind: 'blotling', text: 'loud', lane: 2, ghost: false, x: SPAWN_X - 100 });
+    revealLoneGhosts(world);
+    expect(isRevealed(a)).toBe(false);
   });
 });

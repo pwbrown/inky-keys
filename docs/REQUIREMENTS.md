@@ -400,6 +400,20 @@ Each mode is named for what a player gets out of it:
 - **Status (milestone 42):** each guest reports being in the menu or playing (which mode, which page). The host's Start offers **Start when everyone's free** (the default, which starts the round automatically) or **Start anyway**. A busy guest gets a quiet "Race starting, join?" when their page ends. From milestone 45 this choice is on the host's start button in the Free Play and Speed Test submenus, not in the L-Ink dialog.
 - **The party lives in the open tab.** Reloading the page leaves the party, and joining again means scanning again. The rules from §13e still apply: no ICE servers, local network only, star topology with 2–4 players, and the version handshake.
 
+### Boss rework (2.48.0)
+
+Three bosses now take turns: **the Spill**, **the Inkwell Squid** and **the Doubler**. The Bookworm was too much like typing words in a row, and the Shuffler and the Rival Quill are retired. Saved tutorial ids for them are dropped on load, and the Boss Collector sticker now needs the three that are left (a sticker already earned stays). With a shorter rotation, which chapter and which Daily gets which boss changes.
+
+- **The Spill** keeps its three lives (violet, then crimson, then plain) and no longer splits. While it's violet it drips crimson drips, while it's crimson plain drips, and once it's plain it stops (`GAME_CONFIG.boss.spill`). A drip lands just behind it, in its own lane (where it trails at the Spill's pace) or three lanes away, clear of its big body. This is the one time drips share a page with Scrawlers, co-op included (the clash grace covers two players going for the same drip).
+- **The Doubler** is a violet boss Scrawler with a fold down its middle. Each word typed on a violet or crimson part steps it down a stage and slides it back, like any crimson or violet creature, and two copies in its new ink appear either side of it, a little faster (`GAME_CONFIG.boss.doubler`). The tree: 1 violet word makes 3 crimson creatures (itself and two copies); 1 word on each crimson makes 3 plain ones; 1 word on each of the 9 plain ones, which bring nothing more. Thirteen words in all. The first part costs boss ink at the margin, its copies ordinary ink, and copies carry ordinary words. It's defeated with its last part.
+- **Difficulty order.** Bosses are ranked (`BOSS_RANK` in `config.ts`): the Spill (1: three words in one place, plus its drips), the Squid (2: five words in an order, and squirts that hide lanes), the Doubler (3: thirteen words spreading across the page). They take turns in that order, so a notebook meets them easiest first.
+- **Boss pages are the boss alone.** The last page of a chapter brings no ordinary creatures (its `size` is 0), only the boss and what it brings (the Spill's drips, the Doubler's copies). Its counter, its page writing and its grade go by the boss's words (`pageTotal`/`pageDone` in `world.ts`: the Spill 3, the Squid 5, the Doubler 13), and it has no tips or guided tries for ordinary creatures.
+- **Ghosts** show at once when nothing more is coming on the page and every creature left is a hidden ghost, since waiting for them would only be waiting.
+- Co-op protocol version 7 (the boss list and Spill drips changed shape).
+- `?boss=spill|squid|doubler` (development builds only) starts a Free Play boss page, for testing and screenshots.
+
+Ideas for later bosses that teach a technique or are a real challenge: **Carbon Copy** (the same word again and again, faster each time, the last one in invisible ink), **the Nemesis** (words from your weakest keys), **Vanishing Ink** (the word fades once you start it), **Correction Tape** (stall mid-word and it rolls back your letters), **the Red Pen** (a run-on that heals from slips you leave), **the Postmaster** (capitals typed with the opposite-hand Shift), **the Lamp-snuffer** (a dark page lit only around its lantern), **the Bottle Imp** (drains ink and drinks bottles) and **the Finale** (the bosses back to back).
+
 ## 14. Open Questions / TODO
 
 - [x] **Theme, art direction and audio.** See [DESIGN.md](DESIGN.md) (Inkwell direction). Name: **Inky Keys**.

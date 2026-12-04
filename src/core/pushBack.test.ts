@@ -107,15 +107,16 @@ describe('typing push-back', () => {
     expect(t.x).toBeLessThan(x);
   });
 
-  it('holds a whole Bookworm still together, for a shorter time', () => {
+  it('holds a whole Squid still together, for a shorter time', () => {
     const world = playingWorld();
-    const head = spawnBoss(world, 'bookworm');
-    const segments = world.targets.filter((t) => t.bossKind === 'bookworm');
+    const body = spawnBoss(world, 'squid');
+    const segments = world.targets.filter((t) => t.bossKind === 'squid');
     expect(segments.length).toBeGreaterThan(1);
     for (const t of segments) {
       t.entering = false;
       t.x -= 700;
     }
+    const head = segments.find((t) => t.partOf === body.id)!;
     typeChar(world, [...head.text][0]!);
     expect(world.lockedId).toBe(head.id);
     const expected = stallMs(world) * GAME_CONFIG.pushBack.bossStallFactor;

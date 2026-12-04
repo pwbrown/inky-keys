@@ -29,7 +29,7 @@ import {
   type PageParams,
   type TargetKind,
 } from './config';
-import { bossNextLife, costsBossInk, spawnBoss as spawnBossOf, stepBosses } from './bosses';
+import { costsBossInk, spawnBoss as spawnBossOf, stepBosses } from './bosses';
 import { ABILITIES, type AbilityId, type ActiveAbility } from './abilities';
 import { guidedSpawn, pendingBriefings, pendingNote, type MechanicId } from './mechanics';
 import { heldBack } from './pushBack';
@@ -93,12 +93,10 @@ export interface Target {
   boss?: boolean;
   /** Which boss this is part of. */
   bossKind?: BossKind;
-  /** Bookworm segments and Squid tentacles: the id of the boss's main target. */
+  /** Squid tentacles and Doubler parts: the id of the boss's main target. */
   partOf?: number;
-  /** Bookworm segments and Squid tentacles: their place in the boss (0 = first). */
+  /** Squid tentacles: their place in the boss (0 = first). */
   partIndex?: number;
-  /** Bookworm: this segment is the head, the only one that can be started. */
-  head?: boolean;
   /** Squid tentacle: how far right of the body it holds, so it stays attached as the body moves. */
   partDx?: number;
   /** Held still this much longer by the last correct key (M39, core/pushBack.ts). */
@@ -107,10 +105,10 @@ export interface Target {
   knockPx?: number;
   /** Squid body: how many tentacles it started with (one bubble segment each). */
   guards?: number;
-  /** Shuffler: time to the next reshuffle. Squid tentacle: to the next squirt. Quill: before it starts writing (ms). */
+  /** Squid tentacle: time to the next squirt. The Spill: to its next drip (ms). */
   bossTimerMs?: number;
-  /** Rival Quill: letters the rival has written of the current word. */
-  rival?: number;
+  /** The Spill: how many drips it has dropped (numbers them, for seeded pages). */
+  dripped?: number;
   /** An ink bottle: typing it restores ink, and it costs nothing if it gets away. */
   bottle?: boolean;
   /** Current position (left edge of the target body). */
@@ -151,22 +149,20 @@ export type GameEvent =
   | { type: 'knockback'; target: Target; fromX: number }
   /** A boss appeared (its main target). */
   | { type: 'boss'; target: Target }
-  /** The Spill was blotted and split into smaller creatures. */
+  /** A Doubler part was beaten and split in two. */
   | { type: 'split'; target: Target }
+  /** The Spill dripped a drip behind it. */
+  | { type: 'spillDrip'; target: Target; drip: Target }
   /** Co-op: a team creature came onto the page (its first word). */
   | { type: 'teamSpawned'; target: Target }
   /** Co-op: a first letter found nothing because a teammate had just taken that creature; it cost nothing. */
   | { type: 'clashForgiven'; key: string }
   /** Co-op: the last word of a team creature was typed, for a bonus. */
   | { type: 'teamDone'; target: Target; points: number }
-  /** The last of a boss (other than the Spill) was beaten. */
+  /** The last of a boss was beaten. */
   | { type: 'bossDefeated'; target: Target }
-  /** The Shuffler mixed up its untyped letters. */
-  | { type: 'bossShuffled'; target: Target }
   /** A Squid tentacle squirted ink over a lane. */
   | { type: 'squirt'; target: Target; lane: number }
-  /** The Rival Quill finished its word first and splashed the player. */
-  | { type: 'quillWins'; target: Target; inkLost: number }
   /** A clean run of keys earned an ability charge. */
   | { type: 'charged'; charges: number }
   /** An active ability was fired. */
@@ -230,6 +226,26 @@ export interface PageState {
   bottleSpawned: boolean;
   /** Counts down to the next spawn. */
   spawnTimerMs: number;
+  /**
+   * A boss page brings only its boss (and whatever the boss brings), so its
+   * progress is the boss's words: how many are typed, and how many it takes
+   * (set when it arrives: the Spill 3, the Squid 5, the Doubler 13).
+   */
+  bossWords?: number;
+  bossTotal?: number;
+}
+
+/**
+ * How many things a page asks of the player, for its progress and grade:
+ * its creatures, or on a boss page (which has none of its own) the boss's words.
+ */
+export function pageTotal(page: Pick<PageState, 'params' | 'hasBoss' | 'bossTotal'>): number {
+  return page.hasBoss && page.params.size === 0 ? (page.bossTotal ?? 0) : page.params.size;
+}
+
+/** How far through its total (pageTotal) a page is. */
+export function pageDone(page: Pick<PageState, 'params' | 'hasBoss' | 'bossWords'>, cleared: number): number {
+  return page.hasBoss && page.params.size === 0 ? (page.bossWords ?? 0) : cleared;
 }
 
 export interface World {
@@ -442,6 +458,8 @@ export function createPage(
     params.maxOnScreen = Math.min(params.maxOnScreen, Math.max(min, keyCount - keysMinus));
   }
   const boss = index === plan.length - 1 ? bossFor(mode, chapter, bossTurn) : null;
+  // A boss page is the boss alone: no ordinary creatures (the Spill's drips and the Doubler's copies are its own).
+  if (boss !== null) params.size = 0;
   return {
     chapter,
     index,
@@ -453,6 +471,8 @@ export function createPage(
     spawned: 0,
     sprinkled: 0,
     bottleSpawned: false,
+    bossWords: 0,
+    bossTotal: 0,
     // Spawn the first target right away.
     spawnTimerMs: 0,
   };
@@ -635,13 +655,14 @@ export function resetWorld(world: World, difficulty: Difficulty = world.difficul
 
 /**
  * How much bigger than usual a target is drawn: a boss's main body is big,
- * Bookworm segments a little bigger, Squid tentacles normal size.
+ * a crimson Doubler part a little bigger, Squid tentacles and plain Doubler parts normal size.
  */
-export function sizeScale(target: Partial<Pick<Target, 'boss' | 'bossKind' | 'partOf'>>): number {
+export function sizeScale(target: Partial<Pick<Target, 'boss' | 'bossKind' | 'partOf' | 'maxLives'>>): number {
   const s = GAME_CONFIG.boss.scale;
   if (!target.boss) return 1;
-  if (target.bossKind === 'bookworm') return s.segment;
-  return target.partOf === undefined ? s.main : s.part;
+  if (target.partOf === undefined) return s.main;
+  // A Doubler copy keeps the size it came in at: crimson ones a little bigger than plain ones.
+  return target.bossKind === 'doubler' && (target.maxLives ?? 1) > 1 ? s.half : s.part;
 }
 
 /**
@@ -649,7 +670,7 @@ export function sizeScale(target: Partial<Pick<Target, 'boss' | 'bossKind' | 'pa
  * shapes closely enough without depending on font measurement.
  */
 export function estimateWidth(
-  target: Pick<Target, 'kind' | 'text' | 'buffer'> & Partial<Pick<Target, 'boss' | 'bossKind' | 'partOf'>>,
+  target: Pick<Target, 'kind' | 'text' | 'buffer'> & Partial<Pick<Target, 'boss' | 'bossKind' | 'partOf' | 'maxLives'>>,
   baseScale = 1,
 ): number {
   const scale = baseScale * sizeScale(target);
@@ -672,7 +693,7 @@ function noteTheMargin(world: World): void {
 }
 
 /** The whole creature has crossed the red margin: its right edge is past the line. */
-export function pastMargin(target: Pick<Target, 'x' | 'kind' | 'text' | 'buffer'> & Partial<Pick<Target, 'boss' | 'bossKind' | 'partOf'>>, baseScale = 1): boolean {
+export function pastMargin(target: Pick<Target, 'x' | 'kind' | 'text' | 'buffer'> & Partial<Pick<Target, 'boss' | 'bossKind' | 'partOf' | 'maxLives'>>, baseScale = 1): boolean {
   return target.x + estimateWidth(target, baseScale) <= MARGIN_X;
 }
 
@@ -783,13 +804,14 @@ export function accentPaced(speed: number, extraPresses: number): number {
  * Add a target on a free lane. Returns null if every lane is still busy.
  * `overrides` is mainly for tests.
  */
-export function spawnTarget(world: World, overrides: Partial<Target> = {}): Target | null {
+export function spawnTarget(world: World, overrides: Partial<Target> = {}, salt: string | number = ''): Target | null {
   const lanes = freeLanes(world);
   if (lanes.length === 0 && overrides.lane === undefined) return null;
 
   const params = world.page.params;
   // Ordinary spawns are numbered, so a seeded page brings the same creatures in the same order.
-  const random = rngFor(world, 'spawn', world.page.chapter, world.page.index, world.page.spawned, overrides.bottle ? 'bottle' : '');
+  // Extra spawns (a bottle, a boss's drips) add a `salt` of their own, so they don't all roll alike.
+  const random = rngFor(world, 'spawn', world.page.chapter, world.page.index, world.page.spawned, overrides.bottle ? 'bottle' : salt);
   const sprinkle = overrides.kind === undefined ? sprinkleKind(world, random) : null;
   const kind = overrides.kind ?? sprinkle ?? params.kind;
   const sprinkled = sprinkle !== null;
@@ -985,11 +1007,10 @@ export function nextLife(world: World, target: Target): void {
     for (let i = 0; i < NEXT_LIFE_TRIES && text === previous; i++) text = make();
     return text;
   };
-  if (target.boss) {
-    // Bosses keep throwing longer words.
+  // A boss's main body keeps throwing longer words; a Doubler's copies carry ordinary ones.
+  if (target.boss && target.partOf === undefined) {
     const complexity = Math.min(1, world.page.params.complexity + GAME_CONFIG.boss.complexityBonus);
     Object.assign(target, { text: fresh(() => world.content.nextWord(complexity, random)), typed: 0 });
-    bossNextLife(target);
     return;
   }
   const make = () => payloadFor(world, target.kind, target.maxLives ?? 1, random);
@@ -1006,29 +1027,20 @@ export function spawnBoss(world: World): Target {
   return spawnBossOf(world, world.page.bossKind ?? 'spill');
 }
 
-/** The Spill is blotted: it splits into Inkmites: small, quick Scrawlers with short words. */
-export function splitBoss(world: World, boss: Target): void {
-  const b = GAME_CONFIG.boss;
-  const lanes = laneCount(world.laneStep);
-  for (let i = 0; i < b.splits; i++) {
-    const lane = Math.min(lanes - 1, Math.max(0, boss.lane + i - 1));
-    spawnTarget(world, {
-      kind: 'blotling',
-      lane,
-      x: boss.x + i * 40,
-      prevX: boss.x + i * 40,
-      y: laneY(lane, world.laneStep),
-      text: world.content.nextWord(0, rngFor(world, 'split', world.page.chapter, world.page.index, i)),
-      lives: 1,
-      ghost: false,
-      boss: false,
-      speed: boss.speed * b.splitSpeedFactor,
-    });
-  }
-  world.events.push({ type: 'split', target: boss });
+/** Advance the simulation by one fixed step. Does nothing unless playing. */
+/**
+ * Nothing more is coming and only hidden ghosts are left: waiting for them to
+ * show would just be waiting, so they show now. Bottles don't count, since
+ * they needn't be typed.
+ */
+export function revealLoneGhosts(world: World): void {
+  const page = world.page;
+  if (page.spawned < page.params.size || (page.hasBoss && !page.bossSpawned)) return;
+  const left = world.targets.filter((t) => !t.bottle);
+  if (left.length === 0 || !left.every((t) => !isRevealed(t))) return;
+  for (const t of left) t.revealX = REVEALED_X;
 }
 
-/** Advance the simulation by one fixed step. Does nothing unless playing. */
 export function stepWorld(world: World, realStepMs: number): void {
   if (world.phase !== 'playing') return;
   // The ability wheel slows everything: creatures, spawning, timers and the clock.
@@ -1037,6 +1049,7 @@ export function stepWorld(world: World, realStepMs: number): void {
   world.stats.playMs += stepMs;
   world.pageStats.playMs += stepMs;
   updateSpawner(world, stepMs);
+  revealLoneGhosts(world);
 
   // Timed abilities run down; the Paperweight makes everything crawl meanwhile.
   const slow = world.slowMs > 0 ? GAME_CONFIG.abilities.paperweight.speedFactor : 1;

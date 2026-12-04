@@ -3,7 +3,6 @@
  * over its top edge and little legs scurrying underneath.
  */
 import { Container, Graphics, Text, TextStyle } from 'pixi.js';
-import { GAME_CONFIG } from '../../core/config';
 import type { SeasonId } from '../../core/seasons';
 import type { Target } from '../../core/world';
 import { splitAt } from '../../core/text';
@@ -44,7 +43,7 @@ export function createBlotling(target: Target, scale: number, season: SeasonId |
   const body = new Graphics();
   const face = new Graphics();
   const pips = new Graphics();
-  /** Boss trimmings: the Shuffler's arrows, the Bookworm's neck and glasses, Squid tentacles, the Quill's race line. */
+  /** Boss trimmings: the Spill's gathering drops, Squid tentacles, the Doubler's fold. */
   const extras = new Graphics();
   /** Holiday trimmings: a tail behind the body, a hat or sprig on top. */
   const behind = new Graphics();
@@ -65,41 +64,31 @@ export function createBlotling(target: Target, scale: number, season: SeasonId |
   let shownTyped = -1;
 
   /** What makes each boss look like itself (see bosses.ts for what they do). */
-  const drawBossExtras = (t: Target, ctx: FrameContext, color: number, eyeX: number, eyeY: number, eyeR: number) => {
+  const drawBossExtras = (t: Target, ctx: FrameContext, color: number) => {
     switch (t.bossKind) {
-      case 'shuffler': {
-        // Two curved arrows chasing each other over its back.
-        const cx = width - 14 * scale;
-        const cy = -height / 2 - 18 * scale;
-        const r = 12 * scale;
-        const spin = ctx.reducedMotion ? 0 : ctx.timeMs * 0.002;
-        for (const start of [spin, spin + Math.PI]) {
-          extras
-            .moveTo(cx + Math.cos(start) * r, cy + Math.sin(start) * r)
-            .arc(cx, cy, r, start, start + Math.PI * 0.7)
-            .stroke({ width: 3.5 * scale, color: COLORS.margin, cap: 'round' });
-          const tip = start + Math.PI * 0.7;
-          const tx = cx + Math.cos(tip) * r;
-          const ty = cy + Math.sin(tip) * r;
-          extras.circle(tx, ty, 3.5 * scale).fill(COLORS.margin);
+      case 'spill':
+        if (t.lives >= 2) {
+          // Drops gathering under its belly, about to fall off behind it.
+          for (let i = 0; i < 3; i++) {
+            const x = width * (0.45 + i * 0.22);
+            const swell = ctx.reducedMotion ? 1 : 0.75 + 0.25 * Math.sin(ctx.timeMs * 0.006 + i * 2.1);
+            extras.ellipse(x, height / 2 + 4 * scale, 4 * scale * swell, 6 * scale * swell).fill(color);
+          }
+        }
+        break;
+      case 'doubler': {
+        // A Rorschach fold down its middle, with matching blots either side: it splits along it.
+        const mid = width / 2;
+        for (let y = -height / 2 + 6 * scale; y < height / 2 - 4 * scale; y += 9 * scale) {
+          extras.moveTo(mid, y).lineTo(mid, y + 4.5 * scale);
+        }
+        extras.stroke({ width: 2 * scale, color: COLORS.paper, alpha: 0.6 });
+        for (const side of [-1, 1]) {
+          extras.circle(mid + side * width * 0.3, height / 2 - 5 * scale, 4 * scale).fill({ color: COLORS.inkLight, alpha: 0.6 });
+          extras.circle(mid + side * width * 0.18, -height / 2 + 7 * scale, 3 * scale).fill({ color: COLORS.inkLight, alpha: 0.6 });
         }
         break;
       }
-      case 'bookworm':
-        if (t.head) {
-          // Reading glasses (it is a bookworm), drawn over the eyes in red pen.
-          for (const side of [-1, 1]) face.circle(eyeX + side * eyeR * 1.25, eyeY, eyeR * 1.2).stroke({ width: 2 * scale, color: COLORS.margin });
-          face.moveTo(eyeX - eyeR * 0.05, eyeY - eyeR * 0.2).lineTo(eyeX + eyeR * 0.05, eyeY - eyeR * 0.2).stroke({ width: 2 * scale, color: COLORS.margin });
-        } else {
-          // A neck joining it to the segment in front.
-          const neck = GAME_CONFIG.entry.gapPx + 8;
-          extras.roundRect(-neck, -height * 0.22, neck + 8, height * 0.44, height * 0.22).fill(color);
-        }
-        // Stripes, like a caterpillar.
-        for (let x = width * 0.25; x < width - 6 * scale; x += 22 * scale) {
-          body.roundRect(x, -height / 2 + 6 * scale, 5 * scale, height - 12 * scale, 2.5 * scale).fill({ color: COLORS.inkLight, alpha: 0.5 });
-        }
-        break;
       case 'squid':
         if (t.partOf === undefined) {
           // Tentacles curling out underneath.
@@ -139,27 +128,6 @@ export function createBlotling(target: Target, scale: number, season: SeasonId |
           }
         }
         break;
-      case 'quill': {
-        // The rival's progress: a red-pen line under the letters it has written, led by a quill.
-        const written = Math.min([...shownText].length, t.rival ?? 0);
-        const whole = Math.floor(written);
-        const left = padX;
-        const at = (n: number) => left + (n > 0 ? measure([...shownText].slice(0, n).join(''), restStyle) : 0);
-        const end = at(whole) + (at(Math.min(whole + 1, [...shownText].length)) - at(whole)) * (written - whole);
-        const lineY = height / 2 + 9 * scale;
-        if (end > left) extras.moveTo(left, lineY).lineTo(end, lineY).stroke({ width: 4 * scale, color: COLORS.margin, cap: 'round' });
-        // The quill itself: a feather leaning back from its nib.
-        const fx = end;
-        const fy = lineY;
-        extras
-          .moveTo(fx, fy)
-          .bezierCurveTo(fx + 10 * scale, fy - 18 * scale, fx + 26 * scale, fy - 34 * scale, fx + 34 * scale, fy - 44 * scale)
-          .bezierCurveTo(fx + 18 * scale, fy - 34 * scale, fx + 6 * scale, fy - 20 * scale, fx, fy)
-          .fill(COLORS.paper)
-          .stroke({ width: 2 * scale, color: COLORS.margin });
-        extras.moveTo(fx, fy).lineTo(fx + 30 * scale, fy - 40 * scale).stroke({ width: 1.5 * scale, color: COLORS.margin });
-        break;
-      }
     }
   };
 
@@ -243,8 +211,8 @@ export function createBlotling(target: Target, scale: number, season: SeasonId |
       const eyeR = 7 * scale;
       const eyeX = padX + eyeR * (variant === 'violet' ? 1.6 : 0.6);
       const eyeY = -height / 2 - 3 * scale;
-      // Bookworm segments behind the head and Squid tentacles have no face of their own.
-      const faceless = (t.bossKind === 'bookworm' && !t.head) || (t.bossKind === 'squid' && t.partOf !== undefined);
+      // Squid tentacles have no face of their own.
+      const faceless = t.bossKind === 'squid' && t.partOf !== undefined;
       if (!faceless) {
         // Horns and crown grow out of the body, behind the eyes.
         if (variant === 'crimson') drawHorns(body, eyeX, eyeY + eyeR * 0.4, eyeR * 2.3, eyeR * 2.4, color);
@@ -253,7 +221,7 @@ export function createBlotling(target: Target, scale: number, season: SeasonId |
       }
       behind.clear();
       trim.clear();
-      const accessory = faceless || (t.bossKind === 'bookworm' && !t.head) ? null : accessoryFor(season, t, variant);
+      const accessory = faceless ? null : accessoryFor(season, t, variant);
       if (accessory) {
         // Bosses wear theirs bigger. Hats sit on the eyes; a crown gets its sprig on top.
         const size = eyeR * 2 * (t.boss ? 1.5 : 1);
@@ -263,7 +231,7 @@ export function createBlotling(target: Target, scale: number, season: SeasonId |
           drawHeadAccessory(trim, accessory, eyeX, top, size, leafColor);
         }
       }
-      drawBossExtras(t, ctx, color, eyeX, eyeY, eyeR);
+      drawBossExtras(t, ctx, color);
       highlight.visible = ctx.locked;
       caps.visible = !applyGhost(t, root, [typedLabel, restLabel], ctx.timeMs, ctx.reducedMotion);
       restLabel.alpha = ctx.guarded ? 0.45 : 1;

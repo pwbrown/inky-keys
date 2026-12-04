@@ -12,7 +12,7 @@ import { APPRENTICE_CHAPTERS } from './campaign';
 import { DIFFICULTIES, GAME_CONFIG, mistakeInk, streakKeys, type Difficulty } from './config';
 import { endPals, startPals } from './penPals';
 import { applyEdit, correctPrefix, isTextEdit, type EditAction } from './editing';
-import { canStart, onBossPartDone } from './bosses';
+import { canStart, doubleUp, onBossPartDone } from './bosses';
 import { applyBriefings } from './mechanics';
 import { knockBack, stall } from './pushBack';
 import { createStats, earnPoints, type Stats } from './stats';
@@ -31,7 +31,6 @@ import {
   nextLife,
   pageFor,
   restoreInk,
-  splitBoss,
   resetWorld,
   setPhase,
   type StartSnapshot,
@@ -212,6 +211,7 @@ export function useBlotter(world: World): boolean {
  * next payload and keep the lock so the player types straight on.
  */
 function destroyTarget(world: World, target: Target, scoreBefore: number): void {
+  if (target.boss) world.page.bossWords = (world.page.bossWords ?? 0) + 1;
   bothStats(world, (s) => {
     earnPoints(s, GAME_CONFIG.points.perTarget, multiplier(s.combo), pointsFactor(world));
   });
@@ -222,6 +222,8 @@ function destroyTarget(world: World, target: Target, scoreBefore: number): void 
     world.lockedId = null;
     world.events.push({ type: 'hit', target, points: world.stats.score - scoreBefore });
     knockBack(world, target);
+    // A Doubler part that steps down brings two more in its new ink, sliding back with it.
+    if (target.bossKind === 'doubler') for (const copy of doubleUp(world, target)) knockBack(world, copy);
     return;
   }
   world.targets = world.targets.filter((t) => t !== target);
@@ -229,7 +231,7 @@ function destroyTarget(world: World, target: Target, scoreBefore: number): void 
   bothStats(world, (s) => {
     s.destroyed++;
   });
-  if (target.boss) onBossPartDone(world, target, () => splitBoss(world, target));
+  if (target.boss) onBossPartDone(world, target);
   if (target.bottle) restoreInk(world, GAME_CONFIG.recovery.bottle.ink, 'bottle', target);
   // Co-op: the last word of a team creature earns a bonus for the one who typed it.
   if (target.team !== undefined && !world.targets.some((t) => t.team === target.team)) {

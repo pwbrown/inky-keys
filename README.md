@@ -17,7 +17,7 @@ No servers and no analytics. Everything stays on your device (see [PRIVACY.md](P
 
 Inky Keys is made for a physical keyboard. On a phone or tablet with no mouse or trackpad, it says so once (**Made for a keyboard**), but you can still play.
 
-Type the character on each ink drip before it crosses the red margin: a creature only counts once all of it is past the line. Each one that gets through drains your ink well, and the game ends when it runs dry. Every correct key holds the creature it lands on still for a moment (longer on easier difficulties, shorter for bosses, `GAME_CONFIG.pushBack`), so fast typing keeps it in place. Correct keys in a row build a score multiplier, up to ×4.
+Type the character on each ink drip before it crosses the red margin: a creature only counts once all of it is past the line. Each one that gets through drains your ink well, and the game ends when it runs dry. Every correct key holds the creature it lands on still for a moment (longer on easier difficulties, shorter for bosses, `GAME_CONFIG.pushBack`), so fast typing keeps it in place. Correct keys in a row build a score multiplier, up to ×4. Ghosts (invisible ink) hide their word until they're partway across, unless nothing else is left to type at the end of a page: then they show at once.
 
 | Key | Action |
 |---|---|
@@ -76,12 +76,12 @@ Around Thanksgiving (from two weeks before through the Sunday after) and through
 - **Charges:** a run of correct keys in a row earns a charge (up to 3), shown as drops by the ink bar. The run starts at 25 keys and grows with the chapter, and harder difficulties need longer runs (×1.15 on Normal, ×1.35 on Hard, ×1.6 on Expert).
 - **The Blotter:** press **Enter** while playing to spend 2 charges (3 on Hard and Expert) and blot every creature on the page for half points.
 - **The Eraser** forgives a wrong key, and for a second afterwards any more slips are quietly ignored, since fast typists often hit one or two before they notice.
-- **Bosses:** the last page of each chapter starts with a boss, from chapter 2 in Free Play and chapter 3 in Learn to Type. They take turns, one per chapter, and the Blotter can't touch any of them.
-  - **The Spill:** a big, slow word that needs three words in a row. It costs double ink if it reaches the margin and splits into three small Inkmites when blotted.
-  - **The Bookworm:** a chain of short-word segments in one line, wearing reading glasses. Only the head can be typed; each segment you pop makes the rest a little faster.
-  - **The Shuffler:** a big word whose untyped letters swap places every few seconds. Three words to beat.
+- **Bosses:** the last page of each chapter is a boss, alone (its counter counts the boss's words), from chapter 2 in Free Play and chapter 3 in Learn to Type. They take turns, one per chapter, and the Blotter can't touch any of them.
+  - **The Spill:** a big, slow word that needs three words in a row, and costs double ink if it reaches the margin. It drips as it goes: crimson drips while it's violet, plain drips while it's crimson, and none once it's plain. Its drips are the one time drips share a page with Scrawlers.
   - **The Inkwell Squid:** a body word guarded by three tentacle words in nearby lines, which must be typed first. A tentacle left alone squirts ink that hides a line of words for a few seconds.
-  - **The Rival Quill:** a pen that races you to write the same word, shown by a red line under the letters. Finish first to win the round; if it finishes first, it splashes you with ink and starts a new word. Three rounds to beat.
+  - **The Doubler:** a violet word with a fold down its middle. Each word typed on it steps it down a stage (violet, crimson, plain) and slides it back like any crimson or violet creature, and two copies in its new ink appear either side of it, a little faster. One violet word makes three crimson creatures; one word on each of those makes nine plain ones: thirteen words in all.
+  - **Order:** bosses are ranked by difficulty (`BOSS_RANK`: the Spill, then the Squid, then the Doubler) and take turns in that order, so a notebook meets them easiest first.
+  - The Bookworm, the Shuffler and the Rival Quill retired in 2.48.0.
 
 ### Ink shots
 

@@ -14,7 +14,7 @@ import {
   totalStars,
 } from './campaign';
 import { confirm, finishedNotebook, retryChapter, startApprentice, startPractice } from './input';
-import { BOSS_KINDS, GAME_CONFIG } from './config';
+import { BOSS_KINDS, BOSS_RANK, GAME_CONFIG } from './config';
 import { createPage, createWorld, spawnTarget, type World } from './world';
 
 describe('lessons', () => {
@@ -207,6 +207,9 @@ describe('Apprentice pacing', () => {
     const kinds = Array.from({ length: BOSS_KINDS.length }, (_, i) => bossFor('apprentice', from + i));
     expect(new Set(kinds).size).toBe(BOSS_KINDS.length);
     expect(bossFor('apprentice', from + BOSS_KINDS.length)).toBe(kinds[0]);
+    // Easiest first: each boss in turn is at least as hard as the one before.
+    expect(kinds.map((k) => BOSS_RANK[k!])).toEqual([...kinds.map((k) => BOSS_RANK[k!])].sort((a, b) => a - b));
+    expect(kinds[0]).toBe('spill');
     // Free Write gets them from its second chapter.
     expect(bossFor('practice', 0)).toBeNull();
     expect(bossFor('practice', GAME_CONFIG.boss.fromChapter)).not.toBeNull();
