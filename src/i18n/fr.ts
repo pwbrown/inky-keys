@@ -156,6 +156,8 @@ export const fr: Messages = {
   'tutorial.doubler.body': 'Chaque mot l’affaiblit et amène deux copies. Treize mots en tout.',
   'tutorial.carbon.title': 'Boss : Papier carbone',
   'tutorial.carbon.body': 'Deux mots, cinq copies chacun, de plus en plus vite. Les deux dernières copies sont vierges : tape-les de mémoire.',
+  'tutorial.finale.title': 'Le Final',
+  'tutorial.finale.body': 'Tous les boss, l’un après l’autre, sur une seule page. Bats-les tous.',
   'tutorial.vanish.title': 'Boss : Encre invisible',
   'tutorial.vanish.body': 'Son mot disparaît dès que tu le commences. Lis-le en entier d’abord. Bloqué ? Fais une pause et les lettres reviennent.',
   'tutorial.lamp.title': 'Boss : l’Éteigneur',

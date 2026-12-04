@@ -877,7 +877,10 @@ export async function createRenderer(
     const { params, chapter, index, hasBoss } = world.page;
     // The page count is part of it: new keys can change how many pages a chapter has, and the heading says so.
     const key = `${world.mode}:${world.daily?.id ?? ''}:${chapter}:${index}:${world.page.pageCount}`;
-    if (key !== manuscriptPage || (world.page.spawned === 0 && manuscriptCleared > 0)) {
+    // A restarted page has spawned nothing yet, boss included. (A boss page never spawns ordinary
+    // creatures, so the boss's own drips and Scrawlers being cleared mustn't look like a restart.)
+    const restarted = world.page.spawned === 0 && !world.page.bossSpawned && manuscriptCleared > 0;
+    if (key !== manuscriptPage || restarted) {
       manuscriptPage = key;
       manuscriptCleared = 0;
       manuscriptBossDone = false;

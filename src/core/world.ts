@@ -5,16 +5,7 @@
 import { createContentSource, type ContentSource } from '../content/contentSource';
 import type { KeyboardLayout } from '../content/layouts/types';
 import { US_QWERTY } from '../content/layouts/us-qwerty';
-import {
-  apprenticeKeys,
-  apprenticePlan,
-  easeDifficulty,
-  easeForBeginners,
-  bossFor,
-  effectiveChapter,
-  newKeysFor,
-  type GameMode,
-} from './campaign';
+import { apprenticeKeys, apprenticePlan, easeDifficulty, easeForBeginners, bossFor, effectiveChapter, type GameMode, isFinale, newKeysFor } from './campaign';
 import {
   DEFAULT_DIFFICULTY,
   DEFAULT_KEYS,
@@ -241,6 +232,8 @@ export interface PageState {
    */
   bossWords?: number;
   bossTotal?: number;
+  /** The Finale: the bosses still to come after this one, and the time until the next arrives. */
+  finale?: { next: BossKind[]; gapMs: number };
   /** Carbon Copy: the word being stamped, how many copies so far, and the time to the next one. */
   carbon?: { word: string; stamped: number; timerMs: number; root: number | null };
 }
@@ -476,6 +469,7 @@ export function createPage(
     pageCount: plan.length,
     hasBoss: boss !== null,
     bossKind: boss,
+    ...(boss !== null && isFinale(mode, chapter) ? { finale: { next: GAME_CONFIG.boss.finale.bosses.slice(1), gapMs: 0 } } : {}),
     bossSpawned: false,
     params,
     spawned: 0,

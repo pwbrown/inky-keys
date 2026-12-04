@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createContentSource } from '../content/contentSource';
-import { aboutToSquirt, bossToCome, bossWordCount, lureAt, vanishShown, vanished, canStart, squidGuards } from './bosses';
-import { GAME_CONFIG, type BossKind } from './config';
+import { aboutToSquirt, bossToCome, bossWordCount, bossWordsFor, lureAt, vanishShown, vanished, canStart, squidGuards } from './bosses';
+import { ALL_BOSS_KINDS, GAME_CONFIG, type BossKind } from './config';
 import { typeChar, useBlotter } from './input';
 import { MARGIN_X, WORLD_WIDTH, createPage, createWorld, estimateWidth, pageDone, pageTotal, spawnBoss, stepWorld, type Target, type World } from './world';
 
@@ -273,6 +273,60 @@ describe('the Lamp-snuffer (on trial)', () => {
   });
 });
 
+describe('the Finale (on trial)', () => {
+  const f = GAME_CONFIG.boss.finale;
+  /** Beat whatever boss is on the page, word by word, letting the next one in between. */
+  const beatAll = (world: World): BossKind[] => {
+    const met: BossKind[] = [];
+    for (let i = 0; i < 20000 && world.phase === 'playing'; i++) {
+      stepWorld(world, 16);
+      for (const e of world.events) if (e.type === 'boss') met.push(e.target.bossKind!);
+      world.events.length = 0;
+      for (const t of world.targets) t.speed = 0;
+      const next = world.targets.find((t) => !t.entering && t.x < WORLD_WIDTH && canStart(world, t));
+      if (next) type(world, next.text.slice(next.typed));
+    }
+    return met;
+  };
+
+  it('brings its bosses one after another on one page, and clears once the last is beaten', () => {
+    const world = createWorld({ random: seeded(), content: createContentSource({ keys: [...'abcdefghijklmnopqrstuvwxyz'] }) });
+    world.phase = 'playing';
+    world.page.hasBoss = true;
+    world.page.bossKind = f.bosses[0]!;
+    world.page.finale = { next: f.bosses.slice(1), gapMs: 0 };
+    world.page.params.size = 0;
+    const first = spawnBoss(world);
+    world.events.length = 0;
+    const total = f.bosses.reduce((sum, k) => sum + bossWordsFor(k), 0);
+    expect(pageTotal(world.page)).toBe(total);
+    const met = [first.bossKind!, ...beatAll(world)];
+    expect(met).toEqual([...f.bosses]);
+    expect(world.phase).toBe('pageCleared');
+    expect(world.page.bossWords).toBe(total);
+    expect(world.stats.errors).toBe(0);
+  });
+
+  it('waits a breath between bosses', () => {
+    const world = createWorld({ random: seeded(), content: createContentSource({ keys: [...'abcdefghijklmnopqrstuvwxyz'] }) });
+    world.phase = 'playing';
+    world.page.hasBoss = true;
+    world.page.bossKind = 'spill';
+    world.page.finale = { next: ['squid'], gapMs: 0 };
+    world.page.spawned = world.page.params.size;
+    const spill = spawnBoss(world);
+    settle(world);
+    spill.speed = 0;
+    for (let life = 0; life < GAME_CONFIG.boss.lives; life++) type(world, spill.text);
+    world.targets = world.targets.filter((t) => t.boss);
+    stepWorld(world, f.gapMs - 100);
+    expect(world.targets.some((t) => t.bossKind === 'squid')).toBe(false);
+    stepWorld(world, 200);
+    expect(world.targets.some((t) => t.bossKind === 'squid')).toBe(true);
+    expect(world.phase).toBe('playing');
+  });
+});
+
 describe('Carbon Copy', () => {
   const c = GAME_CONFIG.boss.carbon;
   const copies = (world: World) => world.targets.filter((t) => t.bossKind === 'carbon');
@@ -467,6 +521,7 @@ describe('a boss page', () => {
     expect(words('spill')).toBe(GAME_CONFIG.boss.lives);
     expect(words('squid')).toBe(GAME_CONFIG.boss.squid.tentacles + GAME_CONFIG.boss.squid.lives);
     expect(words('doubler')).toBe(13);
+    for (const kind of ALL_BOSS_KINDS) expect(bossWordsFor(kind)).toBe(words(kind));
     expect(words('vanish')).toBe(GAME_CONFIG.boss.lives);
     expect(words('lamp')).toBe(GAME_CONFIG.boss.lives);
     expect(words('carbon')).toBe(GAME_CONFIG.boss.carbon.words * GAME_CONFIG.boss.carbon.copies);

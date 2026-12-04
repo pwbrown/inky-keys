@@ -156,6 +156,8 @@ export const es: Messages = {
   'tutorial.doubler.body': 'Cada palabra lo debilita y trae dos copias. Trece palabras en total.',
   'tutorial.carbon.title': 'Jefe: Papel carbón',
   'tutorial.carbon.body': 'Dos palabras, cinco copias de cada una, cada vez más rápido. Las dos últimas copias están en blanco: escríbelas de memoria.',
+  'tutorial.finale.title': 'El Final',
+  'tutorial.finale.body': 'Todos los jefes, uno tras otro, en una sola página. Vénceles a todos.',
   'tutorial.vanish.title': 'Jefe: Tinta invisible',
   'tutorial.vanish.body': 'Su palabra desaparece en cuanto la empiezas. Léela entera primero. ¿Atascado? Haz una pausa y las letras vuelven.',
   'tutorial.lamp.title': 'Jefe: el Apagafarolas',

@@ -1,6 +1,6 @@
 # Game creatures and bosses
 
-Claude Code session started 2026-12-04. 24 prompts.
+Claude Code session started 2026-12-04. 29 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -3618,7 +3618,7 @@ I'll commit the Lamp-snuffer as a trial, then move on to the Finale. In the same
 
 The Carbon Copy section I added last time landed after "Open Questions" at the very end of the file. I'll move it up to sit with the other boss sections, and add a short section on the trials.
 
-<details><summary>2 tool calls</summary>
+<details><summary>3 tool calls</summary>
 
 - **Shell:** Move the Carbon Copy section up and add the trials section
 
@@ -3640,6 +3640,394 @@ The Carbon Copy section I added last time landed after "Open Questions" at the v
 
   ```bash
   npm run transcript >/dev/null 2>&1; F=docs/transcripts/2026-12-04-game-creatures-and-bosses-44174df9.md; git diff -U0 -- $F | grep '^+' > <temp file> grep -nEi '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|/Users/[a-z]|sk-[A-Za-z0-9]{10,}|gh[pousr]_[A-Za-z0-9]{10,}|AKIA[0-9A-Z]{12,}|password|token[=:]' <temp file> | grep -v "noreply@anthropic" | head; grep -niF -f .private-words <temp file> | head -3; git status --short | wc -l
+  ```
+- **Shell:** Commit the Lamp-snuffer trial
+
+  ```bash
+  git add -A && git commit -q -F - <<'EOF'
+  Lamp-snuffer boss, on trial (dev builds only)
+
+  - An angler fish of a boss: the page goes dark but for the light of the
+    lure on its stalk and a glow round the Nib, both with soft edges
+  - It swims slowly across, its lure swinging round it, and spits out
+    Scrawlers in its own ink (violet, crimson, then plain)
+  - Listed in BOSS_TRIALS: playable with ?boss=lamp in dev builds
+  - REQUIREMENTS: a Boss trials section (Correction Tape tried and dropped),
+    and the Carbon Copy section moved up with the other boss sections
+
+  Co-Authored-By: Claude Opus 5.5 <noreply
+  … (40 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Committed as `8f7282a`, on top of the Vanishing Ink commit; neither is merged. Now the Finale. First, how a chapter's boss gets picked:
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Branch, then find how bosses are chosen per chapter
+
+  ```bash
+  git checkout -q -b feat/finale && grep -n "bossFor\|bossKind\s*=\|bossKind:" src/core/*.ts src/main.ts | grep -v test | head -20; grep -n "export const APPRENTICE_CHAPTERS\|export function bossFor" -A15 src/core/campaign.ts | head -40
+  ```
+- **Shell:** Find where pages get their boss
+
+  ```bash
+  grep -n "bossFor(" src -r | grep -v test; grep -n "export function createPage" -A40 src/core/world.ts | grep -n "boss" ; sed -n 2760,2800p src/main.ts | grep -n "boss" 
+  ```
+- **Shell:** Read page creation boss setup and the dev hook
+
+  ```bash
+  sed -n 462,520p src/core/world.ts; sed -n 2766,2790p src/main.ts; grep -n "bossSpawned" src/core/world.ts | head
+  ```
+- **Shell:** Read game modes, co-op page spec and mechanic ids
+
+  ```bash
+  grep -n "export type GameMode" src/core/*.ts; sed -n 370,395p src/core/coopSync.ts; grep -n "tutorial.carbon\|'carbon'" src/core/mechanics.ts
+  ```
+- **Shell:** Add the Finale: config, placement, boss queue, card and strings
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  C='src/core/config.ts'
+  edit(C,"""    /** First chapter (0-based) whose last page has a boss: Apprentice, and Free Write. */""","""    /**
+       * The Finale (on trial while `onTrial`): `bosses` back to back on one
+       * page, each `gapMs` after the last is beaten. It takes the boss page of
+       * the last Learn to Type chapter and of every `everyFreePlayChapters`th
+       * Free Play chapter. On trial it only comes with `?boss=finale` in a
+       * development build.
+       */
+      f
+  … (8054 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Typechecks. The per-boss banners already announce each arrival, so I'll drop the extra "The Finale!" banner string I added. Then wiring up `?boss=finale`:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Drop the unused banner, add the dev hook for the Finale
+
+  ```bash
+  for f in en es fr; do sed -i '' "/^  'banner.boss.finale':/d" src/i18n/$f.ts; done && python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  M='src/main.ts'
+  edit(M,"""    // `?boss=spill|vanish|squid|carbon|doubler|lamp` starts a Free Play page with that boss (development builds only), for testing and screenshots.
+      const bossParam = params.get('boss') as BossKind | null;
+      if (import.meta.env.DEV && bossParam && ALL_BOSS_KINDS.includes(bossParam)) {""","""    // `?boss=spill|vanish|squid|carbon|doubler|lamp` starts a Free Pla
+  … (780 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now tests: the three bosses come one after another and the page clears only after the last; the word count covers all of them; and the placement rule picks the right chapters once the trial ends.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Check whether the config can be changed in a test
+
+  ```bash
+  grep -n "Object.freeze\|export const GAME_CONFIG" src/core/config.ts | head -3; grep -n "^import" src/core/campaign.test.ts | head
+  ```
+- **Shell:** Add Finale tests
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  T='src/core/bosses.test.ts'
+  edit(T,"import { aboutToSquirt, bossToCome, bossWordCount, lureAt,","import { aboutToSquirt, bossToCome, bossWordCount, bossWordsFor, lureAt,")
+  edit(T,"""describe('Carbon Copy', () => {""","""describe('the Finale (on trial)', () => {
+    const f = GAME_CONFIG.boss.finale;
+    /** Beat whatever boss is on the page, word by word, letting the next one in between. */
+    const beatAll = (world: World): BossKind[] => {
+      const met: BossKind[] = [];
+      for (
+  … (3464 more characters)
+  ```
+- **Shell:** See the campaign test imports
+
+  ```bash
+  sed -n 4,15p src/core/campaign.test.ts
+  ```
+- **Shell:** Import isFinale, run the tests
+
+  ```bash
+  sed -i '' 's/^  chapterStars,$/  chapterStars,\n  isFinale,/' src/core/campaign.test.ts && python3 - <<'EOF'
+  p='src/core/bosses.test.ts'; s=open(p).read()
+  s=s.replace("    expect(world.events.length + world.stats.errors).toBeGreaterThanOrEqual(0);\n","",1); open(p,'w').write(s)
+  EOF
+  npx tsc --noEmit -p . 2>&1 | head -5; npx vitest run src/core/bosses.test.ts src/core/campaign.test.ts 2>&1 | grep -E "×|Tests|Assertion|❯ src" | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The page cleared, but one boss word didn't get counted (20 of 21). Finding which boss lost it:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Log which boss words get counted in the Finale
+
+  ```bash
+  cat > src/core/zz_dbg.test.ts <<'EOF'
+  import { it } from 'vitest';
+  import { createContentSource } from '../content/contentSource';
+  import { canStart } from './bosses';
+  import { GAME_CONFIG } from './config';
+  import { typeChar } from './input';
+  import { createWorld, spawnBoss, stepWorld } from './world';
+  it('dbg', () => {
+    let s = 7; const random = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+    const world = createWorld({ random, content: createContentSource({ keys: [...'abcdefghijklmnopqrstuvwxyz'] }) });
+    const f = GAME_CONFIG.boss.finale;
+    world.phase = 'pl
+  … (1154 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+That run counted all 21, so the shortfall is probably in what my test compares. Checking which line failed:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Read the failing line and pageTotal
+
+  ```bash
+  sed -n 299,302p src/core/bosses.test.ts; grep -n "export function pageTotal" -A6 src/core/world.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+`pageTotal` reads the ordinary page size here because my test never made it a boss-only page. That debug run also logged 79 typing errors, so I'll find out where they come from too:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Find where the typing errors happen
+
+  ```bash
+  cat > src/core/zz_dbg.test.ts <<'EOF'
+  import { it } from 'vitest';
+  import { createContentSource } from '../content/contentSource';
+  import { canStart } from './bosses';
+  import { GAME_CONFIG } from './config';
+  import { typeChar } from './input';
+  import { createWorld, spawnBoss, stepWorld } from './world';
+  it('dbg', () => {
+    let s = 7; const random = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+    const world = createWorld({ random, content: createContentSource({ keys: [...'abcdefghijklmnopqrstuvwxyz'] }) });
+    const f = GAME_CONFIG.boss.finale;
+    world.phase = 'pl
+  … (1023 more characters)
+  ```
+- **Shell:** Fix the Finale test, then run check and build
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b,count=1):
+      s=open(p).read(); assert s.count(a)>=count,(p,a[:70]); open(p,'w').write(s.replace(a,b,count))
+  T='src/core/bosses.test.ts'
+  edit(T,"""      const next = world.targets.find((t) => !t.entering && canStart(world, t));""","""      const next = world.targets.find((t) => !t.entering && t.x < WORLD_WIDTH && canStart(world, t));""")
+  edit(T,"""    world.page.finale = { next: f.bosses.slice(1), gapMs: 0 };
+      world.page.spawned = world.page.params.size;""","""    world.page.finale = { next: f.bosses.slice(1), gapMs: 0 };
+      world.page.params.size = 0;""")
+
+  … (442 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The first boss's arrival got counted twice: it was still in the event list when the loop began. Clearing the list first:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Clear events before the loop, run check and build
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/bosses.test.ts'; s=open(p).read()
+  a="""    const first = spawnBoss(world);
+      const total = f.bosses.reduce"""
+  assert a in s
+  s=s.replace(a,"""    const first = spawnBoss(world);
+      world.events.length = 0;
+      const total = f.bosses.reduce""",1); open(p,'w').write(s)
+  EOF
+  npm run check 2>&1 | grep -E "error|FAIL|×|Tests |problems" | head; npm run build 2>&1 | grep -iE "error|built in"
+  ```
+
+</details>
+
+## 🧑 Sent while Claude was working
+
+> I just noticed that the background text writing on some of the bosses looks crazy. Like on the lamp snuffer the background text almost seems to rewrite itself on every word
+
+### 🤖 Claude
+
+Let me look at how the background writing is drawn on boss pages.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Find the background writing code
+
+  ```bash
+  grep -n "manuscript" src/render/renderer.ts | head -20; ls src/render | grep -i manu
+  ```
+- **Shell:** Read how the manuscript is filled
+
+  ```bash
+  sed -n 866,915p src/render/renderer.ts
+  ```
+- **Shell:** Only start the writing over on a real page restart
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/render/renderer.ts'; s=open(p).read()
+  a="""    if (key !== manuscriptPage || (world.page.spawned === 0 && manuscriptCleared > 0)) {"""
+  assert a in s
+  s=s.replace(a,"""    // A restarted page has spawned nothing yet, boss included. (A boss page never spawns ordinary
+      // creatures, so the boss's own drips and Scrawlers being cleared mustn't look like a restart.)
+      const restarted = world.page.spawned === 0 && !world.page.bossSpawned && manuscriptCleared > 0;
+      if (key !== manuscriptPage || restarted) {""",1); open(p,'w').write(s)
+  EOF
+  npx tsc --noEmit -p . 2>&1 | he
+  … (5 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Checking it in the browser in a separate tab, so your tab is left alone. I'll use the Spill, since its drips set off the same bug:
+
+<details><summary>1 tool call</summary>
+
+- **tabs_create** `{}`
+
+</details>
+
+### 🤖 Claude
+
+A background tab pauses the game, so I need to bring my tab to the front briefly. Your own tab just pauses meanwhile.
+
+<details><summary>4 tool calls</summary>
+
+- **tabs_select** `{"tabId":"tab-1"}`
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/?boss=lamp","tabId":"tab-1"}},{"name":"computer","input":{"action":"wait","duration":4,"tabId":"tab-1"}},{"name":"javascript_tool","input":{"action":"javascript_exec","tabId":"tab-1","text":"const press = (k) => window.dispatchEven
+… (830 more characters)`
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/?boss=finale","tabId":"tab-1"}},{"name":"computer","input":{"action":"wait","duration":2,"tabId":"tab-1"}},{"name":"find","input":{"query":"Got it","tabId":"tab-1"}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"zoom","region":[100,280,700,720],"scale":0.6,"tabId":"tab-1"}},{"name":"computer","input":{"action":"left_click","ref":"ref_6068","action_summary":"Dismisses the tip card","tabId":"tab-1"}},{"name":"javascript_tool","input":{"action":"javascript_exec
+… (1069 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The Finale works: the Spill, then the Squid, then the Doubler, with the counter at 11/21 and the background writing growing steadily. Finishing it off:
+
+<details><summary>3 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","tabId":"tab-1","text":"const press = (k) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k, code: 'Key' + k.toUpperCase(), shiftKey: k !== k.toLowerCase() }));\nconst w = window.inkling.world; const sleep = (ms) => new Promise(r => setTimeout(r, ms));\nfor (l
+… (441 more characters)`
+- **tabs_close** `{"tabId":"tab-1"}`
+- **Shell:** Final check and build, list changes
+
+  ```bash
+  npm run check 2>&1 | grep -E "error|FAIL|×|Tests |problems" | head; npm run build 2>&1 | grep -iE "error|built in"; git status --short
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I found and fixed the background writing bug, and the Finale is ready to try at `http://localhost:5173/?boss=finale`. `npm run check` (756 tests) and `npm run build` pass. Nothing is committed yet.
+
+**The background writing bug:** this was a real bug, and it's in the released game too. The writing starts over whenever it thinks you restarted the page. It decided that from "nothing has spawned on this page yet, but creatures have been cleared". On a boss-only page nothing ordinary ever spawns, so each time you cleared one of the boss's own creatures, it wiped the writing. That's the Lamp-snuffer's Scrawlers, but also the **Spill's drips, so it has been happening since 2.48.0**. It now only starts over if the boss hasn't arrived yet either. With the fix, the writing kept growing on a Lamp-snuffer page while I cleared six of its Scrawlers.
+
+**The Finale (on trial):**
+- **One page, back to back:** the Spill, then the Squid, then the Doubler. Each comes 1.5 s after the last is beaten, and the page clears after the last one.
+- **One counter:** it covers all 21 words, so the background writing fills across the whole fight.
+- **Tip card:** "The Finale: every boss, one after another, on one page."
+- **Where it would go:** the last Learn to Type chapter and every 10th Free Play chapter. That rule is in place and tested, but switched off while it's on trial.
+- **In the browser:** I played it through: all three bosses in order, 21 of 21 words, no errors, and the page cleared.
+
+**Branches:** the writing fix sits on `feat/finale` alongside the Finale, and that branch builds on the two trial commits. To get the fix to players separately, I can put it on its own branch from `main` as a 2.49.1 bug-fix release, leaving the trials and the Finale where they are.
+
+One question for later: Carbon Copy joined the rotation after the Finale was planned. Should it be part of the Finale too?
+
+Should I ship the writing fix on its own as 2.49.1?
+
+## 🧑 Prompt
+
+> Not now
+
+### 🤖 Claude
+
+I'll leave it for now. The writing fix stays on `feat/finale` with the Finale work, uncommitted, so it won't reach players until that branch is merged or the fix is split out.
+
+The Finale is ready to play at `http://localhost:5173/?boss=finale` whenever you want to try it.
+
+## 🧑 Prompt
+
+> The finale doesn't include the newer bosses, is that on purpose?
+
+### 🤖 Claude
+
+Partly. I used the line-up from the brainstorm (Spill → Squid → Doubler), which we settled before Carbon Copy existed. So leaving out Carbon Copy wasn't a real decision; I flagged it at the end of my last message. Leaving out Vanishing Ink and the Lamp-snuffer was on purpose: they're still trials, and the Finale should only bring bosses players have already met in the rotation.
+
+My suggestion: build the Finale's line-up from the rotation itself (`BOSS_KINDS`, easiest first) instead of a fixed list. Then it would be Spill → Squid → Carbon Copy → Doubler today, and any trial boss would join automatically once it's moved into the game.
+
+The catch is length. With Carbon Copy it's 3 + 5 + 10 + 13 = 31 words, up from 21, and every boss added later makes it longer. If that gets too long, a cap could keep it to the hardest few.
+
+Should the Finale use the whole rotation?
+
+## 🧑 Prompt
+
+> Keep it fixed
+
+### 🤖 Claude
+
+The Finale keeps its fixed line-up: the Spill, the Squid and the Doubler, 21 words. Nothing changes. If you ever want a different set, it's one list in `GAME_CONFIG.boss.finale.bosses` (`src/core/config.ts`).
+
+## 🧑 Prompt
+
+> Keep the Finale as a trial and commit it
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Add the Finale to the trials section
+
+  ```bash
+  python3 - <<'EOF'
+  p='docs/REQUIREMENTS.md'; s=open(p).read()
+  a="- **Correction Tape** (stop mid-word and it rolls back your letters) was tried and dropped.\n"
+  assert a in s
+  s=s.replace(a,"""- **The Finale** (`?boss=finale`): a fixed line-up of bosses back to back on one page (`GAME_CONFIG.boss.finale.bosses`: the Spill, the Squid, the Doubler, 21 words). Each comes `gapMs` after the last is beaten, and one counter covers every word. Once it's off trial (`onTrial`) it takes the boss page of the last Learn to Type chapter and of every tenth Free Play chapter (`isFinale` in `campaign.ts`).
+  """+a,
+  … (77 more characters)
+  ```
+- **Shell:** Export and scan the transcript, list changes
+
+  ```bash
+  npm run transcript >/dev/null 2>&1; F=docs/transcripts/2026-12-04-game-creatures-and-bosses-44174df9.md; git diff -U0 -- $F | grep '^+' > <temp file> wc -l < <temp file> grep -nEi '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|/Users/[a-z]|sk-[A-Za-z0-9]{10,}|gh[pousr]_[A-Za-z0-9]{10,}|AKIA[0-9A-Z]{12,}|password|token[=:]' <temp file> | grep -v "noreply@anthropic" | head; grep -niF -f .private-words <temp file>
+  … (36 more characters)
   ```
 
 </details>

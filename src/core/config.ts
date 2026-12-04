@@ -442,6 +442,19 @@ export const GAME_CONFIG = {
       /** While the Highlighter is on. */
       highlightDarkness: 0.45,
     },
+    /**
+     * The Finale (on trial while `onTrial`): `bosses` back to back on one
+     * page, each `gapMs` after the last is beaten. It takes the boss page of
+     * the last Learn to Type chapter and of every `everyFreePlayChapters`th
+     * Free Play chapter. On trial it only comes with `?boss=finale` in a
+     * development build.
+     */
+    finale: {
+      bosses: ['spill', 'squid', 'doubler'] as readonly BossKind[],
+      gapMs: 1500,
+      everyFreePlayChapters: 10,
+      onTrial: true,
+    },
     /** First chapter (0-based) whose last page has a boss: Apprentice, and Free Write. */
     fromApprenticeChapter: 2,
     fromChapter: 1,

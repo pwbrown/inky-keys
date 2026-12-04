@@ -117,12 +117,25 @@ export function easeForBeginners(params: PageParams, chapter: number): PageParam
  * The boss on a chapter's last page (0-based chapter), or null before
  * bosses start. They take turns, one per chapter (GAME_CONFIG.boss.order).
  */
+/**
+ * Is this chapter's boss page the Finale (GAME_CONFIG.boss.finale)? The
+ * last Learn to Type chapter's, and every tenth Free Play chapter's.
+ */
+export function isFinale(mode: GameMode, chapter: number): boolean {
+  const f = GAME_CONFIG.boss.finale;
+  if (f.onTrial) return false;
+  if (mode === 'apprentice') return chapter === APPRENTICE_CHAPTERS - 1;
+  if (mode === 'practice') return (chapter + 1) % f.everyFreePlayChapters === 0;
+  return false;
+}
+
 export function bossFor(mode: GameMode, chapter: number, turn = 0): BossKind | null {
   const b = GAME_CONFIG.boss;
   // Accent chapters are short lessons: no boss.
   if (mode === 'accents') return null;
   const from = mode === 'apprentice' ? b.fromApprenticeChapter : b.fromChapter;
   if (chapter < from) return null;
+  if (isFinale(mode, chapter)) return b.finale.bosses[0]!;
   return b.order[(chapter - from + turn) % b.order.length]!;
 }
 

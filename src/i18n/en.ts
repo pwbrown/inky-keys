@@ -149,6 +149,8 @@ export const en = {
   'tutorial.doubler.body': 'Each word makes it weaker and brings two copies. Thirteen words in all.',
   'tutorial.carbon.title': 'Boss: Carbon Copy',
   'tutorial.carbon.body': 'Two words, five copies each, faster every time. The last two copies are blank: type them from memory.',
+  'tutorial.finale.title': 'The Finale',
+  'tutorial.finale.body': 'Every boss, one after another, on one page. Beat them all.',
   'tutorial.vanish.title': 'Boss: Vanishing Ink',
   'tutorial.vanish.body': 'Its word vanishes once you start it. Read it all first. Stuck? Pause and letters seep back.',
   'tutorial.lamp.title': 'Boss: the Lamp-snuffer',

@@ -7,6 +7,7 @@ import {
   apprenticePlan,
   bossFor,
   chapterStars,
+  isFinale,
   newKeysFor,
   starKey,
   starText,
@@ -221,5 +222,26 @@ describe('Apprentice pacing', () => {
     expect(last.hasBoss).toBe(true);
     expect(last.bossKind).toBe(bossFor('apprentice', chapter));
     expect(createPage('normal', chapter, 0, undefined, 'apprentice').hasBoss).toBe(false);
+  });
+});
+
+describe('the Finale', () => {
+  it('takes the last Learn to Type chapter and every tenth Free Play chapter, once it is off trial', () => {
+    const f = GAME_CONFIG.boss.finale as { onTrial: boolean };
+    const was = f.onTrial;
+    try {
+      f.onTrial = false;
+      expect(isFinale('apprentice', APPRENTICE_CHAPTERS - 1)).toBe(true);
+      expect(isFinale('apprentice', APPRENTICE_CHAPTERS - 2)).toBe(false);
+      expect(isFinale('practice', 9)).toBe(true);
+      expect(isFinale('practice', 19)).toBe(true);
+      expect(isFinale('practice', 10)).toBe(false);
+      expect(isFinale('daily', 9)).toBe(false);
+      expect(bossFor('practice', 9)).toBe(GAME_CONFIG.boss.finale.bosses[0]);
+      f.onTrial = true;
+      expect(isFinale('practice', 9)).toBe(false);
+    } finally {
+      f.onTrial = was;
+    }
   });
 });

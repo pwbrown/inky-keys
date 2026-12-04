@@ -67,7 +67,11 @@ export function spawnBoss(world: World, kind: BossKind): Target {
           ...(kind === 'lamp' ? { bossTimerMs: b.lamp.everyMs, dripped: 0, lureMs: 0 } : {}),
         })!;
   world.page.bossSpawned = true;
-  world.page.bossTotal = bossWordCount(main);
+  // The Finale counts every boss's words from the start.
+  const finale = world.page.finale;
+  world.page.bossTotal = finale
+    ? finale.next.reduce((sum, k) => sum + bossWordsFor(k), world.page.bossWords ?? 0) + bossWordsFor(kind)
+    : bossWordCount(main);
   world.events.push({ type: 'boss', target: main });
   return main;
 }
@@ -77,16 +81,34 @@ export function bossWordCount(main: Target): number {
   switch (main.bossKind) {
     case 'squid':
       return (main.guards ?? 0) + main.lives;
-    case 'carbon':
-      return GAME_CONFIG.boss.carbon.words * GAME_CONFIG.boss.carbon.copies;
-    case 'doubler': {
-      // A word on a part of `lives` steps it down and brings two copies: words(1) = 1, words(n) = 1 + 3 × words(n − 1).
-      let words = 1;
-      for (let lives = 2; lives <= main.lives; lives++) words = 1 + 3 * words;
-      return words;
-    }
-    default:
+    case 'doubler':
+      return doublerWords(main.lives);
+    case undefined:
       return main.lives;
+    default:
+      return bossWordsFor(main.bossKind);
+  }
+}
+
+/** A Doubler part of `lives` takes one word and brings two copies: words(1) = 1, words(n) = 1 + 3 × words(n − 1). */
+function doublerWords(lives: number): number {
+  let words = 1;
+  for (let n = 2; n <= lives; n++) words = 1 + 3 * words;
+  return words;
+}
+
+/** Every word a boss takes to beat, before it arrives. */
+export function bossWordsFor(kind: BossKind): number {
+  const b = GAME_CONFIG.boss;
+  switch (kind) {
+    case 'squid':
+      return b.squid.tentacles + b.squid.lives;
+    case 'carbon':
+      return b.carbon.words * b.carbon.copies;
+    case 'doubler':
+      return doublerWords(b.lives);
+    default:
+      return b.lives;
   }
 }
 
@@ -163,6 +185,7 @@ export function stepBosses(world: World, stepMs: number): void {
   const b = GAME_CONFIG.boss;
   world.smudges = world.smudges.map((s) => ({ ...s, ms: s.ms - stepMs })).filter((s) => s.ms > 0);
   stepCarbon(world, stepMs);
+  stepFinale(world, stepMs);
   if (!world.targets.some((t) => t.boss)) return;
 
   // A copy: the Spill's drips join the list as it's walked.
@@ -347,15 +370,37 @@ function squirtLane(world: World, tentacle: Target): number {
 /** A boss part was beaten and removed: when nothing of its boss is left (or still to come), it's defeated. */
 export function onBossPartDone(world: World, target: Target): void {
   const group = bossGroup(target);
-  if (bossToCome(world)) return;
-  if (!world.targets.some((t) => t.boss && bossGroup(t) === group)) world.events.push({ type: 'bossDefeated', target });
+  if (moreOfThisBoss(world)) return;
+  if (world.targets.some((t) => t.boss && bossGroup(t) === group)) return;
+  world.events.push({ type: 'bossDefeated', target });
+  // The Finale: the next boss comes after a breath.
+  if (world.page.finale) world.page.finale.gapMs = GAME_CONFIG.boss.finale.gapMs;
 }
 
-/** Is more of this page's boss still to arrive? (Carbon Copy stamps its copies one at a time.) */
-export function bossToCome(world: World): boolean {
+/** Is more of the boss on the page still to arrive? (Carbon Copy stamps its copies one at a time.) */
+function moreOfThisBoss(world: World): boolean {
   const c = GAME_CONFIG.boss.carbon;
   const carbon = world.page.carbon;
   return carbon !== undefined && carbon.stamped < c.words * c.copies;
+}
+
+/** Is any boss still to arrive on this page: more of this one, or the Finale's next? */
+export function bossToCome(world: World): boolean {
+  return moreOfThisBoss(world) || (world.page.finale?.next.length ?? 0) > 0;
+}
+
+/** The Finale: once a boss is beaten (and a breath has passed), the next one comes. */
+function stepFinale(world: World, stepMs: number): void {
+  const finale = world.page.finale;
+  if (!finale || finale.next.length === 0 || !world.page.bossSpawned) return;
+  if (moreOfThisBoss(world) || world.targets.some((t) => t.boss)) return;
+  finale.gapMs -= stepMs;
+  if (finale.gapMs > 0) return;
+  const kind = finale.next.shift()!;
+  world.page.bossKind = kind;
+  // Carbon Copy keeps its stamping on the page: a fresh boss starts afresh.
+  delete world.page.carbon;
+  spawnBoss(world, kind);
 }
 
 /**

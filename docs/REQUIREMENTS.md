@@ -431,6 +431,7 @@ New bosses start on trial (`BOSS_TRIALS` in `config.ts`): playable with `?boss=`
 
 - **Vanishing Ink** (`?boss=vanish`): a three-stage boss whose word vanishes once you type its first letter, so it's read whole first. Letters seep back so nobody is stuck: one per pause (`pauseMs`, shorter on easier settings), the next one on a slip, and the rest on a second slip. Hidden letters fade out and leave a faint dot each. The Highlighter shows it all.
 - **The Lamp-snuffer** (`?boss=lamp`): an angler fish of a boss. The page goes dark but for the light of the lure on its stalk and a glow round the Nib, both fading softly into the dark. It swims slowly across, its lure swinging round it (sometimes back over its own word), and every `everyMs` it spits out a Scrawler in its own ink (violet, then crimson, then plain) on a lane clear of its body. It can be typed any time; its three words beat it, and the dark lifts. The lure's path is worked out in `bosses.ts` (`lureOffset`), so everyone in a party sees the same light.
+- **The Finale** (`?boss=finale`): a fixed line-up of bosses back to back on one page (`GAME_CONFIG.boss.finale.bosses`: the Spill, the Squid, the Doubler, 21 words). Each comes `gapMs` after the last is beaten, and one counter covers every word. Once it's off trial (`onTrial`) it takes the boss page of the last Learn to Type chapter and of every tenth Free Play chapter (`isFinale` in `campaign.ts`).
 - **Correction Tape** (stop mid-word and it rolls back your letters) was tried and dropped.
 
 ## 14. Open Questions / TODO

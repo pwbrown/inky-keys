@@ -2766,13 +2766,16 @@ async function main(): Promise<void> {
       });
     }
     // `?boss=spill|vanish|squid|carbon|doubler|lamp` starts a Free Play page with that boss (development builds only), for testing and screenshots.
-    const bossParam = params.get('boss') as BossKind | null;
+    // `?boss=finale` starts the Finale: GAME_CONFIG.boss.finale.bosses back to back.
+    const finaleParam = params.get('boss') === 'finale';
+    const bossParam = finaleParam ? GAME_CONFIG.boss.finale.bosses[0]! : (params.get('boss') as BossKind | null);
     if (import.meta.env.DEV && bossParam && ALL_BOSS_KINDS.includes(bossParam)) {
       void packReady().then(() =>
         after(() => {
           setContent(game, contentFor(store.data.keys));
           startPractice(game);
           Object.assign(game.page, { hasBoss: true, bossKind: bossParam, bossSpawned: false });
+          if (finaleParam) game.page.finale = { next: GAME_CONFIG.boss.finale.bosses.slice(1), gapMs: 0 };
           // Like a real boss page: a Scrawler page with nothing but the boss.
           game.page.params.kind = 'blotling';
           game.page.params.size = 0;
