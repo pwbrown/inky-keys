@@ -337,6 +337,8 @@ const TARGET_SPEC: Record<string, (v: unknown) => boolean> = {
   bossTimerMs: num,
   dripped: int,
   memory: bool,
+  seepTo: int,
+  slips: int,
   bottle: bool,
   x: num,
   y: num,

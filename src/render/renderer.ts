@@ -45,7 +45,7 @@ import { t, type MessageKey } from '../i18n';
 import type { MechanicId } from '../core/mechanics';
 import { intercept, type Point } from './aim';
 import { GAME_CONFIG } from '../core/config';
-import { aboutToSquirt, canStart, squidGuards } from '../core/bosses';
+import { aboutToSquirt, canStart, squidGuards, vanishShown } from '../core/bosses';
 import { createCreature, type CreatureView } from './creatures';
 import { SeasonDecor } from './seasonDecor';
 import { HOLIDAY, drawLeaf, drawPilgrimHat, drawSantaHat, drawSnowflake } from './holidayArt';
@@ -240,6 +240,8 @@ function portraitTarget(id: MechanicId): Target | null {
       return { ...base, text: 'double', lives: 3, maxLives: 3, boss: true, bossKind: 'doubler' };
     case 'carbon':
       return { ...base, text: 'copy', boss: true, bossKind: 'carbon' };
+    case 'vanish':
+      return { ...base, text: 'vanish', lives: 3, maxLives: 3, boss: true, bossKind: 'vanish' };
     case 'runon':
       return { ...base, kind: 'runon', text: 'ink dries', buffer: 'ink d', cursor: 5, typed: 5 };
     case 'recovery':
@@ -1135,6 +1137,7 @@ export async function createRenderer(
           taunting,
           guarded: target.bossKind === 'squid' && target.partOf === undefined && !canStart(world, target),
           warning: aboutToSquirt(world, target),
+          shownUpTo: vanishShown(world, target),
         });
         shownAt.set(target.id, { x, y, width: view.width, height: view.height });
         if (isLocked) {

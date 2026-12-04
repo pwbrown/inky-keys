@@ -111,6 +111,10 @@ export interface Target {
   dripped?: number;
   /** A blank Carbon Copy: its letters are hidden until typed (typed from memory). A wrong key shows them. */
   memory?: boolean;
+  /** Vanishing Ink: letters before this index have seeped back into view (beyond those typed). */
+  seepTo?: number;
+  /** Vanishing Ink: slips on its current word (enough of them shows the whole word). */
+  slips?: number;
   /** An ink bottle: typing it restores ink, and it costs nothing if it gets away. */
   bottle?: boolean;
   /** Current position (left edge of the target body). */
@@ -1017,6 +1021,8 @@ export function nextLife(world: World, target: Target): void {
   if (target.boss && target.partOf === undefined) {
     const complexity = Math.min(1, world.page.params.complexity + GAME_CONFIG.boss.complexityBonus);
     Object.assign(target, { text: fresh(() => world.content.nextWord(complexity, random)), typed: 0 });
+    // Vanishing Ink starts its new word out of sight again.
+    if (target.bossKind === 'vanish') Object.assign(target, { seepTo: 0, slips: 0, bossTimerMs: undefined });
     return;
   }
   const make = () => payloadFor(world, target.kind, target.maxLives ?? 1, random);

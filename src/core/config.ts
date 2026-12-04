@@ -44,25 +44,27 @@ export type PageKind = TargetKind | 'symbols';
  * - squid: a body word guarded by tentacle words that squirt ink.
  * - doubler: each word steps it down a stage and brings two copies (13 words in all).
  * - carbon: two words, each stamped five times, faster each time, the last copies blank.
+ * - vanish: its word vanishes once you start it, so you read it whole first (on trial).
  * (The Bookworm, Shuffler and Rival Quill retired in 2.48.0.)
  */
-export type BossKind = 'spill' | 'squid' | 'doubler' | 'carbon';
+export type BossKind = 'spill' | 'squid' | 'doubler' | 'carbon' | 'vanish';
 
 /**
  * Bosses still on trial: playable with `?boss=` in a development build, but
  * never in the rotation, How to play or the stickers until they're kept.
  */
-export const BOSS_TRIALS: readonly BossKind[] = [];
+export const BOSS_TRIALS: readonly BossKind[] = ['vanish'];
 
 /**
  * How hard each boss is, 1 being the easiest. Bosses take turns in this
  * order, so a notebook meets them easiest first.
  * - spill (1): three words in one place, plus drips to clear as it goes.
- * - squid (2): five words, which must be typed in order, and squirts that hide lanes.
- * - carbon (3): ten words, but only two different ones, typed faster and faster, the last from memory.
- * - doubler (4): thirteen words, which spread across the page and speed up.
+ * - vanish (2): three long words, each read whole and typed blind (letters seep back if you're stuck).
+ * - squid (3): five words, which must be typed in order, and squirts that hide lanes.
+ * - carbon (4): ten words, but only two different ones, typed faster and faster, the last from memory.
+ * - doubler (5): thirteen words, which spread across the page and speed up.
  */
-export const BOSS_RANK: Readonly<Record<BossKind, number>> = { spill: 1, squid: 2, carbon: 3, doubler: 4 };
+export const BOSS_RANK: Readonly<Record<BossKind, number>> = { spill: 1, vanish: 2, squid: 3, carbon: 4, doubler: 5 };
 /** Every boss, trials included, easiest first. */
 export const ALL_BOSS_KINDS: readonly BossKind[] = (Object.keys(BOSS_RANK) as BossKind[]).sort((a, b) => BOSS_RANK[a] - BOSS_RANK[b]);
 /** The bosses that take turns in the game, easiest first. */
@@ -398,6 +400,16 @@ export const GAME_CONFIG = {
      * a wrong key shows the word again.
      */
     carbon: { words: 2, copies: 5, blank: 2, speedFactor: 0.75, speedStep: 0.12, stampMs: 2200 },
+    /**
+     * Vanishing Ink (on trial): a boss word that vanishes as soon as you type
+     * its first letter. If you're stuck its letters seep back: one after a
+     * pause of `pauseMs` (each pause brings another), one on a slip, and the
+     * rest on a `slipsToShowAll`th slip. Shorter pauses on easier settings.
+     */
+    vanish: {
+      pauseMs: { relaxed: 1000, normal: 1500, hard: 2000, expert: 2500 } as Record<Difficulty, number>,
+      slipsToShowAll: 2,
+    },
     /** First chapter (0-based) whose last page has a boss: Apprentice, and Free Write. */
     fromApprenticeChapter: 2,
     fromChapter: 1,

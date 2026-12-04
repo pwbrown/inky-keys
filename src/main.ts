@@ -2765,7 +2765,7 @@ async function main(): Promise<void> {
         }
       });
     }
-    // `?boss=spill|squid|doubler|carbon` starts a Free Play page with that boss (development builds only), for testing and screenshots.
+    // `?boss=spill|vanish|squid|carbon|doubler` starts a Free Play page with that boss (development builds only), for testing and screenshots.
     const bossParam = params.get('boss') as BossKind | null;
     if (import.meta.env.DEV && bossParam && ALL_BOSS_KINDS.includes(bossParam)) {
       void packReady().then(() =>

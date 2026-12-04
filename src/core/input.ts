@@ -12,7 +12,7 @@ import { APPRENTICE_CHAPTERS } from './campaign';
 import { DIFFICULTIES, GAME_CONFIG, mistakeInk, streakKeys, type Difficulty } from './config';
 import { endPals, startPals } from './penPals';
 import { applyEdit, correctPrefix, isTextEdit, type EditAction } from './editing';
-import { canStart, doubleUp, onBossPartDone } from './bosses';
+import { canStart, doubleUp, onBossKey, onBossPartDone, onBossSlip } from './bosses';
 import { applyBriefings } from './mechanics';
 import { knockBack, stall } from './pushBack';
 import { createStats, earnPoints, type Stats } from './stats';
@@ -75,6 +75,8 @@ function registerError(world: World, key: string, target: Target | undefined, ex
 
   // A slip on a blank Carbon Copy shows its word again.
   if (intended?.memory) intended.memory = false;
+  // A slip on Vanishing Ink lets some of its word seep back.
+  if (intended) onBossSlip(intended);
 
   // An armed Eraser rubs the slip out: no cost, and the run carries on. The
   // key is still noted, so practice keeps focusing on it.
@@ -404,6 +406,7 @@ export function typeChar(world: World, key: string): void {
   target.typed++;
   registerHit(world, key);
   stall(world, target);
+  onBossKey(world, target);
 
   if (target.typed < charCount(target.text)) {
     world.events.push({ type: 'progress', targetId: target.id, shot: true });

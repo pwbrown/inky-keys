@@ -28,6 +28,8 @@ export interface FrameContext {
   guarded?: boolean;
   /** About to do its boss move (a Squid tentacle about to squirt): it swells and flashes red pen. */
   warning?: boolean;
+  /** Vanishing Ink: only this many letters of its word show; the rest have vanished. Undefined: all show. */
+  shownUpTo?: number;
 }
 
 export interface CreatureView {

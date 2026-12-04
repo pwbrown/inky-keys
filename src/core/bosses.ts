@@ -63,6 +63,7 @@ export function spawnBoss(world: World, kind: BossKind): Target {
           bossKind: kind,
           speed: params.speed * b.speedFactor,
           ...(kind === 'spill' ? { bossTimerMs: b.spill.dripMs, dripped: 0 } : {}),
+          ...(kind === 'vanish' ? { seepTo: 0, slips: 0 } : {}),
         })!;
   world.page.bossSpawned = true;
   world.page.bossTotal = bossWordCount(main);
@@ -168,6 +169,8 @@ export function stepBosses(world: World, stepMs: number): void {
     if (!t.boss || t.entering) continue;
     if (t.bossKind === 'spill') {
       stepSpill(world, t, stepMs);
+    } else if (t.bossKind === 'vanish') {
+      stepVanish(world, t, stepMs);
     } else if (t.bossKind === 'squid' && t.partOf !== undefined) {
       // A tentacle you're typing doesn't squirt.
       if (world.lockedId === t.id) continue;
@@ -216,6 +219,49 @@ function stepSpill(world: World, spill: Target, stepMs: number): void {
     `spill${count}`,
   );
   if (drip) world.events.push({ type: 'spillDrip', target: spill, drip });
+}
+
+/**
+ * Vanishing Ink: is letter `index` of its word out of sight? Before the
+ * first letter is typed the whole word shows, so it can be read; after
+ * that only what's typed and what has seeped back. The Highlighter shows it all.
+ */
+export function vanished(world: World, t: Target, index: number): boolean {
+  if (t.bossKind !== 'vanish' || t.typed === 0 || world.highlightMs > 0) return false;
+  return index >= Math.max(t.typed, t.seepTo ?? 0);
+}
+
+/** How many of Vanishing Ink's letters show (typed or seeped back), or undefined while the whole word shows. */
+export function vanishShown(world: World, t: Target): number | undefined {
+  return vanished(world, t, [...t.text].length - 1) ? Math.max(t.typed, t.seepTo ?? 0) : undefined;
+}
+
+/** Let `count` more of Vanishing Ink's hidden letters seep back. */
+function seep(t: Target, count: number): void {
+  t.seepTo = Math.min([...t.text].length, Math.max(t.seepTo ?? 0, t.typed) + count);
+}
+
+/** Vanishing Ink, between keys: a pause while its word is started seeps another letter back. */
+function stepVanish(world: World, t: Target, stepMs: number): void {
+  if (t.typed === 0) return;
+  const pause = GAME_CONFIG.boss.vanish.pauseMs[world.difficulty];
+  t.bossTimerMs = (t.bossTimerMs ?? pause) - stepMs;
+  if (t.bossTimerMs > 0) return;
+  t.bossTimerMs = pause;
+  // Another letter, if any are still out of sight.
+  if (vanishShown(world, t) !== undefined) seep(t, 1);
+}
+
+/** A right key on a boss: Vanishing Ink's pause starts again. */
+export function onBossKey(world: World, t: Target): void {
+  if (t.bossKind === 'vanish') t.bossTimerMs = GAME_CONFIG.boss.vanish.pauseMs[world.difficulty];
+}
+
+/** A slip on a boss: Vanishing Ink lets the next letter seep back, and enough slips show the whole word. */
+export function onBossSlip(t: Target): void {
+  if (t.bossKind !== 'vanish' || t.typed === 0) return;
+  t.slips = (t.slips ?? 0) + 1;
+  seep(t, t.slips >= GAME_CONFIG.boss.vanish.slipsToShowAll ? Infinity : 1);
 }
 
 /** Is this tentacle about to squirt (GAME_CONFIG.boss.squid.warnMs)? Not while it's being typed. */

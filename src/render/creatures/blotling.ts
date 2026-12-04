@@ -53,8 +53,10 @@ export function createBlotling(target: Target, scale: number, season: SeasonId |
   const leafColor = HOLIDAY.leaves[Math.abs(target.id) % HOLIDAY.leaves.length]!;
   const typedLabel = new Text({ text: '', style: typedStyle });
   const restLabel = new Text({ text: target.text, style: restStyle });
-  for (const label of [typedLabel, restLabel]) label.anchor.set(0, 0.5);
-  root.addChild(highlight, behind, legs, body, extras, typedLabel, restLabel, caps, face, trim, pips);
+  /** Vanishing Ink: the letters that have vanished, fading out just after they go. */
+  const fadeLabel = new Text({ text: '', style: restStyle });
+  for (const label of [typedLabel, restLabel, fadeLabel]) label.anchor.set(0, 0.5);
+  root.addChild(highlight, behind, legs, body, extras, typedLabel, restLabel, fadeLabel, caps, face, trim, pips);
   highlight.visible = false;
 
   const mood = new MoodTracker();
@@ -62,6 +64,9 @@ export function createBlotling(target: Target, scale: number, season: SeasonId |
   let width = 0;
   let shownText = '';
   let shownTyped = -1;
+  let shownUpTo: number | undefined;
+  /** When Vanishing Ink's word last vanished, to fade it out from then. */
+  let vanishedAt = -Infinity;
 
   /** What makes each boss look like itself (see bosses.ts for what they do). */
   const drawBossExtras = (t: Target, ctx: FrameContext, color: number) => {
@@ -86,6 +91,24 @@ export function createBlotling(target: Target, scale: number, season: SeasonId |
         for (const side of [-1, 1]) {
           extras.circle(mid + side * width * 0.3, height / 2 - 5 * scale, 4 * scale).fill({ color: COLORS.inkLight, alpha: 0.6 });
           extras.circle(mid + side * width * 0.18, -height / 2 + 7 * scale, 3 * scale).fill({ color: COLORS.inkLight, alpha: 0.6 });
+        }
+        break;
+      }
+      case 'vanish': {
+        // Wisps rising off its back as it evaporates.
+        for (let i = 0; i < 3; i++) {
+          const rise = ctx.reducedMotion ? 0.5 : ((ctx.timeMs * 0.0006 + i / 3) % 1);
+          const x = width * (0.55 + i * 0.15) + Math.sin(rise * 6 + i) * 4 * scale;
+          const y = -height / 2 - 4 * scale - rise * 26 * scale;
+          extras.circle(x, y, (5 - rise * 3) * scale).fill({ color, alpha: 0.55 * (1 - rise) });
+        }
+        // A faint dot where each vanished letter was.
+        if (shownUpTo !== undefined) {
+          const chars = [...t.text];
+          for (let i = shownUpTo; i < chars.length; i++) {
+            if (chars[i] === ' ') continue;
+            extras.circle(letterCenter(shownText, i, padX, restStyle), 2, 2.2 * scale).fill({ color: COLORS.paper, alpha: 0.45 });
+          }
         }
         break;
       }
@@ -160,7 +183,9 @@ export function createBlotling(target: Target, scale: number, season: SeasonId |
     update(t: Target, ctx: FrameContext) {
       const { mood: m, blink } = mood.update(t, ctx);
 
-      if (t.text !== shownText || t.typed !== shownTyped) {
+      if (t.text !== shownText || t.typed !== shownTyped || ctx.shownUpTo !== shownUpTo) {
+        if (ctx.shownUpTo !== undefined && shownUpTo === undefined) vanishedAt = ctx.timeMs;
+        shownUpTo = ctx.shownUpTo;
         if (t.text !== shownText) {
           shownText = t.text;
           width = measure(t.text, restStyle) + padX * 2;
@@ -172,13 +197,17 @@ export function createBlotling(target: Target, scale: number, season: SeasonId |
         }
         shownTyped = t.typed;
         const [typed, rest] = splitAt(t.text, t.typed);
+        // Vanishing Ink: what's left splits into the letters still showing and those that have vanished.
+        const [visible, gone] = shownUpTo === undefined ? [rest, ''] : splitAt(rest, Math.max(0, shownUpTo - t.typed));
         typedLabel.text = typed;
-        restLabel.text = rest;
+        restLabel.text = visible;
+        fadeLabel.text = gone;
         typedLabel.x = padX;
         restLabel.x = padX + (typed ? measure(typed, typedStyle) : 0);
+        fadeLabel.x = restLabel.x + (visible ? measure(visible, restStyle) : 0);
         caps.clear();
         drawCapTicks(caps, typed, typedLabel.x, typedStyle, COLORS.inkFaded);
-        drawCapTicks(caps, rest, restLabel.x, restStyle, COLORS.label);
+        drawCapTicks(caps, visible, restLabel.x, restStyle, COLORS.label);
         pips.clear();
         drawPips(pips, width - 8 * scale * t.lives, -height / 2 - 10 * scale, t.lives, scale);
       }
@@ -255,6 +284,7 @@ export function createBlotling(target: Target, scale: number, season: SeasonId |
       highlight.visible = ctx.locked;
       caps.visible = !applyGhost(t, root, [typedLabel, restLabel], ctx.timeMs, ctx.reducedMotion);
       restLabel.alpha = ctx.guarded ? 0.45 : 1;
+      fadeLabel.alpha = shownUpTo === undefined || ctx.reducedMotion ? 0 : Math.max(0, 1 - (ctx.timeMs - vanishedAt) / 350);
       // A blank Carbon Copy hides what's left of its word (and the capital ticks that would give it away).
       restLabel.visible = !t.memory;
       if (t.memory) caps.visible = false;

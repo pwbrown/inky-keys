@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createContentSource } from '../content/contentSource';
-import { aboutToSquirt, bossToCome, bossWordCount, canStart, squidGuards } from './bosses';
+import { aboutToSquirt, bossToCome, bossWordCount, vanishShown, vanished, canStart, squidGuards } from './bosses';
 import { GAME_CONFIG, type BossKind } from './config';
 import { typeChar, useBlotter } from './input';
 import { MARGIN_X, WORLD_WIDTH, createPage, createWorld, estimateWidth, pageDone, pageTotal, spawnBoss, stepWorld, type Target, type World } from './world';
@@ -138,6 +138,75 @@ describe('the Doubler', () => {
     typeWord(world, boss);
     const firsts = parts(world).map((t) => t.text[0]);
     expect(new Set(firsts).size).toBe(firsts.length);
+  });
+});
+
+describe('Vanishing Ink (on trial)', () => {
+  const v = GAME_CONFIG.boss.vanish;
+  /** A key that isn't the next letter of `t`'s word. */
+  const wrongFor = (t: Target) => [...'zqxjkvw'].find((k) => k !== [...t.text][t.typed])!;
+  const started = () => {
+    const { world, boss } = bossWorld('vanish');
+    settle(world);
+    boss.speed = 0;
+    typeChar(world, boss.text[0]!);
+    return { world, boss };
+  };
+
+  it('shows its whole word until you start it, then only what you have typed', () => {
+    const { world, boss } = bossWorld('vanish');
+    settle(world);
+    expect(vanishShown(world, boss)).toBeUndefined();
+    typeChar(world, boss.text[0]!);
+    expect(vanishShown(world, boss)).toBe(1);
+    expect(vanished(world, boss, 0)).toBe(false);
+    expect(vanished(world, boss, 1)).toBe(true);
+  });
+
+  it('lets a letter seep back after each pause, and none while you keep typing', () => {
+    const { world, boss } = started();
+    const pause = v.pauseMs[world.difficulty];
+    stepWorld(world, pause - 100);
+    expect(vanishShown(world, boss)).toBe(1);
+    typeChar(world, boss.text[1]!);
+    stepWorld(world, pause - 100);
+    expect(vanishShown(world, boss)).toBe(2);
+    stepWorld(world, 200);
+    expect(vanishShown(world, boss)).toBe(3);
+    stepWorld(world, pause + 50);
+    expect(vanishShown(world, boss) ?? [...boss.text].length).toBe(Math.min(4, [...boss.text].length));
+  });
+
+  it('lets the next letter seep back on a slip, and shows the whole word on the second', () => {
+    const { world, boss } = started();
+    typeChar(world, wrongFor(boss));
+    expect(vanishShown(world, boss)).toBe(2);
+    typeChar(world, wrongFor(boss));
+    // Nothing is left out of sight.
+    expect(vanishShown(world, boss)).toBeUndefined();
+    expect(boss.seepTo).toBe([...boss.text].length);
+  });
+
+  it('starts each new word out of sight again, and is beaten after its three words', () => {
+    const { world, boss } = started();
+    typeChar(world, wrongFor(boss));
+    typeChar(world, wrongFor(boss));
+    type(world, boss.text.slice(1));
+    expect(boss.lives).toBe(2);
+    expect(boss.slips).toBe(0);
+    expect(vanishShown(world, boss)).toBeUndefined();
+    typeChar(world, boss.text[0]!);
+    expect(vanishShown(world, boss)).toBe(1);
+    type(world, boss.text.slice(1));
+    type(world, boss.text);
+    expect(world.targets).toEqual([]);
+    expect(world.events.some((e) => e.type === 'bossDefeated')).toBe(true);
+  });
+
+  it('shows it all while the Highlighter is on', () => {
+    const { world, boss } = started();
+    world.highlightMs = 1000;
+    expect(vanishShown(world, boss)).toBeUndefined();
   });
 });
 
@@ -335,6 +404,7 @@ describe('a boss page', () => {
     expect(words('spill')).toBe(GAME_CONFIG.boss.lives);
     expect(words('squid')).toBe(GAME_CONFIG.boss.squid.tentacles + GAME_CONFIG.boss.squid.lives);
     expect(words('doubler')).toBe(13);
+    expect(words('vanish')).toBe(GAME_CONFIG.boss.lives);
     expect(words('carbon')).toBe(GAME_CONFIG.boss.carbon.words * GAME_CONFIG.boss.carbon.copies);
   });
 });

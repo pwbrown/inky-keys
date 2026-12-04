@@ -1,6 +1,6 @@
 # Game creatures and bosses
 
-Claude Code session started 2026-12-04. 15 prompts.
+Claude Code session started 2026-12-04. 18 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -2478,6 +2478,358 @@ Should I commit this and merge it into `main`?
 
   ```bash
   npm run transcript 2>&1 | tail -3 && git status --short | head -30
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Only this session's transcript changed. Scanning it for private details:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Scan the new transcript lines for private details
+
+  ```bash
+  F=docs/transcripts/2026-12-04-game-creatures-and-bosses-44174df9.md; git diff -U0 -- $F | grep '^+' > <temp file> wc -l < <temp file> grep -nEi '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|/Users/|sk-[A-Za-z0-9]{10,}|gh[pousr]_[A-Za-z0-9]{10,}|AKIA[0-9A-Z]{12,}|password|token[=:]' <temp file> | grep -v "noreply@anthropic" | head; [ -f .private-words ] && grep -c . .private-words && grep -niF -f .private-words <temp file>
+  … (28 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The scan found nothing private. The one hit is a file path whose username the export had already replaced with `[removed]`. Committing:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Commit the Carbon Copy release
+
+  ```bash
+  git add -A && git commit -q -F - <<'EOF'
+  New boss: Carbon Copy (2.49.0)
+
+  - Carbon Copy stamps two words, five copies each, faster every time;
+    the last two copies of each word are blank, typed from memory
+  - A blank copy waits until no copy with letters showing is left; the
+    second word waits until the first word's copies are gone
+  - A wrong key on a blank copy shows its word again
+  - Boss order is now Spill, Squid, Carbon Copy, Doubler; Boss Collector
+    needs all four
+  - BOSS_TRIALS lets a new boss be tried with ?boss= in dev builds before
+    it joins the rotation
+  - How to play (game and site, e
+  … (160 more characters)
+  ```
+- **Shell:** Fast-forward main, delete the branch, tag the release
+
+  ```bash
+  git checkout -q main && git merge --ff-only feat/carbon-copy 2>&1 | tail -1 && git branch -d feat/carbon-copy && npm run release:tag 2>&1 | tail -2 && git tag --points-at HEAD && git log --oneline -3
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Carbon Copy is committed as `17b5f08` and merged into `main` with a fast-forward. The `feat/carbon-copy` branch is deleted and the release is tagged `v2.49.0`.
+
+Nothing is pushed yet: `main` and the tags `v2.48.0` and `v2.49.0` are only on your machine, as you asked last time. The commit includes the updated transcript. I scanned it and it has no private details; the one file path in it already had the username replaced with `[removed]`.
+
+Should I push `main` and both tags?
+
+## 🧑 Prompt
+
+> Let's move onto the other bosses
+
+### 🤖 Claude
+
+Next up are Vanishing Ink, Correction Tape and the Lamp-snuffer, then the Finale once the bosses it uses are settled. I'll do them one at a time, each as a dev-only trial you can play before it joins the game. Starting with Vanishing Ink, since its design is the most settled.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Branch, then read lives, typing and combo code
+
+  ```bash
+  git checkout -q -b feat/vanishing-ink && grep -n "export function nextLife" -A30 src/core/world.ts | head -40; grep -n "export type Difficulty\|DIFFICULTIES =" src/core/config.ts; grep -n "export function typeChar" -A60 src/core/input.ts | grep -n "typed\|lockedId\|combo\|streak" | head -20; grep -n "combo" src/core/*.ts | grep -v test | head
+  ```
+- **Shell:** Read correct-key scoring and co-op target spec
+
+  ```bash
+  sed -n 395,440p src/core/input.ts; grep -n "function scoreFinish\|finishBonus\|comboPoints\|bonusPoints" src/core/input.ts | head; grep -n "dripped: int\|memory: bool" -B3 -A3 src/core/coopSync.ts
+  ```
+- **Shell:** Read boss kind and rank config
+
+  ```bash
+  sed -n 40,75p src/core/config.ts && grep -n "carbon: { words" src/core/config.ts && grep -n "stall(world, target);" src/core/input.ts && grep -n "^import" src/core/input.ts
+  ```
+- **Shell:** Check the other typed-letter path
+
+  ```bash
+  sed -n 312,324p src/core/input.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+That other spot handles run-on sentences, which a boss never uses, so only the word path needs the hook. Writing Vanishing Ink:
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Add Vanishing Ink rules, hooks, sync fields and strings
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  C='src/core/config.ts'
+  edit(C,""" * - carbon: two words, each stamped five times, faster each time, the last copies blank.
+   * (The Bookworm, Shuffler and Rival Quill retired in 2.48.0.)
+   */
+  export type BossKind = 'spill' | 'squid' | 'doubler' | 'carbon';""",""" * - carbon: two words, each stamped five times, faster each time, the last copies blank.
+   * - vanish: its word vanishes once you start it, so you read it whole first (on trial).
+   * (The Bookworm, Shuffler and Rival Quil
+  … (7484 more characters)
+  ```
+- **Shell:** Add the missing commas, typecheck
+
+  ```bash
+  for f in en es fr; do perl -0pi -e "s/(  'tutorial\.vanish\.body': '[^\n]*?')\n/\$1,\n/" src/i18n/$f.ts; done; npx tsc --noEmit -p . 2>&1 | head
+  ```
+- **Shell:** Read the frame context passed to creatures
+
+  ```bash
+  grep -n "interface FrameContext" -A25 src/render/creatures/*.ts | head -35; grep -n "warning:\|guarded:" src/render/renderer.ts | head
+  ```
+- **Shell:** Read blotling setup and renderer frame context
+
+  ```bash
+  sed -n 1,58p src/render/creatures/blotling.ts; sed -n 1125,1142p src/render/renderer.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Rules are in and typecheck. Now drawing it: the word fades out once you start it, a faint dot marks each hidden letter, and letters reappear as they seep back.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Render vanishing letters, dots, wisps and the portrait
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  B='src/core/bosses.ts'
+  edit(B,"""/** Let `count` more of Vanishing Ink's hidden letters seep back. */""","""/** How many of Vanishing Ink's letters show (typed or seeped back), or undefined while the whole word shows. */
+  export function vanishShown(world: World, t: Target): number | undefined {
+    return vanished(world, t, [...t.text].length - 1) ? Math.max(t.typed, t.seepTo ?? 0) : undefined;
+  }
+
+  /** Let `count` more of Vanishing Ink's hidden letters seep back. */""")
+  edit('src
+  … (4691 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now tests:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Add Vanishing Ink tests and run them
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  T='src/core/bosses.test.ts'
+  edit(T,"import { aboutToSquirt, bossToCome, bossWordCount,","import { aboutToSquirt, bossToCome, bossWordCount, vanishShown, vanished,")
+  edit(T,"""describe('Carbon Copy', () => {""","""describe('Vanishing Ink (on trial)', () => {
+    const v = GAME_CONFIG.boss.vanish;
+    /** A key that isn't the next letter of `t`'s word. */
+    const wrongFor = (t: Target) => [...'zqxjkvw'].find((k) => k !== [...t.text][t.typed])!;
+    const started = () => {
+      const { 
+  … (2512 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Both failures are in the tests: one expected an exact timer boundary, and once the whole word shows, `vanishShown` correctly reports "nothing hidden". Fixing the tests:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Fix the two tests, run check and build
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  T='src/core/bosses.test.ts'
+  edit(T,"""    stepWorld(world, pause);
+      expect(vanishShown(world, boss)).toBe(4);""","""    stepWorld(world, pause + 50);
+      expect(vanishShown(world, boss) ?? [...boss.text].length).toBe(Math.min(4, [...boss.text].length));""")
+  edit(T,"""    typeChar(world, wrongFor(boss));
+      expect(vanishShown(world, boss)).toBe([...boss.text].length);
+    });""","""    typeChar(world, wrongFor(boss));
+      // Nothing is left out of sight.
+      expect(vanishShow
+  … (309 more characters)
+  ```
+- **Shell:** Check whether a world step is capped
+
+  ```bash
+  grep -n "export function stepWorld" -A12 src/core/world.ts | grep -in "min\|max\|clamp"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+That one is a real bug: after one letter seeped back, the next pause checked the wrong letter and stopped seeping. Fixing it:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Seep while any letter is hidden; rerun check and build
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/bosses.ts'; s=open(p).read()
+  a="  if (vanished(world, t, t.typed)) seep(t, 1);"
+  assert a in s
+  s=s.replace(a,"  // Another letter, if any are still out of sight.\n  if (vanishShown(world, t) !== undefined) seep(t, 1);",1); open(p,'w').write(s)
+  EOF
+  npm run check 2>&1 | grep -E "error|FAIL|×|Tests |problems" | head; npm run build 2>&1 | grep -iE "error|built in"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Check and build pass. Now playing it:
+
+<details><summary>3 tool calls</summary>
+
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/?boss=vanish"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"computer","input":{"action":"screenshot","scale":0.6}}]}`
+- **browser_batch** `{"actions":[{"name":"find","input":{"query":"Got it"}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"left_click","ref":"ref_2071","action_summary":"Dismisses the tip card"}},{"name":"computer","input":{"action":"wait","duration":3}},{"name":"computer","input":{"action":"zoom","region":[300,210,800,660],"scale":0.7}},{"name":"javascript_tool","input"
+… (574 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+It works: "breeders" shows in full, vanishes to "b" plus dots after the first key, and after two pauses "bre" has seeped back. Now testing the slips and finishing the boss:
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"javascript_tool","input":{"action":"javascript_exec","text":"const press = (k) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k, code: 'Key' + k.toUpperCase() }));\nconst w = window.inkling.world; const t = w.targets.find(t => t.bossKind === 'vanish');\nconst wrong 
+… (1022 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The second slip showed the whole word, but the first slip seems to have counted twice. Checking that with a single slip:
+
+<details><summary>2 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const w = window.inkling.world; const t = w.targets.find(t => t.bossKind === 'vanish');\nif (!t) 'gone'; else {\nconst before = [t.slips, t.seepTo, w.stats.errors];\nconst k = [...'zqxjkvw'].find(k => k !== t.text[t.typed]);\nwindow.dispatchEvent(new KeyboardEvent
+… (231 more characters)`
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/?boss=vanish"}},{"name":"computer","input":{"action":"wait","duration":4}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"const press = (k) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k, code:
+… (458 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+A single slip works as designed. The earlier double count might come from the Eraser, which was armed in that run. Checking:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Read the Eraser part of slip handling
+
+  ```bash
+  sed -n 75,110p src/core/input.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+No bug: in that earlier run several pauses had already seeped most of the word back before the slip. Here's the current state (one letter typed, one seeped back by the slip):
+
+<details><summary>1 tool call</summary>
+
+- **computer** `{"action":"zoom","region":[100,210,800,660],"scale":0.8}`
+
+</details>
+
+### 🤖 Claude
+
+Vanishing Ink is ready to try at `http://localhost:5173/?boss=vanish` in the dev build. It's on trial, so it stays out of the normal game. `npm run check` (750 tests) and `npm run build` pass. The work is on a new branch, `feat/vanishing-ink`; nothing is committed.
+
+**How it plays:**
+- **Three stages:** a violet boss (violet → crimson → plain), one long word per stage, three words in all.
+- **The word vanishes once you start it:** you see the whole word until you type its first letter. After that only your typed letters show, and a faint dot marks each hidden letter.
+- **Seep-back, so nobody gets stuck:**
+  - Each pause of 1.5 s brings one more letter back.
+  - The first slip brings back the next letter.
+  - A second slip on the same word shows the rest.
+  - The pause is shorter on Relaxed (1 s) and longer on Hard (2 s) and Expert (2.5 s).
+- **Each new word starts hidden again,** once you type its first letter.
+- **The Highlighter** shows the whole word while it's on.
+- **Look:** wisps of ink drift up off its back as it evaporates.
+
+**What I saw in the browser:** "breeders" vanished to "b" and dots, and after two pauses "bre" had come back. The second slip showed the whole word. The boss stepped down to crimson with a new word ("icicle"), which was hidden again.
+
+Testing found one bug, now fixed: after the first letter seeped back, later pauses stopped bringing more back.
+
+**Still open:**
+- **Combo bonus:** I left out "hinted words earn no combo bonus" for now. Tell me if you want it.
+- **Rank:** I put it second, between the Spill and the Squid. That only matters once it joins the rotation.
+- **Tuning:** while you sit and wait, the whole word comes back after about 8 × 1.5 s, which may be too generous on Hard and Expert.
+
+How does it feel when you play it?
+
+## 🧑 Prompt
+
+> Feels good
+
+### 🤖 Claude
+
+Glad it plays well. It's still a dev-only trial on `feat/vanishing-ink`, with nothing committed. Moving it into the game for everyone works the same way as Carbon Copy did:
+- **Rotation:** it would take second place, so the order becomes Spill → Vanishing Ink → Squid → Carbon Copy → Doubler. Which chapter gets which boss shifts again.
+- **Boss Collector sticker:** this would then need Vanishing Ink too. Players who already earned it keep it.
+- **How to play:** an entry in the game and on the site, in en/es/fr.
+- **Docs:** README, DESIGN and REQUIREMENTS updated.
+- **Release:** a 2.50.0 entry.
+
+The other choice is to commit it as a trial and go straight on to Correction Tape.
+
+Should I move Vanishing Ink into the game as 2.50.0?
+
+## 🧑 Prompt
+
+> Keep it as a trial
+
+### 🤖 Claude
+
+I'll commit Vanishing Ink as a trial on its branch, then start Correction Tape. Since nothing changes for players, it doesn't need a release entry.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Export and scan the transcript, list changes
+
+  ```bash
+  npm run transcript >/dev/null 2>&1; F=docs/transcripts/2026-12-04-game-creatures-and-bosses-44174df9.md; git diff -U0 -- $F | grep '^+' > <temp file> wc -l < <temp file> grep -nEi '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|/Users/[a-z]|sk-[A-Za-z0-9]{10,}|gh[pousr]_[A-Za-z0-9]{10,}|AKIA[0-9A-Z]{12,}|password|token[=:]' <temp file> | grep -v "noreply@anthropic" | head; grep -niF -f .private-words <temp file>
+  … (36 more characters)
   ```
 
 </details>
