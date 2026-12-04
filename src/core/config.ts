@@ -382,7 +382,14 @@ export const GAME_CONFIG = {
      * Not the lanes near it: its big body covers them, and a drip there (even
      * two lanes away) would slide across it. One in its own lane trails behind it at its pace.
      */
-    spill: { dripMs: 1600, dripLanes: [0, -3, 3] as readonly number[] },
+    spill: {
+      dripMs: 1200,
+      dripLanes: [0, -3, 3] as readonly number[],
+      /** Where a creature under the Spill, or stuck behind it, scoots to (lanes from the Spill's), first free wins. */
+      scootLanes: [2, -2, 3, -3] as readonly number[],
+      /** How fast a creature slides to its new lane. */
+      glidePxPerSec: 260,
+    },
     /**
      * The Doubler: a violet boss Scrawler. Each word typed on a violet or
      * crimson part steps it down a stage and slides it back, like any crimson
@@ -406,17 +413,19 @@ export const GAME_CONFIG = {
      * Vanishing Ink (on trial): a boss word that vanishes as soon as you type
      * its first letter. If you're stuck its letters seep back: one after a
      * pause of `pauseMs` (each pause brings another), one on a slip, and the
-     * rest on a `slipsToShowAll`th slip. Shorter pauses on easier settings.
+     * rest on a `slipsToShowAll`th slip. Shorter pauses on easier settings,
+     * and much longer ones on Hard and Expert, where you're meant to remember.
      */
     vanish: {
-      pauseMs: { relaxed: 1000, normal: 1500, hard: 2000, expert: 2500 } as Record<Difficulty, number>,
+      pauseMs: { relaxed: 1000, normal: 1500, hard: 2800, expert: 3800 } as Record<Difficulty, number>,
       slipsToShowAll: 2,
     },
     /**
-     * The Lamp-snuffer (on trial): an angler fish of a boss. It darkens the
+     * The Night Writer (on trial): an angler fish of a boss. It darkens the
      * page and swims slowly across it, swinging the lure on its stalk far
      * ahead and up and down (`lure`), so its light sweeps the page. Every
-     * `everyMs` it spits something out of its mouth, on a lane 2 to
+     * `everyMs[lives]` (slow while it's violet, quicker as it weakens) it
+     * spits something out of its mouth, on a lane 2 to
      * `laneReach` away (clear of its big body), a Scrawler in its own ink:
      * violet while it's violet, crimson while it's crimson, plain while it's
      * plain. It swims at `speedFactor` of the page's speed. Words can be read within `lightRadius` of the lure,
@@ -424,7 +433,7 @@ export const GAME_CONFIG = {
      * is how dark the rest of the page is.
      */
     lamp: {
-      everyMs: 1700,
+      everyMs: { 3: 2600, 2: 1700, 1: 1100 } as Record<number, number>,
       laneReach: 3,
       speedFactor: 0.45,
       lure: {

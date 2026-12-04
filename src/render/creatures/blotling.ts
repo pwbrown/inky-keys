@@ -72,13 +72,11 @@ export function createBlotling(target: Target, scale: number, season: SeasonId |
   const drawBossExtras = (t: Target, ctx: FrameContext, color: number) => {
     switch (t.bossKind) {
       case 'spill':
-        if (t.lives >= 2) {
-          // Drops gathering under its belly, about to fall off behind it.
-          for (let i = 0; i < 3; i++) {
-            const x = width * (0.45 + i * 0.22);
-            const swell = ctx.reducedMotion ? 1 : 0.75 + 0.25 * Math.sin(ctx.timeMs * 0.006 + i * 2.1);
-            extras.ellipse(x, height / 2 + 4 * scale, 4 * scale * swell, 6 * scale * swell).fill(color);
-          }
+        // Drops gathering under its belly, about to fall off behind it.
+        for (let i = 0; i < 3; i++) {
+          const x = width * (0.45 + i * 0.22);
+          const swell = ctx.reducedMotion ? 1 : 0.75 + 0.25 * Math.sin(ctx.timeMs * 0.006 + i * 2.1);
+          extras.ellipse(x, height / 2 + 4 * scale, 4 * scale * swell, 6 * scale * swell).fill(color);
         }
         break;
       case 'doubler': {

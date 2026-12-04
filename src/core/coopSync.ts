@@ -114,7 +114,7 @@ const SENT_EVENTS = new Set<GameEvent['type']>([
   'teamDone',
   'phase',
   'split',
-  'spillDrip',
+  'bossSpawn',
   'boss',
   'bossDefeated',
   'squirt',
@@ -447,9 +447,9 @@ function readEvent(v: unknown): TaggedEvent | null {
       return target ? tag({ type: o.type, target }) : null;
     case 'clashForgiven':
       return text(o.key, 12) ? tag({ type: 'clashForgiven', key: o.key }) : null;
-    case 'spillDrip': {
+    case 'bossSpawn': {
       const drip = readTarget(o.drip);
-      return target && drip ? tag({ type: 'spillDrip', target, drip }) : null;
+      return target && drip ? tag({ type: 'bossSpawn', target, drip }) : null;
     }
     case 'squirt':
       return target && int(o.lane) ? tag({ type: 'squirt', target, lane: o.lane }) : null;

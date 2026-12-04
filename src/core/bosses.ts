@@ -64,7 +64,7 @@ export function spawnBoss(world: World, kind: BossKind): Target {
           speed: params.speed * (kind === 'lamp' ? b.lamp.speedFactor : b.speedFactor),
           ...(kind === 'spill' ? { bossTimerMs: b.spill.dripMs, dripped: 0 } : {}),
           ...(kind === 'vanish' ? { seepTo: 0, slips: 0 } : {}),
-          ...(kind === 'lamp' ? { bossTimerMs: b.lamp.everyMs, dripped: 0, lureMs: 0 } : {}),
+          ...(kind === 'lamp' ? { bossTimerMs: lampEveryMs(b.lives), dripped: 0, lureMs: 0 } : {}),
         })!;
   world.page.bossSpawned = true;
   // The Finale counts every boss's words from the start.
@@ -186,6 +186,7 @@ export function stepBosses(world: World, stepMs: number): void {
   world.smudges = world.smudges.map((s) => ({ ...s, ms: s.ms - stepMs })).filter((s) => s.ms > 0);
   stepCarbon(world, stepMs);
   stepFinale(world, stepMs);
+  glideToLanes(world, stepMs);
   if (!world.targets.some((t) => t.boss)) return;
 
   // A copy: the Spill's drips join the list as it's walked.
@@ -215,13 +216,56 @@ export function stepBosses(world: World, stepMs: number): void {
 }
 
 /**
- * The Spill drips as it goes: while it's violet it drops crimson drips,
- * while it's crimson plain ones, and once it's plain it stops. Each drip
+ * The Spill drips as it goes, in its own ink: violet drips while it's
+ * violet, crimson while it's crimson, plain once it's plain. Each drip
  * lands just behind it, in one of GAME_CONFIG.boss.spill.dripLanes with room.
  */
+/** A creature that was moved to another lane slides over to it rather than jumping. */
+function glideToLanes(world: World, stepMs: number): void {
+  const step = (GAME_CONFIG.boss.spill.glidePxPerSec * stepMs) / 1000;
+  for (const t of world.targets) {
+    const to = laneY(t.lane, world.laneStep);
+    if (t.y !== to) t.y = Math.abs(to - t.y) <= step ? to : t.y + Math.sign(to - t.y) * step;
+  }
+}
+
+/** How fast a creature of this kind goes on this page, before any lane holds it back. */
+function pageSpeed(world: World, t: Target): number {
+  const { params } = world.page;
+  return params.speed * (t.kind === params.kind ? 1 : GAME_CONFIG.base[t.kind].speed / GAME_CONFIG.base[params.kind].speed);
+}
+
+/**
+ * The Spill is big: a creature under its body, or stuck in its lane behind
+ * it (a creature never passes the one ahead in its lane), scoots to a free
+ * lane a little way off and gets back up to speed.
+ */
+function scootFromSpill(world: World, spill: Target): void {
+  const s = GAME_CONFIG.boss.spill;
+  const lanes = laneCount(world.laneStep);
+  const width = (t: Target) => estimateWidth(t, world.targetScale);
+  const left = spill.x - 10;
+  const right = spill.x + width(spill);
+  for (const t of world.targets) {
+    if (t.boss || Math.abs(t.lane - spill.lane) > 1) continue;
+    const covered = t.x < right && t.x + width(t) > left;
+    const stuck = t.lane === spill.lane && t.x >= right && t.speed < pageSpeed(world, t);
+    if (!covered && !stuck) continue;
+    const free = (lane: number) =>
+      lane >= 0 &&
+      lane < lanes &&
+      !world.targets.some((o) => o !== t && o.lane === lane && o.x < t.x + width(t) + 20 && o.x + width(o) > t.x - 20);
+    const lane = s.scootLanes.map((d) => spill.lane + d).find(free);
+    if (lane === undefined) continue;
+    t.lane = lane;
+    const ahead = world.targets.filter((o) => o !== t && o.lane === lane && o.x < t.x).map((o) => o.speed);
+    t.speed = Math.min(pageSpeed(world, t), ...ahead);
+  }
+}
+
 function stepSpill(world: World, spill: Target, stepMs: number): void {
   const s = GAME_CONFIG.boss.spill;
-  if (spill.lives < 2) return;
+  scootFromSpill(world, spill);
   spill.bossTimerMs = (spill.bossTimerMs ?? s.dripMs) - stepMs;
   if (spill.bossTimerMs > 0) return;
   spill.bossTimerMs = s.dripMs;
@@ -241,10 +285,10 @@ function stepSpill(world: World, spill: Target, stepMs: number): void {
   const lane = options[Math.floor(random() * options.length)]!;
   const drip = spawnTarget(
     world,
-    { kind: 'drip', lane, x, prevX: x, y: laneY(lane, world.laneStep), lives: spill.lives - 1, ghost: false },
+    { kind: 'drip', lane, x, prevX: x, y: laneY(lane, world.laneStep), lives: spill.lives, ghost: false },
     `spill${count}`,
   );
-  if (drip) world.events.push({ type: 'spillDrip', target: spill, drip });
+  if (drip) world.events.push({ type: 'bossSpawn', target: spill, drip });
 }
 
 /**
@@ -279,7 +323,7 @@ function stepVanish(world: World, t: Target, stepMs: number): void {
 }
 
 /**
- * Where the Lamp-snuffer's lure is, relative to its nose: it swings far
+ * Where the Night Writer's lure is, relative to its nose: it swings far
  * ahead and back, and up and down, so its light sweeps the page.
  */
 export function lureOffset(lamp: Target): { dx: number; dy: number } {
@@ -289,7 +333,13 @@ export function lureOffset(lamp: Target): { dx: number; dy: number } {
   return { dx: -ahead, dy: l.sway * Math.sin(s * l.swayRate + 1) };
 }
 
-/** Where the Lamp-snuffer's lure is on the page, kept on it. */
+/** How often the Night Writer spits something out at `lives`: slow while violet, quicker as it weakens. */
+export function lampEveryMs(lives: number): number {
+  const every = GAME_CONFIG.boss.lamp.everyMs;
+  return every[Math.min(3, Math.max(1, lives))]!;
+}
+
+/** Where the Night Writer's lure is on the page, kept on it. */
 export function lureAt(world: World, lamp: Target): { x: number; y: number } {
   const { dx, dy } = lureOffset(lamp);
   return {
@@ -299,14 +349,14 @@ export function lureAt(world: World, lamp: Target): { x: number; y: number } {
 }
 
 /**
- * The Lamp-snuffer swims on, swinging its lure, and every
- * GAME_CONFIG.boss.lamp.everyMs it spits out a Scrawler in its own ink:
+ * The Night Writer swims on, swinging its lure, and every
+ * GAME_CONFIG.boss.lamp.everyMs (by stage) it spits out a Scrawler in its own ink:
  * violet while it's violet, crimson while it's crimson, plain while it's plain.
  */
 function stepLamp(world: World, lamp: Target, stepMs: number): void {
   const l = GAME_CONFIG.boss.lamp;
   lamp.lureMs = (lamp.lureMs ?? 0) + stepMs;
-  lamp.bossTimerMs = (lamp.bossTimerMs ?? l.everyMs) - stepMs;
+  lamp.bossTimerMs = (lamp.bossTimerMs ?? lampEveryMs(lamp.lives)) - stepMs;
   if (lamp.bossTimerMs > 0) return;
   const lanes = laneCount(world.laneStep);
   // Out of its mouth, on a lane clear of its big body.
@@ -330,10 +380,10 @@ function stepLamp(world: World, lamp: Target, stepMs: number): void {
     { kind: 'blotling', lane, x, prevX: x, y: laneY(lane, world.laneStep), lives: lamp.lives, ghost: false },
     `lamp${count}`,
   );
-  lamp.bossTimerMs = l.everyMs;
+  lamp.bossTimerMs = lampEveryMs(lamp.lives);
   if (!spawned) return;
   lamp.dripped = count;
-  world.events.push({ type: 'spillDrip', target: lamp, drip: spawned });
+  world.events.push({ type: 'bossSpawn', target: lamp, drip: spawned });
 }
 
 /** A right key on a boss: Vanishing Ink's pause starts again. */
@@ -520,7 +570,10 @@ export function doubleUp(world: World, parent: Target): Target[] {
       },
       part,
     );
-    if (copy) copies.push(copy);
+    if (copy) {
+      copies.push(copy);
+      world.events.push({ type: 'bossSpawn', target: parent, drip: copy });
+    }
   }
   world.events.push({ type: 'split', target: parent });
   return copies;

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createContentSource } from '../content/contentSource';
-import { aboutToSquirt, bossToCome, bossWordCount, bossWordsFor, lureAt, vanishShown, vanished, canStart, squidGuards } from './bosses';
+import { aboutToSquirt, bossToCome, bossWordCount, bossWordsFor, lampEveryMs, lureAt, vanishShown, vanished, canStart, squidGuards } from './bosses';
 import { ALL_BOSS_KINDS, GAME_CONFIG, type BossKind } from './config';
 import { typeChar, useBlotter } from './input';
-import { MARGIN_X, WORLD_WIDTH, createPage, createWorld, estimateWidth, pageDone, pageTotal, spawnBoss, stepWorld, type Target, type World } from './world';
+import { MARGIN_X, WORLD_WIDTH, createPage, createWorld, estimateWidth, laneY, pageDone, pageTotal, spawnBoss, spawnTarget, stepWorld, type Target, type World } from './world';
 
 /** A small seeded random source, so runs repeat but never get stuck on one value. */
 function seeded(seed = 7): () => number {
@@ -40,27 +40,46 @@ describe('the Spill', () => {
     world.events.length = 0;
     for (let ms = 0; ms < GAME_CONFIG.boss.spill.dripMs * 2; ms += 50) {
       stepWorld(world, 50);
-      const e = world.events.find((ev) => ev.type === 'spillDrip');
-      if (e && e.type === 'spillDrip') return e.drip;
+      const e = world.events.find((ev) => ev.type === 'bossSpawn');
+      if (e && e.type === 'bossSpawn') return e.drip;
     }
     return undefined;
   };
 
-  it('drips crimson while violet, plain while crimson, and stops once plain', () => {
+  it('drips in its own ink: violet while violet, crimson while crimson, plain once plain', () => {
     const { world, boss } = bossWorld('spill');
     settle(world);
     boss.speed = 0;
-    const crimson = nextDrip(world);
-    expect(crimson?.kind).toBe('drip');
-    expect(crimson?.lives).toBe(2);
-    expect(crimson!.x).toBeGreaterThan(boss.x);
-    expect(GAME_CONFIG.boss.spill.dripLanes).toContain(crimson!.lane - boss.lane);
+    const violet = nextDrip(world);
+    expect(violet?.kind).toBe('drip');
+    expect(violet?.lives).toBe(3);
+    expect(violet!.x).toBeGreaterThan(boss.x);
+    expect(GAME_CONFIG.boss.spill.dripLanes).toContain(violet!.lane - boss.lane);
     type(world, boss.text);
     expect(boss.lives).toBe(2);
-    expect(nextDrip(world)?.lives).toBe(1);
+    expect(nextDrip(world)?.lives).toBe(2);
     type(world, boss.text);
     expect(boss.lives).toBe(1);
-    expect(nextDrip(world)).toBeUndefined();
+    expect(nextDrip(world)?.lives).toBe(1);
+  });
+
+  it('sends a drip stuck behind it, or under it, to a free lane, back up to speed', () => {
+    const { world, boss } = bossWorld('spill');
+    settle(world);
+    world.targets = world.targets.filter((t) => t.boss);
+    const x = boss.x + estimateWidth(boss, world.targetScale) + 12;
+    const stuck = spawnTarget(world, { kind: 'drip', lane: boss.lane, x, prevX: x, y: laneY(boss.lane, world.laneStep), ghost: false })!;
+    const under = spawnTarget(world, { kind: 'drip', lane: boss.lane + 1, x: boss.x + 10, prevX: boss.x + 10, y: laneY(boss.lane + 1, world.laneStep), ghost: false })!;
+    expect(stuck.speed).toBeLessThanOrEqual(boss.speed);
+    stepWorld(world, 16);
+    for (const d of [stuck, under]) {
+      expect(Math.abs(d.lane - boss.lane)).toBeGreaterThanOrEqual(2);
+      expect(d.speed).toBeGreaterThan(boss.speed);
+    }
+    // It slides over rather than jumping.
+    expect(stuck.y).not.toBe(laneY(stuck.lane, world.laneStep));
+    for (let i = 0; i < 120; i++) stepWorld(world, 16);
+    expect(stuck.y).toBe(laneY(stuck.lane, world.laneStep));
   });
 
   it('is defeated with its last word, and its drips are left to clear', () => {
@@ -129,6 +148,17 @@ describe('the Doubler', () => {
     expect(world.targets).toEqual([]);
     expect(world.stats.errors).toBe(0);
     expect(world.events.filter((e) => e.type === 'bossDefeated')).toHaveLength(1);
+  });
+
+  it('tells the renderer each copy came out of it', () => {
+    const { world, boss } = bossWorld('doubler');
+    settle(world);
+    for (const t of world.targets) t.speed = 0;
+    world.events.length = 0;
+    typeWord(world, boss);
+    const born = world.events.filter((e) => e.type === 'bossSpawn');
+    expect(born).toHaveLength(2);
+    expect(born.every((e) => e.type === 'bossSpawn' && e.target === boss && e.drip.partOf === boss.id)).toBe(true);
   });
 
   it('gives its copies first letters nothing else on the page starts with', () => {
@@ -210,15 +240,14 @@ describe('Vanishing Ink (on trial)', () => {
   });
 });
 
-describe('the Lamp-snuffer (on trial)', () => {
-  const l = GAME_CONFIG.boss.lamp;
+describe('the Night Writer (on trial)', () => {
   /** Step until it brings something, and return it (or undefined). */
   const nextSpawn = (world: World): Target | undefined => {
     world.events.length = 0;
-    for (let ms = 0; ms < l.everyMs * 3; ms += 50) {
+    for (let ms = 0; ms < lampEveryMs(3) * 3; ms += 50) {
       stepWorld(world, 50);
-      const e = world.events.find((ev) => ev.type === 'spillDrip');
-      if (e && e.type === 'spillDrip') return e.drip;
+      const e = world.events.find((ev) => ev.type === 'bossSpawn');
+      if (e && e.type === 'bossSpawn') return e.drip;
     }
     return undefined;
   };
@@ -261,6 +290,11 @@ describe('the Lamp-snuffer (on trial)', () => {
     const plain = nextSpawn(world)!;
     expect(plain.kind).toBe('blotling');
     expect(plain.lives).toBe(1);
+  });
+
+  it('spits slowly while violet, and quicker as it weakens', () => {
+    expect(lampEveryMs(3)).toBeGreaterThan(lampEveryMs(2));
+    expect(lampEveryMs(2)).toBeGreaterThan(lampEveryMs(1));
   });
 
   it('can be typed any time, and is beaten after its own words', () => {

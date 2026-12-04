@@ -1,6 +1,6 @@
 # Game creatures and bosses
 
-Claude Code session started 2026-12-04. 31 prompts.
+Claude Code session started 2026-12-04. 40 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -4094,7 +4094,7 @@ Should I add a 2.49.1 release entry ("bug fixes") and tag it?
 
 > Yes, add 2.49.1
 
-<details><summary>3 tool calls</summary>
+<details><summary>4 tool calls</summary>
 
 - **Shell:** Branch, then check how fix-only releases are written
 
@@ -4123,6 +4123,664 @@ Should I add a 2.49.1 release entry ("bug fixes") and tag it?
   ```bash
   npm run check 2>&1 | grep -E "error|FAIL|×|Tests |problems" | head; npm run build 2>&1 | grep -iE "error|built in"; npm run transcript >/dev/null 2>&1; F=docs/transcripts/2026-12-04-game-creatures-and-bosses-44174df9.md; git diff -U0 -- $F | grep '^+' > <temp file> grep -nEi '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|/Users/[a-z]|sk-[A-Za-z0-9]{10,}|gh[pousr]_[A-Za-z0-9]{10,}|AKIA[0-9A-Z]{12,}|password|token[=:]' <temp file> | grep -v "noreply@anthropic" | head; grep -niF -f .private-words /priva
   … (83 more characters)
+  ```
+- **Shell:** Commit, merge into main, delete the branch, tag v2.49.1
+
+  ```bash
+  git add -A && git commit -q -F - <<'EOF'
+  Release 2.49.1: boss page writing fix
+
+  - Release entry (bug fixes) and version bump to 2.49.1, for the fix to
+    the background writing on boss pages starting over
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  EOF
+  git checkout -q main && git merge --ff-only fix/boss-page-writing 2>&1 | tail -1 && git branch -d fix/boss-page-writing && npm run release:tag 2>&1 | tail -2 && git log --oneline -2 && git tag --points-at HEAD
+  ```
+
+</details>
+
+### 🤖 Claude
+
+2.49.1 is released locally: `00a1bd5` adds the release entry, which shows as "bug fixes", and bumps the version. It's merged into `main` and tagged `v2.49.1`, and the `fix/boss-page-writing` branch is deleted. `npm run check` (756 tests) and `npm run build` pass. The transcript is updated in the commit, and the scan found nothing private.
+
+Nothing is pushed yet. `main` and the tags `v2.48.0`, `v2.49.0` and `v2.49.1` are only on your machine.
+
+Should I push `main` and the three tags?
+
+## 🧑 Prompt
+
+> Yes, push
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Push main and the three release tags
+
+  ```bash
+  git push origin main 2>&1 | tail -2 && git push origin v2.48.0 v2.49.0 v2.49.1 2>&1 | tail -4 && git status -sb | head -1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Pushed. `main` on GitHub moved from `0eab76a` to `00a1bd5`, and the tags `v2.48.0`, `v2.49.0` and `v2.49.1` are up. Local `main` now matches `origin/main`.
+
+## 🧑 Prompt
+
+> Quick inventory on current bosses which ones are live vs trail and path forward to make them all live
+
+### 🤖 Claude
+
+**Live in the rotation**, in order:
+
+| Boss | Words | Rank |
+|---|---|---|
+| The Spill | 3 | 1 |
+| The Inkwell Squid | 5 | 3 |
+| Carbon Copy | 10 | 4 |
+| The Doubler | 13 | 5 |
+
+**On trial** (dev builds only):
+
+| Boss | Words | Rank | Try it |
+|---|---|---|---|
+| Vanishing Ink | 3 | 2 | `?boss=vanish` |
+| The Lamp-snuffer | 3, plus its Scrawlers | 6 | `?boss=lamp` |
+| The Finale (a page, not a boss) | 21 | none | `?boss=finale` |
+
+**Moving a trial boss into the game** (the same steps as Carbon Copy):
+1. Remove it from `BOSS_TRIALS` in `config.ts`. It then joins the rotation at its rank, and the Boss Collector sticker automatically needs it.
+2. Add an entry to How to play: a `how.boss.*` string in en/es/fr, plus the list in `src/ui/menu.ts`.
+3. Add a line to the site's `how-to-play.html` in all three languages.
+4. Update the README, DESIGN and REQUIREMENTS.
+5. Add a release entry and bump the version.
+6. Raise the co-op protocol version. The trials added new creature fields that sync between players (`seepTo`, `slips`, `lureMs`), and different versions mixing would disagree about them. I haven't tested either boss in co-op yet.
+
+**Moving the Finale into the game:** set `finale.onTrial` to false. It then takes the last Learn to Type chapter and every 10th Free Play chapter, and needs a release entry and a short note in How to play.
+
+**Decisions still open:**
+- **Vanishing Ink:**
+  - Should hinted words lose the combo bonus? I left that out.
+  - Is the pause before a letter seeps back right on Hard and Expert?
+- **The Lamp-snuffer:**
+  - Rename it "the Angler"?
+  - The violet stage may bring too many creatures at once.
+  - At darkness 0.97 you can still faintly see word shapes.
+- **The Finale:** the line-up stays fixed (your call).
+- **Rotation shift:** with both trials in, the rotation becomes Spill → Vanishing Ink → Squid → Carbon Copy → Doubler → Lamp-snuffer, so which chapter and which Daily gets which boss shifts again.
+
+**Suggested path:** play each trial a bit more, then settle the open decisions. After that, move all three in together as one release (2.50.0), with a single co-op protocol bump and a co-op test of both new bosses.
+
+## 🧑 Prompt
+
+> * Hinted words should not lose the combo bonus.
+> * The pause should be longer for letters seeping back in on hard/expert
+> * Let's quickly brainstorm the lamp snuffer name because Angler is also not really on theme.
+> * For lamb-snuffer, violet stage should spawn less creatures, but crimson would spawn more, and even more on standard.
+> * I think the current darkness level is fine.
+> * Finale lineup is good for now.
+>
+>
+> And yes go through the process of trialing each one again before we commit to a release
+
+### 🤖 Claude
+
+I'll make the two tuning changes, then we'll go through the trials one at a time.
+
+Nothing to change for the combo bonus: hinted words already keep it, because I never built the penalty.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Longer Hard/Expert pauses; Lamp-snuffer spawn rate by stage
+
+  ```bash
+  git checkout -q -b feat/boss-trials-2 && python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  C='src/core/config.ts'
+  edit(C,"""     * rest on a `slipsToShowAll`th slip. Shorter pauses on easier settings.
+       */
+      vanish: {
+        pauseMs: { relaxed: 1000, normal: 1500, hard: 2000, expert: 2500 } as Record<Difficulty, number>,""","""     * rest on a `slipsToShowAll`th slip. Shorter pauses on easier settings,
+       * and much longer ones on Hard and Expert, where you're meant to remember.
+       */
+      vanish: {
+        pauseMs: { re
+  … (1535 more characters)
+  ```
+- **Shell:** Update the Lamp-snuffer tests for spawn rate by stage
+
+  ```bash
+  grep -n "const l = GAME_CONFIG.boss.lamp;" -A3 src/core/bosses.ts | head; python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  T='src/core/bosses.test.ts'
+  edit(T,"    for (let ms = 0; ms < l.everyMs * 3; ms += 50) {","    for (let ms = 0; ms < lampEveryMs(3) * 3; ms += 50) {")
+  edit(T,"import { aboutToSquirt, bossToCome, bossWordCount, bossWordsFor, lureAt,","import { aboutToSquirt, bossToCome, bossWordCount, bossWordsFor, lampEveryMs, lureAt,")
+  edit(T,"""  it('can be typed any time, and is beaten after its own words', () => {
+    
+  … (610 more characters)
+  ```
+- **Shell:** See the unused test variable
+
+  ```bash
+  sed -n 212,216p src/core/bosses.test.ts
+  ```
+- **Shell:** Remove the unused variable, run check and build
+
+  ```bash
+  sed -i '' '213{/const l = GAME_CONFIG.boss.lamp;/d;}' src/core/bosses.test.ts && npm run check 2>&1 | grep -E "error|FAIL|×|Tests |problems" | head; npm run build 2>&1 | grep -iE "error|built in"
+  ```
+- **Shell:** Look at the lines again
+
+  ```bash
+  sed -n 210,216p src/core/bosses.test.ts
+  ```
+- **Shell:** Remove the right line, run check and build
+
+  ```bash
+  sed -i '' '214{/const l = GAME_CONFIG.boss.lamp;/d;}' src/core/bosses.test.ts && npm run check 2>&1 | grep -E "error|FAIL|×|Tests |problems" | head; npm run build 2>&1 | grep -iE "error|built in"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Both tuning changes are in, and `npm run check` (757 tests) and `npm run build` pass:
+- **Vanishing Ink:** the pause before a letter seeps back is now 2.8 s on Hard (was 2 s) and 3.8 s on Expert (was 2.5 s). Relaxed and Normal stay at 1 s and 1.5 s.
+- **The Lamp-snuffer:** it spits out a Scrawler every 2.6 s while violet, every 1.7 s while crimson and every 1.1 s while plain. The timings are `everyMs` in `GAME_CONFIG.boss.lamp`. This needs your play-test; I haven't checked it in the browser.
+
+This is on a new branch, `feat/boss-trials-2`, with nothing committed.
+
+**Name ideas for the Lamp-snuffer**, kept to the ink, desk and late-night-writing theme:
+1. **Midnight Oil** (my pick): lamps burned oil for writing late into the night ("burning the midnight oil"). That fits a dark page lit by one small flame.
+2. **The Night Writer:** a pun on night writing, for a boss you read in the dark.
+3. **The Blackout:** the page goes black, like a line of ink blacked out.
+4. **The Wick:** its lure is a candle wick on a stalk.
+5. **The Inkdeep:** a deep-sea creature from the bottom of the inkwell, like the Inkwell Squid.
+6. **Lights Out:** what it does to the page.
+
+**Trials, one at a time.** Vanishing Ink is first, with the longer pauses. To feel the change, set the difficulty to Hard or Expert in Settings, then open `http://localhost:5173/?boss=vanish`. After that come the Lamp-snuffer, then the Finale. Tell me how each one feels and I'll adjust before we move on.
+
+Which name do you want for the Lamp-snuffer?
+
+## 🧑 Prompt
+
+> The Night Writer
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Find every mention of the old name
+
+  ```bash
+  grep -rn "Lamp-snuffer\|lamp-snuffer\|Éteigneur\|Apagafarolas" src docs/REQUIREMENTS.md docs/DESIGN.md README.md | grep -v transcripts | cut -c1-140
+  ```
+- **Shell:** Rename to the Night Writer in strings, comments and docs
+
+  ```bash
+  sed -i '' "s/the Lamp-snuffer/the Night Writer/g; s/The Lamp-snuffer/The Night Writer/g" src/core/bosses.test.ts src/core/world.ts src/core/config.ts src/render/renderer.ts src/core/bosses.ts && sed -i '' "s/'banner.boss.lamp': 'The Lamp-snuffer!'/'banner.boss.lamp': 'The Night Writer!'/; s/'tutorial.lamp.title': 'Boss: the Lamp-snuffer'/'tutorial.lamp.title': 'Boss: the Night Writer'/" src/i18n/en.ts && sed -i '' "s/'banner.boss.lamp': 'L’Éteigneur !'/'banner.boss.lamp': 'Le Scribe de minuit !'/; s/'tutorial.lamp.title': 'Boss : l’Éteigneur'/'tutorial.lamp.title': 'Boss : le Scribe de minuit'
+  … (912 more characters)
+  ```
+- **Shell:** Build
+
+  ```bash
+  npm run build 2>&1 | grep -iE "error|built in"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The Lamp-snuffer is now **the Night Writer**:
+- **English:** "The Night Writer!" on its banner and "Boss: the Night Writer" on its tip card.
+- **French and Spanish:** "Le Scribe de minuit" and "El Escritor Nocturno". The pun doesn't survive translation, so these keep the late-night writing idea instead.
+- **Code and docs:** the comments, tests and REQUIREMENTS use the new name. The internal id stays `lamp`, so the dev link is still `?boss=lamp`.
+
+`npm run check` (757 tests) and `npm run build` pass. Everything is on `feat/boss-trials-2`, uncommitted.
+
+**Trial 1 of 3: Vanishing Ink.** Set the difficulty to Hard or Expert in Settings so you get the longer pauses (2.8 s and 3.8 s), then open `http://localhost:5173/?boss=vanish`.
+
+How does Vanishing Ink feel?
+
+## 🧑 Prompt
+
+> Feels good
+
+### 🤖 Claude
+
+Vanishing Ink passes. **Trial 2 of 3: the Night Writer.** It brings creatures slower at first and faster as it weakens:
+- **Violet:** every 2.6 s, with violet Scrawlers.
+- **Crimson:** every 1.7 s, with crimson ones.
+- **Plain:** every 1.1 s, with plain ones.
+
+It also shows its new name on the banner and tip card. Try it at `http://localhost:5173/?boss=lamp`.
+
+How does the Night Writer feel?
+
+## 🧑 Prompt
+
+> Feels good
+
+### 🤖 Claude
+
+The Night Writer passes. **Trial 3 of 3: the Finale:** the Spill, then the Squid, then the Doubler on one page, 21 words in all, each boss 1.5 s after the last is beaten. Try it at `http://localhost:5173/?boss=finale`.
+
+How does the Finale feel?
+
+## 🧑 Prompt
+
+> The finale feels fine, but let's quickly tweak the spill. The spill should spill drips at the same level as the main boss. So violet spills violet drips and so on. It should also drip a little faster, and it would be nice it there was some visual effect to make it look like the drip is actually coming from the boss. Same visual type effect should be applied to the doubler and the lamp boss.
+
+### 🤖 Claude
+
+Here's how I'll do it:
+- **Drips at the Spill's own stage:** violet while it's violet, crimson while it's crimson, plain while it's plain. It keeps dripping in its plain stage too.
+- **Faster dripping:** every 1.2 s instead of 1.6 s.
+- **A birth effect:** whatever a boss spits out starts small at the boss and swells out to its spot over a third of a second, trailing a thread of ink back to where it came from. It comes from the Spill's belly, the Night Writer's mouth, and the middle of a Doubler that's splitting.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Read the split and drip events, config and strings
+
+  ```bash
+  grep -n "type: 'split'" src/core/*.ts src/render/*.ts; grep -n "case 'split'" -A6 src/core/coopSync.ts src/render/renderer.ts; grep -n "spill: { dripMs" src/core/config.ts; grep -n "case 'spillDrip'" -A12 src/render/renderer.ts; grep -n "drips crimson\|crimson drips\|Inkmite" src/i18n/en.ts
+  ```
+- **Shell:** Read the co-op event relay
+
+  ```bash
+  sed -n 110,125p src/core/coopSync.ts; sed -n 445,456p src/core/coopSync.ts; grep -n "PROTOCOL_VERSION =" src/core/net/protocol.ts
+  ```
+- **Shell:** Find uses of the drip event and how views are placed
+
+  ```bash
+  grep -rln "spillDrip" src | tr '\n' ' '; echo; grep -n "root.scale" src/render/renderer.ts | head; grep -n "const center = \|function center" src/render/renderer.ts; grep -n "view.root.position.set(x, y);" -B30 src/render/renderer.ts | grep -n "const x\|let x\|const y\|let y" 
+  ```
+- **Shell:** Read the view placement and scale code
+
+  ```bash
+  sed -n 508,516p src/render/renderer.ts; sed -n 1188,1235p src/render/renderer.ts; sed -n 825,840p src/render/renderer.ts
+  ```
+- **Shell:** Check helpers available to the renderer
+
+  ```bash
+  grep -n "from './creatures/common'\|bodyColor" src/render/renderer.ts | head -3; grep -n "export function bodyColor" src/render/creatures/common.ts; grep -n "export function mix\|export function outCubic" -A3 src/render/tween.ts
+  ```
+- **Shell:** Check the easing helper
+
+  ```bash
+  grep -n "outCubic" src/render/tween.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Writing the core changes first: Spill drips at its own stage, a bit faster, and the widened event.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Rename the event, speed up dripping, read the Spill's doc comment
+
+  ```bash
+  for f in src/core/bosses.test.ts src/core/coopSync.ts src/core/bosses.ts src/core/world.ts src/render/renderer.ts; do sed -i '' "s/spillDrip/bossSpawn/g" $f; done && python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  edit('src/core/config.ts',"    spill: { dripMs: 1600, dripLanes: [0, -3, 3] as readonly number[] },","    spill: { dripMs: 1200, dripLanes: [0, -3, 3] as readonly number[] },")
+  B='src/core/bosses.ts'
+  s=open(B).read()
+  i=s.index("function stepSpill(")
+  seg=s[s.rfind("/**",0,i):i]
+  print(seg)
+  EOF
+  grep -n "bossSpawn" sr
+  … (34 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The rename also caught a random-seed label in the Spill's drip code. Changing that would change which drips seeded pages (like the Daily) bring, so I'm putting it back:
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Restore the seed label; drip at the Spill's own stage, in every stage
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  B='src/core/bosses.ts'
+  edit(B,"  const random = rngFor(world, 'bossSpawn', world.page.chapter, world.page.index, count);","  const random = rngFor(world, 'spillDrip', world.page.chapter, world.page.index, count);")
+  edit(B,"""/**
+   * The Spill drips as it goes: while it's violet it drops crimson drips,
+   * while it's crimson plain ones, and once it's plain it stops. Each drip
+   * lands just behind it, in one of GAME_CONFIG.boss.spill.dripLanes with room.
+   */""","""/**
+   * The Spill
+  … (932 more characters)
+  ```
+- **Shell:** Doubler copies send the event; Spill drops show in every stage
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  B='src/core/bosses.ts'
+  edit(B,"""    if (copy) copies.push(copy);
+    }""","""    if (copy) {
+        copies.push(copy);
+        world.events.push({ type: 'bossSpawn', target: parent, drip: copy });
+      }
+    }""")
+  P='src/render/creatures/blotling.ts'
+  edit(P,"""      case 'spill':
+          if (t.lives >= 2) {
+            // Drops gathering under its belly, about to fall off behind it.
+            for (let i = 0; i < 3; i++) {
+              const x = width * (0.45 + i * 0.22);
+              con
+  … (796 more characters)
+  ```
+- **Shell:** Read the Spill lines on the site and in the README
+
+  ```bash
+  grep -n "Gran Mancha\|Grosse Tache" site/es/how-to-play.html site/fr/how-to-play.html | cut -c1-200; sed -n 80p README.md
+  ```
+- **Shell:** Update the Spill's text in game, site, README and DESIGN
+
+  ```bash
+  python3 - <<'EOF'
+  import re
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  edit('src/i18n/en.ts',"'tutorial.spill.body': 'It drips as it goes: crimson drips, then plain ones. Beat its three words.'","'tutorial.spill.body': 'It drips as it goes, in its own ink: violet drips, then crimson, then plain. Beat its three words.'")
+  edit('src/i18n/en.ts',"'how.boss.spill': 'The Spill: a big, slow blot that takes three words. It drips as it goes, crimson drips first, then plain ones.'","'how.boss.spill': 'The Spill: a big, slow blot that takes three 
+  … (2510 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the birth effect in the renderer:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Find spots for the birth effect
+
+  ```bash
+  grep -n "case 'bossSpawn'" -A6 src/render/renderer.ts; grep -n "squidArms.zIndex = -2;" src/render/renderer.ts; grep -n "let squidArms" src/render/renderer.ts; grep -n "const reactions = \|reactions = new Map" src/render/renderer.ts | head -2
+  ```
+- **Shell:** Add the birth effect: grow out of the boss on a thread of ink
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  R='src/render/renderer.ts'
+  edit(R,"  const reactions = new Map<number, { punch: Punch; tauntMs: number }>();\n","""  const reactions = new Map<number, { punch: Punch; tauntMs: number }>();
+    /** Creatures a boss has just brought out of itself: where they came from, and how far along their way out they are. */
+    const births = new Map<number, { fromX: number; fromY: number; ms: number }>();
+  """)
+  edit(R,"  let squidArms!: Graphics;\n","  let squidArms!: Graphics;\n  /** The thre
+  … (3080 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Typechecks. Now updating the Spill test to match, and adding a check that Doubler copies send the event too:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Update the Spill and Doubler tests, run check and build
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p,a,b):
+      s=open(p).read(); assert a in s,(p,a[:70]); open(p,'w').write(s.replace(a,b,1))
+  T='src/core/bosses.test.ts'
+  edit(T,"""  it('drips crimson while violet, plain while crimson, and stops once plain', () => {
+      const { world, boss } = bossWorld('spill');
+      settle(world);
+      boss.speed = 0;
+      const crimson = nextDrip(world);
+      expect(crimson?.kind).toBe('drip');
+      expect(crimson?.lives).toBe(2);
+      expect(crimson!.x).toBeGreaterThan(boss.x);
+      expect(GAME_CONFIG.boss.spill.dripLanes).toContain(crimson!.lane - boss.lane);
+      type(world, boss.text)
+  … (1613 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Check and build pass. Now looking at the effect in my own tab. It only lasts a third of a second, so I'll try to catch it mid-way:
+
+<details><summary>2 tool calls</summary>
+
+- **tabs_create** `{"foreground":true}`
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/?boss=spill","tabId":"tab-2"}},{"name":"computer","input":{"action":"wait","duration":3,"tabId":"tab-2"}},{"name":"javascript_tool","input":{"action":"javascript_exec","tabId":"tab-2","text":"const w = window.inkling.world; const s
+… (393 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Those are violet drips beside a violet Spill, as intended. To catch the effect mid-way, I'll pause the game for a moment right after a drip appears:
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"javascript_tool","input":{"action":"javascript_exec","tabId":"tab-2","text":"const w = window.inkling.world; const seen = new Set(w.targets.map(t => t.id)); const t0 = performance.now();\nwhile (performance.now() - t0 < 5000) { const n = w.targets.find(t => !seen.has(t.id)); if 
+… (359 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The Spill had already moved out of the area I zoomed in on. Trying again with the whole page:
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"javascript_tool","input":{"action":"javascript_exec","tabId":"tab-2","text":"const w = window.inkling.world; const seen = new Set(w.targets.map(t => t.id)); const t0 = performance.now();\nwhile (performance.now() - t0 < 5000) { const n = w.targets.find(t => !seen.has(t.id)); if 
+… (338 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Caught it: the "m" drip is swelling out of the Spill's belly on a thread of ink. Now the Night Writer and the Doubler:
+
+<details><summary>2 tool calls</summary>
+
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/?boss=lamp","tabId":"tab-2"}},{"name":"computer","input":{"action":"wait","duration":3,"tabId":"tab-2"}},{"name":"javascript_tool","input":{"action":"javascript_exec","tabId":"tab-2","text":"const w = window.inkling.world; w.highli
+… (1098 more characters)`
+- **tabs_close** `{"tabId":"tab-2"}`
+
+</details>
+
+### 🤖 Claude
+
+I've made all three changes to the Spill, and the same birth effect now applies to the Doubler and the Night Writer. `npm run check` (758 tests) and `npm run build` pass. Everything is on `feat/boss-trials-2`, uncommitted.
+
+**The Spill:**
+- **Drips in its own ink:** violet drips while it's violet, crimson while it's crimson, and plain once it's plain. It now keeps dripping in its plain stage too, where before it stopped.
+- **Faster:** one drip every 1.2 s instead of 1.6 s.
+- **Updated text:** the tip card, How to play, the site pages (en/es/fr), the README and DESIGN say this now.
+
+**The birth effect:** whatever a boss brings out of itself starts small at the boss and swells out to its place over about a third of a second. It trails a thread of ink in its own colour back to the boss, and its first spot is marked with a small splash.
+- **The Spill:** from its belly, where the drops gather.
+- **The Night Writer:** from its mouth.
+- **The Doubler:** from its middle, along its fold line.
+
+In my own tab I paused the game partway through the effect to check each one, and all three come out of the right place. Players who turn on reduced motion skip the effect.
+
+The Spill is already in the game, so these changes will reach players with the next release. That release can be 2.50.0, along with Vanishing Ink, the Night Writer and the Finale.
+
+Try `?boss=spill`, `?boss=doubler` and `?boss=lamp`, and tell me how they feel.
+
+## 🧑 Prompt
+
+> one thing is that some of the spills drips get completely stuck behind the boss. It would be nice if they scooted out of the way once covered
+
+### 🤖 Claude
+
+The drips that get stuck are the ones that land in the Spill's own lane, right behind its tail. A creature is never allowed to move faster than the one ahead of it in its lane, so a drip there crawls along behind the Spill at its pace forever.
+
+The fix: when a drip finds itself under or behind the Spill's big body, it hops to a free lane two or three lines away, gliding over rather than jumping, and goes back to its normal drip speed.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Check what reads a creature's y, and drip speeds
+
+  ```bash
+  grep -n "\.y\b" src/core/*.ts | grep -v test | grep -v "laneY\|fromY\|lookY" | head -20; grep -n "base: {" -A8 src/core/config.ts | head -12
+  ```
+
+</details>
+
+---
+
+*The conversation grew too long here, so Claude Code summarized the earlier part and carried on from the summary.*
+
+---
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Read stepSpill and spill config
+
+  ```bash
+  grep -n "function stepSpill" -A50 src/core/bosses.ts; grep -n "spill: {" -A3 src/core/config.ts; grep -n "^import\|^  [a-zA-Z]*,$" src/core/bosses.ts | head -30
+  ```
+- **Shell:** Find speed clamp and stepSpill caller
+
+  ```bash
+  grep -n "leaderSpeed\|stepSpill(" src/core/*.ts | grep -v test; grep -n "export function spawnTarget" -A60 src/core/world.ts | grep -n "speed" 
+  ```
+- **Shell:** Check where y gets set
+
+  ```bash
+  grep -n "\.y = \|\.y += \|y: laneY" src/core/*.ts src/net/*.ts | grep -v test; sed -n 185,200p src/core/bosses.ts; grep -n "y\b.*number\|lane: number" src/core/world.ts | head
+  ```
+- **Shell:** Add scoot and glide logic plus config
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/bosses.ts'
+  s=open(p).read()
+  s=s.replace("""  stepFinale(world, stepMs);
+    if (!world.targets.some((t) => t.boss)) return;
+  ""","""  stepFinale(world, stepMs);
+    glideToLanes(world, stepMs);
+    if (!world.targets.some((t) => t.boss)) return;
+  """,1)
+  s=s.replace("""function stepSpill(world: World, spill: Target, stepMs: number): void {
+    const s = GAME_CONFIG.boss.spill;
+  ""","""/** A creature that was moved to another lane slides over to it rather than jumping. */
+  function glideToLanes(world: World, stepMs: number): void {
+    const step = (GAME_CONFIG.boss.spill.glidePx
+  … (2508 more characters)
+  ```
+- **Shell:** Drop typed check; read Spill test
+
+  ```bash
+  sed -i '' 's/if (t.boss || t.typed > 0 || Math.abs/if (t.boss || Math.abs/' src/core/bosses.ts && grep -n "drips in its own ink" -A40 src/core/bosses.test.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The scoot logic is in. Now a test for it.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Add scoot test
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/bosses.test.ts'
+  s=open(p).read()
+  anchor="""  it('is defeated with its last word, and its drips are left to clear', () => {"""
+  new="""  it('sends a drip stuck behind it, or under it, to a free lane, back up to speed', () => {
+      const { world, boss } = bossWorld('spill');
+      settle(world);
+      world.targets = world.targets.filter((t) => t.boss);
+      const x = boss.x + estimateWidth(boss, world.targetScale) + 12;
+      const stuck = spawnTarget(world, { kind: 'drip', lane: boss.lane, x, prevX: x, y: laneY(boss.lane, world.laneStep), ghost: false })!;
+      const under
+  … (798 more characters)
+  ```
+- **Shell:** Fix imports and run boss tests
+
+  ```bash
+  sed -i '' '6s/estimateWidth, pageDone/estimateWidth, laneY, pageDone/; 6s/spawnBoss, stepWorld/spawnBoss, spawnTarget, stepWorld/' src/core/bosses.test.ts && npx vitest run src/core/bosses.test.ts 2>&1 | tail -25
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Both drips moved; they share a lane at different spots, which is fine, so that assertion was too strict.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Run full check and build
+
+  ```bash
+  sed -i '' '/expect(stuck.lane).not.toBe(under.lane);/d' src/core/bosses.test.ts && npm run check 2>&1 | tail -6 && npm run build 2>&1 | tail -2
+  ```
+- **Shell:** Confirm test count and lint result
+
+  ```bash
+  npm run check 2>&1 | grep -E "Tests |error|✖" | head
+  ```
+- **tabs_context** `{}`
+
+</details>
+
+### 🤖 Claude
+
+All 759 tests pass and the build is clean. Now a look in a separate tab.
+
+<details><summary>4 tool calls</summary>
+
+- **tabs_create** `{"foreground":true}`
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"tabId":"tab-3","url":"http://localhost:5173/?boss=spill"}},{"name":"computer","input":{"tabId":"tab-3","action":"wait","duration":8}},{"name":"computer","input":{"tabId":"tab-3","action":"screenshot","scale":0.6}},{"name":"computer","input":{"tabId":"tab-3","
+… (111 more characters)`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"tabId":"tab-3","action":"wait","duration":1}},{"name":"computer","input":{"tabId":"tab-3","action":"screenshot","scale":0.6}}]}`
+- **tabs_close** `{"tabId":"tab-3"}`
+
+</details>
+
+### 🤖 Claude
+
+I fixed the stuck drips: a drip that ends up under the Spill or stuck behind it now slides over to a free lane two or three lines away and picks its normal speed back up. Checks, build and all tests pass, including a new one for this.
+
+I watched a Spill page in a separate tab and left yours alone. The drips that dropped right behind its tail didn't stay there; they cleared off to other lanes. I only took screenshots a few seconds apart, though, so I haven't seen the glide itself up close.
+
+- **Why they got stuck:** a creature can never go faster than the one ahead of it in its lane. A drip that fell into the Spill's own lane was stuck crawling behind it at the Spill's pace.
+- **What a drip does now:** it moves away when it's under the Spill's body (its own line or the lines just above and below), or when it's behind it in the same line and going slower than usual. It tries two lines down, then two up, then three down, then three up, and takes the first one with room. If the new line has a slower creature ahead, the drip stays behind that one.
+- **The glide:** the drip slides to its new line at 260 px a second instead of jumping.
+- **Where:** the new code is in `src/core/bosses.ts`, and the slide speed and lane order are in `GAME_CONFIG.boss.spill` if you want to tune them.
+
+Everything is still uncommitted on `feat/boss-trials-2`, along with the earlier Spill, Doubler and Night Writer changes, ready for you to play.
+
+## 🧑 Prompt
+
+> Feels good, commit it
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Export the build transcript
+
+  ```bash
+  npm run transcript 2>&1 | tail -3 && git status --short docs/transcripts | head
   ```
 
 </details>

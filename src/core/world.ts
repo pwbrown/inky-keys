@@ -106,7 +106,7 @@ export interface Target {
   seepTo?: number;
   /** Vanishing Ink: slips on its current word (enough of them shows the whole word). */
   slips?: number;
-  /** The Lamp-snuffer: how long its lure has been swinging (sets where it is). */
+  /** The Night Writer: how long its lure has been swinging (sets where it is). */
   lureMs?: number;
   /** An ink bottle: typing it restores ink, and it costs nothing if it gets away. */
   bottle?: boolean;
@@ -151,7 +151,8 @@ export type GameEvent =
   /** A Doubler part was beaten and split in two. */
   | { type: 'split'; target: Target }
   /** The Spill dripped a drip behind it. */
-  | { type: 'spillDrip'; target: Target; drip: Target }
+  /** A boss brought a creature out of itself (`drip`): a Spill drip, a Night Writer's Scrawler, a Doubler copy. */
+  | { type: 'bossSpawn'; target: Target; drip: Target }
   /** Co-op: a team creature came onto the page (its first word). */
   | { type: 'teamSpawned'; target: Target }
   /** Co-op: a first letter found nothing because a teammate had just taken that creature; it cost nothing. */

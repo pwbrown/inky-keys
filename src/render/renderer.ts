@@ -185,6 +185,9 @@ function drawNibHat(style: Cosmetics['nib'], hat: Cosmetics['hat']): Graphics {
   return g;
 }
 
+/** How long a creature takes to swell out of the boss that brought it (ms). */
+const BIRTH_MS = 340;
+
 /** How far out (a share of its radius) a soft light stays full before fading. */
 const LIGHT_CORE = 0.55;
 
@@ -300,6 +303,8 @@ export async function createRenderer(
   const views = new Map<number, CreatureView>();
   /** Per-creature reactions the renderer adds on top of each creature's own drawing. */
   const reactions = new Map<number, { punch: Punch; tauntMs: number }>();
+  /** Creatures a boss has just brought out of itself: where they came from, and how far along their way out they are. */
+  const births = new Map<number, { fromX: number; fromY: number; ms: number }>();
   let timeMs = 0;
 
   // The scene is rebuilt from scratch when display settings change.
@@ -325,7 +330,7 @@ export async function createRenderer(
   let targetLayer!: Container;
   /** Squid ink squirted over a lane, drawn on top of the creatures in it. */
   let smudgeLayer!: Graphics;
-  /** The Lamp-snuffer's dark, with soft holes of light round its lure and the Nib. */
+  /** The Night Writer's dark, with soft holes of light round its lure and the Nib. */
   let darkLayer!: Container;
   let darkSheet!: Graphics;
   let lureLight!: Sprite;
@@ -336,6 +341,8 @@ export async function createRenderer(
   let lureSeen = { x: WORLD_WIDTH / 2, y: WORLD_HEIGHT / 2 };
   /** Squid arms, behind the creatures, and its bubble and lock, in front of its body. */
   let squidArms!: Graphics;
+  /** The threads of ink trailing back from creatures a boss has just brought out. */
+  let birthThreads!: Graphics;
   let squidBubble!: Graphics;
   let nib!: Container;
   let nibFace!: Graphics;
@@ -393,9 +400,11 @@ export async function createRenderer(
     targetLayer.sortableChildren = true;
     squidArms = new Graphics();
     squidArms.zIndex = -2;
+    birthThreads = new Graphics();
+    birthThreads.zIndex = -3;
     squidBubble = new Graphics();
     squidBubble.zIndex = 2;
-    targetLayer.addChild(squidArms, squidBubble);
+    targetLayer.addChild(birthThreads, squidArms, squidBubble);
     smudgeLayer = new Graphics();
     // The dark is drawn on its own (the filter), so the lights can erase holes in it with soft edges.
     darkLayer = new Container();
@@ -690,10 +699,21 @@ export async function createRenderer(
         startShake(260, 5);
         break;
       }
-      case 'spillDrip': {
-        // A little splash where the drop lands.
-        const at = center(event.drip, views.get(event.drip.id));
-        effects.splatter(at.x, at.y, 5);
+      case 'bossSpawn': {
+        // It comes out of the boss: from the Spill's belly, the Night Writer's mouth, the middle of a Doubler.
+        const parent = event.target;
+        const view = views.get(parent.id);
+        const at = center(parent, view);
+        const width = view?.width ?? 0;
+        const height = view?.height ?? 0;
+        const from =
+          parent.bossKind === 'spill'
+            ? { x: parent.x + width * 0.65, y: at.y + height * 0.35 }
+            : parent.bossKind === 'lamp'
+              ? { x: parent.x + 10, y: at.y + height * 0.15 }
+              : at;
+        if (!reducedMotion) births.set(event.drip.id, { fromX: from.x, fromY: from.y, ms: 0 });
+        effects.splatter(from.x, from.y, 4);
         break;
       }
       case 'ability':
@@ -1011,7 +1031,7 @@ export async function createRenderer(
   const bubbleAngle = (index: number, total: number) => -Math.PI / 2 + ((index + 0.5) / total) * Math.PI * 2;
 
   /**
-   * The Lamp-snuffer's dark (GAME_CONFIG.boss.lamp): the page is dark but
+   * The Night Writer's dark (GAME_CONFIG.boss.lamp): the page is dark but
    * for a pool of light round its swinging lure and a glow round the Nib,
    * both fading softly into the dark. Fades in as it arrives and out once
    * it's beaten; the Highlighter thins it. Its stalk and lure glow over it.
@@ -1189,6 +1209,7 @@ export async function createRenderer(
       let lockedView: CreatureView | null = null;
       // Line boil (DESIGN §7): drawings jitter a hair a few times a second, like hand-drawn animation.
       const boilFrame = Math.floor(timeMs / 120);
+      birthThreads.clear();
       for (const target of world.targets) {
         live.add(target.id);
         let view = views.get(target.id);
@@ -1218,7 +1239,22 @@ export async function createRenderer(
           view.root.rotation = (r - 0.5) * 0.025;
           y += (r - 0.5) * 1.2;
         }
-        view.root.position.set(x, y);
+        const birth = births.get(target.id);
+        if (birth) {
+          // Swelling out of the boss: from small at the boss to full size in its place, on a thread of ink.
+          if (playing) birth.ms += frameMs;
+          const e = outCubic(Math.min(1, birth.ms / BIRTH_MS));
+          const s = 0.25 + 0.75 * e;
+          const cx = birth.fromX + (x + view.width / 2 - birth.fromX) * e;
+          const cy = birth.fromY + (y - birth.fromY) * e;
+          birthThreads
+            .moveTo(birth.fromX, birth.fromY)
+            .lineTo(cx, cy)
+            .stroke({ width: 3 + 9 * (1 - e), color: bodyColor(target.lives), alpha: 0.85 * (1 - e), cap: 'round' });
+          view.root.scale.set(s);
+          view.root.position.set(cx - (view.width / 2) * s, cy);
+          if (e >= 1) births.delete(target.id);
+        } else view.root.position.set(x, y);
         view.root.zIndex = isLocked ? 1 : 0;
         view.update(target, {
           timeMs,
@@ -1246,6 +1282,7 @@ export async function createRenderer(
           view.root.destroy({ children: true });
           views.delete(id);
           reactions.delete(id);
+          births.delete(id);
         }
       }
 
