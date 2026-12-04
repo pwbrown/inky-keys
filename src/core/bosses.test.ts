@@ -233,6 +233,19 @@ describe('Vanishing Ink (on trial)', () => {
     expect(world.events.some((e) => e.type === 'bossDefeated')).toBe(true);
   });
 
+  it('keeps the combo for a word typed with letters seeped back: only a slip breaks it', () => {
+    const { world, boss } = started();
+    const before = world.stats.combo;
+    const pause = v.pauseMs[world.difficulty];
+    for (let i = 0; i < [...boss.text].length; i++) stepWorld(world, pause + 50);
+    expect(vanishShown(world, boss)).toBeUndefined();
+    world.events.length = 0;
+    type(world, boss.text.slice(1));
+    expect(boss.lives).toBe(2);
+    expect(world.stats.combo).toBe(before + [...boss.text].length - 1);
+    expect(world.events.some((e) => e.type === 'comboBroken')).toBe(false);
+  });
+
   it('shows it all while the Highlighter is on', () => {
     const { world, boss } = started();
     world.highlightMs = 1000;

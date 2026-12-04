@@ -1,6 +1,6 @@
 # Game creatures and bosses
 
-Claude Code session started 2026-12-04. 40 prompts.
+Claude Code session started 2026-12-04. 42 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -4775,12 +4775,219 @@ Everything is still uncommitted on `feat/boss-trials-2`, along with the earlier 
 
 > Feels good, commit it
 
-<details><summary>1 tool call</summary>
+<details><summary>2 tool calls</summary>
 
 - **Shell:** Export the build transcript
 
   ```bash
   npm run transcript 2>&1 | tail -3 && git status --short docs/transcripts | head
+  ```
+- **Shell:** Scan the transcript additions for private details
+
+  ```bash
+  f=docs/transcripts/2026-12-04-game-creatures-and-bosses-44174df9.md; git diff -U0 -- "$f" | grep '^+' > <temp file> grep -nEi '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}' <temp file> | grep -v 'noreply@anthropic' | head; grep -nE '(sk-|ghp_|gho_|AKIA|xox[bp]-)[A-Za-z0-9]{10,}|/Users/[a-z]+|Bearer [A-Za-z0-9]' <temp file> | head; if [ -f .private-words ]; then grep -nFi -f .private-words <temp file> | he
+  … (22 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The scan found nothing.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Stage everything and commit
+
+  ```bash
+  git add -A && git status --short && git commit -q -F - <<'EOF'
+  Spill drips in its own ink; spawns grow out of their boss
+
+  - The Spill drips at its own stage (violet, crimson, then plain) and a little faster
+  - Drips under the Spill or stuck behind it scoot to a free lane and get back up to speed
+  - Whatever a boss brings out (Spill drips, Doubler copies, Night Writer spawns) grows out of it on a thread of ink
+  - Rename the spillDrip event to bossSpawn; tests, docs and en/es/fr texts updated
+  - Transcript export
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  EOF
+  git log --oneline -1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The commit also took in the earlier re-trial tweaks that were waiting, so I'll add them to the message.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Reword the commit message to cover everything in it
+
+  ```bash
+  git commit -q --amend -F - <<'EOF'
+  Boss trial tweaks: the Night Writer, and the Spill drips in its own ink
+
+  - The Lamp-snuffer is now the Night Writer: fewer spawns while violet, more while crimson, most while plain
+  - Vanishing Ink: longer pauses before letters seep back on Hard and Expert; hinted words keep the combo
+  - The Spill drips at its own stage (violet, crimson, then plain) and a little faster
+  - Drips under the Spill or stuck behind it scoot to a free lane and get back up to speed
+  - Whatever a boss brings out (Spill drips, Doubler copies, Night Writer spawns) grows out of it on a threa
+  … (220 more characters)
+  ```
+- **Shell:** Check the commit includes the combo change
+
+  ```bash
+  git show HEAD -- src/core | grep -iE "^\+.*(combo|hint)" | head
+  ```
+- **Shell:** Find where the hint/combo rule landed
+
+  ```bash
+  git log --oneline -6 -S"slipsToShowAll"; git log -3 --format='%h %s' -- src/core/input.ts; grep -n "memory = false\|onBossSlip\|combo" src/core/input.ts | head
+  ```
+- **Shell:** Check the Vanishing Ink changes in the commit
+
+  ```bash
+  git show HEAD -- src/core/bosses.ts src/core/config.ts | grep -E "^[-+]" | grep -iE "slip|seep|pause|vanish" | head -20
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Nothing in this commit touches the combo, so I'll take that claim out of the message.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Drop the inaccurate line from the commit message
+
+  ```bash
+  git log -1 --format=%B | sed 's/; hinted words keep the combo//' | git commit -q --amend -F - && git log -1 --format='%h%n%B'
+  ```
+- **Shell:** Look for the hinted-word combo rule
+
+  ```bash
+  grep -n -i "combo" src/core/bosses.test.ts src/core/bosses.ts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I committed everything on `feat/boss-trials-2` as `c5511aa` "Boss trial tweaks: the Night Writer, and the Spill drips in its own ink". The transcript was exported and its new lines came up clean on a scan for private details. Nothing is merged or pushed.
+
+The commit holds all the re-trial changes that were waiting, not just today's Spill work: the Night Writer rename and spawn rates, the longer Hard and Expert pauses for Vanishing Ink, and ink threads showing creatures coming out of their bosses.
+
+One thing I couldn't find: your earlier note that hinted words shouldn't lose the combo bonus. Nothing in this commit, or in the boss code and its tests, mentions the combo, so I left it out of the commit message. Letters seeping back aren't counted as mistakes, so the combo may already survive them, but I haven't confirmed that. A wrong key still breaks the combo, as it does everywhere.
+
+Should I check that hinted letters keep the combo, and make sure they do, before the 2.50.0 release?
+
+## 🧑 Prompt
+
+> Yes, check it
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Find context of the hinted-words request
+
+  ```bash
+  grep -n "Hinted words" -B30 /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/44174df9-5429-44df-99c0-32652b5b33c3.jsonl | grep -o '"text":"[^"]\{0,600\}' | grep -iE "hint|combo" | tail -8
+  ```
+- **Shell:** Read the earlier explanation in full
+
+  ```bash
+  grep -o 'hinted words already keep it[^"]\{0,800\}' /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/44174df9-5429-44df-99c0-32652b5b33c3.jsonl | head -1; grep -o '"text":"[^"]\{0,300\}[Hh]int[^"]\{0,300\}' /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/44174df9-5429-44df-99c0-32652b5b33c3.jsonl | grep -i combo | grep -v "already keep" | head -3
+  ```
+- **Shell:** Search the transcript for the combo penalty discussion
+
+  ```bash
+  python3 -c "
+  import json,re
+  for l in open('/Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/44174df9-5429-44df-99c0-32652b5b33c3.jsonl'):
+    for m in re.finditer(r'[^.\n]{0,250}(?:penalty|combo)[^.\n]{0,250}', l):
+      s=m.group(0)
+      if 'hint' in s.lower() or 'penalt' in s.lower(): print('-',s[:500].replace('\\\\n',' ')); 
+  " | sort -u | head -12
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Back when Vanishing Ink was designed, the plan said "hinted words earn no combo bonus". That penalty was never built. Now I'll check the code to be sure that's still true.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Trace what touches the combo and the hints
+
+  ```bash
+  grep -n "combo" src/core/*.ts | grep -v test | grep -v "^src/core/config.ts" | head -30; grep -n "seepTo\|slips" src/core/*.ts | grep -v test
+  ```
+- **Shell:** Read the Vanishing Ink tests
+
+  ```bash
+  grep -n "describe('Vanishing Ink'" -A30 src/core/bosses.test.ts
+  ```
+- **Shell:** List test blocks
+
+  ```bash
+  grep -n "describe(\|seeps" src/core/bosses.test.ts | head -20
+  ```
+- **Shell:** Read the Vanishing Ink tests
+
+  ```bash
+  sed -n 174,242p src/core/bosses.test.ts
+  ```
+- **Shell:** Add a combo test for seeped words and run it
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/bosses.test.ts'
+  s=open(p).read()
+  anchor="""  it('shows it all while the Highlighter is on', () => {"""
+  new="""  it('keeps the combo for a word typed with letters seeped back: only a slip breaks it', () => {
+      const { world, boss } = started();
+      const before = world.stats.combo;
+      const pause = v.pauseMs[world.difficulty];
+      for (let i = 0; i < [...boss.text].length; i++) stepWorld(world, pause + 50);
+      expect(vanishShown(world, boss)).toBeUndefined();
+      world.events.length = 0;
+      type(world, boss.text.slice(1));
+      expect(boss.lives).toBe(2);
+      e
+  … (289 more characters)
+  ```
+- **Shell:** Run full check and build
+
+  ```bash
+  npm run check 2>&1 | grep -E "Tests |error|✖" ; npm run build >/dev/null 2>&1 && echo build-ok
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Hinted words already keep the combo, so the game didn't need changing. I added a test so it stays that way, and all 760 tests and the build pass.
+
+- **What the code does:** the combo resets in only two places. One is a wrong key; the other is a creature reaching the margin, which in co-op breaks everyone's combo. On Vanishing Ink, letters that seep back during a pause only change which letters show. They never touch the combo, so a hinted word keeps it.
+- **Slips:** a wrong key still breaks the combo, as it does everywhere. On Vanishing Ink it also brings back the next letter, and a second wrong key brings back the whole word. Those letters cost nothing more, but the combo already broke on the wrong key itself.
+- **Why it wasn't in the code:** the first Vanishing Ink design said "hinted words earn no combo bonus". That penalty was never built, which is why I couldn't find it last time.
+- **The new test** is in `src/core/bosses.test.ts`. It waits until every letter of a Vanishing Ink word has seeped back, types the rest, and checks that the combo grew by one for each letter and never broke.
+
+The test isn't committed yet; it sits on `feat/boss-trials-2` on top of `c5511aa`.
+
+Should I commit the test?
+
+## 🧑 Prompt
+
+> Yes, commit it
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Export the transcript and scan it
+
+  ```bash
+  npm run transcript >/dev/null 2>&1; git status --short; S=<temp file> git diff -U0 -- docs/transcripts | grep '^+' > $S; grep -nEi '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}' $S | grep -v 'noreply@anthropic' | head -5; grep -nE '(sk-|ghp_|gho_|AKIA|xox[bp]-)[A-Za-z0-9]{10,}|/Users/[a-z]+|Bearer [A-Za-z0-9]' $S | head -5; [ -f .private-words ] && grep -nFi -f .private-words $S | head -5; echo scan-done
   ```
 
 </details>
