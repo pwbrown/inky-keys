@@ -625,6 +625,12 @@ export const GAME_CONFIG = {
    * difficulty. Never before chapter `fromChapter` (1-based), and after an
    * answer, not again for `waitChapters` chapters.
    */
+  /**
+   * Why a page was lost, for one line on the game-over card (grade.ts lossReason):
+   * wrong keys, when they took at least this share of the ink lost; otherwise
+   * too much got past the margin (too slow, or the wrong creatures first).
+   */
+  lossReason: { mistakeShare: 0.4 },
   nudges: {
     fromChapter: 5,
     grades: ['A+', 'A'] as Grade[],

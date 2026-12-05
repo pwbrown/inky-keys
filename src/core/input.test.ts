@@ -283,12 +283,15 @@ describe('restart, retry and quit', () => {
     const world = midChapter();
     world.page.hasBoss = true;
     world.chapterStart.ink = 90;
+    world.inkLost = { leaks: 30, mistakes: 10 };
     world.phase = 'gameOver';
     confirm(world);
     expect(world.phase).toBe('playing');
     expect(world.page.index).toBe(1);
     expect(world.stats.score).toBe(100);
     expect(world.ink).toBe(90);
+    // The new try starts with a clean tally of where the ink went.
+    expect(world.inkLost).toEqual({ leaks: 0, mistakes: 0 });
 
     // Reaching the boss with more ink than the chapter began with keeps it.
     const flush = midChapter();

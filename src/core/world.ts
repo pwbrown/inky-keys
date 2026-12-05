@@ -276,6 +276,8 @@ export interface World {
   maxInk: number;
   /** Ink refilled for the chapter just completed (shown on the overlay). */
   inkRefilled: number;
+  /** Ink lost on this page, to creatures reaching the margin and to wrong keys (for why a page was lost, grade.ts lossReason). */
+  inkLost: { leaks: number; mistakes: number };
   /** Stats for the whole notebook (campaign). */
   stats: Stats;
   /** Stats for the current page only. */
@@ -523,6 +525,7 @@ export function createWorld(options: WorldOptions = {}): World {
     ink: GAME_CONFIG.maxInk,
     maxInk: GAME_CONFIG.maxInk,
     inkRefilled: 0,
+    inkLost: { leaks: 0, mistakes: 0 },
     stats: createStats(),
     pageStats: createStats(),
     pageStart: { pageIndex: 0, ink: GAME_CONFIG.maxInk, stats: createStats(), charges: 0, eraser: false, shield: false },
@@ -1135,6 +1138,7 @@ export function stepWorld(world: World, realStepMs: number): void {
       continue;
     }
     const inkLost = inkLossFor(world, target);
+    world.inkLost.leaks += Math.min(world.ink, inkLost);
     world.ink = Math.max(0, world.ink - inkLost);
     world.cleanRun = 0;
     world.chargeRun = 0;

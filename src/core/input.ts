@@ -97,6 +97,7 @@ function registerError(world: World, key: string, target: Target | undefined, ex
   const inkCost = mistakeInk(world.difficulty, world.page.chapter, world.mode === 'apprentice' || world.mode === 'accents');
   const inkLost = Math.max(0, Math.min(inkCost, world.ink - m.minInk));
   world.ink -= inkLost;
+  world.inkLost.mistakes += inkLost;
   world.cleanRun = 0;
   world.chargeRun = 0;
   world.eraserRun = 0;
@@ -465,6 +466,7 @@ function turnPage(world: World): void {
   if (newChapter && world.mode === 'apprentice') useApprenticeKeys(world, chapter + 1);
   world.page = newChapter ? pageFor(world, chapter + 1, 0) : pageFor(world, chapter, index + 1);
   world.pageStats = createStats();
+  world.inkLost = { leaks: 0, mistakes: 0 };
   newTeamPage(world);
   world.inkRefilled = 0;
   world.shieldEarned = false;
@@ -593,6 +595,7 @@ function restoreTo(world: World, snapshot: StartSnapshot): void {
   world.inkRefilled = 0;
   world.stats = structuredClone(snapshot.stats);
   world.pageStats = createStats();
+  world.inkLost = { leaks: 0, mistakes: 0 };
   newTeamPage(world);
   world.guide = null;
   world.events.push({ type: 'reset' });

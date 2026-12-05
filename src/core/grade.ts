@@ -25,6 +25,15 @@ export function pageGrade(stats: Pick<Stats, 'correct' | 'errors' | 'leaks'>, pa
 
 export type NoteKind = 'perfect' | 'watchKey' | 'leaks' | 'good';
 
+/** Why a page ran out of ink: wrong keys spilled it, or too much reached the margin. */
+export type LossReason = 'mistakes' | 'speed';
+
+/** Why a page was lost, from where its ink went (World.inkLost). */
+export function lossReason(inkLost: { leaks: number; mistakes: number }): LossReason {
+  const total = inkLost.leaks + inkLost.mistakes;
+  return total > 0 && inkLost.mistakes / total >= GAME_CONFIG.lossReason.mistakeShare ? 'mistakes' : 'speed';
+}
+
 /** Which teacher's note to write, and the key to mention if any. */
 export function teacherNote(stats: Stats, grade: Grade): { kind: NoteKind; key?: string } {
   if (grade === 'A+') return { kind: 'perfect' };

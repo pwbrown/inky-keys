@@ -5,7 +5,7 @@
 import { Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 import type { Difficulty } from '../core/config';
 import { APPRENTICE_CHAPTERS, newKeysFor, starsForGrade } from '../core/campaign';
-import { pageGrade, teacherNote, type Grade } from '../core/grade';
+import { lossReason, pageGrade, teacherNote, type Grade } from '../core/grade';
 import { findKey, layoutById } from '../content/layouts';
 import type { KeyboardLayout, LayoutId } from '../content/layouts/types';
 import { accuracy, topMissedKeys, wpm, type Stats } from '../core/stats';
@@ -242,7 +242,8 @@ function phaseContent(world: World, context: OverlayContext): OverlayContent | n
       if (team) tiles[0] = { label: t('overlay.tile.teamScore'), value: formatNumber(teamScore(world)) };
       return {
         title: t('overlay.gameOver.title'),
-        lines: [t('overlay.gameOver.reached', { difficulty: difficultyLabel(world.difficulty), chapter, page })],
+        // What went wrong, in one line, so the next try can go differently.
+        lines: [t('overlay.gameOver.reached', { difficulty: difficultyLabel(world.difficulty), chapter, page }), t(`overlay.lost.${lossReason(world.inkLost)}`)],
         tiles,
         ...(team ? { team } : {}),
         chips: extra,

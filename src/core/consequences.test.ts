@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { abilityCost } from './abilities';
 import { GAME_CONFIG, bottleParams, mistakeInk, streakKeys } from './config';
+import { lossReason } from './grade';
 import { typeChar, useBlotter } from './input';
 import { MARGIN_X, createPage, createWorld, spawnBottle, spawnTarget, stepWorld, type World, estimateWidth, type Target } from './world';
 
@@ -181,5 +182,28 @@ describe('ink bottle', () => {
     expect(bottleParams(999).chance).toBe(GAME_CONFIG.recovery.bottle.minChance);
     expect(bottleParams(10).speedFactor).toBeGreaterThan(bottleParams(0).speedFactor);
     expect(bottleParams(999).speedFactor).toBe(GAME_CONFIG.recovery.bottle.maxSpeedFactor);
+  });
+});
+
+describe('why a page was lost', () => {
+  it('tallies the ink lost to wrong keys and to the margin', () => {
+    const world = playingWorld('hard');
+    drip(world, 'a');
+    typeChar(world, 'z');
+    expect(world.inkLost.mistakes).toBe(GAME_CONFIG.mistakes.ink.hard);
+    expect(world.inkLost.leaks).toBe(0);
+
+    atMargin(world, world.targets[0]!);
+    const before = world.ink;
+    stepWorld(world, 16);
+    expect(world.inkLost.leaks).toBe(before - world.ink);
+  });
+
+  it('blames wrong keys only when they took a fair share of the ink', () => {
+    const share = GAME_CONFIG.lossReason.mistakeShare;
+    expect(lossReason({ leaks: 0, mistakes: 0 })).toBe('speed');
+    expect(lossReason({ leaks: 100, mistakes: 0 })).toBe('speed');
+    expect(lossReason({ leaks: 100 * (1 - share), mistakes: 100 * share })).toBe('mistakes');
+    expect(lossReason({ leaks: 80, mistakes: 10 })).toBe('speed');
   });
 });

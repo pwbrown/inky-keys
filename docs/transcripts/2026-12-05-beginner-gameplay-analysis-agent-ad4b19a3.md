@@ -1,6 +1,6 @@
 # Beginner gameplay analysis agent
 
-Claude Code session started 2026-12-05. 15 prompts.
+Claude Code session started 2026-12-05. 17 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -2708,12 +2708,266 @@ Should I commit fix 2?
 
 > Yes, commit it
 
-<details><summary>1 tool call</summary>
+<details><summary>2 tool calls</summary>
 
 - **Shell:** Export and scan the transcript
 
   ```bash
   npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#[removed]#[removed]#g' $F && perl -pi -e 's/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -cEi 'gmail\.com|/Users/[removed]|[removed]|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|password[=:]' $F; git status --short
+  ```
+- **Shell:** Commit fix 2
+
+  ```bash
+  git add -u && git commit -q -F - <<'EOF'
+  Retry only the boss page after losing to a boss
+
+  - A lost boss page is tried again on its own (retryAfterLoss), with the score it began with and at least the ink the chapter began with; other lost pages still go back to the chapter start
+  - The game-over button reads "Try the boss again (Enter)" on a boss loss (en, fr, es)
+  - Tests for both cases; add a 2.50.1 release note; update the core map
+  - Update the session transcript
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  EOF
+  git log --oneline -3 && git status --short
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I committed fix 2 to `feat/boss-easing` as `22d7237`, "Retry only the boss page after losing to a boss". It sits on top of fix 1 (`e93b5c4`), and the working tree is clean. I scanned the updated session transcript before committing it; nothing private turned up.
+
+Nothing is merged or pushed. The study rerun is still going, and I'll compare it with the baseline when it finishes.
+
+## 🧑 Prompt
+
+> start on fix 3: say why the boss page was lost
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Read teacher note and stats fields
+
+  ```bash
+  grep -n "export function teacherNote" -B5 -A40 src/core/grade.ts; grep -n "teacherNote" src/render/overlay.ts src/main.ts | head; grep -n "interface Stats" -A25 src/core/stats.ts
+  ```
+- **Shell:** Read page-cleared note rendering and ink loss sites
+
+  ```bash
+  sed -n 185,212p src/render/overlay.ts; grep -n "'overlay.note\.\|'note\." src/i18n/en.ts | head -8; grep -n "inkLost\|mistakeInk(" src/core/input.ts src/core/world.ts | head -12
+  ```
+- **Shell:** Check where Stats is serialized
+
+  ```bash
+  grep -n "stats\|Stats" src/core/coopSync.ts src/core/net/protocol.ts | head -10; grep -n "export function createStats" -A22 src/core/stats.ts | head -26
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Stats goes into co-op snapshots, so new Stats fields would mean a protocol bump. I'll keep the tally on the World instead, reset wherever `pageStats` is reset:
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Find pageStats resets
+
+  ```bash
+  grep -n "pageStats = createStats()" src/core/*.ts | grep -v test; grep -n "  pageStats: Stats;" -B2 src/core/world.ts; grep -n "    pageStats: createStats()," src/core/world.ts
+  ```
+- **Shell:** Read the page-turn reset and beginPage
+
+  ```bash
+  sed -n 455,470p src/core/input.ts; grep -n "export function beginPage" -A12 src/core/world.ts
+  ```
+- **Shell:** Locate insertion points for the tally
+
+  ```bash
+  grep -n "  /\*\* Points the Blotter\|  inkRefilled: number;" src/core/world.ts | head -3; grep -n "    inkRefilled: 0," src/core/world.ts; grep -n "^  nudges: {" src/core/config.ts; sed -n 94,100p src/core/input.ts; sed -n 1,25p src/core/grade.ts
+  ```
+- **Shell:** Track ink lost by cause and show the reason
+
+  ```bash
+  python3 - <<'EOF'
+  def sub(p, old, new):
+      s=open(p).read(); assert s.count(old)==1, (p, old[:60]); open(p,'w').write(s.replace(old,new))
+  w='src/core/world.ts'
+  sub(w, "  inkRefilled: number;\n", "  inkRefilled: number;\n  /** Ink lost on this page, to creatures reaching the margin and to wrong keys (for why a page was lost, grade.ts lossReason). */\n  inkLost: { leaks: number; mistakes: number };\n")
+  sub(w, "    inkRefilled: 0,\n", "    inkRefilled: 0,\n    inkLost: { leaks: 0, mistakes: 0 },\n")
+  sub(w, """    world.ink = Math.max(0, world.ink - inkLost);
+  """, """    world.inkLost.leaks += Ma
+  … (2970 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Typecheck passes. Now the tests:
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Check grade and mistake-ink tests
+
+  ```bash
+  head -5 src/core/grade.test.ts; grep -n "Mistakes cost ink\|mistakeInk\|inkLost" src/core/input.test.ts src/core/consequences.test.ts | head -5
+  ```
+- **Shell:** Read the consequences test setup
+
+  ```bash
+  sed -n 1,30p src/core/consequences.test.ts; grep -n "it('" src/core/consequences.test.ts | head -12
+  ```
+- **Shell:** Add tests and update the core map
+
+  ```bash
+  cat >> src/core/consequences.test.ts <<'EOF'
+
+  describe('why a page was lost', () => {
+    it('tallies the ink lost to wrong keys and to the margin', () => {
+      const world = playingWorld('hard');
+      drip(world, 'a');
+      typeChar(world, 'z');
+      expect(world.inkLost.mistakes).toBe(GAME_CONFIG.mistakes.ink.hard);
+      expect(world.inkLost.leaks).toBe(0);
+
+      atMargin(world, world.targets[0]!);
+      const before = world.ink;
+      stepWorld(world, 16);
+      expect(world.inkLost.leaks).toBe(before - world.ink);
+    });
+
+    it('blames wrong keys only when they took a fair share of the ink', () => {
+      
+  … (1753 more characters)
+  ```
+- **Shell:** Run checks and build
+
+  ```bash
+  npm run check 2>&1 | grep -E "Tests |error|×|FAIL|expected" | head -8; npm run build 2>&1 | grep -iE "error|built in" | head -2
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Checks pass (810 tests). In the browser I'll try both kinds of loss. First, a speed loss on the current Spill page: drop the ink low and let something reach the margin.
+
+<details><summary>2 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"const w = window.inkling.world; document.querySelectorAll('.dialog [data-id=start]').forEach(b => b.click()); w.ink = 3; for (let i = 0; i < 100 && w.phase === 'playing'; i++) await new Promise(r => setTimeout(r, 100)); ({ phase: w.phase, inkLost: w
+… (13 more characters)`
+- **computer** `{"action":"screenshot","tabId":"seed","scale":0.6}`
+
+</details>
+
+### 🤖 Claude
+
+A code reload sent the game back to the menu. I'll use the dev boss link instead, which is a Free Play page where wrong keys do cost ink:
+
+<details><summary>3 tool calls</summary>
+
+- **navigate** `{"url":"http://localhost:5173/?boss=spill&season=none","tabId":"seed"}`
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"const ink = () => window.inkling; for (let i = 0; i < 60 && !(ink() && ink().world.phase === 'playing'); i++) await new Promise(r => setTimeout(r, 100));\ndocument.querySelectorAll('.dialog [data-id=start]').forEach(b => b.click());\nawait new Promi
+… (207 more characters)`
+- **computer** `{"action":"zoom","tabId":"seed","region":[200,180,600,420],"scale":0.7}`
+
+</details>
+
+### 🤖 Claude
+
+The empty dev-link card from before is covering it again. Clicking it would confirm the game over, so I'll hide it just for the screenshot:
+
+<details><summary>2 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"document.querySelectorAll('.dialog.briefing').forEach(d => d.style.display = 'none'); 'hidden'"}`
+- **computer** `{"action":"zoom","tabId":"seed","region":[200,190,600,400],"scale":0.8}`
+
+</details>
+
+### 🤖 Claude
+
+The speed line shows. Now a mistakes loss: retry, press real wrong keys, then let one thing through.
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"key","text":"Return","tabId":"seed","action_summary":"Presses Enter to try the boss again"}},{"name":"computer","input":{"action":"wait","duration":1,"tabId":"seed"}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"document.quer
+… (517 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+12 wrong keys cost 12 ink, all counted as mistakes. Next I'll let a small leak end the page:
+
+<details><summary>2 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"const w = window.inkling.world; w.ink = 4; for (let i = 0; i < 150 && w.phase === 'playing'; i++) await new Promise(r => setTimeout(r, 100)); document.querySelectorAll('.dialog.briefing').forEach(d => d.style.display = 'none'); ({ phase: w.phase, in
+… (21 more characters)`
+- **computer** `{"action":"zoom","tabId":"seed","region":[200,190,600,400],"scale":0.8}`
+
+</details>
+
+### 🤖 Claude
+
+The mistakes line works too. The button now says "Retry chapter" because retrying a dev-link page rebuilds it as a normal Free Play page with no boss. I'll confirm that's all it is:
+
+<details><summary>1 tool call</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"({ hasBoss: window.inkling.world.page.hasBoss, bossKind: window.inkling.world.page.bossKind })"}`
+
+</details>
+
+### 🤖 Claude
+
+Confirmed: it's only the dev link (that page has no boss after the retry). Last, a release line, since players will see the new card text:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Add release note and rerun checks
+
+  ```bash
+  python3 - <<'EOF'
+  def sub(p, old, new):
+      s=open(p).read(); assert s.count(old)==1, (p, old[:60]); open(p,'w').write(s.replace(old,new))
+  sub('src/core/releases.ts', "    notes: ['release.2.50.1.bossEase', 'release.2.50.1.bossRetry'],", "    notes: ['release.2.50.1.bossEase', 'release.2.50.1.bossRetry', 'release.2.50.1.lossReason'],")
+  sub('src/i18n/en.ts', "  'release.2.50.1.bossRetry':", "  'release.2.50.1.lossReason': 'Out of ink? The card now says what went wrong.',\n  'release.2.50.1.bossRetry':")
+  EOF
+  npm run check 2>&1 | grep -E "Tests |error|×|FAIL" | head -3
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Fix 3 is done but not committed yet. It's on `feat/boss-easing` next to fixes 1 and 2. `npm run check` (810 tests) and `npm run build` pass, and I tried both kinds of loss in the browser.
+
+**How it works:**
+- **Tracking:** the game now tallies where each page's ink went, `world.inkLost`, split into ink lost to things reaching the margin and ink lost to wrong keys. It's kept on the World rather than in Stats, because Stats is sent to other players in co-op and adding to it would change that message format. It's reset on each new page and each retry.
+- **Choosing the reason:** `lossReason` in [grade.ts](src/core/grade.ts) blames wrong keys when they caused at least 40% of the lost ink (`GAME_CONFIG.lossReason.mistakeShare`). Otherwise it blames speed. A wrong key never takes the last of the ink, so a game over always ends on something reaching the margin, and the share is what tells the two apart. In Learn to Type, wrong keys cost no ink until chapter 5, so early losses always show the speed line.
+- **The card:** the game-over card gets one more line, in English, French and Spanish:
+  - **Too slow:** "Too much got past the margin. Type the ones nearest it first."
+  - **Wrong keys:** "Wrong keys spilled your ink. Slow down and aim."
+- **Every game over, not just bosses.** I showed the line on all game overs because the same advice helps on any page. Limiting it to boss pages is a one-line change if you'd prefer that.
+- **Tests:** two new ones, for the tally and the threshold.
+- **Release notes:** a third 2.50.1 line, "Out of ink? The card now says what went wrong."
+
+**In the browser:**
+- **Letting the Spill's drips through:** the card showed the speed line.
+- **Twelve real wrong keys, then a small leak:** 12 ink went to wrong keys and 4 to the leak, so the card showed the wrong-keys line.
+
+The study rerun is still going. I'll compare it with the baseline when it finishes.
+
+Should I commit fix 3?
+
+## 🧑 Prompt
+
+> Yes, commit it
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Build, export and scan the transcript
+
+  ```bash
+  npm run build 2>&1 | grep -iE "error|built in" | head -2; npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#[removed]#[removed]#g' $F && perl -pi -e 's/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -cEi 'gmail\.com|/Users/[removed]|[removed]|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|password[=:]' $F; git status --short
   ```
 
 </details>
