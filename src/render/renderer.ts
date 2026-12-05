@@ -257,8 +257,11 @@ function portraitTarget(id: MechanicId): Target | null {
       return { ...base, text: 'copy', boss: true, bossKind: 'carbon' };
     case 'vanish':
       return { ...base, text: 'vanish', lives: 3, maxLives: 3, boss: true, bossKind: 'vanish' };
+    case 'finale':
+      // The Finale's first boss, in full violet, wearing its name.
+      return { ...base, text: 'finale', lives: 3, maxLives: 3, boss: true, bossKind: GAME_CONFIG.boss.finale.bosses[0] };
     case 'lamp':
-      return { ...base, text: 'lamp', lives: 3, maxLives: 3, boss: true, bossKind: 'lamp' };
+      return { ...base, text: 'night', lives: 3, maxLives: 3, boss: true, bossKind: 'lamp' };
     case 'runon':
       return { ...base, kind: 'runon', text: 'ink dries', buffer: 'ink d', cursor: 5, typed: 5 };
     case 'recovery':

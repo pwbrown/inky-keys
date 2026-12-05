@@ -385,6 +385,11 @@ function readPage(v: unknown): PageState | null {
       spawnTimerMs: num,
       bossWords: n,
       bossTotal: n,
+      // The Finale: the bosses still to come, so a guest's briefing and counter match the host's.
+      finale: (x) => {
+        const f = obj(x);
+        return f !== null && num(f.gapMs) && Array.isArray(f.next) && f.next.length <= BOSSES.length && f.next.every((k) => BOSSES.includes(k as BossKind));
+      },
     },
     ['chapter', 'index', 'pageCount', 'hasBoss', 'bossKind', 'bossSpawned', 'spawned', 'sprinkled', 'bottleSpawned', 'spawnTimerMs'],
   );

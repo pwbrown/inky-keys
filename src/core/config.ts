@@ -44,8 +44,8 @@ export type PageKind = TargetKind | 'symbols';
  * - squid: a body word guarded by tentacle words that squirt ink.
  * - doubler: each word steps it down a stage and brings two copies (13 words in all).
  * - carbon: two words, each stamped five times, faster each time, the last copies blank.
- * - vanish: its word vanishes once you start it, so you read it whole first (on trial).
- * - lamp: darkens the page; shadows step out of its lantern's light into the dark (on trial).
+ * - vanish: its word vanishes once you start it, so you read it whole first.
+ * - lamp: the Night Writer, an angler fish that darkens the page; its lure lights it up round it, and it brings Scrawlers in its own ink.
  * (The Bookworm, Shuffler and Rival Quill retired in 2.48.0.)
  */
 export type BossKind = 'spill' | 'squid' | 'doubler' | 'carbon' | 'vanish' | 'lamp';
@@ -54,7 +54,7 @@ export type BossKind = 'spill' | 'squid' | 'doubler' | 'carbon' | 'vanish' | 'la
  * Bosses still on trial: playable with `?boss=` in a development build, but
  * never in the rotation, How to play or the stickers until they're kept.
  */
-export const BOSS_TRIALS: readonly BossKind[] = ['vanish', 'lamp'];
+export const BOSS_TRIALS: readonly BossKind[] = [];
 
 /**
  * How hard each boss is, 1 being the easiest. Bosses take turns in this
@@ -64,7 +64,7 @@ export const BOSS_TRIALS: readonly BossKind[] = ['vanish', 'lamp'];
  * - squid (3): five words, which must be typed in order, and squirts that hide lanes.
  * - carbon (4): ten words, but only two different ones, typed faster and faster, the last from memory.
  * - doubler (5): thirteen words, which spread across the page and speed up.
- * - lamp (6): nine words, six of them read in a moment of light before they walk into the dark.
+ * - lamp (6): three words in the dark, with Scrawlers to clear that walk out of the light.
  */
 export const BOSS_RANK: Readonly<Record<BossKind, number>> = { spill: 1, vanish: 2, squid: 3, carbon: 4, doubler: 5, lamp: 6 };
 /** Every boss, trials included, easiest first. */
@@ -410,7 +410,7 @@ export const GAME_CONFIG = {
      */
     carbon: { words: 2, copies: 5, blank: 2, speedFactor: 0.75, speedStep: 0.12, stampMs: 2200 },
     /**
-     * Vanishing Ink (on trial): a boss word that vanishes as soon as you type
+     * Vanishing Ink: a boss word that vanishes as soon as you type
      * its first letter. If you're stuck its letters seep back: one after a
      * pause of `pauseMs` (each pause brings another), one on a slip, and the
      * rest on a `slipsToShowAll`th slip. Shorter pauses on easier settings,
@@ -421,7 +421,7 @@ export const GAME_CONFIG = {
       slipsToShowAll: 2,
     },
     /**
-     * The Night Writer (on trial): an angler fish of a boss. It darkens the
+     * The Night Writer: an angler fish of a boss. It darkens the
      * page and swims slowly across it, swinging the lure on its stalk far
      * ahead and up and down (`lure`), so its light sweeps the page. Every
      * `everyMs[lives]` (slow while it's violet, quicker as it weakens) it
@@ -452,17 +452,16 @@ export const GAME_CONFIG = {
       highlightDarkness: 0.45,
     },
     /**
-     * The Finale (on trial while `onTrial`): `bosses` back to back on one
-     * page, each `gapMs` after the last is beaten. It takes the boss page of
-     * the last Learn to Type chapter and of every `everyFreePlayChapters`th
-     * Free Play chapter. On trial it only comes with `?boss=finale` in a
-     * development build.
+     * The Finale: `bosses` back to back on one page, each `gapMs` after the
+     * last is beaten. It takes the boss page of the last Learn to Type chapter
+     * and of every `everyFreePlayChapters`th Free Play chapter. While
+     * `onTrial` it only comes with `?boss=finale` in a development build.
      */
     finale: {
       bosses: ['spill', 'squid', 'doubler'] as readonly BossKind[],
       gapMs: 1500,
       everyFreePlayChapters: 10,
-      onTrial: true,
+      onTrial: false,
     },
     /** First chapter (0-based) whose last page has a boss: Apprentice, and Free Write. */
     fromApprenticeChapter: 2,

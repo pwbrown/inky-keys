@@ -1,6 +1,6 @@
 # Game creatures and bosses
 
-Claude Code session started 2026-12-04. 44 prompts.
+Claude Code session started 2026-12-04. 47 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -5456,6 +5456,644 @@ Should I commit it?
 
   ```bash
   npm run transcript >/dev/null 2>&1 </dev/null; S=<temp file> git diff -U0 -- docs/transcripts | grep '^+' > $S; git ls-files --others --exclude-standard docs/transcripts | xargs cat >> $S 2>/dev/null; grep -nEi '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}' $S | grep -v 'noreply@anthropic' | head -5; grep -nE '(sk-|ghp_|gho_|AKIA|xox[bp]-)[A-Za-z0-9]{10,}|/Users/[a-z]+|Bearer [A-Za-z0-9]' $S | head -5; [ -f .private-words ] && grep -nFi -f .private-words $S | head -5; echo scan-done; git status --short
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The privacy scan of the transcript came up clean. Committing:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Commit the contrast fixes
+
+  ```bash
+  git add -A && git commit -q -F - <<'EOF'
+  Readable text on every theme and paper
+
+  - Night gets its own dark paper tints, so parchment, harvest and winter stay dark under pale ink
+  - Fair Copy letters still to type get their own colour, readable on every paper
+  - Small red-pen text (Fair Copy wrong letters, combo count) uses a deeper red on Classic
+  - A Run-on's wrong letters get a colour picked for its body, readable on Night too
+  - Test that every theme on every paper keeps text at 4.5:1 or better
+  - Dev-only ?theme= and ?paper= links to view any combination without changing the save
+  - Design doc n
+  … (132 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I committed the contrast fixes as `0cfb2bd` "Readable text on every theme and paper" on `fix/theme-contrast`. The commit also includes the updated transcript, which came up clean on the privacy scan.
+
+The branch is stacked on `feat/boss-trials-2`, so both can merge into `main` fast-forward when you're ready. Nothing is merged or pushed. The 2.50.0 release notes still need a line for these readability fixes.
+
+## 🧑 Prompt
+
+> Merge both branches into main
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Fast-forward main to both branches
+
+  ```bash
+  git switch -q main && git merge --ff-only feat/boss-trials-2 && git merge --ff-only fix/theme-contrast && git log --oneline -5
+  ```
+- **Shell:** Delete the merged branches
+
+  ```bash
+  git branch -d feat/boss-trials-2 fix/theme-contrast && git branch --list && git status -sb | head -1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I merged both branches into `main` (fast-forward, no merge commits) and deleted both branches locally. `main` is now at `0cfb2bd`, 3 commits ahead of `origin/main`, and isn't pushed yet:
+
+- `c5511aa` Boss trial tweaks: the Night Writer, and the Spill drips in its own ink
+- `539a04a` Test that hinted Vanishing Ink words keep the combo
+- `0cfb2bd` Readable text on every theme and paper
+
+`feat/book-animations`, the parked book-menus work, is untouched.
+
+Next up is the 2.50.0 release, which takes Vanishing Ink, the Night Writer and the Finale off trial. It would also:
+- add release notes covering the Spill changes and the readability fixes;
+- bump the co-op version number, since the boss data sent between devices has changed;
+- get a co-op test before it ships.
+
+Should I start the 2.50.0 release?
+
+## 🧑 Prompt
+
+> Start 2.50.0
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Branch and read the release steps
+
+  ```bash
+  git switch -c feat/release-2.50 && cat docs/RELEASING.md | head -80
+  ```
+- **Shell:** Find trial flags and the latest release entries
+
+  ```bash
+  grep -n "BOSS_TRIALS\|onTrial" src -r | grep -v "\.test\." ; sed -n 1,40p src/core/releases.ts; grep -n "release.2.49" src/i18n/en.ts
+  ```
+- **Shell:** Find How to play boss entries and trial mentions
+
+  ```bash
+  grep -n "how.boss\|release.2.49.0" src/i18n/*.ts src/ui/menu.ts | head -30; grep -rn "on trial\|onTrial\|BOSS_TRIALS" src/core/*.ts src/main.ts src/render src/ui | grep -v "\.test\." | head
+  ```
+- **Shell:** Read existing trial boss strings and config
+
+  ```bash
+  grep -n "vanish\|lamp\|finale" src/i18n/en.ts | head -20; sed -n 40,75p src/core/config.ts; sed -n 450,468p src/core/config.ts
+  ```
+- **Shell:** Take Vanishing Ink, Night Writer and the Finale off trial
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/config.ts'
+  s=open(p).read()
+  rep=[
+  (" * - vanish: its word vanishes once you start it, so you read it whole first (on trial).\n * - lamp: darkens the page; shadows step out of its lantern's light into the dark (on trial).\n",
+   " * - vanish: its word vanishes once you start it, so you read it whole first.\n * - lamp: the Night Writer, an angler fish that darkens the page; its lure lights it up round it, and it brings Scrawlers in its own ink.\n"),
+  ("export const BOSS_TRIALS: readonly BossKind[] = ['vanish', 'lamp'];","export const BOSS_TRIALS: readonly BossKind[] = 
+  … (1197 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The three bosses are off trial in the config. Now I'm running the tests to see what the longer rotation affects.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Run tests after taking bosses off trial
+
+  ```bash
+  npx vitest run 2>&1 | grep -E "Tests |FAIL|×" | head -20
+  ```
+
+</details>
+
+### 🤖 Claude
+
+All tests pass. I'll check what else reads the boss list.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Find what reads the boss list
+
+  ```bash
+  grep -rn "BOSS_KINDS\|ALL_BOSS_KINDS" src | grep -v "\.test\." | grep -v "^src/core/config.ts"; grep -n "bossCollector\|Boss Collector" src/core/stickers.ts src/i18n/en.ts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The Boss Collector sticker says "all five kinds" but the rotation is about to be six. I'll make that wording future-proof and check the other boss stickers.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Read the boss stickers
+
+  ```bash
+  grep -n "group: 'bosses'" src/core/stickers.ts; grep -n "sticker.bossCollector.how" src/i18n/*.ts
+  ```
+- **Shell:** Reword the sticker and read How to play's boss list
+
+  ```bash
+  sed -i '' "s/'sticker.bossCollector.how': 'Beat all five kinds of boss.'/'sticker.bossCollector.how': 'Beat every kind of boss.'/" src/i18n/en.ts && sed -i '' "s/'sticker.bossCollector.how': 'Vence a los cinco tipos de jefe.'/'sticker.bossCollector.how': 'Vence a todos los tipos de jefe.'/" src/i18n/es.ts && sed -i '' "s/'sticker.bossCollector.how': 'Bats les cinq sortes de boss.'/'sticker.bossCollector.how': 'Bats toutes les sortes de boss.'/" src/i18n/fr.ts && sed -n 868,892p src/ui/menu.ts; grep -n "const creature = \|function creature" -A12 src/ui/menu.ts | head -20
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Vanishing Ink, the Night Writer and the Finale already have tutorial pictures, so How to play can reuse them. I'll add their entries in rotation order, in all three languages.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Add How to play entries in en, es and fr
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/ui/menu.ts'
+  s=open(p).read()
+  a="(['spill', 'squid', 'carbon', 'doubler'] as const).map((id) => creature(id, `how.boss.${id}`)),"
+  assert a in s
+  s=s.replace(a,"(['spill', 'vanish', 'squid', 'carbon', 'doubler', 'lamp', 'finale'] as const).map((id) => creature(id, `how.boss.${id}`)),",1)
+  open(p,'w').write(s)
+  add={
+  'en':["  'how.boss.vanish': 'Vanishing Ink: its word vanishes once you start it, so read it all first. Pause and the letters seep back, one at a time.',",
+        "  'how.boss.lamp': 'The Night Writer: it darkens the page, and only its lure lights it up. It brings
+  … (1760 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The names need to match the existing translations: "Tinta invisible", and in French "Encre invisible", "le Scribe de minuit" and "Le Final". I'll fix those and check the mode names too.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Match existing boss names, check mode names
+
+  ```bash
+  sed -i '' "s/'how.boss.vanish': 'Tinta Invisible:/'how.boss.vanish': 'Tinta invisible:/" src/i18n/es.ts && sed -i '' "s/'how.boss.vanish': 'L’Encre invisible :/'how.boss.vanish': 'Encre invisible :/; s/'how.boss.lamp': 'L’Écrivain de la nuit :/'how.boss.lamp': 'Le Scribe de minuit :/; s/'how.boss.finale': 'La Finale : /'how.boss.finale': 'Le Final : /; s/sur la même page. Elle clôt/sur la même page. Il clôt/" src/i18n/fr.ts && grep -n "Learn to Type\|Free Play" src/i18n/en.ts | head -4; grep -n "'menu.mode.apprentice'\|'menu.mode.practice'\|'mode.apprentice\|'mode.practice" src/i18n/*.ts | hea
+  … (1 more characters)
+  ```
+- **Shell:** Check translated mode names
+
+  ```bash
+  grep -n "'menu.apprentice'\|'menu.practice'\|'menu.freePlay'" src/i18n/*.ts; grep -n "'how.boss.\(vanish\|lamp\|finale\)'" src/i18n/es.ts src/i18n/fr.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The in-game strings are done. Now the website's How to play pages.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Find the boss list on the site page
+
+  ```bash
+  grep -n -i "boss\|doubler\|carbon" site/en/how-to-play.html | head -20
+  ```
+- **Shell:** Read the boss section in all three site pages
+
+  ```bash
+  for l in en es fr; do sed -n '/<h2>/=' site/$l/how-to-play.html >/dev/null; awk 'NR>=80 && NR<=92' site/$l/how-to-play.html; echo ====; done
+  ```
+- **Shell:** Read the es and fr boss lists
+
+  ```bash
+  for l in es fr; do grep -n -A8 "<h2>\(Jefes\|Les boss\)</h2>" site/$l/how-to-play.html; done
+  ```
+- **Shell:** Add the three bosses to the site pages
+
+  ```bash
+  python3 - <<'EOF'
+  data={
+  'en':("  <li><strong>The Inkwell Squid</strong>",
+        "  <li><strong>Vanishing Ink</strong>: its word vanishes once you start it, so read it all first; pause and the letters seep back.</li>\n",
+        "thirteen words in all.</li>\n",
+        "  <li><strong>The Night Writer</strong>, an angler fish that darkens the page; only its lure lights it up, and it brings Scrawlers in its own ink.</li>\n",
+        "<p><strong>The Finale</strong> puts the Spill, the Squid and the Doubler on one page, one after another. It ends Learn to Type, and comes every tenth Free Play chapter.</
+  … (1751 more characters)
+  ```
+- **Shell:** Read the README boss section and the trials doc
+
+  ```bash
+  sed -n 79,90p README.md; grep -n "Boss trials" -A25 docs/REQUIREMENTS.md | head -40
+  ```
+- **Shell:** Update README and requirements
+
+  ```bash
+  python3 - <<'EOF'
+  p='README.md'
+  s=open(p).read()
+  squid="  - **The Inkwell Squid:**"
+  s=s.replace(squid,"  - **Vanishing Ink:** a three-stage word that vanishes once you type its first letter, so you read it whole first. Letters seep back so nobody is stuck: one each time you pause, the next on a slip, and the rest on a second slip. The Highlighter shows it all.\n"+squid,1)
+  order="  - **Order:** bosses are ranked by difficulty (`BOSS_RANK`: the Spill, then the Squid, then Carbon Copy, then the Doubler) and take turns in that order, so a notebook meets them easiest first."
+  assert order in s
+  s=s.r
+  … (1260 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The docs and site pages are done. Now the release notes, version bump and co-op protocol.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Check release strings and the protocol version
+
+  ```bash
+  grep -n "release.2.49.0.carbon\|release.2.48.0.spill" src/i18n/*.ts; grep -rn "PROTOCOL_VERSION =" src
+  ```
+- **Shell:** Read the protocol version notes
+
+  ```bash
+  sed -n 1,25p src/core/net/protocol.ts; grep -n "release\.\*\|startsWith('release\|release\." src/i18n/es.ts | head -3
+  ```
+- **Shell:** Check whether release notes are translated
+
+  ```bash
+  grep -n "'release.2.4[0-9]" src/i18n/es.ts src/i18n/fr.ts | head; grep -n "release" src/i18n/es.ts | head -3; grep -rn "release\." src/i18n/index.ts src/i18n/*.test.ts 2>/dev/null | head -5
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Release notes can stay English-only, falling back as earlier releases do. Adding the 2.50.0 entry, bumping the version and the co-op protocol:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Add release entry, bump version and protocol
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/releases.ts'
+  s=open(p).read()
+  a="export const RELEASES: readonly Release[] = [\n"
+  s=s.replace(a,a+"""  {
+      version: '2.50.0',
+      date: '2026-12-04',
+      notes: ['release.2.50.0.vanish', 'release.2.50.0.nightWriter', 'release.2.50.0.finale', 'release.2.50.0.readable'],
+      fixes: true,
+    },
+  """,1)
+  open(p,'w').write(s)
+  p='src/i18n/en.ts'
+  s=open(p).read()
+  a="  'release.2.49.0.carbon':"
+  s=s.replace(a,"""  'release.2.50.0.vanish': 'New boss: Vanishing Ink. Read its word whole: it vanishes once you start.',
+    'release.2.50.0.nightWriter': 'New boss: the Night Writer.
+  … (623 more characters)
+  ```
+- **Shell:** Run full check and build
+
+  ```bash
+  npm run check 2>&1 | grep -E "Tests |error|✖|FAIL|×" | head; npm run build >/dev/null 2>&1 && echo build-ok
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Checks and the build pass. Now the browser: How to play's boss list, then a co-op party.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Read the coop demo and boss dev params
+
+  ```bash
+  sed -n 2763,2800p src/main.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The `?coop=demo` link only uses local bots with no network, so it can't show whether the new boss data survives the trip between devices. I'll check whether the co-op sync tests cover the new fields.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Check co-op sync tests for the new boss fields
+
+  ```bash
+  ls src/core/*coop*; grep -n "seepTo\|lureMs\|slips\|memory\|bossKind" src/core/coopSync.test.ts | head
+  ```
+- **Shell:** List co-op sync tests and functions
+
+  ```bash
+  grep -n "^describe\|^  it(" src/core/coopSync.test.ts | head -30; grep -n "export function \(snapshot\|readSnapshot\|applySnapshot\|takeSnapshot\)" src/core/coopSync.ts
+  ```
+- **Shell:** Read the co-op sync test setup
+
+  ```bash
+  sed -n 1,56p src/core/coopSync.test.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The sync tests don't cover the new boss data. I'll check what the snapshot carries, then add a round-trip test.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** See which boss fields the snapshot carries
+
+  ```bash
+  grep -n "finale\|carbon\|bossSpawn\|seepTo\|lureMs\|memory\|slips\|dripped\|bossTimerMs\|hasBoss\|bossKind" src/core/coopSync.ts | head -30
+  ```
+- **Shell:** Read the page fields in the snapshot
+
+  ```bash
+  sed -n 360,400p src/core/coopSync.ts; grep -n "finale\|carbon" src/core/world.ts | grep -i "page\|PageState" | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The snapshot carries the new creature fields (`seepTo`, `lureMs`, `memory` and so on) but not the page's `finale` or `carbon` state. I'll check whether a guest needs those.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** See how finale and carbon page state is used
+
+  ```bash
+  grep -n "finale?:\|carbon?:" -A3 src/core/world.ts | head -12; grep -n "export function bossToCome\|export function moreOfThisBoss" -A12 src/core/bosses.ts | head -30; grep -rn "bossToCome\|moreOfThisBoss" src --include=*.ts 2>/dev/null; grep -rn "bossToCome\|moreOfThisBoss" src | grep -v test
+  ```
+- **Shell:** Check what guests do with that page state
+
+  ```bash
+  grep -rn "bossToCome\|moreOfThisBoss\|page.finale\|page.carbon" src | grep -v "\.test\." | grep -v "^src/core/bosses.ts"; grep -n "export function stepFollower" -A25 src/core/coopSync.ts | grep -n "step\|bosses" | head
+  ```
+- **Shell:** Check how the page goes into and out of a snapshot
+
+  ```bash
+  grep -n "export function makeSnapshot" -A20 src/core/coopSync.ts | grep -n "page" ; grep -n "^function pick\|^export function pick" -A12 src/core/coopSync.ts | head -16; grep -n "applySnapshot" -A30 src/core/coopSync.ts | grep -n "page" | head
+  ```
+- **Shell:** Find how the host puts the page in
+
+  ```bash
+  grep -n "page: world.page\|page:" src/core/coopSync.ts | head -5
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The host sends the whole page, so `finale` already goes over the wire; the guest's checks just drop it. I'll let it through, checked like the rest, and add a round-trip test.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Carry the Finale state to guests and test it
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/coopSync.ts'
+  s=open(p).read()
+  a="""      bossWords: n,
+        bossTotal: n,
+      },"""
+  assert a in s
+  s=s.replace(a,"""      bossWords: n,
+        bossTotal: n,
+        // The Finale: the bosses still to come, so a guest's briefing and counter match the host's.
+        finale: (x) => {
+          const f = obj(x);
+          return f !== null && num(f.gapMs) && Array.isArray(f.next) && f.next.length <= BOSSES.length && f.next.every((k) => BOSSES.includes(k as BossKind));
+        },
+      },""",1)
+  open(p,'w').write(s)
+
+  p='src/core/coopSync.test.ts'
+  s=open(p).read()
+  a="  it('turns awa
+  … (1633 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The round-trip test passes. Now the full check, then How to play in the browser.
+
+<details><summary>7 tool calls</summary>
+
+- **Shell:** Run full check and build
+
+  ```bash
+  npm run check 2>&1 | grep -E "Tests |error|✖|FAIL" | head; npm run build >/dev/null 2>&1 && echo build-ok
+  ```
+- **tabs_context** `{}`
+- **tabs_create** `{"foreground":true}`
+- **show_pane** `{"pane":"preview"}`
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"tabId":"tab-2","url":"http://localhost:5173/"}},{"name":"computer","input":{"tabId":"tab-2","action":"wait","duration":4}},{"name":"find","input":{"tabId":"tab-2","query":"How to play"}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"tabId":"tab-2","action":"left_click","ref":"ref_50","action_summary":"Opens How to play"}},{"name":"computer","input":{"tabId":"tab-2","action":"wait","duration":1}},{"name":"find","input":{"tabId":"tab-2","query":"Night Writer"}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"tabId":"tab-2","action":"scroll_to","ref":"ref_124"}},{"name":"computer","input":{"tabId":"tab-2","action":"screenshot","scale":0.6}}]}`
+
+</details>
+
+### 🤖 Claude
+
+The new entries show in How to play. The Finale's picture is a plain pencil, which may be a fallback, so I'm scrolling up to compare it with the other boss pictures.
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"computer","input":{"tabId":"tab-2","action":"scroll","coordinate":[400,400],"scroll_direction":"up","scroll_amount":5}},{"name":"computer","input":{"tabId":"tab-2","action":"screenshot","scale":0.6}}]}`
+
+</details>
+
+### 🤖 Claude
+
+The other bosses have proper pictures, so the Finale needs one. I'll see how portraits are made and what the Finale's tutorial card uses.
+
+<details><summary>15 tool calls</summary>
+
+- **Shell:** Find how mechanic portraits are drawn
+
+  ```bash
+  grep -n "finale" src/render/renderer.ts src/ui/menu.ts src/main.ts | head; grep -n "portrait\|mechanicPicture\|picture = " src/ui/menu.ts | head -5
+  ```
+- **Shell:** Trace the portrait hook
+
+  ```bash
+  sed -n 825,829p src/ui/menu.ts; grep -n "portrait" src/main.ts | head -5; grep -n "case 'lamp'\|case 'vanish'\|case 'doubler'\|function tutorialPortrait\|portraitFor\|portrait(" src/render/renderer.ts | head
+  ```
+- **Shell:** Read the tutorial portrait code
+
+  ```bash
+  sed -n 225,275p src/render/renderer.ts; sed -n 1413,1430p src/render/renderer.ts
+  ```
+- **Shell:** Draw the Finale portrait and relabel the Night Writer's
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/render/renderer.ts'
+  s=open(p).read()
+  s=s.replace("return { ...base, text: 'lamp', lives: 3, maxLives: 3, boss: true, bossKind: 'lamp' };","return { ...base, text: 'night', lives: 3, maxLives: 3, boss: true, bossKind: 'lamp' };",1)
+  old="""    portrait(id) {
+        const target = portraitTarget(id);
+        if (!target) return null;
+        try {
+          const view = createCreature(target, 1.3);
+          view.update(target, { timeMs: 0, dtMs: 0, locked: false, lookX: -500, lookY: 0, reducedMotion: true });
+          const canvas = app.renderer.extract.canvas({ target: view.root,
+  … (1396 more characters)
+  ```
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"tabId":"tab-2","url":"http://localhost:5173/"}},{"name":"computer","input":{"tabId":"tab-2","action":"wait","duration":4}},{"name":"find","input":{"tabId":"tab-2","query":"How to play"}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"tabId":"tab-2","action":"left_click","ref":"ref_1050","action_summary":"Opens How to play"}},{"name":"computer","input":{"tabId":"tab-2","action":"wait","duration":1}},{"name":"find","input":{"tabId":"tab-2","query":"Carbon Copy: two words"}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"tabId":"tab-2","action":"scroll_to","ref":"ref_1120"}},{"name":"computer","input":{"tabId":"tab-2","action":"screenshot","scale":0.6}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"tabId":"tab-2","action":"scroll","coordinate":[400,400],"scroll_direction":"up","scroll_amount":4}},{"name":"computer","input":{"tabId":"tab-2","action":"screenshot","scale":0.6}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"tabId":"tab-2","action":"scroll","coordinate":[400,600],"scroll_direction":"down","scroll_amount":3}},{"name":"computer","input":{"tabId":"tab-2","action":"screenshot","scale":0.6}}]}`
+- **Shell:** Overlap the Finale's three bosses
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/render/renderer.ts'
+  s=open(p).read()
+  old="""        let x = 0;
+          for (const target of targets as Target[]) {
+            const view = createCreature(target, targets.length > 1 ? 0.8 : 1.3);
+            view.update(target, { timeMs: 0, dtMs: 0, locked: false, lookX: -500, lookY: 0, reducedMotion: true });
+            const bounds = view.root.getLocalBounds();
+            view.root.position.set(x - bounds.x, 0);
+            x += bounds.width + 6;
+            root.addChild(view.root);
+          }"""
+  new="""        // Several overlap in a little crowd, the first in front, so the p
+  … (620 more characters)
+  ```
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"tabId":"tab-2","url":"http://localhost:5173/"}},{"name":"computer","input":{"tabId":"tab-2","action":"wait","duration":4}},{"name":"find","input":{"tabId":"tab-2","query":"How to play"}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"tabId":"tab-2","action":"left_click","ref":"ref_2050","action_summary":"Opens How to play"}},{"name":"computer","input":{"tabId":"tab-2","action":"wait","duration":1}},{"name":"find","input":{"tabId":"tab-2","query":"The Finale: the Spill"}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"tabId":"tab-2","action":"scroll_to","ref":"ref_2126"}},{"name":"computer","input":{"tabId":"tab-2","action":"screenshot","scale":0.6}}]}`
+- **computer** `{"tabId":"tab-2","action":"zoom","region":[50,90,170,170],"scale":0.6}`
+- **computer** `{"tabId":"tab-2","action":"zoom","region":[50,100,170,170]}`
+
+</details>
+
+### 🤖 Claude
+
+I'm still adjusting the Finale's picture for How to play; my zoom missed it, so I'm taking a closer look.
+
+<details><summary>4 tool calls</summary>
+
+- **computer** `{"tabId":"tab-2","action":"zoom","region":[40,110,200,170]}`
+- **computer** `{"tabId":"tab-2","action":"zoom","region":[40,150,200,210]}`
+- **javascript_tool** `{"tabId":"tab-2","action":"javascript_exec","text":"const imgs=[...document.querySelectorAll('.how-creature img.how-art')]; const f=imgs[imgs.length-1]; f.scrollIntoView({block:'center'}); const r=f.getBoundingClientRect(); ({x:r.x,y:r.y,w:r.width,h:r.height,nw:f.naturalWidth,nh:f.naturalHeight, n: 
+… (15 more characters)`
+- **computer** `{"tabId":"tab-2","action":"zoom","region":[50,425,150,505]}`
+
+</details>
+
+### 🤖 Claude
+
+Overlapped, the three bosses' words collide and nothing reads. I'll go simpler: one violet boss labelled "finale", matching the other boss pictures.
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Use a single violet boss for the Finale picture
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/render/renderer.ts'
+  s=open(p).read()
+  start=s.index("    portrait(id) {\n      // The Finale is its bosses")
+  end=s.index("        return url;",start)
+  s=s[:start]+"""    portrait(id) {
+        const target = portraitTarget(id);
+        if (!target) return null;
+        try {
+          const view = createCreature(target, 1.3);
+          view.update(target, { timeMs: 0, dtMs: 0, locked: false, lookX: -500, lookY: 0, reducedMotion: true });
+          const canvas = app.renderer.extract.canvas({ target: view.root, resolution: 2, antialias: true }) as HTMLCanvasElement;
+          const url
+  … (546 more characters)
+  ```
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"tabId":"tab-2","url":"http://localhost:5173/"}},{"name":"computer","input":{"tabId":"tab-2","action":"wait","duration":4}},{"name":"find","input":{"tabId":"tab-2","query":"How to play"}}]}`
+- **computer** `{"tabId":"tab-2","action":"left_click","ref":"ref_3050","action_summary":"Opens How to play"}`
+- **javascript_tool** `{"tabId":"tab-2","action":"javascript_exec","text":"await new Promise(r=>setTimeout(r,800)); const imgs=[...document.querySelectorAll('.how-creature img.how-art')]; imgs[imgs.length-3].scrollIntoView({block:'center'}); const r=imgs[imgs.length-3].getBoundingClientRect(); ({y:r.y, n:imgs.length})"}`
+- **computer** `{"tabId":"tab-2","action":"screenshot","scale":0.6}`
+
+</details>
+
+### 🤖 Claude
+
+All seven bosses show with their own pictures, including the Finale in violet. Closing the tab and running the final checks:
+
+<details><summary>2 tool calls</summary>
+
+- **tabs_close** `{"tabId":"tab-2"}`
+- **Shell:** Final check, build, and file list
+
+  ```bash
+  npm run check 2>&1 | grep -E "Tests |error|✖|FAIL" | head; npm run build >/dev/null 2>&1 && echo build-ok; git status --short
+  ```
+
+</details>
+
+### 🤖 Claude
+
+2.50.0 is ready on `feat/release-2.50`, but not committed yet. All 779 tests and the build pass, and I checked How to play in the browser.
+
+The co-op part is tested with unit tests only: I haven't played a party between two devices. The `?coop=demo` link uses local bots and never goes through the network.
+
+**What players get:**
+- **Vanishing Ink and the Night Writer** join the rotation. Bosses now come in this order, easiest first: the Spill, Vanishing Ink, the Squid, Carbon Copy, the Doubler, the Night Writer.
+- **The Finale** (Spill, then Squid, then Doubler on one page) is now the boss page of the last Learn to Type chapter and of every tenth Free Play chapter.
+- **How to play** lists all seven bosses with pictures, in English, Spanish and French, and so do the website pages.
+- **Release notes:**
+  - New boss: Vanishing Ink.
+  - New boss: the Night Writer.
+  - The Finale.
+  - Text is easier to read on every theme and paper.
+
+  The limit is four notes, so the Spill changes and other fixes are covered by the "Bug fixes and small improvements" line. Like recent releases, the notes are in English only.
+
+**Things that change for existing players:**
+- With six bosses instead of four, which boss a given chapter or Daily gets shifts.
+- The Boss Collector sticker now needs all six bosses. Anyone who already earned it keeps it, and its text now says "Beat every kind of boss" instead of "all five".
+
+**Fixes I made along the way:**
+- **Co-op Finale:** a guest's device threw away the Finale's list of bosses still to come, so guests wouldn't get the Finale's briefing card. It now comes through, checked like everything else, with a test.
+- **Co-op version:** bumped from 7 to 8, since the boss data sent between devices changed. A device on 2.50 won't join a party run on an older version.
+- **Pictures:** the Night Writer's picture showed "lamp", its internal name; it now says "night". The Finale had no picture, so it now has a violet boss labelled "finale". I first tried its three bosses overlapping, but their words ran into each other.
+
+**Also updated:**
+- README boss list and order.
+- A note in `docs/REQUIREMENTS.md` that these three were kept in 2.50.0.
+- The version in `package.json`.
+
+Should I commit 2.50.0, merge it into `main` and tag it? Pushing would wait for your go-ahead.
+
+## 🧑 Prompt
+
+> ship it
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Export the transcript and scan it
+
+  ```bash
+  npm run transcript >/dev/null 2>&1 </dev/null; S=<temp file> git diff -U0 -- docs/transcripts | grep '^+' > $S; git ls-files --others --exclude-standard docs/transcripts | xargs cat >> $S 2>/dev/null; grep -nEi '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}' $S | grep -v 'noreply@anthropic' | head -5; grep -nE '(sk-|ghp_|gho_|AKIA|xox[bp]-)[A-Za-z0-9]{10,}|/Users/[a-z]+|Bearer [A-Za-z0-9]' $S | head -5; [ -f .private-words ] && grep -nFi -f .private-words $S | head -5; echo scan-done; git status --short docs/transcripts
   ```
 
 </details>

@@ -137,6 +137,33 @@ describe('co-op over L-Ink', () => {
     expect(guest.targets[0]!.x).toBeCloseTo(600 - speed * 0.1);
   });
 
+  it('carries the bosses’ state: Vanishing Ink, the Night Writer, Carbon Copy and the Finale', () => {
+    const host = hostWorld();
+    Object.assign(host.page, { hasBoss: true, bossKind: 'spill', bossSpawned: true, finale: { next: ['squid', 'doubler'], gapMs: 1500 } });
+    const vanish = add(host, 'cab', 300, 0);
+    Object.assign(vanish, { boss: true, bossKind: 'vanish', seepTo: 2, slips: 1 });
+    const lamp = add(host, 'bac', 500, 2);
+    Object.assign(lamp, { boss: true, bossKind: 'lamp', lureMs: 1234, dripped: 3, bossTimerMs: 800 });
+    const copy = add(host, 'abc', 700, 4);
+    Object.assign(copy, { boss: true, bossKind: 'carbon', memory: true });
+    host.events.push({ type: 'bossSpawn', target: lamp, drip: copy });
+    const snap = send(host, 1);
+
+    const guest = guestWorld();
+    expect(applySnapshot(guest, snap, 0, [])).toBe(true);
+    expect(guest.page.finale).toEqual({ next: ['squid', 'doubler'], gapMs: 1500 });
+    const [v, l, c] = guest.targets;
+    expect([v!.seepTo, v!.slips]).toEqual([2, 1]);
+    expect([l!.lureMs, l!.dripped]).toEqual([1234, 3]);
+    expect(c!.memory).toBe(true);
+    expect(snap.events.some((e) => e.type === 'bossSpawn')).toBe(true);
+
+    // A Finale naming a boss that doesn't exist is turned away.
+    const bad = JSON.parse(JSON.stringify(makeSnapshot(host, 2, new Map(), [])));
+    bad.page.finale.next = ['kraken'];
+    expect(readSnapshot(bad)).toBeNull();
+  });
+
   it('turns away snapshots and keys that aren’t right', () => {
     const host = hostWorld();
     add(host, 'abc', 300, 0);
