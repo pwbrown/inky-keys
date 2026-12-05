@@ -142,6 +142,19 @@ export function bossFor(mode: GameMode, chapter: number, turn = 0): BossKind | n
 /** How much more often a chapter's new keys appear than the others. */
 export const NEW_KEY_WEIGHT = 3;
 
+/**
+ * Is this page graded? Not in Learn to Type's first `apprentice.ungradedChapters`
+ * chapters, where a beginner is still finding the keys: those pages say "Page done!".
+ */
+export function isGraded(mode: GameMode, chapter: number): boolean {
+  return mode !== 'apprentice' || chapter >= GAME_CONFIG.apprentice.ungradedChapters;
+}
+
+/** Stars a cleared page earns: from its grade, or all three for finishing an ungraded page. */
+export function pageStars(mode: GameMode, chapter: number, grade: Grade): 1 | 2 | 3 {
+  return isGraded(mode, chapter) ? starsForGrade(grade) : 3;
+}
+
 /** Stars for a page grade: A+ or A earn 3, B or C earn 2, anything else 1. */
 export function starsForGrade(grade: Grade): 1 | 2 | 3 {
   return grade === 'A+' || grade === 'A' ? 3 : grade === 'B' || grade === 'C' ? 2 : 1;

@@ -12,6 +12,8 @@ import {
   starKey,
   starText,
   starsForGrade,
+  isGraded,
+  pageStars,
   totalStars,
 } from './campaign';
 import { confirm, finishedNotebook, retryChapter, startApprentice, startPractice } from './input';
@@ -54,6 +56,17 @@ describe('stars', () => {
     expect(starsForGrade('C')).toBe(2);
     expect(starsForGrade('D')).toBe(1);
     expect(starsForGrade('F')).toBe(1);
+  });
+
+  it('are all earned by finishing a page of an ungraded first chapter', () => {
+    const first = GAME_CONFIG.apprentice.ungradedChapters;
+    expect(first).toBeGreaterThan(0);
+    expect(isGraded('apprentice', 0)).toBe(false);
+    expect(isGraded('apprentice', first)).toBe(true);
+    expect(isGraded('practice', 0)).toBe(true);
+    expect(pageStars('apprentice', 0, 'F')).toBe(3);
+    expect(pageStars('apprentice', first, 'F')).toBe(1);
+    expect(pageStars('practice', 0, 'F')).toBe(1);
   });
 
   it('add up per chapter and in total', () => {

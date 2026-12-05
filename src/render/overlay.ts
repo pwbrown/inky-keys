@@ -3,8 +3,8 @@
  * The main menu and pause menu are DOM screens (src/ui/menu.ts).
  */
 import { Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
-import type { Difficulty } from '../core/config';
-import { APPRENTICE_CHAPTERS, newKeysFor, starsForGrade } from '../core/campaign';
+import { GAME_CONFIG, type Difficulty } from '../core/config';
+import { APPRENTICE_CHAPTERS, isGraded, newKeysFor, starsForGrade } from '../core/campaign';
 import { lossReason, pageGrade, teacherNote, type Grade } from '../core/grade';
 import { findKey, layoutById } from '../content/layouts';
 import type { KeyboardLayout, LayoutId } from '../content/layouts/types';
@@ -191,6 +191,8 @@ function phaseContent(world: World, context: OverlayContext): OverlayContent | n
       const stats = world.pageStats;
       const grade = pageGrade(stats, pageTotal(world.page));
       const note = teacherNote(stats, grade);
+      // A beginner's first chapter isn't graded (campaign.ts isGraded): no letter, no stars, just "Page done!".
+      const graded = isGraded(world.mode, world.page.chapter);
       const lastPage = isLastPageOfChapter(world.page);
       const chips: string[] = [];
       if (lastPage && world.inkRefilled > 0) chips.push(t('overlay.chapterCleared.refill', { ink: world.inkRefilled }));
@@ -207,14 +209,16 @@ function phaseContent(world: World, context: OverlayContext): OverlayContent | n
           : lastPage
             ? t('overlay.chapterCleared.title', { chapter })
             : t('overlay.pageCleared.title', { page }),
-        grade,
-        ...(world.mode === 'apprentice' ? { stars: starsForGrade(grade) } : {}),
+        ...(graded ? { grade } : {}),
+        ...(world.mode === 'apprentice' && graded ? { stars: starsForGrade(grade) } : {}),
         lines: [],
         tiles,
         ...(team ? { team } : {}),
         chips,
         circled: topMissedKeys(stats),
-        note: t(`note.${note.kind}` as MessageKey, { key: note.key ? keyLabel(note.key) : '' }),
+        note: graded
+          ? t(`note.${note.kind}` as MessageKey, { key: note.key ? keyLabel(note.key) : '' })
+          : t('note.ungraded', { chapter: GAME_CONFIG.apprentice.ungradedChapters + 1 }),
         buttons: [
           daily && lastPage
             ? { id: 'confirm', label: t('overlay.button.finish'), icon: 'pageDone' }

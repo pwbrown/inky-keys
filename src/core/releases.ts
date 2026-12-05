@@ -27,6 +27,7 @@ export const RELEASES: readonly Release[] = [
     version: '2.50.1',
     date: '2026-12-05',
     notes: ['release.2.50.1.bossEase', 'release.2.50.1.bossRetry', 'release.2.50.1.lossReason', 'release.2.50.1.bossOrder'],
+    fixes: true,
   },
   {
     version: '2.50.0',

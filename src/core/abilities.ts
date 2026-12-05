@@ -7,7 +7,8 @@ import { GAME_CONFIG, type Difficulty } from './config';
 export type AbilityId = 'blotter' | 'eraser' | 'paperweight' | 'highlighter' | 'blottingPaper' | 'penPals';
 
 /** In unlock order. */
-export const ABILITIES: readonly AbilityId[] = ['blotter', 'eraser', 'paperweight', 'highlighter', 'blottingPaper', 'penPals'];
+// The Eraser comes first: it asks nothing of a beginner. The Blotter (a key chord) waits until after the first boss.
+export const ABILITIES: readonly AbilityId[] = ['eraser', 'blotter', 'paperweight', 'highlighter', 'blottingPaper', 'penPals'];
 
 /** Abilities the player fires with a key, spending charges. In key order: 1, 2, 3, 4 (and on the Enter wheel). */
 export type ActiveAbility = 'paperweight' | 'highlighter' | 'blotter' | 'penPals';

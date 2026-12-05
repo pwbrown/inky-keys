@@ -4,7 +4,8 @@
  * difficulty. Only after a whole chapter of top grades, never before chapter
  * 5, and not again for a few chapters after an answer. Pure, so the rules are
  * easy to test; main.ts shows the card and saves the answer.
- * Tuning is in GAME_CONFIG.nudges.
+ * Tuning is in GAME_CONFIG.nudges. The other way round, `stuckOffer` suggests
+ * an easier difficulty to a Learn to Type player who keeps losing a chapter.
  */
 import { DIFFICULTIES, GAME_CONFIG, type Difficulty } from './config';
 import type { Grade } from './grade';
@@ -32,6 +33,24 @@ export interface ChapterResult {
   /** The keys played, and every key the Everything preset has on this layout. */
   keys: readonly string[];
   everything: readonly string[];
+}
+
+/** The next difficulty down, or null on Relaxed. */
+export function easierThan(difficulty: Difficulty): Difficulty | null {
+  const i = DIFFICULTIES.indexOf(difficulty);
+  return i > 0 ? DIFFICULTIES[i - 1]! : null;
+}
+
+/**
+ * "Tricky chapter?": a Learn to Type player who has lost `nudges.stuck.afterLosses`
+ * pages in a row in one chapter is offered the next easier difficulty. Null:
+ * nothing to offer (not stuck yet, not Learn to Type, or already on Relaxed,
+ * where bosses still slow down after losses, config.ts `boss.ease`).
+ * main.ts counts the losses and shows the card once per chapter.
+ */
+export function stuckOffer(mode: string, lossesInARow: number, difficulty: Difficulty): Difficulty | null {
+  if (mode !== 'apprentice' || lossesInARow < GAME_CONFIG.nudges.stuck.afterLosses) return null;
+  return easierThan(difficulty);
 }
 
 /** The next difficulty up, or null on Expert. */

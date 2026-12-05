@@ -1,6 +1,6 @@
 # Beginner gameplay analysis agent
 
-Claude Code session started 2026-12-05. 19 prompts.
+Claude Code session started 2026-12-05. 24 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -3279,12 +3279,795 @@ Should I commit fix 4 and the study's no-reload change now?
 
 > Commit the working tree changes with a sensible message.
 
-<details><summary>1 tool call</summary>
+<details><summary>2 tool calls</summary>
 
 - **Shell:** Export and scan the transcript
 
   ```bash
   npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#[removed]#[removed]#g' $F && perl -pi -e 's/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -cEi 'gmail\.com|/Users/[removed]|[removed]|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|password[=:]' $F; git status --short
+  ```
+- **Shell:** Commit fix 4
+
+  ```bash
+  git add -u && git commit -q -F - <<'EOF'
+  Move the Spill later: the Squid is now the first boss
+
+  - New boss order (BOSS_RANK): Squid, Carbon Copy, Vanishing Ink, Spill, Doubler, Night Writer; the Spill, a test of speed, moves from chapter 3 to chapter 6 of Learn to Type (Free Play's rotation changes the same way)
+  - How to play lists bosses in rotation order (BOSS_KINDS) instead of a hard-coded list
+  - Tests no longer assume the Spill comes first
+  - REQUIREMENTS: a section on the 2.50.1 beginner-study fixes; add a 2.50.1 release note
+  - Beginner study: its Vite servers no longer watch files or hot-
+  … (179 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I committed fix 4 and the study's no-reload change to `feat/boss-easing` as `b216d06`, "Move the Spill later: the Squid is now the first boss". The working tree is clean. I scanned the updated session transcript before committing; nothing private turned up.
+
+The branch now has fixes 1–4 on top of the study commit, all going out as 2.50.1. Nothing is merged, pushed or tagged.
+
+The study rerun with all four fixes is still going. I left its output out of this commit, and I'll compare it with the baseline when it finishes.
+
+## 🧑 Prompt
+
+> start on fix 5: react to a stuck Learn to Type player
+
+### 🤖 Claude
+
+Fix 5 touches `src/`, and the study rerun is still reading this checkout. So I'll make the edits in a separate git worktree, on a branch cut from `feat/boss-easing`, and fast-forward it back once the run is done. First, how the existing "Ready for more?" nudge and the Type Case's catch-up keys work:
+
+<details><summary>10 tool calls</summary>
+
+- **Shell:** Read nudges, its config and catchUpKeys
+
+  ```bash
+  cat src/core/nudges.ts; grep -n "nudges: {" -A14 src/core/config.ts; grep -n "export function catchUpKeys" -B6 -A20 src/core/mastery.ts
+  ```
+- **Shell:** Find how the nudge card is shown
+
+  ```bash
+  grep -n "pendingNudge\|nudgesFor\|showNudge\|openNudge" src/main.ts | head -20; ls src/ui | grep -i nudge
+  ```
+- **Shell:** Read showNudge and its dialog
+
+  ```bash
+  sed -n 2030,2110p src/main.ts
+  ```
+- **Shell:** Check beginner difficulty and profiles
+
+  ```bash
+  grep -n "EXPERIENCES\|difficulty" src/core/onboarding.ts | head -20; grep -n "DIFFICULTY_PROFILES" -A30 src/core/config.ts | grep -n "relaxed\|normal\|inkLoss\|speed" | head -12
+  ```
+- **Shell:** Read what each welcome answer sets
+
+  ```bash
+  sed -n 14,60p src/core/onboarding.ts
+  ```
+- **Shell:** Read onboarding config
+
+  ```bash
+  grep -n "  onboarding: {" -A8 src/core/config.ts
+  ```
+- **Shell:** Create a worktree for fix 5
+
+  ```bash
+  W=<temp file> && git worktree add -q -b feat/stuck-nudge $W feat/boss-easing && ln -s /Users/[removed]/projects/inky-keys/node_modules $W/node_modules && cd $W && git log --oneline -1 && grep -n "suggest\|nudge" scripts/beginner/career.ts | head
+  ```
+- **Shell:** Read the study's suggestion handling and game-over hook
+
+  ```bash
+  W=<temp file> sed -n 60,80p $W/scripts/beginner/career.ts; sed -n 2296,2315p $W/src/main.ts; grep -n "'nudge\." $W/src/i18n/en.ts
+  ```
+- **Shell:** Read the choice dialog API
+
+  ```bash
+  W=<temp file> grep -n "export function openChoiceDialog" -B2 -A3 $W/src/ui/*.ts; grep -n "export interface Choice\b\|export interface ChoiceDialogOptions" -A14 $W/src/ui/*.ts | head -36; grep -n "isLastPageOfChapter\|difficultyLabel" $W/src/main.ts | head -3
+  ```
+- **Shell:** Build the stuck-player offer in the worktree
+
+  ```bash
+  cd <temp file> && python3 - <<'EOF'
+  def sub(p, old, new):
+      s=open(p).read(); assert s.count(old)==1, (p, old[:60]); open(p,'w').write(s.replace(old,new))
+  # config
+  sub('src/core/config.ts', """  nudges: {
+      fromChapter: 5,
+      grades: ['A+', 'A'] as Grade[],
+      waitChapters: 3,
+    },""", """  nudges: {
+      fromChapter: 5,
+      grades: ['A+', 'A'] as Grade[],
+      waitChapters: 3,
+      /**
+       * A Learn to Type player stuck on a chapter: after this many game overs in
+       * a row in it, offer the next easier difficulty (core/nudges.ts stuckOffer).
+    
+  … (5386 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Typecheck passes in the worktree. I'll match the French spacing before "?", then add tests:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Match French spacing and read nudge tests
+
+  ```bash
+  cd <temp file> && python3 -c "
+  s=open('src/i18n/fr.ts').read(); i=s.index('Prêt pour la suite'); print(repr(s[i:i+22]))
+  " && python3 - <<'EOF'
+  p='src/i18n/fr.ts'
+  s=open(p).read()
+  ref=s[s.index('Prêt pour la suite')+18]
+  s=s.replace("'Chapitre difficile ?'", "'Chapitre difficile"+ref+"?'")
+  open(p,'w').write(s)
+  EOF
+  grep -n "stuck.title" src/i18n/fr.ts | cat -A 2>/dev/null | head -2 || true; head -6 src/core/nudges.test.ts
+  ```
+- **Shell:** Add tests, update map, run checks and build
+
+  ```bash
+  cd <temp file> && sed -i '' "s/^import { DEFAULT_NUDGES, afterChapter, answered, harderThan, nudgesFor, type ChapterResult } from '.\/nudges';/import { DEFAULT_NUDGES, afterChapter, answered, easierThan, harderThan, nudgesFor, stuckOffer, type ChapterResult } from '.\/nudges';/" src/core/nudges.test.ts && cat >> src/core/nudges.test.ts <<'EOF'
+
+  describe('a stuck Learn to Type player', () => {
+    const after = GAME_CONFIG.nudges.stuck.afterLosses;
+
+    it('is offered the next easier difficulty after a few losses in a row', () => {
+      expect(stuckOffer('a
+  … (1111 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Checks pass (813 tests) and the build is clean. Next the release note and the REQUIREMENTS line, then a browser check against the worktree's code:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Add requirements line and fixes flag
+
+  ```bash
+  cd <temp file> && python3 - <<'EOF'
+  def sub(p, old, new):
+      s=open(p).read(); assert s.count(old)==1, (p, old[:60]); open(p,'w').write(s.replace(old,new))
+  sub('src/core/releases.ts', "'release.2.50.1.lossReason', 'release.2.50.1.bossOrder'],", "'release.2.50.1.lossReason', 'release.2.50.1.bossOrder'],\n    fixes: true,")
+  sub('docs/REQUIREMENTS.md', "- **New boss order**", "- **Tricky chapter?** After three game overs in a row in one Learn to Type chapter, a card offers the next easier difficulty, once per chapter (`stuckOffer` in `nudges.ts`, `GAME_
+  … (202 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Fix 5 is built and tested, but not committed and not yet checked in the browser. It's in a separate worktree on a new branch, `feat/stuck-nudge`, cut from `feat/boss-easing`. That keeps it away from the study rerun, which is still reading this checkout. In the worktree, `npm run check` (813 tests) and `npm run build` pass.
+
+**How it works:**
+- **When it shows:** after 3 game overs in a row in the same Learn to Type chapter. Clearing the chapter resets the count. A "Tricky chapter? 🐢" card appears on the game-over screen, offering the next easier difficulty. For a beginner that's Normal → Relaxed: slower creatures, more space between them, and half the ink lost.
+- **The choices:** "Try Relaxed" (the main button) or "Keep going". Picking Relaxed saves it, so the retry and every chapter after it are gentler.
+- **How often:** at most once per chapter per session, never in Free Play or co-op, and never on Relaxed. On Relaxed, bosses still slow down after repeated losses.
+- **Where it lives:** the rule is `stuckOffer` in [nudges.ts](src/core/nudges.ts), next to "Ready for more?". The count is `GAME_CONFIG.nudges.stuck.afterLosses`, and the card is in `main.ts`. Strings are in English, French and Spanish.
+- **Tests:** three new ones.
+- **The study's scripted player** now takes the easier setting when it sees this card, as a child with a grown-up nearby would. Otherwise the average persona would always decline it.
+
+**Release notes:** 2.50.1 already has four lines, which is the limit. So I marked it "Bug fixes and small improvements" rather than adding a fifth line about the card.
+
+**Left to do, once the study finishes (about half an hour):**
+- Compare its results with the baseline. That run covers fixes 1–4 only.
+- Fast-forward `feat/boss-easing` to the worktree branch and check the "Tricky chapter?" card in the browser.
+- Commit fix 5, if you want it committed.
+
+## 🧑 Prompt
+
+> start on fix 6: move the Blotter later
+
+### 🤖 Claude
+
+I'll work in the same worktree. First, how the Blotter unlocks and gets taught:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Read Blotter config and unlock rules
+
+  ```bash
+  W=<temp file> sed -n 330,347p $W/src/core/config.ts; grep -n "export function unlockedAbilities" -B4 -A20 $W/src/core/abilities.ts; grep -n "blotter" $W/src/core/mechanics.ts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The Blotter unlocks at chapter 2 *or* player level 2, and the baseline average player reached level 2 at minute 6. So both thresholds have to move. Here are the unlock order and the existing tests:
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Read ability order and unlock usages
+
+  ```bash
+  W=<temp file> grep -n "export const ABILITIES" -A3 $W/src/core/abilities.ts; grep -rn "abilityUnlockedAt\|fromLevel\|blotter.fromChapter\|abilities.blotter" $W/src --include=*.ts | grep -v "config.ts:3[3-6]" | head -20
+  ```
+- **Shell:** Find ability unlock usages and tests
+
+  ```bash
+  cd <temp file> && grep -rn "abilityUnlockedAt\|fromLevel\|abilities\.blotter" src | grep -v "^src/core/config.ts" | head -20
+  ```
+- **Shell:** Read the unlock tests
+
+  ```bash
+  sed -n 18,45p <temp file>
+  ```
+- **Shell:** Find ABILITIES order users and the powers hint
+
+  ```bash
+  cd <temp file> && grep -rn "ABILITIES\b" src | grep -v "ACTIVE_ABILITIES\|test.ts" | head; grep -rn "powersHint\|Hold Enter for your powers" src | head -5
+  ```
+- **Shell:** Read the mechanics teaching order
+
+  ```bash
+  cd <temp file> && sed -n 55,75p src/core/mechanics.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Nothing else depends on the order beyond the teaching order, and putting the Eraser first there is what we want. Making the change:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Move the Blotter after the Eraser and run checks
+
+  ```bash
+  cd <temp file> && python3 - <<'EOF'
+  def sub(p, old, new):
+      s=open(p).read(); assert s.count(old)==1, (p, old[:60]); open(p,'w').write(s.replace(old,new))
+  sub('src/core/abilities.ts', "export const ABILITIES: readonly AbilityId[] = ['blotter', 'eraser', 'paperweight', 'highlighter', 'blottingPaper', 'penPals'];",
+   "// The Eraser comes first: it asks nothing of a beginner. The Blotter (a key chord) waits until after the first boss.\nexport const ABILITIES: readonly AbilityId[] = ['eraser', 'blotter', 'paperweight', 'highlighter', 'blottingPaper', 'pe
+  … (1166 more characters)
+  ```
+- **Shell:** Read the teaching-order test
+
+  ```bash
+  cd <temp file> && grep -n "includes unlocked abilities, in teaching order" -A12 src/core/mechanics.test.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+That test pins the old teaching order. The Eraser is now taught first by design, so I'll update it:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Update the teaching-order test and rerun checks
+
+  ```bash
+  cd <temp file> && sed -i '' "57s/expect(got.slice(-2)).toEqual(\['blotter', 'eraser'\]);/expect(got.slice(-2)).toEqual(['eraser', 'blotter']);/" src/core/mechanics.test.ts && sed -n 57p src/core/mechanics.test.ts && npm run check 2>&1 | grep -E "Tests |error TS|×|FAIL" | head -5; npm run build 2>&1 | grep -iE "error|built in" | head -2
+  ```
+
+</details>
+
+### 🤖 Claude
+
+All 813 pass. Next I'll look for text that says when the Blotter arrives:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Find text naming when the Blotter arrives
+
+  ```bash
+  cd <temp file> && grep -rniE "blotter.{0,60}(chapter|level) ?[0-9]|(chapter|level) ?[0-9].{0,40}blotter" src/i18n/en.ts docs/*.md site/en 2>/dev/null | head
+  ```
+- **Shell:** Add a requirements line and check study progress
+
+  ```bash
+  cd <temp file> && python3 - <<'EOF'
+  def sub(p, old, new):
+      s=open(p).read(); assert s.count(old)==1, (p, old[:60]); open(p,'w').write(s.replace(old,new))
+  sub('docs/REQUIREMENTS.md', "- **New boss order**", "- **The Blotter waits.** It came at chapter 2 (or level 2), a three-key chord for someone still finding D. Now the Eraser (passive) unlocks first, at chapter 4 or level 3, and the Blotter at chapter 5 or level 4 (`ABILITIES`, `GAME_CONFIG.abilities.blotter`). A player between chapter 2 and 4 below level 4 loses it until then.\n- **New boss order
+  … (219 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The study is about halfway. The slow careers finished in 7–9 minutes, much faster than the 18 the others take, so I'll check how they ended:
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Check how the slow careers ended
+
+  ```bash
+  for f in docs/beginner-study/2026-12-05-fixes/runs/slow-*.jsonl; do echo "$f"; tail -1 $f | cut -c1-200; grep -c '"pageEnd"' $f; done
+  ```
+- **Shell:** Find where the slow careers got stuck
+
+  ```bash
+  python3 - <<'EOF'
+  import json
+  for f in ['docs/beginner-study/2026-12-05-fixes/runs/slow-s1.jsonl','docs/beginner-study/2026-12-05-fixes/runs/slow-s2.jsonl']:
+      E=[json.loads(l) for l in open(f)]
+      S=[e for e in E if e['type']=='pageStart']; X=[e for e in E if e['type']=='pageEnd']
+      from collections import Counter
+      c=Counter(); won=Counter(); eased=[]
+      for s,e in zip(S,X):
+          k=(s['chapter'], s['page'], s['boss'] or '-'); c[k]+=1; won[k]+= e['result']=='cleared'
+      print(f.split('/')[-1], [(k, n, won[k]) for k,n in c.items() if n>2])
+      last=[(e['chapter'],e['page'],e['resul
+  … (265 more characters)
+  ```
+- **Shell:** Find the stuck-screen guard in the driver
+
+  ```bash
+  cd <temp file> && grep -n "same\b\|same =\|same++\|lastKey" scripts/beginner/driver.ts | head -12
+  ```
+- **Shell:** Don't count losses as a stuck screen
+
+  ```bash
+  cd <temp file> && python3 - <<'EOF'
+  def sub(p, old, new):
+      s=open(p).read(); assert s.count(old)==1, (p, old[:60]); open(p,'w').write(s.replace(old,new))
+  p='scripts/beginner/driver.ts'
+  sub(p, "  let same = 0;\n  let lastKey = '';\n", "  let same = 0;\n  let lastKey = '';\n  /** A page was played since the last screen: the same screen coming back then is a new loss, not a stuck press. */\n  let played = false;\n")
+  sub(p, """      if (entry.type !== 'phase') log({ ...entry, minutes: round(minutesAt), sitting });""", """      if (entry.type === 'pageS
+  … (385 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Fix 6 is done in the worktree, along with the harness fix. I'll leave the running study alone: its slow careers stopped early, but they still recorded the wall.
+
+### 🤖 Claude
+
+Fix 6 is built and tested, but not committed and not yet checked in the browser. It's in the same worktree as fix 5, on `feat/stuck-nudge`. `npm run check` (813 tests) and `npm run build` pass there.
+
+**The Blotter now waits until after the first boss:**
+- **Before:** it unlocked at chapter 2 *or* player level 2. In the baseline the average player hit level 2 at minute 6, so moving only the chapter wouldn't have helped.
+- **The order is swapped:** the Eraser comes first, at chapter 4 or level 3 as before. It's passive and forgives a wrong key, so there's nothing to learn. The Blotter follows at chapter 5 or level 4. The gaps between unlocks still grow (1, 2, 4, 5, 6 chapters), and the levels stay in order (3 → 4 → 5).
+- **Where it lives:** `ABILITIES` and `GAME_CONFIG.abilities.blotter`. The tip cards now teach the Eraser before the Blotter too.
+- **Tests:** two were updated for the new order, and a new check makes sure the Blotter can't come before the first boss.
+- **Release notes:** a line in REQUIREMENTS. The 2.50.1 player notes are already at their four-line limit, so this falls under "Bug fixes and small improvements".
+- **Side effect:** an existing player between chapters 2 and 4 who is below level 4 loses the Blotter until they get there. Unlocks are worked out from progress, not saved, so there's no way to keep it for them without a save-format change.
+
+**Study harness fix**, also in the worktree: the stuck-screen guard ended both slow careers early in the running study. With fix 2, every boss loss shows the same game-over screen, and the guard took 40 losses in a row for a frozen screen. It now ignores repeats with play in between.
+
+**An early finding from the running study** (fixes 1–4, 5 of 8 careers done):
+- **Better:** the slow learner now gets past the first two bosses, the Squid and Carbon Copy, in 1–5 tries.
+- **Still stuck:** the slow learner lost the Spill at chapter 6 42 times in a row (until the guard stopped the run). The slowdown works, with pages lasting 40–66 s instead of 27, but at 3–5 wpm even half speed is too fast. Fix 5's "Try Relaxed" card should help, and that isn't in this run. If it doesn't, the half-speed floor (`boss.ease.minScale`) could go lower.
+
+When the study finishes, I'll write up the comparison. Then I'll bring fixes 5 and 6 into this checkout and check both in the browser.
+
+## 🧑 Prompt
+
+> start on fix 7: don't grade the first pages
+
+### 🤖 Claude
+
+Fix 7 goes in the same worktree. First, how the page-cleared card shows the grade, the stars and the teacher's note:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Read the page card and how grade renders
+
+  ```bash
+  W=<temp file> sed -n 189,228p $W/src/render/overlay.ts; grep -n "grade?:\|grade:\|stars?:\|note?:" $W/src/render/overlay.ts | head; grep -n "card.grade\|\.grade\b" $W/src/render/*.ts | grep -v "^.*overlay.ts:19" | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The card already handles a missing grade and missing stars. I'll check where stars are saved, since the Contents page shows them per chapter:
+
+<details><summary>7 tool calls</summary>
+
+- **Shell:** Read how page stars are saved
+
+  ```bash
+  W=<temp file> grep -n "export function recordApprenticePage" -A25 $W/src/storage/progress.ts; grep -n "recordApprenticePage(" $W/src/main.ts; grep -n "pageGrade(" $W/src/main.ts $W/src/core/stickers.ts $W/src/storage/progress.ts | head
+  ```
+- **Shell:** Read page-end grade use and apprentice config
+
+  ```bash
+  W=<temp file> sed -n 2286,2306p $W/src/main.ts; grep -n "^  apprentice: {" -A4 $W/src/core/config.ts; grep -n "^import.*'./config'\|^} from './config'" $W/src/core/campaign.ts
+  ```
+- **Shell:** Check what the local stars variable feeds
+
+  ```bash
+  cd <temp file> && grep -n "stars\b" src/main.ts | sed -n 1,12p | grep -n "stars" | head -5; grep -n "^export function starsForGrade" -B1 src/core/campaign.ts
+  ```
+- **Shell:** Find where page stars go after saving
+
+  ```bash
+  cd <temp file> && sed -n 2306,2335p src/main.ts | grep -n "stars" ; grep -n "    stars\|stars," src/main.ts | sed -n 1,10p
+  ```
+- **Shell:** Skip grading on Learn to Type chapter 1
+
+  ```bash
+  cd <temp file> && python3 - <<'EOF'
+  def sub(p, old, new):
+      s=open(p).read(); assert s.count(old)==1, (p, old[:60]); open(p,'w').write(s.replace(old,new))
+  sub('src/core/config.ts', """  apprentice: {
+      pace: 0.25,""", """  apprentice: {
+      /**
+       * Learn to Type's first chapters aren't graded: their pages say "Page done!"
+       * and earn full stars for finishing (campaign.ts isGraded). The beginner study
+       * found nearly every new typist got an F on page 1.
+       */
+      ungradedChapters: 1,
+      pace: 0.25,""")
+  sub('src/core/campaign.ts', """/
+  … (2842 more characters)
+  ```
+- **Shell:** Fix imports and typecheck
+
+  ```bash
+  cd <temp file> && sed -n 2278,2284p src/main.ts; grep -n "core/config" src/render/overlay.ts; sed -i '' "50s/chapterStars, newKeysFor, starsForGrade, totalStars }/chapterStars, newKeysFor, pageStars, starsForGrade, totalStars }/" src/main.ts && sed -i '' "7s/import { APPRENTICE_CHAPTERS, newKeysFor, starsForGrade } from '..\/core\/campaign';/import { APPRENTICE_CHAPTERS, isGraded, newKeysFor, starsForGrade } from '..\/core\/campaign';/" src/render/overlay.ts && npx tsc --noEmit -p . 2>&1 | head -5
+  ```
+- **Shell:** Import config in overlay and typecheck
+
+  ```bash
+  cd <temp file> && sed -i '' "6s/^import type { Difficulty } from '..\/core\/config';/import { GAME_CONFIG, type Difficulty } from '..\/core\/config';/" src/render/overlay.ts && npx tsc --noEmit -p . 2>&1 | head -5; grep -n "describe('stars\|starsForGrade" src/core/campaign.test.ts | head -3
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Typecheck passes. Adding tests next to the existing star tests:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Read the stars tests and imports
+
+  ```bash
+  cd <temp file> && sed -n 49,60p src/core/campaign.test.ts; sed -n 1,20p src/core/campaign.test.ts | grep -n "import\|} from"
+  ```
+- **Shell:** Add tests and docs, run checks and build
+
+  ```bash
+  cd <temp file> && python3 - <<'EOF'
+  p='src/core/campaign.test.ts'
+  s=open(p).read()
+  s=s.replace("  starsForGrade,\n","  starsForGrade,\n  isGraded,\n  pageStars,\n",1)
+  old="""  it('add up per chapter and in total', () => {"""
+  new="""  it('are all earned by finishing a page of an ungraded first chapter', () => {
+      const first = GAME_CONFIG.apprentice.ungradedChapters;
+      expect(first).toBeGreaterThan(0);
+      expect(isGraded('apprentice', 0)).toBe(false);
+      expect(isGraded('apprentice', first)).toBe(true);
+      expect(isGraded('practice', 0)).toBe(tr
+  … (1145 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Checks pass (814 tests) and the build is clean. Next I'll check on the study:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Check study progress
+
+  ```bash
+  cat <temp file> | tail -6
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Fix 7 is built and tested, but not committed and not yet checked in the browser. It's in the worktree with fixes 5 and 6, on `feat/stuck-nudge`. `npm run check` (814 tests) and `npm run build` pass there.
+
+**How it works:**
+- **What changes:** Learn to Type's first chapter (`GAME_CONFIG.apprentice.ungradedChapters`, set to 1) isn't graded anymore. Its three page cards show no letter and no stars. The teacher's note reads "Page done! Grades start in chapter 2." in English, French and Spanish.
+- **What stays:** the stats tiles (score, wpm, accuracy) and the circled missed keys, so the useful feedback is still there.
+- **Stars:** finishing an ungraded page saves full stars, so Contents doesn't show ★☆☆ next to a chapter that was never graded. Those stars also feed into page ink (XP), so chapter 1 earns a little more.
+- **Behind the scenes:** stickers, records and the study's logs still see the real grade.
+- **Where it lives:** the rule is `isGraded` / `pageStars` in [campaign.ts](src/core/campaign.ts). One new test covers it, and there's a REQUIREMENTS line.
+
+**The study** is 6 of 8 careers done, with the second kid career and the second quick-learner career still running. When it finishes I'll compare it with the baseline. Then I'll bring fixes 5–7 into this checkout and check all three in the browser.
+
+## 🧑 Prompt
+
+> start on fix 8: close the unlock dialog on Use it now
+
+### 🤖 Claude
+
+Fix 8, same worktree. Here's the unlock dialog:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Read the unlock dialog source
+
+  ```bash
+  cd <temp file> && ls src/ui | grep -i unlock; cat src/ui/unlockDialog.ts | head -150; ls src/ui/*unlock*test* 2>/dev/null
+  ```
+- **Shell:** Check UI tests and unlock strings
+
+  ```bash
+  cd <temp file> && ls src/ui/*.test.ts 2>/dev/null | head; grep -n "environment" vite.config.ts; grep -n "unlock\." src/i18n/en.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+UI tests run in Node without a DOM, so I'll put the "what next" decision in a small pure function and test that:
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** See how existing UI tests import modules
+
+  ```bash
+  cd <temp file> && head -12 src/ui/mobileNotice.test.ts; grep -n "import './" src/ui/mobileNotice.ts | head -3
+  ```
+- **Shell:** Close the unlock card after using it, with tests
+
+  ```bash
+  cd <temp file> && python3 - <<'EOF'
+  def sub(p, old, new):
+      s=open(p).read(); assert s.count(old)==1, (p, old[:60]); open(p,'w').write(s.replace(old,new))
+  p='src/ui/unlockDialog.ts'
+  sub(p, """export function openUnlockDialog(host: HTMLElement, options: UnlockDialogOptions): { close(): void } {
+    const previousFocus = document.activeElement as HTMLElement | null;
+
+    const card = (unlocked: UnlockedItem) => {""", """/**
+   * After "Use it now" on item `index`: the next item not in use yet, to move
+   * on to, or null when there's none left and the dialog 
+  … (1836 more characters)
+  ```
+- **Shell:** Check the ui map, then run checks and build
+
+  ```bash
+  cd <temp file> && grep -n "unlockDialog\|mobileNotice" src/ui/CLAUDE.md; npm run check 2>&1 | grep -E "Tests |error TS|×|FAIL" | head -5; npm run build 2>&1 | grep -iE "error|built in" | head -2
+  ```
+- **Shell:** Update ui map and requirements, check study
+
+  ```bash
+  cd <temp file> && sed -i '' 's/^- `unlockDialog.ts`: `openUnlockDialog`, the level-up unlocks./- `unlockDialog.ts`: `openUnlockDialog`, the level-up unlocks. "Use it now" moves on to the next item, or closes the card after the last (`nextAfterEquip`)./' src/ui/CLAUDE.md && python3 - <<'EOF'
+  p='docs/REQUIREMENTS.md'
+  s=open(p).read(); old="- **New boss order**"
+  s=s.replace(old,"- **\"Use it now\" closes the unlock card.** It used to stay open as \"Using it ✓\" and needed a second press. Now it moves on to the next new thing, or closes after the last (`n
+  … (274 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Fix 8 is built and tested, but not committed and not yet checked in the browser. It's in the worktree with fixes 5–7, on `feat/stuck-nudge`. `npm run check` (816 tests) and `npm run build` pass there.
+
+**How it works:**
+- **The problem:** "Use it now" equipped the new pen, ink or paper and changed its label to "Using it ✓". The card stayed open and focus stayed on that button, so pressing Enter again did nothing. A beginner had to find "Keep going" to get back to the game.
+- **One new item:** "Use it now" now equips it and closes the card.
+- **Several new items:** a level-up can bring more than one. Each "Use it now" moves focus to the next item not yet in use, and the last one closes the card. "Keep going" and Escape still close it at any point without equipping.
+- **Where it lives:** the "what next" choice is a small pure function, `nextAfterEquip`, in [unlockDialog.ts](src/ui/unlockDialog.ts). It has 2 tests in a new `unlockDialog.test.ts`, and the UI map and REQUIREMENTS are updated.
+
+**The study** has 2 careers left, the second kid and the second quick learner. When it finishes I'll compare it with the baseline. Then I'll bring fixes 5–8 into this checkout and check all four in the browser.
+
+### 🤖 Claude
+
+The study rerun with fixes 1–4 has finished. Comparing it with the baseline:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Read both summary tables
+
+  ```bash
+  tail -4 <temp file> head -13 docs/beginner-study/2026-12-05-fixes/summary.md | tail -9; echo; head -13 docs/beginner-study/2026-12-05/summary.md | tail -9
+  ```
+- **Shell:** Compare progress and walls before and after
+
+  ```bash
+  python3 - <<'EOF'
+  import json,glob,collections
+  def load(d):
+      out={}
+      for f in sorted(glob.glob(d+'/runs/*.jsonl')):
+          E=[json.loads(l) for l in open(f)]
+          S=[e for e in E if e['type']=='pageStart'];X=[e for e in E if e['type']=='pageEnd']
+          bosses=collections.OrderedDict(); grades=collections.Counter()
+          for s,e in zip(S,X):
+              if s.get('boss'):
+                  b=bosses.setdefault((s['chapter'],s['boss']),[0,0,s['minutes'],0]); b[0]+=1; b[1]+=e['result']=='cleared'; b[3]=e['minutes']
+              elif e['result']=='cleared': grades[e['grade']]+=1
+           
+  … (885 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The walls are much smaller now, but there's a new problem: game overs on ordinary pages went from about 0–9% to 30–58%. I'll look at which chapters those come from:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ordinary-page game overs per chapter
+
+  ```bash
+  python3 - <<'EOF'
+  import json,glob,collections
+  for run in ['average-s1','kid-s2','slow-s1','quick-s1']:
+      E=[json.loads(l) for l in open(f'docs/beginner-study/2026-12-05-fixes/runs/{run}.jsonl')]
+      S=[e for e in E if e['type']=='pageStart'];X=[e for e in E if e['type']=='pageEnd']
+      go=collections.Counter(); n=collections.Counter(); wpm={}; tw={}
+      for s,e in zip(S,X):
+          if s.get('boss'): continue
+          n[s['chapter']]+=1; go[s['chapter']]+= e['result']=='gameOver'
+          wpm.setdefault(s['chapter'],[]).append(e['wpm']); tw.setdefault(s['chapter'], s['typistWpm'])
+      print(ru
+  … (146 more characters)
+  ```
+- **Wrote** `docs/beginner-study/2026-12-05-fixes/findings.md`
+
+</details>
+
+---
+
+*The conversation grew too long here, so Claude Code summarized the earlier part and carried on from the summary.*
+
+---
+
+<details><summary>7 tool calls</summary>
+
+- **Shell:** Export the worktree's fixes 5–8 as a patch
+
+  ```bash
+  cd <temp file> && git status --short && git diff --stat | tail -3 && git diff > ../fix5-8.patch && git ls-files --others --exclude-standard | grep -v node_modules
+  ```
+- **Shell:** Apply fixes 5–8 here, then typecheck, lint, test and build
+
+  ```bash
+  git apply --check <temp file> && git apply <temp file> && cp <temp file> src/ui/ && git status --short | wc -l && npm run check 2>&1 | tail -6 && npm run build 2>&1 | tail -2
+  ```
+- **Shell:** Confirm tests pass and remove the scratch worktree
+
+  ```bash
+  npx vitest run 2>&1 | grep -E "Tests|failed" | head; git worktree remove --force <temp file> && git branch -D feat/stuck-nudge 2>&1; git worktree list
+  ```
+- **preview_start** `{"name":"inky-keys-dev"}`
+- **Shell:** List dev URL params and the debug hook
+
+  ```bash
+  grep -n "searchParams.get\|params.get(" src/main.ts | head -30; grep -n "window.inkling\|inkling =" src/main.ts | head
+  ```
+- **Shell:** See how the study driver sends keys
+
+  ```bash
+  grep -n "function pressKey\|dispatchEvent\|KeyboardEvent" scripts/beginner/driver.ts | head; grep -n "addEventListener('keydown'" src/main.ts | head -3
+  ```
+- **Shell:** Find the key-sending code in the driver
+
+  ```bash
+  grep -n "Input.dispatchKeyEvent\|typeKey\|async function key" scripts/beginner/driver.ts scripts/lib/cdp.ts | head; grep -n "'keydown'" src/*.ts src/ui/*.ts | head -5
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Fixes 5–8 are applied here and pass all checks (816 tests, build OK). Now I'm checking them in the browser, on a fresh profile at 127.0.0.1 so your localhost save stays untouched.
+
+<details><summary>10 tool calls</summary>
+
+- **navigate** `{"url":"http://127.0.0.1:5173/"}`
+- **Shell:** Find the game's keyboard handler
+
+  ```bash
+  grep -rn "addEventListener('keydown'\|addEventListener(\"keydown\"" src --include=*.ts | grep -v ui/ | head; grep -n "isTrusted" -r src | head -3
+  ```
+- **navigate** `{"url":"http://localhost:5173/"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"const s = window.inkling.store; const d = s.data ?? s.get?.() ?? s.save; JSON.stringify({keys: Object.keys(s), ver: d?.version, ch: d?.apprentice ?? d?.campaign, diff: d?.difficulty}).slice(0,600)"}`
+- **Shell:** Find the game's keyboard handler
+
+  ```bash
+  grep -rn "'keydown'" src/main.ts src/render src/input* 2>/dev/null | head; grep -rln "keydown" src | head
+  ```
+- **Shell:** Look up the Target fields
+
+  ```bash
+  grep -n "export interface Target" -A25 src/core/world.ts | grep -n "text\|typed\|progress" ; grep -n "lockedId\|locked:" src/core/world.ts | head -3
+  ```
+- **javascript_tool** `{"action":"javascript_exec","text":"window.__auto && clearInterval(window.__auto);\nwindow.__auto = setInterval(() => {\n  const w = window.inkling.world;\n  if (w.phase !== 'playing' || document.querySelector('dialog[open]')) return;\n  const t = (w.lockedId != null && w.targets.find(t => t.id === 
+… (342 more characters)`
+- **computer** `{"action":"screenshot","scale":0.5}`
+- **computer** `{"action":"left_click","coordinate":[300,458],"action_summary":"Opens Learn to Type"}`
+- **computer** `{"action":"screenshot","scale":0.5}`
+
+</details>
+
+### 🤖 Claude
+
+Playing chapter 1 with a small auto-typer to see the ungraded page card.
+
+<details><summary>4 tool calls</summary>
+
+- **computer** `{"action":"left_click","coordinate":[284,246],"action_summary":"Starts chapter 1"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r=>setTimeout(r,1500)); const w=window.inkling.world; JSON.stringify({phase:w.phase, ch:w.page.chapter, mode:w.mode, dialog: document.querySelector('dialog[open]')?.innerText?.slice(0,200)})"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"const w=window.inkling.world; const enter=()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true}));\nfor (let i=0;i<120 && w.phase!=='pageCleared';i++){ if(w.phase==='intro'||w.phase==='briefing'||w.phase==='ready') enter();
+… (193 more characters)`
+- **computer** `{"action":"screenshot"}`
+
+</details>
+
+### 🤖 Claude
+
+Handy, an unlock dialog with two items. That lets me test fix 8 too: after the first "Use it now", focus should move to the second; after the second, the dialog should close.
+
+<details><summary>3 tool calls</summary>
+
+- **computer** `{"action":"left_click","coordinate":[333,371],"action_summary":"Equips the Winter paper"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"JSON.stringify({open: !!document.querySelector('dialog[open]'), focus: document.activeElement?.closest('[class]')?.innerText?.replace(/\\s+/g,' ').slice(0,60), btns:[...document.querySelectorAll('dialog[open] button')].map(b=>b.innerText+(b.disabled?'(disabled)':'
+… (7 more characters)`
+- **computer** `{"action":"screenshot"}`
+
+</details>
+
+### 🤖 Claude
+
+The dialog stayed open and focus moved to the Santa hat's button. Now the last one:
+
+<details><summary>8 tool calls</summary>
+
+- **computer** `{"action":"left_click","coordinate":[466,371],"action_summary":"Equips the Santa hat"}`
+- **computer** `{"action":"screenshot"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"clearInterval(window.__auto); location.href='/?speed=10'; 'ok'"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r=>setTimeout(r,2500)); [...document.querySelectorAll('button')].find(b=>/Continue/.test(b.innerText))?.click(); await new Promise(r=>setTimeout(r,1000));\nconst w=window.inkling.world; const enter=()=>document.dispatchEvent(new KeyboardEvent('ke
+… (676 more characters)`
+- **computer** `{"action":"screenshot"}`
+- **computer** `{"action":"left_click","coordinate":[351,360],"action_summary":"Picks Try Relaxed"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"const s=window.inkling.store; JSON.stringify({world: window.inkling.world.difficulty, saved: s.current?.difficulty, phase: window.inkling.world.phase})"}`
+- **computer** `{"action":"screenshot","scale":0.5}`
+
+</details>
+
+### 🤖 Claude
+
+I've compared the new study run with the baseline, brought fixes 5–8 into this checkout, and checked them in the browser. Nothing is committed yet. `npm run check` passes (816 tests) and `npm run build` passes.
+
+**Study comparison (fixes 1–4 against the baseline).** I wrote it up in [findings.md](docs/beginner-study/2026-12-05-fixes/findings.md).
+- **The boss walls are mostly gone.** Before, players were stuck for hours; now the worst boss takes minutes.
+  - The average player reaches chapter 8 by minute 60, up from chapter 3.
+  - Their worst boss, the Lamp, falls in 18–19 tries over about 14 minutes. Before, it took 64 tries and still wasn't beaten.
+  - The kid gets to chapter 8–11. Before, they never got past chapter 8, and one run never left chapter 3.
+  - The quick player beats the Lamp in 9–17 tries. Before, it wasn't beaten after 50+.
+- **The slow learner is still stuck at the Spill**, now in chapter 6. At 3–5 wpm, even half boss speed is too fast for them.
+- **New problem: ordinary pages from chapter 6 on.** Game overs on non-boss pages rose from 0–9% to 30–58%.
+  - The cause is that the long stall at the chapter 3 Spill used to be accidental practice. Players now reach chapter 8 at 10.5 wpm instead of 13.
+  - Creature speed rises about 10% a chapter, which is faster than a beginner improves.
+  - Fix 5 is aimed at exactly this, but it wasn't in this run. Rerunning the study with fixes 5–8 would show whether it's enough.
+
+**Browser check of fixes 5–8:**
+- **Fix 7:** chapter 1 page 1, finished at 50% accuracy, showed no grade or stars, just "Page done! Grades start in chapter 2."
+- **Fix 8:** an unlock card with two items stayed open after the first "Use it now" and moved focus to the second. After the second, it closed.
+- **Fix 5:** after three game overs in chapter 1, the "Tricky chapter?" offer appeared. "Try Relaxed" switched the game and the save to Relaxed, and the game-over card then said "Relaxed".
+- **Fix 6 (the Blotter at chapter 5)** is checked only by the unit tests. I didn't play through to chapter 5.
+
+These checks played on your localhost dev save, which now has chapter 1 progress and is set to Relaxed. I've removed the scratch worktree and its branch, which had no commits.
+
+Shall I commit fixes 5–8 together with the study write-up?
+
+## 🧑 Prompt
+
+> Commit the working tree changes with a sensible message.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Check the study folder and export the transcript
+
+  ```bash
+  du -sh docs/beginner-study/2026-12-05-fixes && ls docs/beginner-study/2026-12-05-fixes && npm run transcript 2>&1 | tail -3 && git status --short
   ```
 
 </details>

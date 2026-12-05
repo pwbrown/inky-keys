@@ -443,6 +443,10 @@ The first beginner study (`docs/beginner-study/2026-12-05/findings.md`) found th
 - **Bosses ease off.** From the third lost try in a row at the same boss, its page runs 10% slower per loss, down to half speed (`GAME_CONFIG.boss.ease`), with a one-line toast. The count is saved (`SaveData.bossLosses`) and resets when the boss is beaten. Never on the Daily Page or in co-op.
 - **Retry the boss, not the chapter.** A lost boss page is tried again on its own, with at least the ink the chapter began with (`retryAfterLoss`).
 - **Say why.** The game-over card says whether too much got past the margin or wrong keys spilled the ink (`lossReason`).
+- **Tricky chapter?** After three game overs in a row in one Learn to Type chapter, a card offers the next easier difficulty, once per chapter (`stuckOffer` in `nudges.ts`, `GAME_CONFIG.nudges.stuck`).
+- **The Blotter waits.** It came at chapter 2 (or level 2), a three-key chord for someone still finding D. Now the Eraser (passive) unlocks first, at chapter 4 or level 3, and the Blotter at chapter 5 or level 4 (`ABILITIES`, `GAME_CONFIG.abilities.blotter`). A player between chapter 2 and 4 below level 4 loses it until then.
+- **No grade on the first chapter.** Learn to Type's first chapter (`apprentice.ungradedChapters`) shows "Page done! Grades start in chapter 2." in place of a letter and stars, and finishing a page earns full stars (`isGraded`, `pageStars` in `campaign.ts`). Stickers and records still see the real grade.
+- **"Use it now" closes the unlock card.** It used to stay open as "Using it ✓" and needed a second press. Now it moves on to the next new thing, or closes after the last (`nextAfterEquip` in `unlockDialog.ts`).
 - **New boss order** (`BOSS_RANK`): the Squid, Carbon Copy, Vanishing Ink, the Spill, the Doubler, the Night Writer. The Spill is a test of speed, so it moved from chapter 3 to chapter 6. Which chapter and which Daily gets which boss changes again.
 
 ## 14. Open Questions / TODO

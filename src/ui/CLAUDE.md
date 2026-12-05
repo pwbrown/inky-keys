@@ -14,7 +14,7 @@ Plain DOM for accessibility. The UI holds no game state: the menu calls `MenuHoo
 - `welcomeDialog.ts`: `openWelcomeDialog`, the three-step first-run welcome.
 - `briefingDialog.ts`: `openBriefingDialog`, the "New on this page" card. Copy this file's pattern for new dialogs.
 - `accentIntro.ts`: `openAccentIntro`. `accentHelp.ts`: `openAccentHelp`. `keySteps.ts`: `keyStepsView`, the numbered keycap steps.
-- `unlockDialog.ts`: `openUnlockDialog`, the level-up unlocks.
+- `unlockDialog.ts`: `openUnlockDialog`, the level-up unlocks. "Use it now" moves on to the next item, or closes the card after the last (`nextAfterEquip`).
 - `whatsNewDialog.ts`: `openWhatsNewDialog`, the release notes.
 - `choiceDialog.ts`: `openChoiceDialog`, a generic card with buttons (used for the mobile notice and nudges).
 - `mobileNotice.ts`: `needsKeyboardNotice`, `isTouchOnly` and `markKeyboardNoticeSeen` (kept in localStorage).

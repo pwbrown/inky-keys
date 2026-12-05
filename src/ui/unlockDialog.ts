@@ -25,10 +25,22 @@ export interface UnlockDialogOptions {
   onClose(): void;
 }
 
+/**
+ * After "Use it now" on item `index`: the next item not in use yet, to move
+ * on to, or null when there's none left and the dialog should close. With one
+ * item, using it closes the dialog straight away (a second press, or finding
+ * "Keep going", was a step too many for a beginner).
+ */
+export function nextAfterEquip(index: number, inUse: readonly boolean[]): number | null {
+  for (let i = index + 1; i < inUse.length; i++) if (!inUse[i]) return i;
+  return null;
+}
+
 export function openUnlockDialog(host: HTMLElement, options: UnlockDialogOptions): { close(): void } {
   const previousFocus = document.activeElement as HTMLElement | null;
+  const buttons: HTMLButtonElement[] = [];
 
-  const card = (unlocked: UnlockedItem) => {
+  const card = (unlocked: UnlockedItem, index: number) => {
     const name = t(`${unlocked.slot}.${unlocked.item}` as MessageKey);
     const slot = t(`desk.${unlocked.slot}` as MessageKey);
     const button = h('button', { type: 'button', className: 'tc-primary ul-equip' }, []);
@@ -41,7 +53,11 @@ export function openUnlockDialog(host: HTMLElement, options: UnlockDialogOptions
     button.addEventListener('click', () => {
       options.onEquip(unlocked);
       for (const s of syncs) s();
+      const next = nextAfterEquip(index, options.items.map((item) => options.isEquipped(item)));
+      if (next === null) close();
+      else buttons[next]?.focus();
     });
+    buttons.push(button);
     syncs.push(sync);
     sync();
     return h('li', { className: 'ul-card' }, [

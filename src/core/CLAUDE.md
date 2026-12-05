@@ -10,7 +10,7 @@ Pure TypeScript: no DOM, no PixiJS, so all of it is unit tested. Tuning numbers 
 - `bosses.ts`: how each boss behaves: `spawnBoss`, `stepBosses`, `bossWordsFor`/`bossWordCount`, `partWord`, `canStart`, `onBossKey`/`onBossSlip`/`onBossPartDone`, `bossToCome`, `doubleUp`, `costsBossInk`.
 - `abilities.ts`: powers, their unlock order and cost (`ABILITIES`, `ACTIVE_ABILITIES`, `abilityCost`, `unlockedAbilities`, `enabledAbilities`, `PowerSwitches`). Firing one is in `input.ts`.
 - `mechanics.ts`: first-time tutorials: `MECHANICS` (teaching order), `TIP_STYLE` (must cover every id), `mechanicsForPage`, `pendingBriefings`, `tipForEvent`, `guidedSpawn`, `applyBriefings`.
-- `campaign.ts`: the Apprentice course (lessons, chapter keys, `apprenticePlan`), `bossFor` (which boss appears in which chapter, including the Finale), and stars (`starsForGrade`, `chapterStars`, `totalStars`).
+- `campaign.ts`: the Apprentice course (lessons, chapter keys, `apprenticePlan`), `bossFor` (which boss appears in which chapter, including the Finale), stars (`starsForGrade`, `pageStars`, `chapterStars`, `totalStars`), and which pages are graded (`isGraded`: not Learn to Type's first chapter).
 - `pushBack.ts`: correct keys stall and knock back creatures (`stall`, `knockBack`, `heldBack`).
 - `editing.ts`: string edits for Run-on buffer mode (`applyEdit`, `correctPrefix`).
 - `text.ts`: code-point-safe string helpers (`charAt`, `charCount`, `splitAt`).
@@ -19,7 +19,7 @@ Pure TypeScript: no DOM, no PixiJS, so all of it is unit tested. Tuning numbers 
 - `mastery.ts`: per-key mastery from hits and misses (`masteryLevel`, `suggestNextKeys`, `catchUpKeys`, `lessonOrder`).
 - `rewards.ts`: ink (XP), levels, ranks and cosmetic `UNLOCKS` (`inkForPage`, `levelForInk`, `rankForLevel`, `newUnlocks`, `stickerUnlocks`).
 - `stickers.ts`: achievements as pure rules over `*Facts` (`STICKERS`, `StickerGroup`, `newStickers`, `STICKER_IDS`).
-- `nudges.ts`: the "Ready for more?" suggestion (`nudgesFor`, `afterChapter`).
+- `nudges.ts`: the "Ready for more?" suggestion (`nudgesFor`, `afterChapter`), and "Tricky chapter?" for a stuck Learn to Type player (`stuckOffer`, `easierThan`).
 - `onboarding.ts`: the first-run welcome (`EXPERIENCES`, `startPlan`, `guessSetup`, `isBrandNew`).
 - `keySelection.ts`: Type Case regions and presets (`REGIONS`, `regionsFor`, `builtInPresets`, `remapSelection`, `homeRowLesson`).
 - `accents.ts`: data on how to type accented letters on each layout and platform (`ACCENT_CHAPTERS`, `howToType`, `pressCostFor`, `needsKeySteps`).

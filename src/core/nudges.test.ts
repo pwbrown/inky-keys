@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_CONFIG } from './config';
-import { DEFAULT_NUDGES, afterChapter, answered, harderThan, nudgesFor, type ChapterResult } from './nudges';
+import { DEFAULT_NUDGES, afterChapter, answered, easierThan, harderThan, nudgesFor, stuckOffer, type ChapterResult } from './nudges';
 
 const letters = [...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', ' '];
 const everything = [...letters, ...'1234567890!@#'];
@@ -56,5 +56,27 @@ describe('ready for more? (nudges)', () => {
     expect(harderThan('relaxed')).toBe('normal');
     expect(harderThan('hard')).toBe('expert');
     expect(harderThan('expert')).toBeNull();
+  });
+});
+
+describe('a stuck Learn to Type player', () => {
+  const after = GAME_CONFIG.nudges.stuck.afterLosses;
+
+  it('is offered the next easier difficulty after a few losses in a row', () => {
+    expect(stuckOffer('apprentice', after - 1, 'normal')).toBeNull();
+    expect(stuckOffer('apprentice', after, 'normal')).toBe('relaxed');
+    expect(stuckOffer('apprentice', after + 5, 'expert')).toBe('hard');
+  });
+
+  it('gets nothing on Relaxed, or outside Learn to Type', () => {
+    expect(stuckOffer('apprentice', after, 'relaxed')).toBeNull();
+    expect(stuckOffer('practice', after, 'normal')).toBeNull();
+    expect(stuckOffer('daily', after, 'normal')).toBeNull();
+  });
+
+  it('steps down one difficulty at a time', () => {
+    expect(easierThan('expert')).toBe('hard');
+    expect(easierThan('normal')).toBe('relaxed');
+    expect(easierThan('relaxed')).toBeNull();
   });
 });

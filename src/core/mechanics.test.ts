@@ -54,7 +54,7 @@ describe('mechanicsForPage', () => {
 
   it('includes unlocked abilities, in teaching order', () => {
     const got = mechanicsForPage(apprentice(3, 0, ['eraser', 'blotter']));
-    expect(got.slice(-2)).toEqual(['blotter', 'eraser']);
+    expect(got.slice(-2)).toEqual(['eraser', 'blotter']);
     expect(got).toEqual(MECHANICS.filter((id) => got.includes(id)));
   });
 });

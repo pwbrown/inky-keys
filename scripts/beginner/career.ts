@@ -69,7 +69,8 @@ function dialogChoice(screen: Screen, top: Screen['dialogs'][number], accepts: b
   if (/ready for more|try |would you like/i.test(top.text)) {
     const yes = top.buttons.find((b) => b.primary) ?? top.buttons[0];
     const no = byText(/not now|no thanks|later|keep|stay/i);
-    const pick = accepts ? yes : no ?? yes;
+    // Stuck on a chapter, a child (or the grown-up nearby) takes the easier setting.
+    const pick = accepts || /tricky/i.test(top.text) ? yes : no ?? yes;
     if (pick) return { action: click(pick), note: { suggestion: top.text.slice(0, 200), accepted: pick === yes } };
   }
   // The obvious button first; if pressing it left the same screen up, try the others in turn.

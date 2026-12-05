@@ -137,6 +137,8 @@ export async function runCareer(options: CareerOptions): Promise<void> {
   let shots = 0;
   let same = 0;
   let lastKey = '';
+  /** A page was played since the last screen: the same screen coming back then is a new loss, not a stuck press. */
+  let played = false;
   const seen = new Set<string>();
   const toastsSeen = new Set<string>();
   const minutes = () => (readMs + playMs) / 60000;
@@ -168,6 +170,7 @@ export async function runCareer(options: CareerOptions): Promise<void> {
         if (entry.result === 'gameOver') fails++;
         else if (entry.page === entry.pages) fails = 0;
       }
+      if (entry.type === 'pageStart') played = true;
       if (entry.type !== 'phase') log({ ...entry, minutes: round(minutesAt), sitting });
     }
   };
@@ -227,8 +230,9 @@ export async function runCareer(options: CareerOptions): Promise<void> {
       const key = screenKey(screen);
       const seenBefore = seen.has(key);
       seen.add(key);
-      same = key === lastKey ? same + 1 : 0;
+      same = key === lastKey && !played ? same + 1 : 0;
       lastKey = key;
+      played = false;
       if (same > 40) {
         stop = `stuck on one screen (${screen.phase})`;
         break;

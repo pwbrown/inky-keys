@@ -337,8 +337,12 @@ export const GAME_CONFIG = {
     blotter: {
       cost: { relaxed: 2, normal: 2, hard: 3, expert: 3 } satisfies Record<Difficulty, number>,
       pointsShare: 0.5,
-      fromChapter: 1,
-      fromLevel: 2,
+      /**
+       * Chapter 5, after the Eraser: it was chapter 2 (or level 2), and the beginner
+       * study found a three-key chord at minute 5 too much for someone still finding D.
+       */
+      fromChapter: 4,
+      fromLevel: 4,
     },
     /**
      * Passive: forgives the next wrong key. Re-arms after a clean run that
@@ -509,6 +513,12 @@ export const GAME_CONFIG = {
    * chapters are gentler still, easing off gradually.
    */
   apprentice: {
+    /**
+     * Learn to Type's first chapters aren't graded: their pages say "Page done!"
+     * and earn full stars for finishing (campaign.ts isGraded). The beginner study
+     * found nearly every new typist got an F on page 1.
+     */
+    ungradedChapters: 1,
     pace: 0.25,
     easeChapters: 8,
     /** At chapter 1: 35% slower, 50% longer between spawns, 3 fewer on screen, 30% shorter pages. */
@@ -637,6 +647,11 @@ export const GAME_CONFIG = {
     fromChapter: 5,
     grades: ['A+', 'A'] as Grade[],
     waitChapters: 3,
+    /**
+     * A Learn to Type player stuck on a chapter: after this many game overs in
+     * a row in it, offer the next easier difficulty (core/nudges.ts stuckOffer).
+     */
+    stuck: { afterLosses: 3 },
   },
 
   /**

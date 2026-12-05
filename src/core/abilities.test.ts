@@ -23,13 +23,16 @@ const run = (world: World, keys: number) => {
 describe('unlocking', () => {
   it('starts with nothing and adds abilities by Apprentice chapter', () => {
     expect(unlockedAbilities(0, 1)).toEqual([]);
-    expect(unlockedAbilities(A.blotter.fromChapter, 1)).toEqual(['blotter']);
+    expect(unlockedAbilities(A.eraser.fromChapter, 1)).toEqual(['eraser']);
+    expect(unlockedAbilities(A.blotter.fromChapter, 1)).toEqual(['eraser', 'blotter']);
+    // Not before the first boss.
+    expect(A.blotter.fromChapter).toBeGreaterThan(GAME_CONFIG.boss.fromApprenticeChapter);
     expect(unlockedAbilities(A.blottingPaper.fromChapter, 1)).toEqual(ABILITIES.filter((id) => id !== 'penPals'));
     expect(unlockedAbilities(A.penPals.fromChapter, 1)).toEqual(ABILITIES);
   });
 
   it('also unlocks by player level, for Practice-only players', () => {
-    expect(unlockedAbilities(0, A.paperweight.fromLevel)).toEqual(['blotter', 'eraser', 'paperweight']);
+    expect(unlockedAbilities(0, A.paperweight.fromLevel)).toEqual(['eraser', 'blotter', 'paperweight']);
     expect(unlockedAbilities(0, A.penPals.fromLevel)).toEqual(ABILITIES);
   });
 

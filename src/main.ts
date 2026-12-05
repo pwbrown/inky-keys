@@ -47,7 +47,7 @@ import { FixedStepLoop } from './core/loop';
 import { improvedKeys } from './core/mastery';
 import { accuracy, wpm } from './core/stats';
 import { addRun, localDay, type RunEnd, type RunEnding } from './core/runLog';
-import { APPRENTICE_CHAPTERS, NEW_KEY_WEIGHT, lessonsFor, apprenticeKeys, apprenticePlan, chapterStars, newKeysFor, starsForGrade, totalStars } from './core/campaign';
+import { APPRENTICE_CHAPTERS, NEW_KEY_WEIGHT, lessonsFor, apprenticeKeys, apprenticePlan, chapterStars, newKeysFor, pageStars, starsForGrade, totalStars } from './core/campaign';
 import { pageGrade, type Grade } from './core/grade';
 import { DAILY_PAGES, MARK_SQUARES, dailyId, dailyKeys, dailyPages, dailySeed, streakWeek } from './core/daily';
 import { cleanChallengeName, decodeChallenge, encodeChallenge, type Challenge } from './core/challenge';
@@ -114,7 +114,7 @@ import { openWelcomeDialog, type WelcomeChoices } from './ui/welcomeDialog';
 import { hideWordsNote, showWordsNote } from './ui/wordsNote';
 import { openChoiceDialog, type Choice } from './ui/choiceDialog';
 import { startTogether } from './ui/partyStart';
-import { afterChapter, answered, harderThan, nudgesFor, type NudgeKind } from './core/nudges';
+import { afterChapter, answered, harderThan, nudgesFor, stuckOffer, type NudgeKind } from './core/nudges';
 import { markKeyboardNoticeSeen, needsKeyboardNotice } from './ui/mobileNotice';
 import { STICKERS, type StickerFacts, type StickerGroup } from './core/stickers';
 import { RELEASES, compareVersions, releasesToAnnounce, MAX_NEW_RELEASES_SHOWN, type Release } from './core/releases';
@@ -223,6 +223,8 @@ async function main(): Promise<void> {
   /** Grades of the Free Write chapter being played, and a suggestion waiting to show (M29). */
   let chapterGrades: { chapter: number; grades: Grade[] } = { chapter: -1, grades: [] };
   let pendingNudge: { chapter: number; offers: NudgeKind[] } | null = null;
+  /** Learn to Type game overs in a row in one chapter, and the chapters already offered an easier difficulty (this session). */
+  const stuck = { chapter: -1, losses: 0, offered: new Set<number>() };
   /** Every key of the Everything preset on the player's layout. */
   const everythingKeys = (): string[] => [...(presets().find((p) => p.id === 'everything')?.chars ?? [])];
 
@@ -2047,6 +2049,48 @@ async function main(): Promise<void> {
   };
 
   /**
+   * "Tricky chapter?" (core/nudges.ts stuckOffer): after a few game overs in a
+   * row in one Learn to Type chapter, offer the next easier difficulty, once per
+   * chapter. Picking it changes the retry and every page after it.
+   */
+  const offerEasier = () => {
+    if (game.mode !== 'apprentice' || game.coop) return;
+    const chapter = game.page.chapter;
+    stuck.losses = stuck.chapter === chapter ? stuck.losses + 1 : 1;
+    stuck.chapter = chapter;
+    const easier = stuckOffer(game.mode, stuck.losses, game.difficulty);
+    if (!easier || stuck.offered.has(chapter) || dialogOpen) return;
+    stuck.offered.add(chapter);
+    const label = difficultyLabel(easier);
+    dialogOpen = true;
+    openChoiceDialog(document.body, {
+      emoji: '🐢',
+      title: t('stuck.title'),
+      lines: [t('stuck.body', { difficulty: label })],
+      choices: [
+        {
+          id: 'stuck-easier',
+          label: t('stuck.easier', { difficulty: label }),
+          primary: true,
+          onPick: () => {
+            game.difficulty = easier;
+            game.selectedDifficulty = easier;
+            store.update((save) => {
+              save.difficulty = easier;
+            });
+            menu.refresh();
+          },
+        },
+        { id: 'stuck-keep', label: t('stuck.keep'), onPick: () => {} },
+      ],
+      escapeId: 'stuck-keep',
+      onClose: () => {
+        dialogOpen = false;
+      },
+    });
+  };
+
+  /**
    * "Ready for more?" after a Free Write chapter of top grades (core/nudges.ts):
    * the Everything keys and/or the next difficulty, from the next page on.
    * Waits for any unlock card to close first.
@@ -2219,6 +2263,8 @@ async function main(): Promise<void> {
         }
         break;
       case 'pageCleared':
+        // A chapter got past: its game overs no longer count as being stuck.
+        if (isLastPageOfChapter(game.page)) stuck.losses = 0;
         store.update((save) => {
           recordBossTry(save, game);
           const before = structuredClone(save.keyStats);
@@ -2243,7 +2289,7 @@ async function main(): Promise<void> {
           pageBest = { ...recordPageBest(save, key, score), score };
           let stars = 0;
           if (game.mode === 'apprentice') {
-            const earned = starsForGrade(pageGrade(game.pageStats, pageTotal(game.page)));
+            const earned = pageStars(game.mode, game.page.chapter, pageGrade(game.pageStats, pageTotal(game.page)));
             stars = earned;
             recordApprenticePage(save, game.page.chapter, game.page.index, earned, isLastPageOfChapter(game.page));
           }
@@ -2314,6 +2360,7 @@ async function main(): Promise<void> {
           newBest = recordResult(save, game.difficulty, game.stats.score, game.page.chapter + 1);
           save.notebook = null;
         });
+        offerEasier();
         break;
       default:
         break;
