@@ -1,6 +1,6 @@
 # Nested context for token efficiency
 
-Claude Code session started 2026-12-05. 4 prompts.
+Claude Code session started 2026-12-05. 7 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -681,3 +681,91 @@ Shall I commit it and merge into `main`?
   ```
 
 </details>
+
+### 🤖 Claude
+
+The scan finds only paths that were already redacted. Running one more check for the account username and for codes:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Check new transcript for username and secrets
+
+  ```bash
+  f=docs/transcripts/2026-12-05-nested-context-for-token-efficiency-89de99a0.md; grep -c "$(whoami)" $f docs/transcripts/2026-12-04-game-creatures-and-bosses-44174df9.md; grep -nEi 'token=|password|secret|api[_-]?key' $f | head -5
+  ```
+- **Shell:** Commit the context maps and transcripts
+
+  ```bash
+  git add CLAUDE.md docs/ARCHITECTURE.md src/*/CLAUDE.md src/contextMaps.test.ts docs/transcripts && git commit -q -F - <<'EOF'
+  Add code maps so new work needs less exploring
+
+  - docs/ARCHITECTURE.md: how the folders connect, the boot and per-frame flow, and checklists for common changes (boss, ability, sticker, season, setting, save field, layout, language, party message, release)
+  - A CLAUDE.md map in src/core, render, ui, content, storage and net: one line per file, key flows and gotchas
+  - Root CLAUDE.md: read the maps before searching; keep them current
+  - src/contextMaps.test.ts: fails if a so
+  … (210 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I committed the maps on `chore/context-maps` as `3b8193e` ("Add code maps so new work needs less exploring"). Nothing else is left uncommitted.
+
+The commit has the architecture doc, the six folder maps, the root `CLAUDE.md` update, the drift-guard test and the updated transcripts. Before committing I exported the transcripts and scanned them: the only personal paths in them were already redacted, and I found no emails, usernames or tokens.
+
+The branch isn't merged into `main` yet. Should I fast-forward `main` to it and delete the branch?
+
+## 🧑 Prompt
+
+> Yes, merge it
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Fast-forward main and delete the branch
+
+  ```bash
+  git switch -q main && git merge --ff-only chore/context-maps 2>&1 | tail -2 && git branch -d chore/context-maps && git log --oneline -2
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The code maps are now on `main`: I fast-forwarded it to `3b8193e` and deleted the `chore/context-maps` branch. Nothing has been pushed.
+
+To see whether this cuts token use, compare a past milestone's usage with the next one's.
+
+## 🧑 Prompt
+
+> push it
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Push main to origin
+
+  ```bash
+  git push origin main 2>&1 | tail -3
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I pushed `main` to GitHub, so the code maps (`3b8193e`) are now on `origin/main`. Nothing a player sees has changed, so there's no release or tag to make.
+
+## 🧑 Prompt
+
+> Start the next milestone
+
+<details><summary>2 tool calls</summary>
+
+- **start_session** `{"initiation":"offer","title":"Start the next milestone"}`
+- **start_session** `{"proposal_id":"task_3f806ae9","prompt":"Start the next milestone of Inky Keys. Find it in 'docs/REQUIREMENTS.md' (milestones section): it's the next one after what has shipped. The latest release is 2.50.0, \"Vanishing Ink, the Night Writer and the Finale\"; check 'src/core/releases.ts' and 'docs/p
+… (1125 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The next milestone is running in its own session: [Start the next milestone](#local_a9766cfd-f6fc-4340-a7bb-f5686b8608d1). It will use the new code maps and bring you a plan to approve before it starts coding.

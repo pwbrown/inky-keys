@@ -7,3 +7,7 @@ coverage/
 
 # Private words for the transcript export (never commit)
 .private-words
+
+# Beginner study logs, screenshots and persona inboxes (summaries are kept)
+docs/beginner-study/*/runs/
+docs/beginner-study/*/inbox/

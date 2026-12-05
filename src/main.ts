@@ -492,7 +492,19 @@ async function main(): Promise<void> {
   applyLayout();
   game.forgivingAccents = store.data.accents.forgiving;
   // A guest in co-op (M45c) only draws the host's game: its creatures carry on between snapshots.
-  const loop = new FixedStepLoop((stepMs) => (game.coop?.follower ? stepFollower(game, stepMs) : stepWorld(game, stepMs)));
+  /**
+   * In development, `?speed=N` (1–30) runs the game clock N times faster, for the
+   * simulated beginner (scripts/beginner/). Production builds always run at 1.
+   */
+  const devSpeed = (() => {
+    if (!import.meta.env.DEV) return 1;
+    const asked = Number(new URLSearchParams(location.search).get('speed'));
+    return Number.isFinite(asked) && asked >= 1 ? Math.min(asked, 30) : 1;
+  })();
+  const loop = new FixedStepLoop(
+    (stepMs) => (game.coop?.follower ? stepFollower(game, stepMs) : stepWorld(game, stepMs)),
+    { maxFrameMs: 250 * devSpeed },
+  );
 
   /** Re-read keys and difficulty from the save (after an import or erase). */
   const applySave = () => {
@@ -2532,7 +2544,7 @@ async function main(): Promise<void> {
   window.addEventListener('hashchange', readLinks);
 
   renderer.app.ticker.add((ticker) => {
-    const alpha = loop.advance(ticker.deltaMS);
+    const alpha = loop.advance(ticker.deltaMS * devSpeed);
     // Look at events before the renderer consumes them: saving and sound.
     for (const event of game.events) {
       if (event.type === 'phase') {
@@ -2800,7 +2812,7 @@ async function main(): Promise<void> {
         }),
       );
     }
-    (window as unknown as { inkling: unknown }).inkling = { world: game, loop, renderer, get pack() { return pack; }, store, menu, openKeys, openSaves, openSettings: openSettingsDialog, openVocab };
+    (window as unknown as { inkling: unknown }).inkling = { world: game, loop, renderer, speed: devSpeed, get pack() { return pack; }, store, menu, openKeys, openSaves, openSettings: openSettingsDialog, openVocab };
   }
 }
 

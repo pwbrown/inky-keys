@@ -37,4 +37,6 @@ Each file is exported from the session log with `npm run transcript` (see `scrip
 - [2026-12-03-game-animations-and-pixie-js-capabilities-fb0f87b1](2026-12-03-game-animations-and-pixie-js-capabilities-fb0f87b1.md)
 - [2026-12-03-old-sessions-cleanup-strategy-e89c8bec](2026-12-03-old-sessions-cleanup-strategy-e89c8bec.md)
 - [2026-12-04-game-creatures-and-bosses-44174df9](2026-12-04-game-creatures-and-bosses-44174df9.md)
+- [2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3](2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md)
 - [2026-12-05-nested-context-for-token-efficiency-89de99a0](2026-12-05-nested-context-for-token-efficiency-89de99a0.md)
+- [2026-12-05-start-the-next-milestone-312f582f](2026-12-05-start-the-next-milestone-312f582f.md)

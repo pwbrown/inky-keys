@@ -21,12 +21,11 @@
  * When a milestone adds a new screen, add a step to TOUR below so later
  * milestones keep capturing it.
  */
-import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
+import { launchChrome, sleep } from './lib/cdp.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const folder = process.argv[2];
@@ -573,102 +572,18 @@ const SITE_TOUR: Step[] = [
 const TOUR: Step[] =
   mode === 'holidays' ? HOLIDAY_TOUR : mode === 'social' ? SOCIAL_TOUR : [...MAIN_TOUR, ...HOLIDAY_TOUR, ...SITE_TOUR];
 
-const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-
-function findChrome(): string {
-  const candidates = [
-    process.env.CHROME_PATH,
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    '/Applications/Chromium.app/Contents/MacOS/Chromium',
-    '/usr/bin/google-chrome',
-    '/usr/bin/chromium',
-    '/usr/bin/chromium-browser',
-  ];
-  const found = candidates.find((path) => path && existsSync(path));
-  if (!found) throw new Error('Chrome not found: set CHROME_PATH');
-  return found;
-}
-
 const server = await createServer({ root, logLevel: 'error', server: { port: 5199, strictPort: false } });
 await server.listen();
 const url = server.resolvedUrls?.local[0] ?? 'http://localhost:5199/';
+const browser = await launchChrome({ width: WIDTH, height: HEIGHT, name: 'inkling-snapshots' });
+const { send, evaluate, press } = browser;
 
-const profile = mkdtempSync(join(tmpdir(), 'inkling-snapshots-'));
-const debugPort = 9400 + Math.floor(Math.random() * 400);
-const chrome = spawn(findChrome(), [
-  '--headless=new', `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`,
-  `--window-size=${WIDTH},${HEIGHT}`, '--hide-scrollbars', '--mute-audio', 'about:blank',
-], { stdio: 'ignore' });
-
-let pageSocketUrl = '';
-for (let i = 0; i < 50 && !pageSocketUrl; i++) {
-  try {
-    const targets = (await (await fetch(`http://127.0.0.1:${debugPort}/json`)).json()) as { type: string; webSocketDebuggerUrl: string }[];
-    pageSocketUrl = targets.find((t) => t.type === 'page')?.webSocketDebuggerUrl ?? '';
-  } catch {
-    await sleep(200);
-  }
-}
-if (!pageSocketUrl) throw new Error('Could not connect to Chrome');
-
-const socket = new WebSocket(pageSocketUrl);
-await new Promise((resolve) => socket.addEventListener('open', resolve));
-let nextId = 0;
-const pending = new Map<number, (result: Record<string, unknown>) => void>();
-socket.addEventListener('message', (event) => {
-  const message = JSON.parse(String(event.data)) as { id?: number; result?: Record<string, unknown> };
-  if (message.id !== undefined) pending.get(message.id)?.(message.result ?? {});
-});
-function send(method: string, params: Record<string, unknown> = {}): Promise<Record<string, unknown>> {
-  const id = ++nextId;
-  return new Promise((resolve) => {
-    pending.set(id, resolve);
-    socket.send(JSON.stringify({ id, method, params }));
-  });
-}
-async function evaluate(expression: string): Promise<unknown> {
-  const reply = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
-  return (reply.result as { value?: unknown } | undefined)?.value;
-}
-
-const SPECIAL_KEYS: Record<string, number> = { Enter: 13, Escape: 27, Tab: 9, Backspace: 8 };
-async function press(key: string): Promise<void> {
-  const special = key in SPECIAL_KEYS;
-  const code = special ? key : key === ' ' ? 'Space' : `Key${key.toUpperCase()}`;
-  const base = { key, code, windowsVirtualKeyCode: SPECIAL_KEYS[key] ?? key.toUpperCase().charCodeAt(0) };
-  const text = key === 'Enter' ? { text: '\r' } : special ? {} : { text: key };
-  await send('Input.dispatchKeyEvent', { type: special ? 'rawKeyDown' : 'keyDown', ...base, ...text });
-  await send('Input.dispatchKeyEvent', { type: 'keyUp', ...base });
-}
-
-/**
- * Clicks the first visible, enabled button (else list item or label) whose
- * text contains `label`. `label` may list alternatives as "A|B" (first match
- * wins), for buttons renamed between milestones.
- */
 async function click(label: string): Promise<void> {
-  const ok = await evaluate(`(() => {
-    const options = ${JSON.stringify(label.toLowerCase().split('|'))};
-    const find = (sel, q) => [...document.querySelectorAll(sel)].find((e) =>
-      e.offsetParent !== null && !e.disabled && e.textContent.trim().toLowerCase().includes(q));
-    for (const q of options) {
-      // "[data-id=…]" picks a menu tile directly: since M37 the Continue tile names its mode, so its text can match too.
-      const el = q.startsWith('[')
-        ? [...document.querySelectorAll(q)].find((e) => e.offsetParent !== null)
-        : find('button, a, [role=button]', q) || find('li, label', q);
-      if (el) {
-        el.click();
-        return true;
-      }
-    }
-    return false;
-  })()`);
-  if (!ok) console.warn(`  (no "${label}" button on screen; skipped)`);
+  if (!(await browser.click(label))) console.warn(`  (no "${label}" button on screen; skipped)`);
 }
 
 try {
   mkdirSync(outDir, { recursive: true });
-  await send('Emulation.setDeviceMetricsOverride', { width: WIDTH, height: HEIGHT, deviceScaleFactor: 1, mobile: false });
   const open = async (query: string) => {
     await send('Page.navigate', { url: url + query });
     await sleep(500);
@@ -679,7 +594,6 @@ try {
     await sleep(1000);
   };
   if (!('open' in TOUR[0]!)) await open('');
-
   for (const step of TOUR) {
     if ('open' in step) {
       await open(step.open);
@@ -694,9 +608,8 @@ try {
     } else if ('viewport' in step) {
       await send('Emulation.setDeviceMetricsOverride', { width: step.viewport[0], height: step.viewport[1], deviceScaleFactor: 1, mobile: false });
     } else if ('shot' in step) {
-      const { data } = (await send('Page.captureScreenshot', { format: 'png' })) as { data: string };
       mkdirSync(dirname(join(outDir, `${step.shot}.png`)), { recursive: true });
-      writeFileSync(join(outDir, `${step.shot}.png`), Buffer.from(data, 'base64'));
+      writeFileSync(join(outDir, `${step.shot}.png`), await browser.screenshot());
       console.log(`  ${folder}/${step.shot}.png`);
     } else if ('wait' in step) {
       await sleep(step.wait);
@@ -721,9 +634,6 @@ try {
     }
   }
 } finally {
-  socket.close();
-  chrome.kill();
+  await browser.close();
   await server.close();
-  await sleep(500);
-  rmSync(profile, { recursive: true, force: true });
 }
