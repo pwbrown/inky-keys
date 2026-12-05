@@ -101,7 +101,7 @@ if (isMain) {
   });
   const outDir = values.out ?? join(root, 'docs/beginner-study', new Date().toISOString().slice(0, 10));
   const runsDir = join(outDir, 'runs');
-  const server = await createServer({ root, logLevel: 'error', server: { port: 5299, strictPort: false } });
+  const server = await createServer({ root, logLevel: 'error', server: { port: 5299, strictPort: false, hmr: false, watch: null } });
   await server.listen();
   const url = server.resolvedUrls?.local[0] ?? 'http://localhost:5299/';
   const jobs = personas.flatMap((persona) => Array.from({ length: Number(values.seeds) }, (_, i) => ({ persona, seed: i + 1 })));

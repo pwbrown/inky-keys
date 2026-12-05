@@ -109,7 +109,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const outDir = values.out ?? join(root, 'docs/beginner-study', new Date().toISOString().slice(0, 10));
   const inbox = join(outDir, 'inbox', `${persona.id}-s${values.seed}`);
   mkdirSync(inbox, { recursive: true });
-  const server = await createServer({ root, logLevel: 'error', server: { port: 5298, strictPort: false } });
+  const server = await createServer({ root, logLevel: 'error', server: { port: 5298, strictPort: false, hmr: false, watch: null } });
   await server.listen();
   const url = server.resolvedUrls?.local[0] ?? 'http://localhost:5298/';
   console.log(`Persona run: ${persona.label}. Questions go to ${inbox}`);

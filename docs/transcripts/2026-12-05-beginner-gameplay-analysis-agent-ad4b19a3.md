@@ -1,6 +1,6 @@
 # Beginner gameplay analysis agent
 
-Claude Code session started 2026-12-05. 17 prompts.
+Claude Code session started 2026-12-05. 19 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -2962,12 +2962,329 @@ Should I commit fix 3?
 
 > Yes, commit it
 
-<details><summary>1 tool call</summary>
+<details><summary>2 tool calls</summary>
 
 - **Shell:** Build, export and scan the transcript
 
   ```bash
   npm run build 2>&1 | grep -iE "error|built in" | head -2; npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#[removed]#[removed]#g' $F && perl -pi -e 's/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -cEi 'gmail\.com|/Users/[removed]|[removed]|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|password[=:]' $F; git status --short
+  ```
+- **Shell:** Commit fix 3
+
+  ```bash
+  git add -u && git commit -q -F - <<'EOF'
+  Say why a page was lost on the game-over card
+
+  - Tally each page's ink lost to the margin and to wrong keys (World.inkLost), reset on each new page and retry
+  - lossReason blames wrong keys when they took at least 40% of the lost ink (GAME_CONFIG.lossReason), otherwise speed
+  - The game-over card adds one line: "Too much got past the margin. Type the ones nearest it first." or "Wrong keys spilled your ink. Slow down and aim." (en, fr, es)
+  - Tests for the tally and the threshold; add a 2.50.1 release note; update the core map
+  - Update the session transcrip
+  … (105 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I committed fix 3 to `feat/boss-easing` as `3b22666`, "Say why a page was lost on the game-over card". The working tree is clean. The build still passes, and I scanned the updated session transcript before committing; nothing private turned up.
+
+The branch now has fixes 1–3 on top of the study commit. All three go out together as 2.50.1. Nothing is merged, pushed or tagged.
+
+The study rerun is still going. I'll compare it with the baseline when it finishes.
+
+## 🧑 Prompt
+
+> start on fix 4: move the Spill later
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Read bossFor and boss order config
+
+  ```bash
+  sed -n 115,175p src/core/campaign.ts; grep -n "BOSS_RANK\|BOSS_KINDS\|firstBossChapter\|bossEvery\|rotation" src/core/config.ts | head -12
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The rotation is `GAME_CONFIG.boss.order`, which is just `BOSS_KINDS` in rank order, so the Spill comes first. Before choosing a new order, I'll check what else assumes the Spill is the first boss:
+
+<details><summary>11 tool calls</summary>
+
+- **Shell:** Find code that depends on boss order
+
+  ```bash
+  grep -rn "BOSS_RANK\|boss\.order\|b\.order" src --include=*.ts | grep -v "test.ts" | grep -v "^src/core/config.ts:6[0-9]\|^src/core/config.ts:7[0-3]"; echo ---; grep -rn "'spill'" src --include=*.ts | grep -v "test.ts" | grep -v "i18n" | head -20; echo ---; grep -n "fromApprenticeChapter\|fromChapter:" src/core/config.ts
+  ```
+- **Shell:** Find order-dependent code and tests
+
+  ```bash
+  grep -rn "BOSS_RANK\|boss\.order\|b\.order" src | grep -v "test.ts" ; echo ---; grep -rln "'spill'" src | grep -v "test.ts\|i18n"; echo ---; grep -rn "bossFor(\|'spill'" src --include='*.test.ts' | head -20
+  ```
+- **Shell:** Check study progress and finale config
+
+  ```bash
+  cat <temp file> date; sed -n '/^  boss: {/,/finale/p' src/core/config.ts | grep -n "finale\|order" ; grep -n "finale: {" -A6 src/core/config.ts | head -8
+  ```
+- **Shell:** Check study run files and progress
+
+  ```bash
+  ls -la docs/beginner-study/2026-12-05-boss-ease/runs/*.jsonl 2>/dev/null; for f in docs/beginner-study/2026-12-05-boss-ease/runs/*.jsonl; do tail -1 $f | cut -c1-120; done
+  ```
+- **Shell:** Inspect what the rerun careers are doing
+
+  ```bash
+  grep '"pageEnd"\|"sitting"' docs/beginner-study/2026-12-05-boss-ease/runs/average-s1.jsonl | python3 -c "
+  import sys,json
+  for l in sys.stdin:
+      e=json.loads(l)
+      if e['type']=='sitting': print('sitting',e['sitting'],e['minutes'])
+      else: print(e['minutes'],'ch',e['chapter'],'p',e['page'],e['result'],e['grade'],'correct',e['correct'],'secs',e['seconds'])
+  " | tail -15; grep -n "createServer" -A8 scripts/beginner/career.ts scripts/beginner/persona.ts | head -24
+  ```
+- **Shell:** List page results in the rerun
+
+  ```bash
+  python3 -c "
+  import json
+  for l in open('docs/beginner-study/2026-12-05-boss-ease/runs/average-s1.jsonl'):
+      e=json.loads(l)
+      if e['type']=='sitting': print('sitting',e['sitting'],e['minutes'])
+      elif e['type']=='pageEnd': print(e['minutes'],'ch',e['chapter'],'p',e['page'],e['result'],e['grade'],'correct',e['correct'],'secs',e['seconds'])
+      elif e['type']=='harness': print('harness', e.get('note'))
+  " | tail -12; grep -n "createServer({" scripts/beginner/career.ts
+  ```
+- **TaskStop** `{"task_id":"bfy0xs0xx"}`
+- **Shell:** Clean up the run and turn off hot reload
+
+  ```bash
+  sleep 2; ps aux | grep -E "career.ts|inkling-beginner" | grep -v grep | awk '{print $2}' | xargs -r kill 2>/dev/null; rm -rf docs/beginner-study/2026-12-05-boss-ease
+  python3 - <<'EOF'
+  def sub(p, old, new):
+      s=open(p).read(); assert s.count(old)==1, (p, old[:60]); open(p,'w').write(s.replace(old,new))
+  sub('scripts/beginner/career.ts', "createServer({ root, logLevel: 'error', server: { port: 5299, strictPort: false } })",
+   "createServer({ root, logLevel: 'error', server: { port: 5299, strictPort: false, hmr: false, watch: null } })")
+  sub('scripts/beginner/persona.ts', "createServer({ root, lo
+  … (277 more characters)
+  ```
+- **Shell:** Read rank config and the order test
+
+  ```bash
+  sed -n 60,74p src/core/config.ts; sed -n 478,484p src/core/config.ts; sed -n 200,216p src/core/campaign.test.ts
+  ```
+- **Shell:** Reorder bosses and run checks
+
+  ```bash
+  python3 - <<'EOF'
+  def sub(p, old, new):
+      s=open(p).read(); assert s.count(old)==1, (p, old[:60]); open(p,'w').write(s.replace(old,new))
+  sub('src/core/config.ts', """ * How hard each boss is, 1 being the easiest. Bosses take turns in this
+   * order, so a notebook meets them easiest first.
+   * - spill (1): three words in one place, plus drips to clear as it goes.
+   * - vanish (2): three long words, each read whole and typed blind (letters seep back if you're stuck).
+   * - squid (3): five words, which must be typed in order, and squirts that hide lanes.
+   * - carbon (4): ten words, but only two dif
+  … (1698 more characters)
+  ```
+- **Shell:** Read the two failing tests
+
+  ```bash
+  grep -n "appears first on the last page of an Apprentice chapter only" -A14 src/core/blotterBoss.test.ts; grep -n "follows the rules for when tougher things arrive" -A30 src/core/mechanics.test.ts | grep -n "spill\|squid\|boss\|toBe(2)\|firstAt\|find" | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Both failing tests assume the Spill is the first boss. Here's the mechanics one:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Read the mechanics test context
+
+  ```bash
+  sed -n 28,46p src/core/mechanics.test.ts; sed -n 1,12p src/core/blotterBoss.test.ts
+  ```
+- **Shell:** Fix the two tests and rerun checks
+
+  ```bash
+  python3 - <<'EOF'
+  def sub(p, old, new):
+      s=open(p).read(); assert s.count(old)==1, (p, old[:60]); open(p,'w').write(s.replace(old,new))
+  sub('src/core/mechanics.test.ts', "    expect(firstWith('spill')).toBe(GAME_CONFIG.boss.fromApprenticeChapter);",
+   "    // The first boss comes once the basics are learned; each boss is taught the first time it comes.\n    expect(firstWith(GAME_CONFIG.boss.order[0]!)).toBe(GAME_CONFIG.boss.fromApprenticeChapter);\n    expect(firstWith('spill')).toBe(GAME_CONFIG.boss.fromApprenticeChapter + GAME_CONFIG.boss.order.indexOf('spill'));")
+  p='src/core/blotterBoss.
+  … (782 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+All 810 pass. Next I'll look for player text or docs that say the Spill comes first:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Find text that names the first boss
+
+  ```bash
+  grep -rniE "first boss|spill.*(chapter 3|first)|(chapter 3|third chapter).*spill" src/i18n/en.ts docs/*.md site/en 2>/dev/null | head -12
+  ```
+- **Shell:** Read the requirements boss paragraph
+
+  ```bash
+  sed -n 405,412p docs/REQUIREMENTS.md; grep -n "firstBoss" src/core/stickers.ts | head -3; grep -n "🐙\|Boss Beater" src/i18n/en.ts | head -3
+  ```
+
+</details>
+
+### 🤖 Claude
+
+That paragraph is the 2.48.0 history and was true then. I'll see whether REQUIREMENTS has a newer section where the change belongs:
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** List the latest requirements sections
+
+  ```bash
+  grep -n "^#" docs/REQUIREMENTS.md | tail -12
+  ```
+- **Shell:** Read the newest boss sections
+
+  ```bash
+  sed -n 417,440p docs/REQUIREMENTS.md
+  ```
+- **Edited** `docs/REQUIREMENTS.md`
+- **Shell:** Add release note, run checks and build
+
+  ```bash
+  python3 - <<'EOF'
+  def sub(p, old, new):
+      s=open(p).read(); assert s.count(old)==1, (p, old[:60]); open(p,'w').write(s.replace(old,new))
+  sub('src/core/releases.ts', "'release.2.50.1.lossReason'],", "'release.2.50.1.lossReason', 'release.2.50.1.bossOrder'],")
+  sub('src/i18n/en.ts', "  'release.2.50.1.bossRetry':", "  'release.2.50.1.bossOrder': 'The Inkwell Squid is now the first boss. The Spill comes later, once your fingers are quicker.',\n  'release.2.50.1.bossRetry':")
+  EOF
+  npm run check 2>&1 | grep -E "Tests |error|×|FAIL" | head -3; npm run build 2>&1 | grep -iE "error|built in" | head -2
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Checks and build pass. In the browser I'll check two things: Learn to Type chapter 3 now ends with the Squid and its briefing card, and How to play lists the bosses in the new order.
+
+<details><summary>4 tool calls</summary>
+
+- **navigate** `{"url":"http://localhost:5173/?season=none","tabId":"seed"}`
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"for (let i = 0; i < 60 && !window.inkling; i++) await new Promise(r => setTimeout(r, 100));\nawait new Promise(r => setTimeout(r, 1500));\nconst { continueNotebook } = await import('/src/storage/progress.ts');\nconst { confirm } = await import('/src
+… (672 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"document.querySelectorAll('.dialog [data-id=start]').forEach(b => b.click());\nawait new Promise(r => setTimeout(r, 300));\nconst { continueNotebook } = await import('/src/storage/progress.ts');\nconst w = window.inkling.world;\nw.seenMechanics = w.
+… (544 more characters)`
+- **computer** `{"action":"screenshot","tabId":"seed","scale":0.6}`
+
+</details>
+
+### 🤖 Claude
+
+Chapter 3, page 3 now opens with the Squid's card. Next, the How to play list:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Check how How to play orders bosses
+
+  ```bash
+  grep -n "how.boss\|BOSS_KINDS" src/ui/menu.ts | head -5
+  ```
+
+</details>
+
+### 🤖 Claude
+
+How to play has its own hard-coded list in the old order. I'll switch it to `BOSS_KINDS`, so it can't drift again:
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Read the How to play boss list
+
+  ```bash
+  sed -n 874,884p src/ui/menu.ts; grep -n "^import.*core/config" src/ui/menu.ts; grep -n "const creature\|function creature" src/ui/menu.ts
+  ```
+- **Shell:** Order How to play by BOSS_KINDS
+
+  ```bash
+  python3 - <<'EOF'
+  def sub(p, old, new):
+      s=open(p).read(); assert s.count(old)==1, (p, old[:60]); open(p,'w').write(s.replace(old,new))
+  p='src/ui/menu.ts'
+  sub(p, "          (['spill', 'vanish', 'squid', 'carbon', 'doubler', 'lamp', 'finale'] as const).map((id) => creature(id, `how.boss.${id}`)),",
+   "          // In the order a notebook meets them (BOSS_RANK), then the Finale.\n          ([...BOSS_KINDS, 'finale'] as const).map((id) => creature(id, `how.boss.${id}`)),")
+  sub(p, "import { DIFFICULTIES, GAME_CONFIG, type Difficulty } from '../core/config';", "import { BOSS_KINDS, DIFFICULTIES, 
+  … (132 more characters)
+  ```
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"location.reload(); 'reloading'"}`
+- **find** `{"query":"How to play","tabId":"seed"}`
+- **computer** `{"action":"left_click","ref":"ref_1051","tabId":"seed","action_summary":"Opens the How to play screen"}`
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"await new Promise(r => setTimeout(r, 500)); const lists = [...document.querySelectorAll('.how-creatures')]; lists.at(-1) ? [...lists.at(-1).querySelectorAll('li p')].map(p => p.innerText.split(':')[0]) : 'no list'"}`
+
+</details>
+
+### 🤖 Claude
+
+How to play now lists the bosses in the order players meet them. Final checks:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Run checks and build
+
+  ```bash
+  npm run check 2>&1 | grep -E "Tests |error|×|FAIL" | head -3; npm run build 2>&1 | grep -iE "error|built in" | head -2
+  ```
+- **Shell:** Rerun the beginner study with fixes 1–4
+
+  ```bash
+  node scripts/beginner/career.ts --personas average,slow,quick,kid --seeds 2 --hours 4 --speed 15 --parallel 3 --wall 60 --out docs/beginner-study/2026-12-05-fixes 2>&1 | grep --line-buffered -v "extension\|VITE\|without a file"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Fix 4 is done but not committed. The first boss is now the Inkwell Squid, and the Spill moves from chapter 3 to chapter 6. `npm run check` (810 tests) and `npm run build` pass, and I checked it in the browser.
+
+**The new order** is Squid, Carbon Copy, Vanishing Ink, Spill, Doubler, Night Writer, set in `BOSS_RANK` ([config.ts](src/core/config.ts)):
+- **Squid and Carbon Copy first:** both fell on the first try for every persona in the baseline, including the slow learner and the kid.
+- **Vanishing Ink third, not first:** the bot can read words a real child can't see once they vanish, so its real difficulty is unknown.
+- **The Spill moves to chapter 6:** that's 7 known keys instead of 4, and several more chapters of practice.
+- **Doubler and Night Writer stay** at chapters 7 and 8.
+- **Free Play changes too:** it uses the same rotation, so its chapters and Daily Pages get different bosses as well.
+
+**Other changes:**
+- **How to play** had its own hard-coded boss list in the old order. It now follows the rotation, so the two can't drift apart.
+- **Tests:** three tests assumed the Spill came first. Two now look its chapter up instead of assuming it, and one checks the Squid opens.
+- **Docs and release notes:**
+  - [REQUIREMENTS.md](docs/REQUIREMENTS.md) has a new section covering all four fixes.
+  - A fourth 2.50.1 release line: "The Inkwell Squid is now the first boss. The Spill comes later, once your fingers are quicker."
+
+**In the browser:** chapter 3, page 3 opens with the Squid and its briefing card, and How to play lists the bosses in the new order.
+
+**The study rerun:** the first rerun was spoiled. Its Vite server reloaded the headless pages every time I edited code for fixes 2 and 3, which dropped the bot mid-career. I stopped it and deleted its results. The study's Vite servers no longer watch files or hot-reload; that's a one-line change in each of `career.ts` and `persona.ts`, also uncommitted.
+
+A clean rerun with all four fixes is going now, into `docs/beginner-study/2026-12-05-fixes`. It takes about an hour, and I'm leaving `src/` alone until it finishes. When it does, I'll compare it with the baseline.
+
+Should I commit fix 4 and the study's no-reload change now?
+
+## 🧑 Prompt
+
+> Commit the working tree changes with a sensible message.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Export and scan the transcript
+
+  ```bash
+  npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#[removed]#[removed]#g' $F && perl -pi -e 's/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -cEi 'gmail\.com|/Users/[removed]|[removed]|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|password[=:]' $F; git status --short
   ```
 
 </details>

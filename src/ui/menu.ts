@@ -6,7 +6,7 @@
 import './dialog.css';
 import './menu.css';
 import './stickers.css';
-import { DIFFICULTIES, GAME_CONFIG, type Difficulty } from '../core/config';
+import { BOSS_KINDS, DIFFICULTIES, GAME_CONFIG, type Difficulty } from '../core/config';
 import { DAILY_PAGES, type PageMark, type StreakDay } from '../core/daily';
 import type { Grade } from '../core/grade';
 import type { MechanicId } from '../core/mechanics';
@@ -878,7 +878,8 @@ export class Menu {
         h(
           'ul',
           { className: 'how-creatures' },
-          (['spill', 'vanish', 'squid', 'carbon', 'doubler', 'lamp', 'finale'] as const).map((id) => creature(id, `how.boss.${id}`)),
+          // In the order a notebook meets them (BOSS_RANK), then the Finale.
+          ([...BOSS_KINDS, 'finale'] as const).map((id) => creature(id, `how.boss.${id}`)),
         ),
       ),
       section(

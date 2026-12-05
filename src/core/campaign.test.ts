@@ -210,7 +210,9 @@ describe('Apprentice pacing', () => {
     expect(bossFor('apprentice', from + BOSS_KINDS.length)).toBe(kinds[0]);
     // Easiest first: each boss in turn is at least as hard as the one before.
     expect(kinds.map((k) => BOSS_RANK[k!])).toEqual([...kinds.map((k) => BOSS_RANK[k!])].sort((a, b) => a - b));
-    expect(kinds[0]).toBe('spill');
+    // The Squid opens; the Spill, a test of speed, waits until chapter 6.
+    expect(kinds[0]).toBe('squid');
+    expect(bossFor('apprentice', 5)).toBe('spill');
     // Free Write gets them from its second chapter.
     expect(bossFor('practice', 0)).toBeNull();
     expect(bossFor('practice', GAME_CONFIG.boss.fromChapter)).not.toBeNull();

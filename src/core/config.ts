@@ -57,16 +57,18 @@ export type BossKind = 'spill' | 'squid' | 'doubler' | 'carbon' | 'vanish' | 'la
 export const BOSS_TRIALS: readonly BossKind[] = [];
 
 /**
- * How hard each boss is, 1 being the easiest. Bosses take turns in this
- * order, so a notebook meets them easiest first.
- * - spill (1): three words in one place, plus drips to clear as it goes.
- * - vanish (2): three long words, each read whole and typed blind (letters seep back if you're stuck).
- * - squid (3): five words, which must be typed in order, and squirts that hide lanes.
- * - carbon (4): ten words, but only two different ones, typed faster and faster, the last from memory.
+ * How hard each boss is for a beginner, 1 being the easiest. Bosses take
+ * turns in this order, so a notebook meets them easiest first.
+ * - squid (1): five words, which must be typed in order, and squirts that hide lanes.
+ * - carbon (2): ten words, but only two different ones, typed faster and faster, the last from memory.
+ * - vanish (3): three long words, each read whole and typed blind (letters seep back if you're stuck).
+ * - spill (4): three words in one place, plus a drip every `spill.dripMs` to clear as it goes: a test of
+ *   speed. It came first until the beginner study (docs/beginner-study/2026-12-05) found it took an
+ *   average beginner 30-40 tries at chapter 3, and a slow one 120+.
  * - doubler (5): thirteen words, which spread across the page and speed up.
  * - lamp (6): three words in the dark, with Scrawlers to clear that walk out of the light.
  */
-export const BOSS_RANK: Readonly<Record<BossKind, number>> = { spill: 1, vanish: 2, squid: 3, carbon: 4, doubler: 5, lamp: 6 };
+export const BOSS_RANK: Readonly<Record<BossKind, number>> = { squid: 1, carbon: 2, vanish: 3, spill: 4, doubler: 5, lamp: 6 };
 /** Every boss, trials included, easiest first. */
 export const ALL_BOSS_KINDS: readonly BossKind[] = (Object.keys(BOSS_RANK) as BossKind[]).sort((a, b) => BOSS_RANK[a] - BOSS_RANK[b]);
 /** The bosses that take turns in the game, easiest first. */

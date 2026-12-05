@@ -701,6 +701,7 @@ export const en = {
   'release.2.45.0.team': 'Team creatures carry a word for each player. Type yours, and your team’s best score is kept.',
   'release.2.50.1.bossEase': 'Stuck on a boss? After a few tries it slows down.',
   'release.2.50.1.lossReason': 'Out of ink? The card now says what went wrong.',
+  'release.2.50.1.bossOrder': 'The Inkwell Squid is now the first boss. The Spill comes later, once your fingers are quicker.',
   'release.2.50.1.bossRetry': 'Lost to a boss? Try it again straight away, without replaying the chapter.',
   'release.2.50.0.vanish': 'New boss: Vanishing Ink. Read its word whole: it vanishes once you start.',
   'release.2.50.0.nightWriter': 'New boss: the Night Writer. It darkens the page, and only its lure lights the way.',

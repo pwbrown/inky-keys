@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createContentSource } from '../content/contentSource';
 import { abilityCost, chargeKeys } from './abilities';
+import { bossFor } from './campaign';
 import { GAME_CONFIG } from './config';
 import { confirm, startApprentice, typeChar, useBlotter } from './input';
 import { MARGIN_X, createPage, createWorld, spawnBoss, spawnTarget, stepWorld, type World, estimateWidth, type Target } from './world';
@@ -78,10 +79,11 @@ describe('the Spill', () => {
     return world;
   }
 
-  it('appears first on the last page of an Apprentice chapter only', () => {
+  it('appears on the last page of its Apprentice chapter only', () => {
     const world = apprenticeWorld();
     expect(world.page.hasBoss).toBe(false);
-    const ch = GAME_CONFIG.boss.fromApprenticeChapter;
+    const ch = GAME_CONFIG.boss.fromApprenticeChapter + GAME_CONFIG.boss.order.indexOf('spill');
+    expect(bossFor('apprentice', ch)).toBe('spill');
     world.page = createPage(world.difficulty, ch, world.page.pageCount - 1, world.content, 'apprentice');
     expect(world.page.hasBoss).toBe(true);
     // Not for beginners.

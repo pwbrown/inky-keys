@@ -436,6 +436,15 @@ Vanishing Ink, the Night Writer and the Finale were kept in 2.50.0 (`BOSS_TRIALS
 - **The Finale** (`?boss=finale`): a fixed line-up of bosses back to back on one page (`GAME_CONFIG.boss.finale.bosses`: the Spill, the Squid, the Doubler, 21 words). Each comes `gapMs` after the last is beaten, and one counter covers every word. Once it's off trial (`onTrial`) it takes the boss page of the last Learn to Type chapter and of every tenth Free Play chapter (`isFinale` in `campaign.ts`).
 - **Correction Tape** (stop mid-word and it rolls back your letters) was tried and dropped.
 
+## Beginner study fixes (2.50.1)
+
+The first beginner study (`docs/beginner-study/2026-12-05/findings.md`) found the bosses were walls for a new typist, and nothing in the game reacted. In 2.50.1:
+
+- **Bosses ease off.** From the third lost try in a row at the same boss, its page runs 10% slower per loss, down to half speed (`GAME_CONFIG.boss.ease`), with a one-line toast. The count is saved (`SaveData.bossLosses`) and resets when the boss is beaten. Never on the Daily Page or in co-op.
+- **Retry the boss, not the chapter.** A lost boss page is tried again on its own, with at least the ink the chapter began with (`retryAfterLoss`).
+- **Say why.** The game-over card says whether too much got past the margin or wrong keys spilled the ink (`lossReason`).
+- **New boss order** (`BOSS_RANK`): the Squid, Carbon Copy, Vanishing Ink, the Spill, the Doubler, the Night Writer. The Spill is a test of speed, so it moved from chapter 3 to chapter 6. Which chapter and which Daily gets which boss changes again.
+
 ## 14. Open Questions / TODO
 
 - [x] **Theme, art direction and audio.** See [DESIGN.md](DESIGN.md) (Inkwell direction). Name: **Inky Keys**.
