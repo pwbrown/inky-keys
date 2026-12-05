@@ -20,7 +20,7 @@ import { DEFAULT_LAYOUT_ID, isLayoutId } from '../content/layouts';
 import type { LayoutId } from '../content/layouts/types';
 import { DEFAULT_LANGUAGE, LANGUAGES, isLanguage, type Language } from '../core/languages';
 
-export const SAVE_VERSION = 20;
+export const SAVE_VERSION = 21;
 
 export interface KeyStat {
   /** Times typed correctly. */
@@ -219,6 +219,19 @@ export interface SaveData {
   runLog: RunEnd[];
   /** Co-op Free Play's best game with a L-Ink party (added in version 19), or null before the first. */
   coopBest: CoopBest | null;
+  /** Lost tries in a row at one chapter's boss (added in version 21), or null. */
+  bossLosses: BossLosses | null;
+}
+
+/**
+ * Lost tries in a row at the boss of one chapter, so a boss that has slowed down
+ * after losses (core/config.ts `boss.ease`) stays slower after a reload or a trip to the menu.
+ */
+export interface BossLosses {
+  mode: GameMode;
+  /** 0-based. */
+  chapter: number;
+  losses: number;
 }
 
 /** The team's best co-op Free Play game (M45c): kept on every player's device. */
@@ -280,6 +293,7 @@ export function defaultSave(): SaveData {
     accents: { forgiving: false, seen: [] },
     runLog: [],
     coopBest: null,
+    bossLosses: null,
   };
 }
 
@@ -328,6 +342,12 @@ function sanitizeNotebook(v: unknown): SavedNotebook | null {
     shield: v.shield === true,
     savedAt: typeof v.savedAt === 'string' ? v.savedAt : new Date(0).toISOString(),
   };
+}
+
+function sanitizeBossLosses(v: unknown): BossLosses | null {
+  if (!isObject(v) || (v.mode !== 'apprentice' && v.mode !== 'practice')) return null;
+  const losses = count(v.losses);
+  return losses > 0 ? { mode: v.mode, chapter: count(v.chapter), losses: Math.min(losses, 1000) } : null;
 }
 
 function sanitizeVocab(v: unknown): VocabList[] {
@@ -431,6 +451,7 @@ function sanitize(v: Json): SaveData {
     accents: sanitizeAccents(v.accents),
     runLog: readRunLog(v.runLog),
     coopBest: sanitizeCoopBest(v.coopBest),
+    bossLosses: sanitizeBossLosses(v.bossLosses),
   };
 }
 
@@ -653,6 +674,8 @@ const MIGRATIONS: Record<number, (save: Json) => Json> = {
   // v20 keeps the last few Speed Test runs of each kind, for Steady WPM (none were kept before),
   // and adds the switches for passive and triggered powers (both on, as they always were).
   19: (save) => ({ ...save, version: 20, fairCopy: { ...(isObject(save.fairCopy) ? save.fairCopy : {}), recent: {} }, powers: { passive: true, triggered: true } }),
+  // v21 keeps lost tries in a row at a boss, so its slowdown survives a reload; none were kept before.
+  20: (save) => ({ ...save, version: 21, bossLosses: null }),
 };
 
 /** Load any supported save shape as the current version, or throw SaveFormatError. */

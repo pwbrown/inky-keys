@@ -1,6 +1,6 @@
 # Beginner gameplay analysis agent
 
-Claude Code session started 2026-12-05. 10 prompts.
+Claude Code session started 2026-12-05. 13 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -1765,12 +1765,666 @@ Should I commit this to `feat/beginner-study` now?
 
 > Commit the working tree changes with a sensible message.
 
-<details><summary>1 tool call</summary>
+<details><summary>3 tool calls</summary>
 
 - **Shell:** Build and export the session transcript
 
   ```bash
   git branch --show-current && npm run build 2>&1 | tail -3 && npm run transcript 2>&1 | tail -3 && git status --short
+  ```
+- **Shell:** Scan added text for emails, paths, tokens and IDs
+
+  ```bash
+  F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; git diff -U0 -- $F docs/beginner-study scripts | grep '^+' > <temp file> cat docs/beginner-study/2026-12-05/*.md >> <temp file>
+  grep -nEo '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}' <temp file> | sort -u | head; echo ---paths; grep -nEo '/Users/[A-Za-z0-9._-]+' <temp file> | sort | uniq -c | head; echo ---tokens; grep -nEi '(sk
+  … (277 more characters)
+  ```
+- **Shell:** Inspect path hits and tracker URLs in transcript
+
+  ```bash
+  grep -n '/Users/[removed]' <temp file> | cut -c1-200; echo ---; grep -c 'doubleclick\|slickdeals\|adnxs' docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The re-export brought back the mistyped home path that was redacted last time. I'll redact it again and check the one tracker-site mention.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Redact path and inspect tracker mentions
+
+  ```bash
+  cd docs/transcripts && F=2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#/Users/[removed]#/Users/[removed]#g; s#[removed]#[removed]#g' $F && grep -c "[removed]" $F; grep -n 'doubleclick\|slickdeals\|adnxs\|[id]\|duid' $F | cut -c1-220
+  ```
+- **Shell:** Check for email or home path in committed files
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && grep -lEi 'gmail\.com|/Users/[removed]' docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md docs/beginner-study/2026-12-05/*.md; echo "exit $?"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Clean. Committing:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Stage and commit the study work
+
+  ```bash
+  git add docs/beginner-study docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md scripts/beginner scripts/lib/cdp.ts && git status --short && git commit -q -F - <<'EOF'
+  Beginner study: first baseline, findings and a hardened harness
+
+  - Run the first Layer 1 baseline (4 personas x 2 seeds, 4 simulated hours) and add its summary and findings for Q1-Q5 in docs/beginner-study/2026-12-05/
+  - Bot: only type creatures the game would take (no hidden text, no boss parts waiting their turn), and keep hunting time when the same key is still wanted
+  - Driver and report: count game overs 
+  … (470 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I committed everything to `feat/beginner-study` as `61aa405`, "Beginner study: first baseline, findings and a hardened harness". The working tree is clean, and `npm run check` and `npm run build` both pass.
+
+The commit has:
+- **The baseline:** the summary of the 8 simulated careers and the findings for your five questions, in `docs/beginner-study/2026-12-05/`. The raw run logs stay out, as before.
+- **Bot and report fixes:** the bot only types what the game will actually accept, and the report now counts boss tries and help moments correctly, with no double-counted cards or toasts.
+- **Hardened harness:** the headless Chrome can only reach localhost, uses a debugging port the OS picks, and times out stuck calls. A career whose tab leaves the game now ends on its own instead of hanging the batch.
+- **The updated session transcript.** I scanned it for emails, tokens and home paths. The re-export had brought back the mistyped home path I redacted last time, so I redacted it again before committing.
+
+The branch isn't merged into `main` or pushed.
+
+## 🧑 Prompt
+
+> start on fix 1: ease the boss after repeated losses
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Read architecture and core folder maps
+
+  ```bash
+  cat docs/ARCHITECTURE.md | head -150; echo ======; cat src/core/CLAUDE.md
+  ```
+- **Shell:** Check the existing recovery config
+
+  ```bash
+  grep -n "recovery" -A12 src/core/config.ts | head -40; grep -rn "recovery\b\|cfg.recovery\|GAME_CONFIG.recovery" src/core/*.ts src/main.ts | grep -v test | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the retry path and how boss pages get their speed:
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Read retry and page state code
+
+  ```bash
+  grep -n "export function retryChapter" -A30 src/core/input.ts; grep -n "export function restartPage" -A20 src/core/input.ts | head -25; grep -n "interface PageState" -A40 src/core/world.ts | head -50
+  ```
+- **Shell:** Find how timeScale and restoreTo work
+
+  ```bash
+  grep -n "timeScale" src/core/*.ts src/render/*.ts src/main.ts | grep -v "test.ts" | head -20; grep -n "function restoreTo" -A40 src/core/input.ts | head -50
+  ```
+- **Shell:** Find stepWorld time step and phase transitions
+
+  ```bash
+  sed -n 1045,1065p src/core/world.ts; grep -n "'gameOver')\|'pageCleared')" src/core/world.ts src/core/input.ts src/core/bosses.ts | head; grep -n "slowMs" src/core/config.ts src/core/world.ts | head -5
+  ```
+- **Shell:** Read stepWorld timing and page-end code
+
+  ```bash
+  sed -n 1062,1080p src/core/world.ts; echo ...; sed -n 1130,1170p src/core/world.ts; sed -n 335,352p src/core/world.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The design is settled, so I'm starting on a branch. `feat/boss-easing` branches from `feat/beginner-study`, so the study harness can measure the fix.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Create branch and find toast and reset code
+
+  ```bash
+  git switch -c feat/boss-easing && grep -n "toast(" src/main.ts | head -12; grep -n "bossLosses\|export function resetWorld" src/core/*.ts | head; grep -n "^  boss: {" -A3 src/core/config.ts
+  ```
+- **Shell:** Find toast helper and resetWorld body
+
+  ```bash
+  grep -n "Toast\b\|showToast\|toast\." src/main.ts | head -12; sed -n 641,700p src/core/world.ts
+  ```
+- **Shell:** Read tip toast trigger and signature
+
+  ```bash
+  sed -n 2555,2585p src/main.ts; grep -n "export function showTipToast" -A12 src/ui/tipToast.ts; grep -n "isCoop\|world.coop\b\|daily?" src/core/world.ts | head -5
+  ```
+- **Shell:** Find boss name strings and GameEvent union
+
+  ```bash
+  grep -n "banner.boss\|'boss.name\|bossName" src/i18n/en.ts | head -12; grep -n "export type GameEvent" -A6 src/core/world.ts; grep -n "| { type: 'bossDefeated'" src/core/world.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the core change: a config entry, a loss counter on the World, and a slower clock on eased boss pages.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Locate insertion points
+
+  ```bash
+  sed -n 372,380p src/core/config.ts; grep -n "^export function bottleParams" src/core/config.ts; sed -n 155,170p src/core/world.ts; grep -n "  timeScale: number;\|    timeScale: 1,\|  bottleSpawned: boolean;" src/core/world.ts; grep -n "bottleSpawned: false" src/core/world.ts
+  ```
+- **Shell:** Add boss easing to config and world
+
+  ```bash
+  python3 - <<'EOF'
+  import re
+  def sub(p, old, new):
+      s=open(p).read(); assert s.count(old)==1, (p, old[:50]); open(p,'w').write(s.replace(old,new))
+  c='src/core/config.ts'
+  sub(c, """  boss: {
+      /** Lives, speed and word complexity shared by the one-word bosses (the Spill and the Doubler). */""", """  boss: {
+      /**
+       * Losing to the same boss again and again: from the `afterLosses`-th loss in a row,
+       * its page runs `step` slower per loss (the boss, its drips and lures, and the
+       * creatures alike), down to `minScale` of normal speed. Beating it resets the count.
+       * Not on the
+  … (3642 more characters)
+  ```
+- **Shell:** Check world.ts imports
+
+  ```bash
+  grep -n "^import\|^} from" src/core/world.ts | head -20; grep -n "bottleParams" src/core/world.ts | head -2; grep -n "  coop:" src/core/world.ts
+  ```
+- **Shell:** Add import and read existing ease helpers
+
+  ```bash
+  sed -i '' 's/^  bottleParams,$/  bossEaseScale,\n  bottleParams,/' src/core/world.ts && sed -n 9,22p src/core/world.ts; grep -n "export function easeDifficulty\|export function easeForBeginners" -B6 -A12 src/core/campaign.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Next, the one-line notice. I'm checking how the French and Spanish strings name bosses:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** See boss wording in fr and es strings
+
+  ```bash
+  grep -n "tutorial.recovery\|how.boss.spill'" src/i18n/en.ts src/i18n/fr.ts src/i18n/es.ts
+  ```
+- **Shell:** Add strings, note toast and the main.ts hook
+
+  ```bash
+  python3 - <<'EOF'
+  def sub(p, old, new):
+      s=open(p).read(); assert s.count(old)==1, (p, old[:50]); open(p,'w').write(s.replace(old,new))
+  sub('src/i18n/en.ts', "  'tutorial.recovery.body': 'Clean runs refill your ink well.',\n",
+   "  'tutorial.recovery.body': 'Clean runs refill your ink well.',\n  'boss.eased.title': 'Slower this time',\n  'boss.eased.body': 'Bosses slow down after a few tries.',\n")
+  sub('src/i18n/fr.ts', "  'tutorial.recovery.body': 'Les séries sans faute remplissent ton encrier.',\n",
+   "  'tutorial.recovery.body': 'Les séries sans faute remplissent ton encrier.',\n  'boss.ea
+  … (2096 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Typecheck passes. Now the unit tests. I'll look at how existing tests set up a boss page:
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Find boss test setup helpers
+
+  ```bash
+  ls src/core/*.test.ts | head -40; grep -n "hasBoss = true\|bossKind = '\|function bossWorld\|function setup" src/core/bosses.test.ts | head -10; sed -n 1,40p src/core/bosses.test.ts
+  ```
+- **Shell:** Add boss easing tests and run them
+
+  ```bash
+  cat >> src/core/bosses.test.ts <<'EOF'
+
+  describe('easing a boss after lost tries in a row', () => {
+    /** Game time until the Spill's first drip. */
+    const msToFirstDrip = (world: World): number => {
+      settle(world);
+      world.events.length = 0;
+      for (let ms = 0; ms < 20000; ms += 16) {
+        stepWorld(world, 16);
+        if (world.events.some((e) => e.type === 'bossSpawn' && e.drip)) return ms;
+      }
+      return Infinity;
+    };
+
+    it('starts after a few losses and steps down to a floor', () => {
+      const e = GAME_CONFIG.boss.ease;
+      expect(bossEaseScale(0)).toBe(1);
+      expect(bossEaseSc
+  … (2580 more characters)
+  ```
+- **Shell:** Confirm the new tests ran
+
+  ```bash
+  npx vitest run src/core/bosses.test.ts -t "easing a boss" --reporter=verbose 2>&1 | grep -E "✓|×|skipped|Tests" | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+All five pass. Next I'll check that "Retry chapter" keeps the loss count, meaning nothing on that path rebuilds the World:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Check retry path doesn't reset the world
+
+  ```bash
+  grep -n "retryChapter" src/main.ts src/core/input.ts | head; grep -n "resetWorld(" src/core/input.ts src/main.ts | head
+  ```
+- **Shell:** Test that retrying keeps the loss count
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/bosses.test.ts'
+  s=open(p).read()
+  old="""    expect(world.phase).toBe('gameOver');
+      expect(world.bossLosses).toBe(1);
+  """
+  new="""    expect(world.phase).toBe('gameOver');
+      expect(world.bossLosses).toBe(1);
+      // Retrying the chapter keeps the count.
+      retryChapter(world);
+      expect(world.bossLosses).toBe(1);
+  """
+  assert old in s; s=s.replace(old,new)
+  s=s.replace("import { typeChar, useBlotter } from './input';","import { retryChapter, typeChar, useBlotter } from './input';")
+  open(p,'w').write(s)
+  EOF
+  npx vitest run src/core/bosses.test.ts -t "easing a boss"
+  … (30 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Tests pass. Next the maps and the release entry, since players will notice this. Here's the format of the latest release:
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Read release format and version
+
+  ```bash
+  grep -n "version" package.json | head -2; sed -n 1,40p src/core/releases.ts | grep -v "^ \*\|^/\*\*" | head -30; grep -n "'release\.2\.50" src/i18n/en.ts | head; sed -n 1,30p docs/RELEASING.md
+  ```
+- **Shell:** Add release note, version bump and map updates
+
+  ```bash
+  python3 - <<'EOF'
+  def sub(p, old, new):
+      s=open(p).read(); assert s.count(old)==1, (p, old[:50]); open(p,'w').write(s.replace(old,new))
+  sub('src/core/releases.ts', """export const RELEASES: readonly Release[] = [
+  """, """export const RELEASES: readonly Release[] = [
+    {
+      version: '2.50.1',
+      date: '2026-12-05',
+      notes: ['release.2.50.1.bossEase'],
+    },
+  """)
+  sub('src/i18n/en.ts', "  'release.2.50.0.vanish':", "  'release.2.50.1.bossEase': 'Stuck on a boss? After a few tries it slows down.',\n  'release.2.50.0.vanish':")
+  sub('package.json', '"version": "2.50.0"', '"version": "2.50.1"'
+  … (554 more characters)
+  ```
+- **Shell:** Bump lockfile, run checks and build
+
+  ```bash
+  sed -i '' '3s/"version": "2.50.0"/"version": "2.50.1"/; 9s/"version": "2.50.0"/"version": "2.50.1"/' package-lock.json && npm run check 2>&1 | grep -E "Tests |error|✗|×|FAIL" | head -8 && npm run build 2>&1 | grep -iE "error|built in" | head -3
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Checks pass (803 tests) and the build is clean. Now I'll play it in the browser: lose to the Spill a few times on purpose and look for the slowdown and the notice.
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Check launch config and boss URL param
+
+  ```bash
+  cat .claude/launch.json 2>/dev/null; grep -n "'boss'\|get('boss')" src/main.ts | head -3
+  ```
+- **Shell:** Read how ?boss= starts a boss page
+
+  ```bash
+  sed -n 2795,2830p src/main.ts
+  ```
+- **preview_start** `{"name":"inky-keys-dev"}`
+- **navigate** `{"url":"http://localhost:5173/?boss=spill&season=none","tabId":"seed"}`
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"await new Promise(r => setTimeout(r, 2500)); const w = window.inkling.world; ({ phase: w.phase, hasBoss: w.page.hasBoss, kind: w.page.bossKind, losses: w.bossLosses })"}`
+
+</details>
+
+### 🤖 Claude
+
+Now I'll count drips over 6 real seconds at normal speed, then again with five losses recorded:
+
+<details><summary>1 tool call</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"const w = window.inkling.world;\nconst countDrips = async (ms) => { let n = 0, eased = []; const push = w.events.push; w.events.push = (...ev) => { for (const e of ev) { if (e.type === 'bossSpawn' && e.drip) n++; if (e.type === 'bossEased') eased.pu
+… (374 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The drips dropped from 5 to 3 in 6 seconds at 0.7 speed, and the event fired once. The toast had already faded by the time I checked, so I'll reload and catch it on screen:
+
+<details><summary>3 tool calls</summary>
+
+- **navigate** `{"url":"http://localhost:5173/?boss=spill&season=none","tabId":"seed"}`
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"for (let i = 0; i < 50 && !(window.inkling && window.inkling.world.phase === 'playing'); i++) await new Promise(r => setTimeout(r, 100)); window.inkling.world.bossLosses = 4; await new Promise(r => setTimeout(r, 2500)); document.querySelector('.tip-
+… (20 more characters)`
+- **computer** `{"action":"screenshot","tabId":"seed","scale":0.6}`
+
+</details>
+
+### 🤖 Claude
+
+The toast shows in the corner. The game also auto-paused (the pane isn't focused) and an empty "New on this page" card appeared. I'll check whether that card has anything to do with my change:
+
+<details><summary>4 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"const w = window.inkling.world; ({ phase: w.phase, briefing: w.briefing, seen: w.seenMechanics, dialog: document.querySelector('.dialog.briefing')?.innerHTML.slice(0, 400) })"}`
+- **Shell:** Temporarily stash the easing changes
+
+  ```bash
+  git stash -q && git status --short | head -3; echo stashed
+  ```
+- **navigate** `{"url":"http://localhost:5173/?boss=spill&season=none","tabId":"seed"}`
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"await new Promise(r => setTimeout(r, 4000)); const w = window.inkling.world; ({ hasEaseField: 'bossLosses' in w, phase: w.phase, emptyCard: !!document.querySelector('.dialog.briefing') && document.querySelectorAll('.bf-cards li').length === 0 })"}`
+
+</details>
+
+### 🤖 Claude
+
+The empty card shows up without my changes too, so it's an existing quirk of the dev-only `?boss=` link. Restoring my changes:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Restore the easing changes
+
+  ```bash
+  git stash pop -q && git status --short
+  ```
+- **Shell:** Rerun the beginner study with boss easing
+
+  ```bash
+  node scripts/beginner/career.ts --personas average,slow,quick,kid --seeds 2 --hours 4 --speed 15 --parallel 3 --wall 60 --out docs/beginner-study/2026-12-05-boss-ease 2>&1 | grep -v "extension\|VITE\|without a file"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Fix 1 is built on a new branch, `feat/boss-easing`, but nothing is committed yet. I started the branch from `feat/beginner-study` so the study harness can measure the fix. `npm run check` (803 tests) and `npm run build` pass, and I checked it in the browser. The study rerun is going in the background and takes about an hour. I'll compare it with the baseline when it finishes.
+
+**How it works:**
+- **When it starts:** after 3 lost tries in a row at the same boss, that boss's page runs 10% slower. Each further loss takes off another 10%, down to half speed after 7 losses.
+- **What slows down:** everything on the page, including drips, the Night Writer's lure and the creatures, so it works the same for every boss without special cases.
+- **What doesn't:** the clock used for words per minute keeps normal time, so grades and speeds stay honest.
+- **Keeping and resetting the count:** "Retry chapter" keeps the loss count. Beating the boss or starting a new game resets it. The Daily Page and co-op are never eased.
+- **The notice:** each eased boss page shows a corner notice, "Slower this time — Bosses slow down after a few tries." It's translated into French and Spanish.
+- **Where it lives:**
+  - The tuning numbers are in `GAME_CONFIG.boss.ease` ([config.ts](src/core/config.ts)).
+  - The slowdown is in `stepWorld`, with the loss count kept as `world.bossLosses` ([world.ts](src/core/world.ts)).
+  - Six new tests are in [bosses.test.ts](src/core/bosses.test.ts).
+
+**In the browser**, with five losses recorded, the Spill dripped 3 times in 6 seconds instead of 5, as expected at 0.7 speed. The notice appeared once.
+
+**For the release:** the version goes to 2.50.1, with the release note "Stuck on a boss? After a few tries it slows down."
+
+**Still to decide:**
+- **The count is lost on reload.** Leaving to the menu or closing the tab resets it, so a child who gives up and comes back later starts from full speed again. Saving it would mean a save-format change (a new `SAVE_VERSION` plus a migration). I'd rather see the study results before deciding that.
+- **Two empty "New on this page" cards.** While testing I saw an empty card on the dev-only `?boss=` link. It happens on the code without my changes too. Earlier, in the real game, the unlock dialog also needed a second press to close (fix 8 in the findings). Neither is part of this change.
+
+## 🧑 Prompt
+
+> save the loss count so it survives a reload
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Read storage map and schema outline
+
+  ```bash
+  cat src/storage/CLAUDE.md; grep -n "SAVE_VERSION\|interface SaveData\|progress:\|interface Progress\|export interface" src/storage/schema.ts | head -30
+  ```
+- **Shell:** Read the saved notebook shape and its uses
+
+  ```bash
+  sed -n 36,62p src/storage/schema.ts; grep -n "notebook" src/storage/schema.ts | head -20; grep -n "notebook\b\|\.notebook\b\|notebook =" src/main.ts | head -20
+  ```
+- **Shell:** Read notebook snapshot, restore and sanitize
+
+  ```bash
+  grep -n "function snapshotNotebook\|function restoreNotebook\|function resumeNotebook" -A30 src/main.ts src/storage/*.ts src/core/*.ts | head -80; sed -n 2195,2215p src/main.ts; sed -n 2285,2312p src/main.ts; grep -n "function sanitizeNotebook" -A30 src/storage/schema.ts
+  ```
+- **Shell:** Read SaveData, defaults, sanitize and migrations
+
+  ```bash
+  sed -n 186,224p src/storage/schema.ts; sed -n 255,275p src/storage/schema.ts; sed -n 400,420p src/storage/schema.ts; grep -n "^  // v\|^  (save" src/storage/schema.ts | tail -6; sed -n '/const MIGRATIONS/,/^};/p' src/storage/schema.ts | tail -15
+  ```
+- **Shell:** Find coopBest pattern to mirror
+
+  ```bash
+  grep -n "coopBest" src/storage/schema.ts | head; grep -n "coopBest\|v19\|version 20\|SAVE_VERSION" src/storage/schema.test.ts | head; grep -n "^import" src/storage/schema.ts
+  ```
+- **Shell:** Add bossLosses to the save schema
+
+  ```bash
+  python3 - <<'EOF'
+  def sub(p, old, new):
+      s=open(p).read(); assert s.count(old)==1, (p, old[:60]); open(p,'w').write(s.replace(old,new))
+  p='src/storage/schema.ts'
+  sub(p, "export const SAVE_VERSION = 20;", "export const SAVE_VERSION = 21;")
+  sub(p, """  coopBest: CoopBest | null;
+  }
+  """, """  coopBest: CoopBest | null;
+    /** Lost tries in a row at one chapter's boss (added in version 21), or null. */
+    bossLosses: BossLosses | null;
+  }
+
+  /**
+   * Lost tries in a row at the boss of one chapter, so a boss that has slowed down
+   * after losses (core/config.ts `boss.ease`) stays slower after a reload or
+  … (1455 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the save helpers in `progress.ts`, next to `snapshotNotebook`:
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Add save helpers and find main.ts hooks
+
+  ```bash
+  python3 - <<'EOF'
+  def sub(p, old, new):
+      s=open(p).read(); assert s.count(old)==1, (p, old[:60]); open(p,'w').write(s.replace(old,new))
+  p='src/storage/progress.ts'
+  sub(p, "/** Resume a saved notebook at the start of its page. */", """/**
+   * After a boss page ends: keep the lost tries in a row at this chapter's boss
+   * (so its slowdown, core/config.ts `boss.ease`, survives a reload), or forget
+   * them once it's beaten. Only Learn to Type and Free Play; never the Daily or co-op.
+   */
+  export function recordBossTry(save: SaveData, world: World): void {
+    if (!world.page.hasBoss || world.daily ||
+  … (849 more characters)
+  ```
+- **Shell:** Read the progress import list
+
+  ```bash
+  sed -n 75,91p src/main.ts
+  ```
+- **Shell:** Wire save and restore of the loss count
+
+  ```bash
+  python3 - <<'EOF'
+  def sub(p, old, new):
+      s=open(p).read(); assert s.count(old)==1, (p, old[:60]); open(p,'w').write(s.replace(old,new))
+  p='src/main.ts'
+  sub(p, "  recordBossBeaten,\n  recordDaily,", "  recordBossBeaten,\n  recordBossTry,\n  recordDaily,")
+  sub(p, "  snapshotNotebook,\n} from './storage/progress';", "  savedBossLosses,\n  snapshotNotebook,\n} from './storage/progress';")
+  sub(p, """        if (lastPhase !== 'paused') pendingNudge = null;
+  """, """        if (lastPhase !== 'paused') pendingNudge = null;
+          // A boss lost to before (even before a reload) stays as slow as it h
+  … (955 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Typecheck passes. Next, tests for the schema and the helpers:
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Look at existing storage tests
+
+  ```bash
+  ls src/storage/*.test.ts; sed -n 290,306p src/storage/schema.test.ts; grep -n "^import\|function world\|createWorld" src/storage/progress.test.ts | head
+  ```
+- **Shell:** Add schema test and read progress test imports
+
+  ```bash
+  cat >> src/storage/schema.test.ts <<'EOF'
+
+  describe('lost tries at a boss (version 21)', () => {
+    it('starts empty, migrates from 20, and keeps only a sensible count', () => {
+      expect(defaultSave().bossLosses).toBeNull();
+      expect(migrate({ ...defaultSave(), version: 20, bossLosses: undefined }).bossLosses).toBeNull();
+      const saved = { mode: 'apprentice', chapter: 2, losses: 5 };
+      expect(migrate({ ...defaultSave(), bossLosses: saved }).bossLosses).toEqual(saved);
+      for (const bad of [{ mode: 'daily', chapter: 2, losses: 5 }, { mode: 'practice', chapter: 2, losses: 0 }, { mode: 'p
+  … (184 more characters)
+  ```
+- **Shell:** Add progress tests and run all checks
+
+  ```bash
+  sed -i '' 's/^  recordBossBeaten,$/  recordBossBeaten,\n  recordBossTry,\n  savedBossLosses,/' src/storage/progress.test.ts && cat >> src/storage/progress.test.ts <<'EOF'
+
+  describe('lost tries at a boss, kept in the save', () => {
+    const bossPage = (mode: 'apprentice' | 'practice', chapter: number) => {
+      const world = createWorld();
+      world.mode = mode;
+      world.page.chapter = chapter;
+      world.page.hasBoss = true;
+      return world;
+    };
+
+    it('records a loss, hands it back for the same boss only, and forgets it once beaten', () => {
+      const save = defaultSave();
+      const world = bo
+  … (1267 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+All 806 tests pass. Next I'll update the folder maps so they describe the saved count:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Update storage and core maps, then build
+
+  ```bash
+  python3 - <<'EOF'
+  def sub(p, old, new):
+      s=open(p).read(); assert s.count(old)==1, (p, old[:60]); open(p,'w').write(s.replace(old,new))
+  sub('src/storage/CLAUDE.md', "`recordBossBeaten` and `currentStreak`.", "`recordBossBeaten`, `recordBossTry`/`savedBossLosses` (lost tries in a row at a boss, so its slowdown survives a reload) and `currentStreak`.")
+  sub('src/core/CLAUDE.md', "(`world.bossLosses`, kept by Retry chapter, reset when the boss is beaten or a new game starts).", "(`world.bossLosses`, kept by Retry chapter and reset when the boss is beaten; `src/main.ts` saves it after each boss 
+  … (128 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now a real reload in the browser: lose on a boss page, check what's saved, reload, and check that the count comes back.
+
+<details><summary>2 tool calls</summary>
+
+- **navigate** `{"url":"http://localhost:5173/?boss=spill&season=none","tabId":"seed"}`
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"const ink = () => window.inkling; for (let i = 0; i < 60 && !(ink() && ink().world.phase === 'playing'); i++) await new Promise(r => setTimeout(r, 100));\nconst w = ink().world; w.bossLosses = 4; w.ink = 0;\nawait new Promise(r => setTimeout(r, 800)
+… (128 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The loss counted (4 → 5) and was saved. Next I'll reload, after waiting past the 250 ms write delay, and check that a fresh World at the same boss picks it back up:
+
+<details><summary>2 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"await window.inkling.store.flush?.(); await new Promise(r => setTimeout(r, 500)); location.reload(); 'reloading'"}`
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"const ink = () => window.inkling; for (let i = 0; i < 80 && !(ink() && ink().world.page.hasBoss && ink().world.phase !== 'ready'); i++) await new Promise(r => setTimeout(r, 100));\nawait new Promise(r => setTimeout(r, 1500));\nconst w = ink().world;
+… (144 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+It survived the reload: count 5, page eased, notice shown. Last check: beating the boss clears the saved count.
+
+<details><summary>1 tool call</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","tabId":"seed","text":"const w = window.inkling.world; w.page.bossSpawned = true; w.page.finale = undefined; w.targets = []; w.page.spawned = w.page.params.size; await new Promise(r => setTimeout(r, 600)); ({ phase: w.phase, worldLosses: w.bossLosses, saved: window.inklin
+… (28 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The loss count now survives a reload. It's still uncommitted on `feat/boss-easing`. `npm run check` (806 tests) and `npm run build` pass, and I checked it in the browser: lose, reload, beat the boss.
+
+**How it works:**
+- **Where it's kept:** a new save field, `bossLosses` (`{ mode, chapter, losses }`). The save format goes up to version 21, and older saves start with nothing recorded ([schema.ts](src/storage/schema.ts)). It needs its own field because a game over clears the saved notebook.
+- **Saving:** after each boss page, `recordBossTry` saves the count on a loss and clears it on a win ([progress.ts](src/storage/progress.ts)). The Daily Page and co-op are never saved.
+- **Restoring:** when a boss page starts, `savedBossLosses` puts the count back, but only for the same mode and chapter. Losses at the chapter-3 Spill don't slow down a different boss.
+- **Tests:** 3 new ones, for the save migration, saving and restoring for the same boss only, and nothing kept for non-boss pages or the Daily Page.
+
+**In the browser:** I recorded 4 losses on a Spill page and lost once more, which saved 5. After a reload the fresh game picked up 5, ran the page slower and showed the notice. Beating the boss then cleared the saved count.
+
+**The study rerun is still going.** Its careers reload the page between play sessions, and any reload after this edit picks up the saved count. So the results will show a mix of the first version and this one, mostly this one. I'll compare them with the baseline when the run finishes.
+
+## 🧑 Prompt
+
+> commit the boss easing work
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Export transcript and scan for private details
+
+  ```bash
+  git branch --show-current && npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#/Users/[removed]#/Users/[removed]#g; s#[removed]#[removed]#g' $F && grep -cEi 'gmail\.com|/Users/[removed]|[removed]' $F; grep -nEi '(sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|api[_-]?key[=:]|bearer [a-z0-9]|password[=:])' $F | head -3; grep -nEo '(duid|dspuid|ta_id|cid)=[A-Za-z0-9-]{16,}' $F | head -3; git status --short
   ```
 
 </details>

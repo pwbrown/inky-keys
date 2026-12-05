@@ -12,10 +12,15 @@ import { h } from './dom';
 let current: HTMLElement | null = null;
 
 export function showTipToast(host: HTMLElement, id: MechanicId, ms = 4500): void {
+  showNoteToast(host, t(`tutorial.${id}.title` as MessageKey), t(`tutorial.${id}.body` as MessageKey), ms);
+}
+
+/** The same one-line toast for any title and body (already translated). */
+export function showNoteToast(host: HTMLElement, title: string, body: string, ms = 4500): void {
   current?.remove();
   const toast = h('div', { className: 'sticker-toast tip-toast', role: 'status', 'aria-live': 'polite' }, [
-    h('span', { className: 'sticker-toast-title' }, [t(`tutorial.${id}.title` as MessageKey)]),
-    h('span', {}, [t(`tutorial.${id}.body` as MessageKey)]),
+    h('span', { className: 'sticker-toast-title' }, [title]),
+    h('span', {}, [body]),
   ]);
   host.append(toast);
   current = toast;

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createContentSource } from '../content/contentSource';
 import { aboutToSquirt, bossToCome, bossWordCount, bossWordsFor, lampEveryMs, lureAt, vanishShown, vanished, canStart, squidGuards } from './bosses';
-import { ALL_BOSS_KINDS, GAME_CONFIG, type BossKind } from './config';
-import { typeChar, useBlotter } from './input';
-import { MARGIN_X, WORLD_WIDTH, createPage, createWorld, estimateWidth, laneY, pageDone, pageTotal, spawnBoss, spawnTarget, stepWorld, type Target, type World } from './world';
+import { ALL_BOSS_KINDS, GAME_CONFIG, bossEaseScale, type BossKind } from './config';
+import { retryChapter, typeChar, useBlotter } from './input';
+import { MARGIN_X, WORLD_WIDTH, bossEase, createPage, createWorld, estimateWidth, laneY, pageDone, pageTotal, spawnBoss, spawnTarget, stepWorld, type Target, type World } from './world';
 
 /** A small seeded random source, so runs repeat but never get stuck on one value. */
 function seeded(seed = 7): () => number {
@@ -572,5 +572,83 @@ describe('a boss page', () => {
     expect(words('vanish')).toBe(GAME_CONFIG.boss.lives);
     expect(words('lamp')).toBe(GAME_CONFIG.boss.lives);
     expect(words('carbon')).toBe(GAME_CONFIG.boss.carbon.words * GAME_CONFIG.boss.carbon.copies);
+  });
+});
+
+describe('easing a boss after lost tries in a row', () => {
+  /** Game time until the Spill's first drip. */
+  const msToFirstDrip = (world: World): number => {
+    settle(world);
+    world.events.length = 0;
+    for (let ms = 0; ms < 20000; ms += 16) {
+      stepWorld(world, 16);
+      if (world.events.some((e) => e.type === 'bossSpawn' && e.drip)) return ms;
+    }
+    return Infinity;
+  };
+
+  it('starts after a few losses and steps down to a floor', () => {
+    const e = GAME_CONFIG.boss.ease;
+    expect(bossEaseScale(0)).toBe(1);
+    expect(bossEaseScale(e.afterLosses - 1)).toBe(1);
+    expect(bossEaseScale(e.afterLosses)).toBeCloseTo(1 - e.step);
+    expect(bossEaseScale(e.afterLosses + 1)).toBeCloseTo(1 - 2 * e.step);
+    expect(bossEaseScale(100)).toBe(e.minScale);
+  });
+
+  it('slows the whole boss page, drips included, and says so once', () => {
+    const normal = bossWorld('spill').world;
+    const eased = bossWorld('spill').world;
+    eased.bossLosses = GAME_CONFIG.boss.ease.afterLosses + 2;
+    const scale = bossEase(eased);
+    expect(scale).toBeLessThan(1);
+    expect(msToFirstDrip(eased) * scale).toBeCloseTo(msToFirstDrip(normal), -2);
+    stepWorld(eased, 16);
+    // Its clock (and so the page's wpm) still runs at normal speed.
+    const before = eased.pageStats.playMs;
+    stepWorld(eased, 100);
+    expect(eased.pageStats.playMs - before).toBe(100);
+    expect(bossEase(normal)).toBe(1);
+  });
+
+  it('sends one bossEased event per page', () => {
+    const { world } = bossWorld('spill');
+    world.bossLosses = 10;
+    world.events.length = 0;
+    for (let i = 0; i < 50; i++) stepWorld(world, 16);
+    expect(world.events.filter((e) => e.type === 'bossEased')).toEqual([{ type: 'bossEased', scale: GAME_CONFIG.boss.ease.minScale }]);
+  });
+
+  it('counts losses on boss pages only, and forgets them once the boss is beaten', () => {
+    const { world } = bossWorld('spill');
+    world.ink = 0;
+    stepWorld(world, 16);
+    expect(world.phase).toBe('gameOver');
+    expect(world.bossLosses).toBe(1);
+    // Retrying the chapter keeps the count.
+    retryChapter(world);
+    expect(world.bossLosses).toBe(1);
+
+    const plain = createWorld({ random: seeded(), content: createContentSource({ keys: [...'fj'] }) });
+    plain.phase = 'playing';
+    plain.bossLosses = 4;
+    plain.ink = 0;
+    stepWorld(plain, 16);
+    expect(plain.bossLosses).toBe(4);
+
+    const beaten = bossWorld('spill').world;
+    beaten.bossLosses = 4;
+    beaten.targets = [];
+    beaten.page.bossSpawned = true;
+    stepWorld(beaten, 16);
+    expect(beaten.phase).toBe('pageCleared');
+    expect(beaten.bossLosses).toBe(0);
+  });
+
+  it('never eases the Daily Page', () => {
+    const { world } = bossWorld('spill');
+    world.bossLosses = 10;
+    world.daily = { id: 1, counted: true };
+    expect(bossEase(world)).toBe(1);
   });
 });

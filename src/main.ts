@@ -78,6 +78,7 @@ import {
   pageBestKey,
   awardStickers,
   recordBossBeaten,
+  recordBossTry,
   recordDaily,
   recordPageBest,
   stickerFacts,
@@ -87,6 +88,7 @@ import {
   recordResult,
   recordCoopBest,
   recordFairCopy,
+  savedBossLosses,
   snapshotNotebook,
 } from './storage/progress';
 import { openBackend, SaveStore } from './storage/store';
@@ -107,7 +109,7 @@ import type { GuestEnd, GuestGame, PlayStart, RaceStart } from './net/guest';
 import { isFree, type Lobby, type PlayerStatus } from './core/net/lobby';
 import { openWhatsNewDialog } from './ui/whatsNewDialog';
 import { showStickerToast } from './ui/stickerToast';
-import { showTipToast } from './ui/tipToast';
+import { showNoteToast, showTipToast } from './ui/tipToast';
 import { openWelcomeDialog, type WelcomeChoices } from './ui/welcomeDialog';
 import { hideWordsNote, showWordsNote } from './ui/wordsNote';
 import { openChoiceDialog, type Choice } from './ui/choiceDialog';
@@ -2201,6 +2203,8 @@ async function main(): Promise<void> {
         if (lastPhase !== 'paused') recentStickers = [];
         // A suggestion that never got its moment doesn't carry over to a later page.
         if (lastPhase !== 'paused') pendingNudge = null;
+        // A boss lost to before (even before a reload) stays as slow as it had got.
+        if (lastPhase !== 'paused' && game.page.hasBoss) game.bossLosses = Math.max(game.bossLosses, savedBossLosses(store.data, game));
         if (lastPhase !== 'paused' && game.mode !== 'daily' && game.mode !== 'accents') {
           if (lastPhase === 'ready') newBest = false;
           store.update((save) => {
@@ -2216,6 +2220,7 @@ async function main(): Promise<void> {
         break;
       case 'pageCleared':
         store.update((save) => {
+          recordBossTry(save, game);
           const before = structuredClone(save.keyStats);
           mergeKeyStats(save, game.pageStats);
           newlyMastered = improvedKeys(before, save.keyStats);
@@ -2305,6 +2310,7 @@ async function main(): Promise<void> {
         }
         store.update((save) => {
           mergeKeyStats(save, game.pageStats);
+          recordBossTry(save, game);
           newBest = recordResult(save, game.difficulty, game.stats.score, game.page.chapter + 1);
           save.notebook = null;
         });
@@ -2577,6 +2583,8 @@ async function main(): Promise<void> {
         });
         showTipToast(document.body, tip);
       }
+      // A boss lost to again and again runs slower: say so, every time, so the player knows why.
+      if (event.type === 'bossEased' && !by) showNoteToast(document.body, t('boss.eased.title'), t('boss.eased.body'));
       const sound = soundFor[event.type];
       // The pen scratch and combo chime rise in pitch with the run.
       if (sound) sfx.play(sound, event.type === 'comboStep' ? event.multiplier : game.stats.combo);

@@ -134,6 +134,8 @@ export const es: Messages = {
   'tutorial.mistakes.body': 'Las teclas equivocadas ahora derraman un poco de tinta.',
   'tutorial.recovery.title': 'Tinta de vuelta',
   'tutorial.recovery.body': 'Las rachas sin fallos rellenan tu tintero.',
+  'boss.eased.title': 'Más lento esta vez',
+  'boss.eased.body': 'Los jefes van más despacio tras unos intentos.',
   'tutorial.team.title': 'Criatura de equipo',
   'tutorial.team.body': 'Escribe la palabra con tu inicial. Cada jugador tiene la suya.',
   'tutorial.clash.title': 'Se te adelantaron',

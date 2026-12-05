@@ -3,10 +3,10 @@
 Pure TypeScript: no DOM, no PixiJS, so all of it is unit tested. Tuning numbers live in `config.ts`. Overview and change recipes: `docs/ARCHITECTURE.md`. Keep this map current; `src/contextMaps.test.ts` checks that it lists every file.
 
 ## Files
-- `world.ts`: the `World` state and the simulation. Exports `createWorld`, `createPage`/`pageFor`, `stepWorld`, `spawnTarget`/`spawnTeam`/`spawnBottle`, `nextLife`, `restoreInk`, `beginPage`, `setPhase`, `markPageStart`, `resetWorld`, `rngFor`, `inkLossFor`, `renderX`, plus lane and ghost-reveal helpers.
+- `world.ts`: the `World` state and the simulation. Exports `createWorld`, `createPage`/`pageFor`, `stepWorld`, `spawnTarget`/`spawnTeam`/`spawnBottle`, `nextLife`, `restoreInk`, `beginPage`, `setPhase`, `markPageStart`, `resetWorld`, `rngFor`, `inkLossFor`, `bossEase`, `renderX`, plus lane and ghost-reveal helpers.
 - `input.ts`: player intent becomes state changes. Exports `typeChar`, `editKey`, the `*As` co-op variants, `useAbility`/`useBlotter`, `confirm` (the phase machine), `startApprentice`/`startPractice`/`startDaily`/`startAccents`, `restartPage`, `retryChapter`, `quitToMenu`, `togglePause`/`autoPause`, `pressDeadKey`, `multiplier`.
 - `loop.ts`: `FixedStepLoop` (`advance` returns the render alpha).
-- `config.ts`: `GAME_CONFIG` and core types: `BossKind`, `BOSS_RANK`, `BOSS_KINDS`, `BOSS_TRIALS` (dev-only bosses), `Difficulty`/`DIFFICULTY_PROFILES`, `pageParams`, `chapterPlan`, `mistakeInk`, `bottleParams`. Lines 2–20 explain the difficulty formula. Its sections, in order: ink, points, combo, base, limits, progression, symbolPages, sprinkles, targetsPerKeys, phraseWords, mastery, variants, mistakes, recovery, abilities, boss, apprentice, rewards, stickers, daily, accents, seasons, nudges, pushBack, onboarding, entry, menu, capitalTick, fairCopy, net, runLog, coop, race, manuscript, vocab.
+- `config.ts`: `GAME_CONFIG` and core types: `BossKind`, `BOSS_RANK`, `BOSS_KINDS`, `BOSS_TRIALS` (dev-only bosses), `Difficulty`/`DIFFICULTY_PROFILES`, `pageParams`, `chapterPlan`, `mistakeInk`, `bottleParams`, `bossEaseScale`. Lines 2–20 explain the difficulty formula. Its sections, in order: ink, points, combo, base, limits, progression, symbolPages, sprinkles, targetsPerKeys, phraseWords, mastery, variants, mistakes, recovery, abilities, boss, apprentice, rewards, stickers, daily, accents, seasons, nudges, pushBack, onboarding, entry, menu, capitalTick, fairCopy, net, runLog, coop, race, manuscript, vocab.
 - `bosses.ts`: how each boss behaves: `spawnBoss`, `stepBosses`, `bossWordsFor`/`bossWordCount`, `partWord`, `canStart`, `onBossKey`/`onBossSlip`/`onBossPartDone`, `bossToCome`, `doubleUp`, `costsBossInk`.
 - `abilities.ts`: powers, their unlock order and cost (`ABILITIES`, `ACTIVE_ABILITIES`, `abilityCost`, `unlockedAbilities`, `enabledAbilities`, `PowerSwitches`). Firing one is in `input.ts`.
 - `mechanics.ts`: first-time tutorials: `MECHANICS` (teaching order), `TIP_STYLE` (must cover every id), `mechanicsForPage`, `pendingBriefings`, `tipForEvent`, `guidedSpawn`, `applyBriefings`.
@@ -48,7 +48,7 @@ Pure TypeScript: no DOM, no PixiJS, so all of it is unit tested. Tuning numbers 
 ## Flow
 - `src/main.ts` runs `FixedStepLoop` → `stepWorld` (`stepFollower` on a co-op guest). All state lives in one mutable `World`. The renderer reads `world.events` and interpolates with `renderX`.
 - Each `stepWorld` step (only while `playing`):
-  1. Time is scaled by `timeScale`.
+  1. Time is scaled by `timeScale` (the page clock), then by `bossEase` for everything else: a boss page runs slower after lost tries in a row (`world.bossLosses`, kept by Retry chapter and reset when the boss is beaten; `src/main.ts` saves it after each boss page and restores it when the page starts, so a reload keeps it).
   2. The spawner runs: boss, then guided try, then team, then targets and bottles.
   3. `revealLoneGhosts`, `stepCoop`, `stepPals`, `stepBosses` run, then ability timers count down.
   4. Targets move.

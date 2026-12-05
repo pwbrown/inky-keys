@@ -82,6 +82,24 @@ export function snapshotNotebook(
   };
 }
 
+/**
+ * After a boss page ends: keep the lost tries in a row at this chapter's boss
+ * (so its slowdown, core/config.ts `boss.ease`, survives a reload), or forget
+ * them once it's beaten. Only Learn to Type and Free Play; never the Daily or co-op.
+ */
+export function recordBossTry(save: SaveData, world: World): void {
+  if (!world.page.hasBoss || world.daily || world.coop) return;
+  if (world.mode !== 'apprentice' && world.mode !== 'practice') return;
+  if (world.phase === 'pageCleared') save.bossLosses = null;
+  else if (world.phase === 'gameOver') save.bossLosses = { mode: world.mode, chapter: world.page.chapter, losses: world.bossLosses };
+}
+
+/** The saved lost tries at the boss of the page that's starting (0 if they were for another boss). */
+export function savedBossLosses(save: SaveData, world: World): number {
+  const saved = save.bossLosses;
+  return saved && world.page.hasBoss && saved.mode === world.mode && saved.chapter === world.page.chapter ? saved.losses : 0;
+}
+
 /** Resume a saved notebook at the start of its page. */
 export function continueNotebook(world: World, saved: SavedNotebook): void {
   resetWorld(world, saved.difficulty);

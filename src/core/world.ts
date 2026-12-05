@@ -11,6 +11,7 @@ import {
   DEFAULT_KEYS,
   DIFFICULTY_PROFILES,
   GAME_CONFIG,
+  bossEaseScale,
   bottleParams,
   chapterPlan,
   pageParams,
@@ -161,6 +162,8 @@ export type GameEvent =
   | { type: 'teamDone'; target: Target; points: number }
   /** The last of a boss was beaten. */
   | { type: 'bossDefeated'; target: Target }
+  /** This boss page runs slower than normal (`scale` of normal speed), after lost tries in a row. */
+  | { type: 'bossEased'; scale: number }
   /** A Squid tentacle squirted ink over a lane. */
   | { type: 'squirt'; target: Target; lane: number }
   /** A clean run of keys earned an ability charge. */
@@ -224,6 +227,8 @@ export interface PageState {
   sprinkled: number;
   /** An ink bottle has crossed this page (at most one per page). */
   bottleSpawned: boolean;
+  /** The boss on this page runs slower after lost tries (the `bossEased` event has been sent). */
+  eased?: boolean;
   /** Counts down to the next spawn. */
   spawnTimerMs: number;
   /**
@@ -346,6 +351,8 @@ export interface World {
   highlightMs: number;
   /** How fast the game runs: 1, or slower while the ability wheel is open (set by the app). */
   timeScale: number;
+  /** Lost tries in a row at the current boss; boss pages run slower as it grows (`bossEase`). */
+  bossLosses: number;
   /** Time left on Pen Pals (core/penPals.ts), and the helpers typing meanwhile. */
   palsMs: number;
   pals: Pal[];
@@ -548,6 +555,7 @@ export function createWorld(options: WorldOptions = {}): World {
     slowMs: 0,
     highlightMs: 0,
     timeScale: 1,
+    bossLosses: 0,
     palsMs: 0,
     pals: [],
     palTurn: null,
@@ -1053,10 +1061,17 @@ export function revealLoneGhosts(world: World): void {
 export function stepWorld(world: World, realStepMs: number): void {
   if (world.phase !== 'playing') return;
   // The ability wheel slows everything: creatures, spawning, timers and the clock.
-  const stepMs = realStepMs * world.timeScale;
+  const clockMs = realStepMs * world.timeScale;
+  world.stats.playMs += clockMs;
+  world.pageStats.playMs += clockMs;
 
-  world.stats.playMs += stepMs;
-  world.pageStats.playMs += stepMs;
+  // A boss lost to again and again runs slower; the clock above (and so wpm) doesn't.
+  const ease = bossEase(world);
+  if (ease < 1 && !world.page.eased) {
+    world.page.eased = true;
+    world.events.push({ type: 'bossEased', scale: ease });
+  }
+  const stepMs = clockMs * ease;
   updateSpawner(world, stepMs);
   revealLoneGhosts(world);
 
@@ -1139,6 +1154,7 @@ export function stepWorld(world: World, realStepMs: number): void {
 
   if (world.ink <= 0) {
     world.lockedId = null;
+    if (world.page.hasBoss) world.bossLosses++;
     setPhase(world, 'gameOver');
   } else if (
     world.page.spawned >= world.page.params.size &&
@@ -1161,8 +1177,18 @@ export function stepWorld(world: World, realStepMs: number): void {
     world.slowMs = 0;
     world.highlightMs = 0;
     endPals(world);
+    if (world.page.hasBoss) world.bossLosses = 0;
     setPhase(world, 'pageCleared');
   }
+}
+
+/**
+ * How fast this page runs, from the lost tries in a row at its boss (`bossEaseScale`):
+ * 1 on pages without a boss, on the Daily Page (everyone gets the same page) and in co-op.
+ */
+export function bossEase(world: World): number {
+  if (!world.page.hasBoss || world.daily || world.coop) return 1;
+  return bossEaseScale(world.bossLosses);
 }
 
 /** Ink lost when `target` reaches the margin. Sprinkled kinds cost what their own kind costs. */

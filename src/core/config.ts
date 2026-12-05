@@ -370,6 +370,14 @@ export const GAME_CONFIG = {
    * Bosses: one on the last page of a chapter, taking turns (bosses.ts).
    */
   boss: {
+    /**
+     * Losing to the same boss again and again: from the `afterLosses`-th loss in a row,
+     * its page runs `step` slower per loss (the boss, its drips and lures, and the
+     * creatures alike), down to `minScale` of normal speed. Beating it resets the count.
+     * Not on the Daily Page or in co-op. The beginner study found the Spill took an
+     * average beginner 30-40 tries and a slow one 120+ without it.
+     */
+    ease: { afterLosses: 3, step: 0.1, minScale: 0.5 },
     /** Lives, speed and word complexity shared by the one-word bosses (the Spill and the Doubler). */
     lives: 3,
     speedFactor: 0.6,
@@ -1010,6 +1018,13 @@ export function mistakeInk(difficulty: Difficulty, chapter: number, apprentice: 
 export function streakKeys(chapter: number): number {
   const s = GAME_CONFIG.recovery.streak;
   return Math.min(s.maxKeys, s.keys + s.keysPerChapter * chapter);
+}
+
+/** How fast a boss page runs after `losses` lost tries in a row at it: 1 is normal speed. */
+export function bossEaseScale(losses: number): number {
+  const e = GAME_CONFIG.boss.ease;
+  if (losses < e.afterLosses) return 1;
+  return Math.max(e.minScale, Math.round((1 - e.step * (losses - e.afterLosses + 1)) * 100) / 100);
 }
 
 /** Chance that an ordinary spawn also sends an ink bottle, and how fast it moves. */

@@ -321,3 +321,14 @@ describe('power switches (version 20)', () => {
     expect(migrate({ ...defaultSave(), powers: { passive: false, triggered: true } }).powers).toEqual({ passive: false, triggered: true });
   });
 });
+
+describe('lost tries at a boss (version 21)', () => {
+  it('starts empty, migrates from 20, and keeps only a sensible count', () => {
+    expect(defaultSave().bossLosses).toBeNull();
+    expect(migrate({ ...defaultSave(), version: 20, bossLosses: undefined }).bossLosses).toBeNull();
+    const saved = { mode: 'apprentice', chapter: 2, losses: 5 };
+    expect(migrate({ ...defaultSave(), bossLosses: saved }).bossLosses).toEqual(saved);
+    for (const bad of [{ mode: 'daily', chapter: 2, losses: 5 }, { mode: 'practice', chapter: 2, losses: 0 }, { mode: 'practice', chapter: 2, losses: -3 }, 'lots'])
+      expect(migrate({ ...defaultSave(), bossLosses: bad }).bossLosses).toBeNull();
+  });
+});

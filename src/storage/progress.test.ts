@@ -13,6 +13,8 @@ import {
   pageBestKey,
   awardStickers,
   recordBossBeaten,
+  recordBossTry,
+  savedBossLosses,
   recordDaily,
   recordPageBest,
   recordFairCopy,
@@ -273,5 +275,49 @@ describe('recordCoopBest', () => {
     expect(save.coopBest).toEqual({ score: 900, chapter: 2, players: 3 });
     expect(recordCoopBest(save, 1200, 3, 2)).toBe(true);
     expect(save.coopBest).toEqual({ score: 1200, chapter: 3, players: 2 });
+  });
+});
+
+describe('lost tries at a boss, kept in the save', () => {
+  const bossPage = (mode: 'apprentice' | 'practice', chapter: number) => {
+    const world = createWorld();
+    world.mode = mode;
+    world.page.chapter = chapter;
+    world.page.hasBoss = true;
+    return world;
+  };
+
+  it('records a loss, hands it back for the same boss only, and forgets it once beaten', () => {
+    const save = defaultSave();
+    const world = bossPage('apprentice', 2);
+    world.bossLosses = 4;
+    world.phase = 'gameOver';
+    recordBossTry(save, world);
+    expect(save.bossLosses).toEqual({ mode: 'apprentice', chapter: 2, losses: 4 });
+
+    // After a reload: a fresh world at the same boss picks the count back up; another boss doesn't.
+    expect(savedBossLosses(save, bossPage('apprentice', 2))).toBe(4);
+    expect(savedBossLosses(save, bossPage('apprentice', 3))).toBe(0);
+    expect(savedBossLosses(save, bossPage('practice', 2))).toBe(0);
+    const notBoss = bossPage('apprentice', 2);
+    notBoss.page.hasBoss = false;
+    expect(savedBossLosses(save, notBoss)).toBe(0);
+
+    world.phase = 'pageCleared';
+    recordBossTry(save, world);
+    expect(save.bossLosses).toBeNull();
+  });
+
+  it('keeps nothing for pages without a boss, the Daily Page or co-op', () => {
+    const save = defaultSave();
+    const plain = bossPage('apprentice', 2);
+    plain.page.hasBoss = false;
+    plain.phase = 'gameOver';
+    recordBossTry(save, plain);
+    const daily = bossPage('practice', 0);
+    daily.daily = { id: 1, counted: true };
+    daily.phase = 'gameOver';
+    recordBossTry(save, daily);
+    expect(save.bossLosses).toBeNull();
   });
 });
