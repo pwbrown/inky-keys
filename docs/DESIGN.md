@@ -93,6 +93,7 @@ This is where the Spellbook mechanic comes in. The key-selection screen is a **l
 - **Palette:**
   - Cream paper, blue-black ink, a red pen for the margin and grading, and a yellow highlighter for the locked target.
   - A **night mode** with dark paper and pale ink is a natural extra theme.
+  - **Readable on every paper:** every theme keeps its text at WCAG AA (4.5:1) on every paper (ruled, graph, parchment and the holiday papers). Each theme sets its own paper tints, so Night's parchment and holiday papers stay dark. Small red-pen text uses a deeper red than the margin line. `src/render/theme.test.ts` checks every combination.
 - **Line style:** hand-drawn strokes with a subtle **line boil** (a 2–3 frame jitter) for a sketchbook feel. Reduced-motion mode turns it off.
 - **Colorblind safety:** errors are never shown by red alone. They also get a strikethrough or smudge shape, and the lock uses a highlight plus an underline.
 - **Fonts:** all bundled and offline, with OFL or similar licenses.

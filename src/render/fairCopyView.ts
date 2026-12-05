@@ -192,7 +192,7 @@ class LineView {
       while (j < chars.length && states[j] === state) j++;
       const run = chars.slice(i, j).map(shown).join('');
       const runX = x + measure(chars.slice(0, i).join(''));
-      const fill = state === 'r' ? COLORS.ink : state === 'w' ? COLORS.margin : COLORS.inkFaded;
+      const fill = state === 'r' ? COLORS.ink : state === 'w' ? COLORS.marginText : COLORS.inkWaiting;
       const text = new Text({ text: run, style: textStyle(fill) });
       text.position.set(runX, -this.ascent);
       this.root.addChild(text);
@@ -206,7 +206,7 @@ class LineView {
             .slice(start + i, start + j)
             .map((c) => glyph(c))
             .join(''),
-          style: { fontFamily: TEXT_FONT, fontSize: 15, fontWeight: '700', fill: COLORS.margin },
+          style: { fontFamily: TEXT_FONT, fontSize: 15, fontWeight: '700', fill: COLORS.marginText },
         });
         above.anchor.set(0, 1);
         above.position.set(runX, -this.ascent - 1);
@@ -641,7 +641,7 @@ export class FairCopyView {
             lost: formatNumber(Math.round(r.penaltyWpm)),
             count: formatNumber(r.mistakesLeft),
           }),
-          style: { fontFamily: TEXT_FONT, fontSize: 16, fontWeight: '700', fill: COLORS.margin },
+          style: { fontFamily: TEXT_FONT, fontSize: 16, fontWeight: '700', fill: COLORS.marginText },
         }),
         14,
       );

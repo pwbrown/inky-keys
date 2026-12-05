@@ -52,7 +52,7 @@ import { HOLIDAY, drawLeaf, drawPilgrimHat, drawSantaHat, drawSnowflake } from '
 import type { SeasonId } from '../core/seasons';
 import { bodyColor, drawFace, type Mood } from './creatures/common';
 import { InkShots, SHOT_SPEED } from './shots';
-import { COLORS, DISPLAY_FONT, DISPLAY_PADDING, TEXT_FONT, glyph, prefersReducedMotion } from './theme';
+import { COLORS, DISPLAY_FONT, DISPLAY_PADDING, TEXT_FONT, glyph, paperColor, prefersReducedMotion } from './theme';
 import { Punch, approach, mix, outCubic } from './tween';
 
 const NIB_LENGTH = 56;
@@ -126,11 +126,9 @@ export function splatterColor(choice: Cosmetics['splatter']): number {
 
 export function drawPage(style: Cosmetics['paper']): Graphics {
   const page = new Graphics();
-  // Parchment warms the paper; strongest on the classic theme, a hint elsewhere.
+  // Parchment warms the paper. Each theme sets its own tints (dark ones on Night) so text stays readable.
   // The holiday papers (M26) tint it warm or cool and print a faint border.
-  const tint = PAPER_TINTS[style];
-  const paper = tint ? mix(COLORS.paper, tint.color, tint.amount) : COLORS.paper;
-  page.rect(0, 0, WORLD_WIDTH, WORLD_HEIGHT).fill(paper);
+  page.rect(0, 0, WORLD_WIDTH, WORLD_HEIGHT).fill(paperColor(COLORS, style));
 
   if (style === 'graph') {
     // Graph paper: a fine grid, with the writing lines a little stronger.
@@ -159,12 +157,6 @@ export function drawPage(style: Cosmetics['paper']): Graphics {
   return page;
 }
 
-/** Paper tints: what each paper mixes into the theme's paper color, and how much. */
-const PAPER_TINTS: Partial<Record<Cosmetics['paper'], { color: number; amount: number }>> = {
-  parchment: { color: 0xe3c98f, amount: 0.45 },
-  harvest: { color: 0xf0c890, amount: 0.35 },
-  winter: { color: 0xdde9f5, amount: 0.6 },
-};
 
 /** Where a holiday hat sits on each pen, and how it tilts along the pen's edge. */
 const NIB_HAT: Record<Cosmetics['nib'], { x: number; y: number; rotation: number; size: number }> = {

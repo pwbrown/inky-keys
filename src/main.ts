@@ -53,7 +53,7 @@ import { DAILY_PAGES, MARK_SQUARES, dailyId, dailyKeys, dailyPages, dailySeed, s
 import { cleanChallengeName, decodeChallenge, encodeChallenge, type Challenge } from './core/challenge';
 import { beginPage, createWorld, isLastPageOfChapter, pageTotal, isRevealed, setContent, stepWorld, switchKeys, type GameEvent, type GamePhase } from './core/world';
 import { formatList, formatNumber, getLocale, setLocale, t, type MessageKey } from './i18n';
-import { NOTEBOOK_BONUS, inkForPage, levelForInk, levelProgress, newUnlocks, rankForLevel, stickerUnlocks } from './core/rewards';
+import { NOTEBOOK_BONUS, UNLOCKS, type Cosmetics, inkForPage, levelForInk, levelProgress, newUnlocks, rankForLevel, stickerUnlocks } from './core/rewards';
 import { SaveFormatError, defaultSave, fairCopyKey, migrate, type SaveData } from './storage/schema';
 import { MAX_TRANSFER_LENGTH, canTransfer, decodeTransfer, encodeTransfer, hasTransfer, type Transfer } from './storage/transfer';
 import { PlayerStore, cleanName, saveKeyFor, uniqueName, type Player } from './storage/profiles';
@@ -68,7 +68,7 @@ import { difficultyLabel, themedHandsArt, type OverlayLinkId } from './render/ov
 import { Menu } from './ui/menu';
 import { Sfx, type Sound } from './audio/sfx';
 import { createRenderer } from './render/renderer';
-import { keyLabel, prefersReducedMotion, setTheme } from './render/theme';
+import { THEMES, keyLabel, prefersReducedMotion, setTheme, type ThemeId } from './render/theme';
 import { TEXT_SCALE, loadSettings, reducedMotion, saveSettings, type Settings } from './settings';
 import {
   chapterBest,
@@ -173,9 +173,25 @@ async function main(): Promise<void> {
     if (calendarSeason === 'thanksgiving' && settings.menuLanguage !== 'en') return null;
     return calendarSeason;
   };
+  /**
+   * In development, `?theme=classic|contrast|night` and `?paper=ruled|graph|parchment|harvest|winter`
+   * show a look without changing the settings or the save (for checking contrast).
+   */
+  const devLook = (() => {
+    if (!import.meta.env.DEV) return { theme: null, paper: null };
+    const params = new URLSearchParams(location.search);
+    const theme = params.get('theme') as ThemeId | null;
+    const paper = params.get('paper') as Cosmetics['paper'] | null;
+    return {
+      theme: theme && THEMES.includes(theme) ? theme : null,
+      paper: paper && paper in UNLOCKS.paper ? paper : null,
+    };
+  })();
+  const theme = () => devLook.theme ?? settings.theme;
+  const cosmetics = (): Cosmetics => (devLook.paper ? { ...store.data.profile.cosmetics, paper: devLook.paper } : store.data.profile.cosmetics);
   const applyColors = () => {
-    setTheme(settings.theme);
-    document.documentElement.dataset.theme = settings.theme;
+    setTheme(theme());
+    document.documentElement.dataset.theme = theme();
     const dressed = season();
     if (dressed) document.documentElement.dataset.season = dressed;
     else delete document.documentElement.dataset.season;
@@ -302,7 +318,7 @@ async function main(): Promise<void> {
       screenEffects: settings.screenEffects,
       pageWriting: settings.pageWriting === 'on',
       accentNote,
-      cosmetics: store.data.profile.cosmetics,
+      cosmetics: cosmetics(),
       season: season(),
     })),
   ]);
@@ -1404,7 +1420,7 @@ async function main(): Promise<void> {
       // Accents not on this player's own keyboard can be typed plainly, so nobody gets stuck mid-race.
       forgiving: store.data.accents.forgiving || options.passages.some((p) => needsForgiving(p.text, layout(), settings.keyboardKind)),
       reducedMotion: reducedMotion(settings, prefersReducedMotion()),
-      cosmetics: store.data.profile.cosmetics,
+      cosmetics: cosmetics(),
       season: season(),
       announce: (text) => (announcer.textContent = text),
       onEvents: (events) => {
@@ -1613,7 +1629,7 @@ async function main(): Promise<void> {
         menu.show('passages');
       },
       reducedMotion: reducedMotion(settings, prefersReducedMotion()),
-      cosmetics: store.data.profile.cosmetics,
+      cosmetics: cosmetics(),
       season: season(),
       onExit: () => {
         fairCopy?.destroy();

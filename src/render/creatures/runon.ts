@@ -18,7 +18,7 @@ export function createRunon(target: Target, scale: number, season: SeasonId | nu
   const headR = height * 0.52;
   const styles = {
     ok: new TextStyle(labelStyle(COLORS.inkFaded, fontSize)),
-    bad: new TextStyle(labelStyle(COLORS.margin, fontSize)),
+    bad: new TextStyle(labelStyle(COLORS.labelWrong, fontSize)),
     rest: new TextStyle(labelStyle(COLORS.label, fontSize)),
   };
 
@@ -75,10 +75,10 @@ export function createRunon(target: Target, scale: number, season: SeasonId | nu
         // Strike through mistakes (a shape, not just color) and draw the caret.
         marks.clear();
         drawCapTicks(marks, okText, ok.x, styles.ok, COLORS.inkFaded);
-        drawCapTicks(marks, badText, bad.x, styles.bad, COLORS.margin);
+        drawCapTicks(marks, badText, bad.x, styles.bad, COLORS.labelWrong);
         drawCapTicks(marks, restText, rest.x, styles.rest, COLORS.label);
         if (badText) {
-          marks.moveTo(bad.x, 1).lineTo(bad.x + measure(badText, styles.bad), 1).stroke({ width: 2.5 * scale, color: COLORS.margin });
+          marks.moveTo(bad.x, 1).lineTo(bad.x + measure(badText, styles.bad), 1).stroke({ width: 2.5 * scale, color: COLORS.labelWrong });
         }
         const caretX = rest.x - (badText ? 3 * scale : 0);
         marks.moveTo(caretX, -fontSize * 0.55).lineTo(caretX, fontSize * 0.55).stroke({ width: 2, color: COLORS.highlighter });

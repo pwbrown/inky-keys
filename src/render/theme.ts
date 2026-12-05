@@ -1,9 +1,11 @@
+import { mix } from './tween';
+
 /** Shared colors and fonts for the Inkwell look (DESIGN §7). */
 export type ThemeId = 'classic' | 'contrast' | 'night';
 
 export const THEMES: readonly ThemeId[] = ['classic', 'contrast', 'night'];
 
-type Palette = {
+export type Palette = {
   desk: number;
   paper: number;
   rule: number;
@@ -15,6 +17,14 @@ type Palette = {
   pencil: number;
   /** Text drawn on top of ink (target labels). */
   label: number;
+  /** Text still to be typed that sits on the paper (Fair Copy): lighter than ink, still easy to read on every paper. */
+  inkWaiting: number;
+  /** The margin's red pen, deep enough for small text on every paper (big handwriting can use `margin`). */
+  marginText: number;
+  /** A wrong letter drawn on top of ink (a Run-on's slips). */
+  labelWrong: number;
+  /** What each tinted paper mixes into this theme's paper, and how much. Dark themes take dark tints, so pale ink stays readable. */
+  paperTints: Record<'parchment' | 'harvest' | 'winter', { color: number; amount: number }>;
   /** Crimson ink: creatures that need two completions. */
   inkCrimson: number;
   /** Violet ink: creatures that need three completions. */
@@ -41,6 +51,14 @@ export const PALETTES: Record<ThemeId, Palette> = {
     highlighter: 0xffe066,
     pencil: 0x5b5b5b,
     label: 0xf7f1e3,
+    marginText: 0xa83230,
+    inkWaiting: 0x56617a,
+    labelWrong: 0xff8a7a,
+    paperTints: {
+      parchment: { color: 0xe3c98f, amount: 0.45 },
+      harvest: { color: 0xf0c890, amount: 0.35 },
+      winter: { color: 0xdde9f5, amount: 0.6 },
+    },
     inkCrimson: 0xa3203a,
     inkViolet: 0x5b2a86,
     eyeWhite: 0xf7f1e3,
@@ -59,6 +77,14 @@ export const PALETTES: Record<ThemeId, Palette> = {
     highlighter: 0xffd400,
     pencil: 0x333333,
     label: 0xffffff,
+    marginText: 0x0050c8,
+    inkWaiting: 0x595959,
+    labelWrong: 0xff7a7a,
+    paperTints: {
+      parchment: { color: 0xe3c98f, amount: 0.45 },
+      harvest: { color: 0xf0c890, amount: 0.35 },
+      winter: { color: 0xdde9f5, amount: 0.6 },
+    },
     inkCrimson: 0xb00020,
     inkViolet: 0x5a00a0,
     eyeWhite: 0xffffff,
@@ -77,6 +103,14 @@ export const PALETTES: Record<ThemeId, Palette> = {
     highlighter: 0x8a6d00,
     pencil: 0xa8a8a8,
     label: 0x1d2130,
+    marginText: 0xff8a7a,
+    inkWaiting: 0x9ca2b8,
+    labelWrong: 0xa3203a,
+    paperTints: {
+      parchment: { color: 0x3b3322, amount: 0.7 },
+      harvest: { color: 0x40281c, amount: 0.6 },
+      winter: { color: 0x1c3550, amount: 0.6 },
+    },
     inkCrimson: 0xff9aa8,
     inkViolet: 0xcfb2ff,
     // Light eye whites with dark pupils, ringed so they stand out on the pale bodies:
@@ -86,6 +120,12 @@ export const PALETTES: Record<ThemeId, Palette> = {
     eyeRing: 0x1d2130,
   },
 };
+
+/** The paper's colour for a paper style: the theme's paper, tinted for parchment and the holiday papers. */
+export function paperColor(palette: Palette, style: string): number {
+  const tint = palette.paperTints[style as keyof Palette['paperTints']];
+  return tint ? mix(palette.paper, tint.color, tint.amount) : palette.paper;
+}
 
 /** The active palette. Mutated by `setTheme`; the renderer rebuilds afterwards. */
 export const COLORS: Palette = { ...PALETTES.classic };

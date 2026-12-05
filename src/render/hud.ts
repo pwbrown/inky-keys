@@ -70,16 +70,16 @@ export class Hud {
     this.score.anchor.set(1, 0);
     this.score.position.set(WORLD_WIDTH - 24, 14);
 
-    this.target = new Text({ text: '', style: { fontFamily: TEXT_FONT, fontSize: 18, fontWeight: '700', fill: COLORS.margin } });
+    this.target = new Text({ text: '', style: { fontFamily: TEXT_FONT, fontSize: 18, fontWeight: '700', fill: COLORS.marginText } });
     this.target.anchor.set(0.5, 0);
     // Below the ability labels along the top, in the clear middle of the page.
     this.target.position.set(WORLD_WIDTH / 2, 42);
 
-    const comboStyle = { fontFamily: TEXT_FONT, fontSize: 18, fontWeight: '700' as const, fill: COLORS.margin };
+    const comboStyle = { fontFamily: TEXT_FONT, fontSize: 18, fontWeight: '700' as const, fill: COLORS.marginText };
     this.combo = new Text({ text: '', style: comboStyle });
     this.combo.anchor.set(1, 0.5);
     this.combo.position.set(WORLD_WIDTH - 24, 52);
-    this.comboLost = new Text({ text: '', style: { ...comboStyle, fill: COLORS.inkFaded } });
+    this.comboLost = new Text({ text: '', style: { ...comboStyle, fill: COLORS.inkWaiting } });
     this.comboLost.anchor.set(1, 0.5);
     this.comboLost.visible = false;
 
