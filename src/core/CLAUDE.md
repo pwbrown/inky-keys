@@ -1,0 +1,71 @@
+# src/core: game rules
+
+Pure TypeScript: no DOM, no PixiJS, so all of it is unit tested. Tuning numbers live in `config.ts`. Overview and change recipes: `docs/ARCHITECTURE.md`. Keep this map current; `src/contextMaps.test.ts` checks that it lists every file.
+
+## Files
+- `world.ts`: the `World` state and the simulation. Exports `createWorld`, `createPage`/`pageFor`, `stepWorld`, `spawnTarget`/`spawnTeam`/`spawnBottle`, `nextLife`, `restoreInk`, `beginPage`, `setPhase`, `markPageStart`, `resetWorld`, `rngFor`, `inkLossFor`, `renderX`, plus lane and ghost-reveal helpers.
+- `input.ts`: player intent becomes state changes. Exports `typeChar`, `editKey`, the `*As` co-op variants, `useAbility`/`useBlotter`, `confirm` (the phase machine), `startApprentice`/`startPractice`/`startDaily`/`startAccents`, `restartPage`, `retryChapter`, `quitToMenu`, `togglePause`/`autoPause`, `pressDeadKey`, `multiplier`.
+- `loop.ts`: `FixedStepLoop` (`advance` returns the render alpha).
+- `config.ts`: `GAME_CONFIG` and core types: `BossKind`, `BOSS_RANK`, `BOSS_KINDS`, `BOSS_TRIALS` (dev-only bosses), `Difficulty`/`DIFFICULTY_PROFILES`, `pageParams`, `chapterPlan`, `mistakeInk`, `bottleParams`. Lines 2–20 explain the difficulty formula. Its sections, in order: ink, points, combo, base, limits, progression, symbolPages, sprinkles, targetsPerKeys, phraseWords, mastery, variants, mistakes, recovery, abilities, boss, apprentice, rewards, stickers, daily, accents, seasons, nudges, pushBack, onboarding, entry, menu, capitalTick, fairCopy, net, runLog, coop, race, manuscript, vocab.
+- `bosses.ts`: how each boss behaves: `spawnBoss`, `stepBosses`, `bossWordsFor`/`bossWordCount`, `partWord`, `canStart`, `onBossKey`/`onBossSlip`/`onBossPartDone`, `bossToCome`, `doubleUp`, `costsBossInk`.
+- `abilities.ts`: powers, their unlock order and cost (`ABILITIES`, `ACTIVE_ABILITIES`, `abilityCost`, `unlockedAbilities`, `enabledAbilities`, `PowerSwitches`). Firing one is in `input.ts`.
+- `mechanics.ts`: first-time tutorials: `MECHANICS` (teaching order), `TIP_STYLE` (must cover every id), `mechanicsForPage`, `pendingBriefings`, `tipForEvent`, `guidedSpawn`, `applyBriefings`.
+- `campaign.ts`: the Apprentice course (lessons, chapter keys, `apprenticePlan`), `bossFor` (which boss appears in which chapter, including the Finale), and stars (`starsForGrade`, `chapterStars`, `totalStars`).
+- `pushBack.ts`: correct keys stall and knock back creatures (`stall`, `knockBack`, `heldBack`).
+- `editing.ts`: string edits for Run-on buffer mode (`applyEdit`, `correctPrefix`).
+- `text.ts`: code-point-safe string helpers (`charAt`, `charCount`, `splitAt`).
+- `grade.ts`: the page grade and teacher's note (`pageGrade`, `teacherNote`).
+- `stats.ts`: `Stats`, `accuracy`, `wpm`, `topMissedKeys`, `earnPoints`.
+- `mastery.ts`: per-key mastery from hits and misses (`masteryLevel`, `suggestNextKeys`, `catchUpKeys`, `lessonOrder`).
+- `rewards.ts`: ink (XP), levels, ranks and cosmetic `UNLOCKS` (`inkForPage`, `levelForInk`, `rankForLevel`, `newUnlocks`, `stickerUnlocks`).
+- `stickers.ts`: achievements as pure rules over `*Facts` (`STICKERS`, `StickerGroup`, `newStickers`, `STICKER_IDS`).
+- `nudges.ts`: the "Ready for more?" suggestion (`nudgesFor`, `afterChapter`).
+- `onboarding.ts`: the first-run welcome (`EXPERIENCES`, `startPlan`, `guessSetup`, `isBrandNew`).
+- `keySelection.ts`: Type Case regions and presets (`REGIONS`, `regionsFor`, `builtInPresets`, `remapSelection`, `homeRowLesson`).
+- `accents.ts`: data on how to type accented letters on each layout and platform (`ACCENT_CHAPTERS`, `howToType`, `pressCostFor`, `needsKeySteps`).
+- `languages.ts`: `LANGUAGES` (en/fr/es), `languageFromTag`, `LANGUAGE_NAMES`.
+- `daily.ts`: the Daily Page: `dailyId`, `dailySeed`, `dailyKeys`, `streakWeek`, `MARK_SQUARES`.
+- `challenge.ts`: a Daily result carried in the URL `#` fragment (`encodeChallenge`, `decodeChallenge`), checked on decode.
+- `seasons.ts`: holidays by local date (`SEASONS`, `activeSeason`, `thanksgivingDate`).
+- `rng.ts`: seeded randomness (`hashSeed`, `mulberry32`, `seeded(seed, ...salt)`).
+- `runLog.ts`: a local log of where runs end (`addRun`, `readRunLog`, `runLogText`).
+- `releases.ts`: release notes data (`RELEASES`, `releasesToAnnounce`). No DOM or runtime imports: `scripts/tag-release.ts` reads it.
+- `fairCopy.ts`: the Speed Test (`PASSAGES` data, `createFairCopy`, `typeKey`, `backspace`, `tick`, `fairCopyResult`). Separate from `World`.
+- `ghost.ts`: the Speed Test pacing ghost (`paceOf`, `pacePosition`, `savedPace`).
+- `steadyWpm.ts`: mean speed over recent Speed Tests.
+- `race.ts`: Speed Test together, host-side state and standings (`createRace`, `applyProgress`, `standings`).
+- `teamCarets.ts`: smooths teammate carets in a race (`createTrack`, `addSample`, `positionAt`).
+- `coop.ts`: Co-op Free Play. Ink, page and creatures are shared; per-player fields (`PLAYER_FIELDS`) are swapped in with `asPlayer` while that player's key is applied.
+- `coopSync.ts`: co-op over the network. The host sends snapshots and guests predict their own keys (`makeSnapshot`, `applySnapshot`, `predictKey`, `stepFollower`).
+- `penPals.ts`: the Pen Pals ability. Bots reuse co-op's swap pattern (`startPals`, `stepPals`, `asPal`).
+- `qr.ts`: a byte-mode QR encoder (`encodeQr`, `qrSvg`).
+- `base64url.ts`: URL-safe base64 for link fragments.
+- `net/protocol.ts`: party messages and their checking readers (`PROTOCOL_VERSION`, `readGuestMessage`, `readHostMessage`, `writeMessage`).
+- `net/handshake.ts`: compresses WebRTC SDP into short codes (`encodeHandshake`, `decodeHandshake`).
+- `net/lobby.ts`: the host's party roster (`createLobby`, `addPlayer`, `setStatus`, `MAX_GUESTS`, `GAMES`).
+- `net/crc.ts`: `crc16` for handshake codes.
+
+## Flow
+- `src/main.ts` runs `FixedStepLoop` → `stepWorld` (`stepFollower` on a co-op guest). All state lives in one mutable `World`. The renderer reads `world.events` and interpolates with `renderX`.
+- Each `stepWorld` step (only while `playing`):
+  1. Time is scaled by `timeScale`.
+  2. The spawner runs: boss, then guided try, then team, then targets and bottles.
+  3. `revealLoneGhosts`, `stepCoop`, `stepPals`, `stepBosses` run, then ability timers count down.
+  4. Targets move.
+  5. Targets that leak past the margin become a bottle miss, a shield use, or an ink loss.
+  6. The phase moves to `gameOver` or `pageCleared`.
+- Typing: `typeChar` locks onto the most urgent target it can start. Each hit calls `registerHit`, `stall` and `onBossKey`. A finished word calls `destroyTarget`, which leads to `nextLife`/`knockBack`, or removal plus `onBossPartDone`.
+- `confirm()` phases: ready → intro → briefing → playing → pageCleared (turn page) or gameOver (retry).
+- `createPage` picks a plan (apprentice, accents, daily or `chapterPlan`), then `pageParams`. On a boss page, `bossFor` sets `bossKind`.
+- Grading, ink, stickers and saving happen in `src/main.ts`, not here.
+
+## Gotchas
+- Seeded pages (Daily) must draw page content from `rngFor(world, '<label>', …)`, never `world.random`, so how someone plays can't change what comes next (`world.ts` `rngFor`).
+- English Daily seeds keep the old `daily:${id}:${layoutId}` format so past Daily Pages don't change (`daily.ts`).
+- Target text is NFC and indexed by code point: use `text.ts` helpers, not `.length`.
+- A new per-player field goes in `PLAYER_FIELDS` and `freshState` (`coop.ts`). A guest's world is drawn, never stepped.
+- Changing a message's or snapshot's shape means bumping `PROTOCOL_VERSION`.
+- No briefings or guided tries in co-op.
+- A page ends only when nothing is left and `!bossToCome`.
+- A mistake never takes the last of the ink.
+- `BOSS_TRIALS` bosses are dev-only (`?boss=`) and kept out of the rotation, How to play and stickers.

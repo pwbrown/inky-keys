@@ -1,0 +1,51 @@
+# src/ui: menus and dialogs (plain DOM)
+
+Plain DOM for accessibility. The UI holds no game state: the menu calls `MenuHooks` that `src/main.ts` implements. Every string goes through `t()`. Overview and recipes: `docs/ARCHITECTURE.md`. `src/contextMaps.test.ts` checks that this map lists every file.
+
+## Files
+- `menu.ts`: `Menu` with `show(screen)`, `hide()` and `refresh()`. Also exports `MenuScreen`, `MenuHooks` and `REPO_URL`. The screens are title, contents, newNotebook, howToPlay, pause, desk, players, playerEdit, about, daily, fairCopy, passages, stickers, challenge and transfer. How to play lists creatures and bosses by hand.
+- `settingsDialog.ts`: `openSettings`, with `SETTINGS_TABS` (language, look, help).
+- `typeCase.ts`: `openTypeCase`, for choosing keys. Also exports `capLabel` and `presetName`.
+- `saveData.ts`: `openSaveData` (export, import, erase) and `exportFileName`.
+- `wordLists.ts`: `openWordLists`, for topic word downloads.
+- `lInk.ts`: `openLInk`, the party screen (join by QR or link). Also exports `Party` and `statusText`.
+- `partyStart.ts`: `startTogether`, which starts a party game or waits for busy guests.
+- `joinPrompt.ts`: `showJoinPrompt`, the "Race starting. Join?" prompt.
+- `welcomeDialog.ts`: `openWelcomeDialog`, the three-step first-run welcome.
+- `briefingDialog.ts`: `openBriefingDialog`, the "New on this page" card. Copy this file's pattern for new dialogs.
+- `accentIntro.ts`: `openAccentIntro`. `accentHelp.ts`: `openAccentHelp`. `keySteps.ts`: `keyStepsView`, the numbered keycap steps.
+- `unlockDialog.ts`: `openUnlockDialog`, the level-up unlocks.
+- `whatsNewDialog.ts`: `openWhatsNewDialog`, the release notes.
+- `choiceDialog.ts`: `openChoiceDialog`, a generic card with buttons (used for the mobile notice and nudges).
+- `mobileNotice.ts`: `needsKeyboardNotice`, `isTouchOnly` and `markKeyboardNoticeSeen` (kept in localStorage).
+- `stickerToast.ts`: `showStickerToast` and `stickerArt`. `tipToast.ts`: `showTipToast`. `wordsNote.ts`: `showWordsNote`/`hideWordsNote`, shown while the word pack loads.
+- `scrollArrows.ts`: the "there's more" chevrons.
+- `art.ts`: inline SVG (`badgeSvg`, `cosmeticSvg`, `streakDropSvg`, `artElement`). Its paper colours are hard-coded.
+- `icons.ts`: `IconId` and `iconSvg`, the menu tile icons.
+- `dom.ts`: the `h()` element builder and `trapFocus()`.
+
+## CSS
+- `dialog.css` is shared by nearly every dialog. It holds the `--tc-*` theme variables, which copy `src/render/theme.ts` `PALETTES` by hand.
+- Each other file pairs with its dialog:
+  - `menu.css`: menu and wordsNote
+  - `stickers.css`: toasts and joinPrompt
+  - `unlock.css`: the shared card look
+  - `briefing.css`
+  - `accentHelp.css`
+  - `keySteps.css`
+  - `lInk.css`
+  - `welcome.css`
+  - `whatsNew.css`
+- The global stylesheet is `src/style.css`.
+
+## Dialog pattern
+1. Write `openX(host, opts): { close() }`.
+2. Build it with `h()`, as a `.dialog` root with `role="dialog"` and `aria-modal`.
+3. Close it on Esc, call `trapFocus` on Tab, and restore the previous focus on close.
+4. In `src/main.ts`, the opener checks and sets the `dialogOpen` flag and clears it in `onClose`. Settings only opens in the `ready` or `paused` phase.
+
+## Gotchas
+- The menu's key listener ignores keys while any non-menu `.dialog` is open. `Menu.hide()` blurs focus so a hidden button can't take typing.
+- Toasts and the join prompt never take the keyboard; they use live regions.
+- Pictures are `aria-hidden`, and their names are always shown as text.
+- Keep player text short (one-line tips, at most one popup per page).

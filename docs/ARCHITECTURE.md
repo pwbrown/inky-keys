@@ -1,0 +1,134 @@
+# Architecture
+
+A map of the code, plus checklists for common changes. Each source folder has its own `CLAUDE.md` with a line for every file: `src/core/CLAUDE.md`, `src/render/CLAUDE.md`, `src/ui/CLAUDE.md`, `src/content/CLAUDE.md`, `src/storage/CLAUDE.md` and `src/net/CLAUDE.md`. Read the map for a folder before you search it. `src/contextMaps.test.ts` keeps the maps in step with the files.
+
+## How the pieces fit
+
+```
+src/main.ts ── wires everything (one large main(): boot, menu hooks, dialogs, rewards, party, dev URL params)
+ ├─ src/core/        rules: World, stepWorld, input, bosses, abilities, campaign, rewards, stickers  (no DOM)
+ │   └─ net/         party message types, handshake codes, lobby                                   (no DOM)
+ ├─ src/content/     word packs, word picking, blocklist, keyboard layouts                         (no DOM)
+ ├─ src/storage/     SaveData schema + migrations, IndexedDB store, profiles, transfer links
+ ├─ src/render/      PixiJS play field: renderer, hud, overlay cards, creatures, theme             (reads state only)
+ ├─ src/ui/          DOM menu and dialogs                                                          (calls MenuHooks)
+ ├─ src/net/         WebRTC peers: HostGame, GuestGame (LAN only, iceServers: [])
+ ├─ src/input/       keyboard.ts: DOM key events → intents, dead keys; cancelShortcut.ts: ⌘. → Esc
+ ├─ src/audio/       sfx.ts: synthesised Web Audio sounds, no audio files
+ ├─ src/i18n/        t()/tCount(); en.ts is the source of keys, fr.ts/es.ts must have every key but release.*
+ ├─ src/fairCopySession.ts / src/raceSession.ts   Speed Test solo / party, drawn over the idle game
+ └─ src/settings.ts (device settings, localStorage), src/pwa.ts, src/fonts.ts, src/version.ts
+```
+
+**Boot** (`src/main.ts`):
+1. Load settings and set the locale.
+2. Open the save store and the player.
+3. Apply colours and the season.
+4. Load fonts, then `createRenderer`.
+5. `createWorld`, then `FixedStepLoop`.
+6. `new Menu`, then `bindKeyboard`.
+7. Start the ticker.
+8. Show the welcome or What's new.
+
+**Each frame:**
+1. `loop.advance` steps the world.
+2. `src/main.ts` reads `world.events` (phase changes, saving, tips, sounds).
+3. `renderer.sync` draws the frame and clears the events.
+4. The sessions update.
+5. `syncMenu` runs.
+
+Grading, ink, stickers and saving happen in `src/main.ts` after a page, using `src/core/grade.ts`, `src/core/rewards.ts`, `src/core/stickers.ts` and `src/storage/progress.ts`.
+
+**Device settings and save data are separate.** Device settings (theme, text size, motion, menu language) live in localStorage via `src/settings.ts`. Per-player data (progress, cosmetics, layout, words language, powers) lives in `SaveData` (`src/storage/schema.ts`).
+
+## Recipes
+
+Each recipe lists the files that usually change. Every recipe also needs i18n keys in `src/i18n/en.ts`, `src/i18n/fr.ts` and `src/i18n/es.ts`, plus tests next to the changed core files.
+
+**New boss** (copy how `carbon` is wired)
+- `src/core/config.ts`: `BossKind`, `BOSS_RANK`, `GAME_CONFIG.boss.<kind>`. To make it dev-only at first, use `BOSS_TRIALS`.
+- `src/core/bosses.ts`: `spawnBoss` branch, `stepBosses` dispatch, `bossWordsFor`, and `canStart`/`onBoss*` if needed.
+- `src/core/world.ts`: any new `Target`/`PageState` fields.
+- `src/core/mechanics.ts`: `MechanicId`, `MECHANICS`, `TIP_STYLE` (a briefing card).
+- `src/render/creatures/blotling.ts`: the look, a case on `bossKind`. `src/render/renderer.ts`: `portraitTarget` for the card.
+- `src/ui/menu.ts`: the boss list in How to play. `src/main.ts`: the `?boss=` comment.
+- i18n: `banner.boss.<id>`, `tutorial.<id>.*`, `how.boss.<id>`.
+- `bossesBeaten` and the boss collector sticker pick it up through `BOSS_KINDS`.
+
+**New ability**
+- `src/core/abilities.ts`: `AbilityId`, `ABILITIES`, and `ACTIVE_ABILITIES` if it is fired from the wheel.
+- `src/core/config.ts`: `GAME_CONFIG.abilities.<id>`.
+- `src/core/input.ts`: `useAbility`.
+- If it has a timer: a `World` field, a countdown in `stepWorld`, and resets on restart and when the page clears.
+- `src/core/mechanics.ts`: a `TIP_STYLE` entry.
+- `src/render/abilityWheel.ts`, `src/render/hud.ts`, `src/ui/icons.ts`.
+
+**New sticker or cosmetic**
+- `src/core/stickers.ts`: a `STICKERS` entry. New facts go in the `*Facts` types and are gathered in `src/main.ts`.
+- `src/core/config.ts`: thresholds in `GAME_CONFIG.stickers`.
+- Cosmetics: `src/core/rewards.ts` `UNLOCKS` (a level, or `{ sticker: id }`) and the art in render or ui.
+- A new paper also needs `paperTints` in every palette (`src/render/theme.ts`), `drawPage` in `src/render/renderer.ts`, and the colour in `src/ui/art.ts`.
+- i18n: `sticker.<id>.name/how`.
+
+**New season**
+- `src/core/seasons.ts`, plus dates in `GAME_CONFIG.seasons`.
+- Words in `src/content/en/holidays.ts` (and fr, es).
+- Art in `src/render/seasonDecor.ts`, `src/render/holidayArt.ts` and `src/render/scribe.ts`, and the logo hat in `src/ui/menu.ts`.
+- A sticker in the `seasons` group, and the `?season=` dev override in `src/main.ts`.
+
+**New creature kind**
+- The `Target` kind in `src/core/world.ts`. Grep the other kinds across core and `src/content/contentSource.ts`.
+- `src/render/creatures/` plus a case in `src/render/creatures/index.ts`, and `portraitTarget` in `src/render/renderer.ts`.
+- How to play in `src/ui/menu.ts`.
+
+**New device setting**
+- `src/settings.ts`: type, allowed values, `DEFAULT_SETTINGS`, `parseSettings`.
+- `src/ui/settingsDialog.ts`: a `radioGroup`.
+- If it changes the canvas: the `redraw` check in `src/main.ts`, and `DisplayOptions` in `src/render/renderer.ts`.
+- Test: `src/settings.test.ts`.
+- A per-player option goes in the save instead (next recipe).
+
+**New save field**
+- `src/storage/schema.ts`:
+  1. Add the field to `SaveData`.
+  2. Add a default in `defaultSave`.
+  3. Add a check in `sanitize`.
+  4. Bump `SAVE_VERSION`.
+  5. Add a `MIGRATIONS` step.
+- Decide whether `src/storage/transfer.ts` links should strip it.
+
+**New dialog**
+- Copy the pattern in `src/ui/briefingDialog.ts` (see `src/ui/CLAUDE.md`).
+- Add an opener in `src/main.ts` that guards `dialogOpen`.
+
+**New keyboard layout**
+- `src/content/layouts/<id>.ts` built with `ansiLayout` or `isoLayout`, with as many lesson chapters as the others.
+- `LayoutId` in `src/content/layouts/types.ts`, and `LAYOUTS` (and `HOME_LAYOUTS`) in `src/content/layouts/index.ts`.
+- `layout.<id>` strings.
+- `src/content/layouts/layouts.test.ts`.
+
+**New words language**
+- `src/core/languages.ts`.
+- `scripts/build-words.ts`, which writes `src/content/<lang>/words.json` and `src/content/<lang>/blocklist.json`.
+- `src/content/contentFilter.ts`, and `INFLECTIONS` in `src/content/blocklist.ts`.
+- A holidays file and a pack test (copy `src/content/fr/`).
+- `loadPack` in `src/content/packs.ts`.
+- `src/content/vocabApi.ts` origins, plus the CSP `connect-src` in `index.html` and `PRIVACY.md`.
+- `HOME_LAYOUTS`, `src/core/accents.ts`.
+- A UI locale in `src/i18n/index.ts`.
+
+**New party message**
+- `src/core/net/protocol.ts`: a variant, a validator branch, and a `PROTOCOL_VERSION` bump.
+- A handler in `hear()` in `src/net/host.ts` or `src/net/guest.ts`.
+- A test in `src/core/net/protocol.test.ts`.
+
+**Release**
+- See `docs/RELEASING.md`: a `src/core/releases.ts` entry, a `release.*` string in `src/i18n/en.ts`, and a version bump in `package.json`.
+
+## Scripts
+- `scripts/build-words.ts` (`npm run words:build`): builds the word packs and blocklists.
+- `scripts/export-transcript.ts` (`npm run transcript`): exports redacted session logs to `docs/transcripts/`.
+- `scripts/snapshots.ts` (`npm run snapshots`): takes screenshots into `docs/progression/`.
+- `scripts/tag-release.ts` (`npm run release:tag`): makes the annotated release tag. It never pushes.
+- `scripts/site-pages.ts`: a Vite plugin that builds the static website pages from `site/<locale>/`.
+- `scripts/make-icons.py` (`npm run icons`): draws the app icons.

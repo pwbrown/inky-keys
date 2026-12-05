@@ -1,0 +1,46 @@
+# src/render: the PixiJS play field
+
+Rendering reads `World` and never changes game state; clicks become intents that `src/main.ts` applies. Overview and recipes: `docs/ARCHITECTURE.md`. `src/contextMaps.test.ts` checks that this map lists every file.
+
+## Files
+- `renderer.ts`: `createRenderer(host, actions, display)` returns a `Renderer` with these methods:
+  - `sync(world, alpha, frameMs)`, `rebuild({keepCard})`, `portrait(id)`, `setWheel`, `setCoach`.
+  - It also draws the Nib, shots, smudges, squid and dark-boss effects, and builds `portraitTarget` (the creatures on tutorial cards).
+  - Other exports: `DisplayOptions`, `drawPage(paperStyle)`, `splatterColor`.
+- `hud.ts`: `Hud`, which shows the ink well, score, combo, page progress and the pause button.
+- `overlay.ts`: `Overlay`, the cards drawn in the canvas (page graded, chapter complete, game over). Also exports `overlayContent`, `themedHandsArt` and `difficultyLabel`.
+- `effects.ts`: `Effects`, short-lived visuals (splatters, popups, rings, banners, margin stains).
+- `shots.ts`: `InkShots`, the drops the Nib flicks. `aim.ts`: `intercept()`, the lead-aim maths for those shots.
+- `manuscript.ts`: the faint handwriting on the page (`Manuscript`), plus pure helpers `buildManuscript`, `revealWords` and `blotSpot`.
+- `scribe.ts`: `Scribe`, the quill drop under the last lane. It wears the season's hat.
+- `seasonDecor.ts`: `SeasonDecor`, holiday corners and falling leaves or snow.
+- `holidayArt.ts`: fixed holiday colours (`HOLIDAY`), the `draw*` helpers for hats and leaves, and `accessoryFor`, which picks from the target id so it never changes mid-page.
+- `abilityWheel.ts`: `AbilityWheel`, shown while Enter is held, plus the "Hold Enter" coach note.
+- `teamNibs.ts`: `TeamNibs`, the Nibs and underlines for co-op teammates and Pen Pals.
+- `cardButton.ts`: buttons on canvas cards (`cardButton`, `layoutButtons`, `cornerButton`, `iconSprite`).
+- `fairCopyView.ts`: `FairCopyView`, the Speed Test page, and `formatClock`.
+- `raceView.ts`: `RaceView`, a party Speed Test (track, roster, countdown, results). Also exports `badgeColor` and `initialOf`.
+- `handDrawing.ts`: SVG path data for the hands picture. `handsArt.ts`: `handsArt()`, which builds the "where do my fingers go" SVG string.
+- `theme.ts`: themes and colours: `ThemeId`, `THEMES`, `PALETTES`, the mutable `COLORS`, `setTheme`, `paperColor`, `TEXT_FONT`, `DISPLAY_FONT`, `prefersReducedMotion`, `keyLabel`.
+- `tween.ts`: easing, `approach`, `mix`, `Punch`, `Tweens`.
+- `creatures/index.ts`: `createCreature(target, scale, season, tint)` picks the right view for `target.kind`.
+- `creatures/common.ts`: shared parts: `CreatureView`, `FrameContext`, `MoodTracker`, `drawFace`, `drawPips`, `bodyColor`, `variantOf`, `applyGhost`, `labelStyle`.
+- `creatures/drip.ts` (one character), `creatures/blotling.ts` (the Scrawler with a word; boss looks are a switch on `bossKind`), `creatures/runon.ts` (the centipede with a phrase), `creatures/bottle.ts` (the ink refill).
+
+## Flow
+`sync` runs these steps:
+1. It handles each `world.events` entry (manuscript, effects, shots), then empties `world.events`. `src/main.ts` reads the events *before* calling `sync`.
+2. It draws smudges.
+3. For each target, it finds or creates a creature view and calls `view.update`.
+4. It draws squids and darkness, then team Nibs, the Nib and shake.
+5. It updates effects, then the manuscript, scribe and decor, then the hud, the wheel and the overlay.
+
+`rebuild()` makes the views again. Call it after a theme or display change, because `setTheme` mutates `COLORS`.
+
+## Gotchas
+- Colour is never the only signal: lives also differ in shape, and teammates get initials.
+- `theme.test.ts` enforces WCAG 4.5:1 contrast for every theme and every paper.
+- The colours in `src/ui/dialog.css` and the paper hexes in `src/ui/art.ts` copy `PALETTES` by hand, so keep them in sync.
+- `DISPLAY_FONT` (Caveat) is never used for text the player types.
+- Fonts must load before the renderer is created, because canvas text is drawn once.
+- Holiday art uses fixed colours, not theme colours.

@@ -2,6 +2,9 @@
 
 Inky Keys is an offline-first, open-source browser typing game (TypeScript + Vite + PixiJS). Start with `docs/REQUIREMENTS.md` (what to build, milestones) and `docs/DESIGN.md` (look and feel).
 
+- Before planning a change, read `docs/ARCHITECTURE.md` (code map and change recipes) and the `CLAUDE.md` of each folder you'll touch. Search the code only for what those don't answer.
+- When you add, move or rename a source file, or change a flow or a recipe, update the nearest folder `CLAUDE.md` (and `docs/ARCHITECTURE.md`) in the same commit. `src/contextMaps.test.ts` fails if a file is missing from its map.
+
 ## Git workflow
 
 - Work on a branch, never directly on `main`. Name it `feat/<short-name>` for features (e.g. `feat/m7-polish`), `fix/<short-name>` for fixes, `chore/<short-name>` for housekeeping.

@@ -6097,3 +6097,52 @@ Should I commit 2.50.0, merge it into `main` and tag it? Pushing would wait for 
   ```
 
 </details>
+
+### 🤖 Claude
+
+The transcript came up clean on the privacy scan. Committing:
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Commit, merge into main, delete the branch
+
+  ```bash
+  git add -A && git commit -q -F - <<'EOF'
+  Release 2.50.0: Vanishing Ink, the Night Writer and the Finale
+
+  - Vanishing Ink and the Night Writer leave trial and join the boss rotation
+  - The Finale takes the last Learn to Type chapter and every tenth Free Play chapter
+  - How to play lists all seven bosses with pictures (en, es, fr); site pages, README and docs updated
+  - Co-op: guests get the Finale's bosses still to come; protocol bumped to 8
+  - Boss Collector now reads "Beat every kind of boss"
+  - Night Writer picture says "night"; the Finale gets its own picture
+  - Release notes and version 2.50.0; 
+  … (207 more characters)
+  ```
+- **Shell:** Tag the release on main
+
+  ```bash
+  npm run release:tag 2>&1 | tail -5 && git tag --list 'v2.50*' && git show v2.50.0 --no-patch --format='%h' | tail -8
+  ```
+- **Shell:** Push main and the v2.50.0 tag
+
+  ```bash
+  git push origin main 2>&1 | tail -2 && git push origin v2.50.0 2>&1 | tail -2 && git status -sb | head -1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+2.50.0 is shipped: `main` and the `v2.50.0` tag are on GitHub. Pushing the tag starts the Release workflow, which makes the GitHub Release, and pushing `main` starts the site deploy. I haven't checked either workflow.
+
+- **Commit:** `2d5453e` "Release 2.50.0: Vanishing Ink, the Night Writer and the Finale", merged into `main` fast-forward; the release branch is deleted.
+- **The push** also took the three commits that were waiting: the boss trial tweaks, the combo test and the readability fixes.
+- **Tag notes,** which are also what players see in "What's new":
+  - New boss: Vanishing Ink.
+  - New boss: the Night Writer.
+  - The Finale.
+  - Text is easier to read on every theme and paper.
+  - Bug fixes and small improvements.
+
+Co-op has only been checked with unit tests, never in a party between two devices. Because the co-op version went from 7 to 8, a device still on an older version can't join a party with one on 2.50, so everyone in a party needs to update.
