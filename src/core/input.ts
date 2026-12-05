@@ -568,7 +568,7 @@ export function confirm(world: World): void {
       else beginPage(world);
       break;
     case 'gameOver':
-      retryChapter(world);
+      retryAfterLoss(world);
       break;
     default:
       break;
@@ -621,6 +621,23 @@ export function restartPage(world: World): void {
 export function retryChapter(world: World): void {
   if (world.phase !== 'gameOver' && world.phase !== 'paused') return;
   restoreTo(world, world.chapterStart);
+}
+
+/**
+ * Game over: a lost boss page is tried again on its own, with the score it
+ * began with and at least the ink the chapter began with (so a player who
+ * reached the boss low on ink isn't stuck there). Any other page sends them
+ * back to the chapter's first page (`retryChapter`). The beginner study found
+ * replaying the whole chapter before each boss try took most of the time spent
+ * stuck on a boss.
+ */
+export function retryAfterLoss(world: World): void {
+  if (world.phase !== 'gameOver') return;
+  if (!world.page.hasBoss) {
+    retryChapter(world);
+    return;
+  }
+  restoreTo(world, { ...world.pageStart, ink: Math.max(world.pageStart.ink, world.chapterStart.ink) });
 }
 
 /**

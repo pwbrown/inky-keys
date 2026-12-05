@@ -247,7 +247,8 @@ function phaseContent(world: World, context: OverlayContext): OverlayContent | n
         ...(team ? { team } : {}),
         chips: extra,
         circled: topMissedKeys(world.stats),
-        buttons: [{ id: 'confirm', label: t('overlay.button.retry'), icon: 'retry' }, mainMenu()],
+        // A lost boss page is tried again on its own (input.ts retryAfterLoss).
+        buttons: [{ id: 'confirm', label: t(world.page.hasBoss ? 'overlay.button.retryBoss' : 'overlay.button.retry'), icon: 'retry' }, mainMenu()],
       };
     }
     case 'intro': {

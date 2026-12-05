@@ -4,7 +4,7 @@ Pure TypeScript: no DOM, no PixiJS, so all of it is unit tested. Tuning numbers 
 
 ## Files
 - `world.ts`: the `World` state and the simulation. Exports `createWorld`, `createPage`/`pageFor`, `stepWorld`, `spawnTarget`/`spawnTeam`/`spawnBottle`, `nextLife`, `restoreInk`, `beginPage`, `setPhase`, `markPageStart`, `resetWorld`, `rngFor`, `inkLossFor`, `bossEase`, `renderX`, plus lane and ghost-reveal helpers.
-- `input.ts`: player intent becomes state changes. Exports `typeChar`, `editKey`, the `*As` co-op variants, `useAbility`/`useBlotter`, `confirm` (the phase machine), `startApprentice`/`startPractice`/`startDaily`/`startAccents`, `restartPage`, `retryChapter`, `quitToMenu`, `togglePause`/`autoPause`, `pressDeadKey`, `multiplier`.
+- `input.ts`: player intent becomes state changes. Exports `typeChar`, `editKey`, the `*As` co-op variants, `useAbility`/`useBlotter`, `confirm` (the phase machine), `startApprentice`/`startPractice`/`startDaily`/`startAccents`, `restartPage`, `retryChapter`, `retryAfterLoss` (a lost boss page is retried on its own, any other page from the chapter start), `quitToMenu`, `togglePause`/`autoPause`, `pressDeadKey`, `multiplier`.
 - `loop.ts`: `FixedStepLoop` (`advance` returns the render alpha).
 - `config.ts`: `GAME_CONFIG` and core types: `BossKind`, `BOSS_RANK`, `BOSS_KINDS`, `BOSS_TRIALS` (dev-only bosses), `Difficulty`/`DIFFICULTY_PROFILES`, `pageParams`, `chapterPlan`, `mistakeInk`, `bottleParams`, `bossEaseScale`. Lines 2–20 explain the difficulty formula. Its sections, in order: ink, points, combo, base, limits, progression, symbolPages, sprinkles, targetsPerKeys, phraseWords, mastery, variants, mistakes, recovery, abilities, boss, apprentice, rewards, stickers, daily, accents, seasons, nudges, pushBack, onboarding, entry, menu, capitalTick, fairCopy, net, runLog, coop, race, manuscript, vocab.
 - `bosses.ts`: how each boss behaves: `spawnBoss`, `stepBosses`, `bossWordsFor`/`bossWordCount`, `partWord`, `canStart`, `onBossKey`/`onBossSlip`/`onBossPartDone`, `bossToCome`, `doubleUp`, `costsBossInk`.
@@ -55,7 +55,7 @@ Pure TypeScript: no DOM, no PixiJS, so all of it is unit tested. Tuning numbers 
   5. Targets that leak past the margin become a bottle miss, a shield use, or an ink loss.
   6. The phase moves to `gameOver` or `pageCleared`.
 - Typing: `typeChar` locks onto the most urgent target it can start. Each hit calls `registerHit`, `stall` and `onBossKey`. A finished word calls `destroyTarget`, which leads to `nextLife`/`knockBack`, or removal plus `onBossPartDone`.
-- `confirm()` phases: ready → intro → briefing → playing → pageCleared (turn page) or gameOver (retry).
+- `confirm()` phases: ready → intro → briefing → playing → pageCleared (turn page) or gameOver (`retryAfterLoss`).
 - `createPage` picks a plan (apprentice, accents, daily or `chapterPlan`), then `pageParams`. On a boss page, `bossFor` sets `bossKind`.
 - Grading, ink, stickers and saving happen in `src/main.ts`, not here.
 

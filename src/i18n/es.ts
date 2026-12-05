@@ -284,6 +284,7 @@ export const es: Messages = {
   'overlay.button.nextChapter': 'Capítulo {next} (Intro)',
   'overlay.button.finish': 'Terminar (Intro)',
   'overlay.button.retry': 'Repetir el capítulo (Intro)',
+  'overlay.button.retryBoss': 'Otra vez contra el jefe (Intro)',
   'overlay.button.practice': 'Jugar otra vez para practicar (Intro)',
   'overlay.button.begin': 'Empezar (Intro)',
   'overlay.button.menuEsc': 'Menú principal (Esc)',

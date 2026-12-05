@@ -9,6 +9,7 @@ import {
   multiplier,
   quitToMenu,
   restartPage,
+  retryAfterLoss,
   retryChapter,
   selectDifficulty,
   togglePause,
@@ -276,6 +277,34 @@ describe('restart, retry and quit', () => {
     expect(world.page.index).toBe(0);
     expect(world.stats.score).toBe(0);
     expect(world.ink).toBe(GAME_CONFIG.maxInk);
+  });
+
+  it('tries a lost boss page again on its own, with at least the ink the chapter began with', () => {
+    const world = midChapter();
+    world.page.hasBoss = true;
+    world.chapterStart.ink = 90;
+    world.phase = 'gameOver';
+    confirm(world);
+    expect(world.phase).toBe('playing');
+    expect(world.page.index).toBe(1);
+    expect(world.stats.score).toBe(100);
+    expect(world.ink).toBe(90);
+
+    // Reaching the boss with more ink than the chapter began with keeps it.
+    const flush = midChapter();
+    flush.page.hasBoss = true;
+    flush.chapterStart.ink = 50;
+    flush.phase = 'gameOver';
+    retryAfterLoss(flush);
+    expect(flush.ink).toBe(80);
+  });
+
+  it('still sends a lost ordinary page back to the chapter start', () => {
+    const world = midChapter();
+    world.phase = 'gameOver';
+    retryAfterLoss(world);
+    expect(world.page.index).toBe(0);
+    expect(world.stats.score).toBe(0);
   });
 
   it('quits to the menu, clearing the page', () => {

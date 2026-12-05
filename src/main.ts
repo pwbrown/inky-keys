@@ -22,7 +22,7 @@ import {
   editKey,
   quitToMenu,
   restartPage,
-  retryChapter,
+  retryAfterLoss,
   selectDifficulty,
   canRestart,
   startAccents,
@@ -1383,7 +1383,7 @@ async function main(): Promise<void> {
   actions.onLink = (id) =>
     after(() => {
       if (id === 'retry') {
-        retryChapter(game);
+        retryAfterLoss(game);
         loop.reset();
       } else {
         goToMenu();
