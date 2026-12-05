@@ -114,11 +114,16 @@ if (isMain) {
         for (let job = queue.shift(); job; job = queue.shift()) {
           const started = Date.now();
           console.log(`  start ${job.persona.id}-s${job.seed}`);
-          await runCareer({
-            persona: job.persona, seed: job.seed, hours: Number(values.hours), speed: Number(values.speed), url,
-            outDir: runsDir, decide: scripted, shots: !values['no-shots'], wallMinutes: Number(values.wall),
-          });
-          console.log(`  done  ${job.persona.id}-s${job.seed} (${Math.round((Date.now() - started) / 60000)} min)`);
+          try {
+            await runCareer({
+              persona: job.persona, seed: job.seed, hours: Number(values.hours), speed: Number(values.speed), url,
+              outDir: runsDir, decide: scripted, shots: !values['no-shots'], wallMinutes: Number(values.wall),
+            });
+            console.log(`  done  ${job.persona.id}-s${job.seed} (${Math.round((Date.now() - started) / 60000)} min)`);
+          } catch (error) {
+            // One broken career shouldn't stop the others; its log ends with the reason.
+            console.log(`  FAILED ${job.persona.id}-s${job.seed}: ${(error as Error).message}`);
+          }
         }
       }),
     );

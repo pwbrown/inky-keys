@@ -1,6 +1,6 @@
 # Beginner gameplay analysis agent
 
-Claude Code session started 2026-12-05. 5 prompts.
+Claude Code session started 2026-12-05. 10 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -1013,6 +1013,764 @@ I saved a note to memory so the next session can pick up from these steps.
 
   ```bash
   npm run transcript 2>&1 | tail -5 && git status --short docs/transcripts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Scanning the new and changed transcripts for private details:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Scan transcripts for emails, paths and secrets
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/transcripts && F="2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md 2026-12-05-start-the-next-milestone-312f582f.md 2026-12-05-nested-context-for-token-efficiency-89de99a0.md README.md"; for f in $F; do echo "== $f"; grep -nEo "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" $f | grep -v "noreply@anthropic" | head -5; grep -nEo "/Users/[A-Za-z0-9._-]+|/private/tmp/[^ )\`]*" $f | head -3; grep -nEo "(sk-ant-[A-Za-z0-9_-]{8,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|xox[bap]-[A-Za-z0-9-]{10,})" $f | head -3; grep -nEio "(password|secret|token)[
+  … (47 more characters)
+  ```
+- **Shell:** Scan transcripts for emails, paths and secrets
+
+  ```bash
+  for f in 2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md 2026-12-05-start-the-next-milestone-312f582f.md 2026-12-05-nested-context-for-token-efficiency-89de99a0.md README.md; do echo "== $f"; grep -nEo "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" $f | grep -v "noreply@anthropic" | head -5; grep -nEo "/Users/[A-Za-z0-9._-]+|/private/tmp/[^ )\`]*" $f | head -3; grep -nEo "(sk-ant-[A-Za-z0-9_-]{8,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|xox[bap]-[A-Za-z0-9-]{10,})" $f | head -3; grep -nEio "(password|secret|token)[\"' :=]+[A-Za-z0-9_\-]{12,}" $f | head -3; done
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The only hit is `/Users/[removed]`, the mistyped path from my failed write earlier. It isn't a real folder, but it's close to your name, so I'll check those lines and redact them:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Look at the flagged lines and the exporter's redaction rules
+
+  ```bash
+  sed -n '383,387p;750,754p' 2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md | cut -c1-200; grep -n "redact\|REDACT\|<home>\|~/" ../../scripts/export-transcript.ts | head -8
+  ```
+- **Shell:** Redact the mistyped path and recheck for personal names
+
+  ```bash
+  sed -i '' 's#/Users/[removed]#/Users/[removed]#g' 2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && grep -c "[removed]" 2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; grep -n "[removed]\|[removed]" *.md | head -3
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Clean. Committing on `feat/beginner-study`:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Stage everything and commit the work in progress
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && git branch --show-current && git add -A && git status --short && git commit -q -F - <<'EOF'
+  WIP: beginner study harness (simulated first-time typist)
+
+  - Typist model: per-key skill from the power law of practice, neighbour-key slips, fatigue, four personas (average, slow, quick, kid), with tests
+  - In-page bot types on the game clock and logs game events and page grades; record-only mode for real players
+  - Driver handles screens between pages, sittings and screenshots; scripted career run (npm run beginner) and a Claude persona run over a file inbox (
+  … (594 more characters)
+  ```
+- **Shell:** Note the WIP commit in memory
+
+  ```bash
+  cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory && sed -i '' 's/is built on branch `feat\/beginner-study`, uncommitted\./is built on branch `feat\/beginner-study`, committed as a WIP commit (07ea42e), not merged./; s/(uncommitted)/(WIP commit)/; s/don.t commit until asked\./merge to main only when asked./' beginner-study-paused.md MEMORY.md && grep -n "WIP" beginner-study-paused.md MEMORY.md
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The work in progress is committed on `feat/beginner-study` as `07ea42e`. It isn't merged into `main` and nothing was pushed.
+
+- **What's in it:** the simulated-beginner scripts, the dev-only `?speed=` setting, the shared Chrome helpers that `snapshots.ts` now uses, the docs, and the updated transcripts.
+- **Transcripts:** I checked them for emails, tokens and personal paths. The only hit was the mistyped path `/Users/[removed]` from one of my failed file writes. It wasn't a real folder, but it's close to your name, so I redacted it.
+- **Not included:** the partial baseline runs in `docs/beginner-study/2026-12-05/runs/`. Study logs and screenshots are git-ignored.
+- **Commit message:** it notes that the baseline was stopped partway and the speed check isn't confirmed yet.
+
+I updated the memory note so tomorrow's session picks up from the baseline rerun.
+
+## 🧑 Prompt
+
+> continue
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Show branch, recent commits and uncommitted changes
+
+  ```bash
+  git branch --show-current && git log --oneline -3 && git status --short && git diff --stat && git diff scripts/beginner | head -150
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The branch is clean at the WIP commit. Those "changed on disk" notes were my own script edits from yesterday. Starting the speed check: the same 6 simulated minutes at 1× and at 15×.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Run the same 6-minute career at 1× and 15×
+
+  ```bash
+  S=<temp file> && rm -rf $S/speed1 $S/speed15 $S/study1 && node scripts/beginner/career.ts --personas average --hours 0.1 --speed 15 --wall 5 --no-shots --out $S/speed15 > $S/speed15.log 2>&1 & node scripts/beginner/career.ts --personas average --hours 0.1 --speed 1 --wall 12 --no-shots --out $S/speed1 > $S/speed1.log 2>&1; wait; ls $S/speed1 $S/speed15
+  ```
+
+</details>
+
+### 🤖 Claude
+
+While that runs (about 8 minutes), I'm clearing out yesterday's partial baseline so the new one starts clean:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Check the partial baseline folder isn't tracked
+
+  ```bash
+  ls docs/beginner-study/2026-12-05/runs | head -20 && git ls-files docs/beginner-study/2026-12-05 | wc -l
+  ```
+- **Shell:** Remove the untracked partial baseline runs
+
+  ```bash
+  rm -rf docs/beginner-study/2026-12-05 && ls docs/beginner-study
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The partial baseline is gone; the files were untracked and git-ignored. I'll compare the two speed runs when they finish, then start the full baseline.
+
+## 🧑 Prompt
+
+> how long will the baseline roughly take?
+
+### 🤖 Claude
+
+About an hour, possibly up to 75 minutes.
+
+- **Per career:** yesterday's trial played 90 simulated minutes in 7 minutes of wall time at 15×. A 4-hour career should take about 19 minutes.
+- **The whole baseline:** 8 careers (4 personas × 2 seeds), 3 at a time, so three rounds of about 20 minutes each. Three browsers running at once may slow each one down a bit.
+- **Upper limit:** each career stops after 60 minutes of wall time regardless, so a stuck run can't hold up the rest.
+- **Before it starts:** the speed check has about 8 minutes left. I'm waiting for it so the two don't slow each other down.
+
+To shorten it, I could drop to one seed per persona (about 40 minutes) or 3 simulated hours (about 45 minutes). Two seeds show whether a result like the Spill wall is consistent or a one-off, so I'd keep them.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Compare page results at 1× and 15×
+
+  ```bash
+  cd <temp file> && python3 - <<'EOF'
+  import json
+  for d in ['speed1','speed15']:
+      print('==',d)
+      for r in [json.loads(l) for l in open(f'{d}/runs/average-s1.jsonl')]:
+          if r['type']=='pageEnd': print(' ',r['chapter'],r['page'],r['result'],r['grade'],r['accuracy'],r['correct'],r['errors'],r['leaks'],r['seconds'],r['minutes'])
+          if r['type']=='end': print(' end',r['reason'],r['minutes'],r['playMinutes'])
+  EOF
+  ```
+- **Shell:** Run the full Layer 1 baseline study
+
+  ```bash
+  node scripts/beginner/career.ts --personas average,slow,quick,kid --seeds 2 --hours 4 --speed 15 --parallel 3 --wall 60 --out docs/beginner-study/2026-12-05 2>&1 | grep -v "extension\|VITE\|without a file"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The baseline is running: 8 careers, about an hour. When it finishes I'll read the summary and write up the findings for each of your five questions.
+
+| Page | 1× | 15× |
+|---|---|---|
+| Ch 1 p1 | F, 60.9%, 48 s | F, 60.9%, 48 s |
+| Ch 1 p2 | F, 42.4%, 59 s | F, 42.4%, 58 s |
+| Ch 1 p3 | F, 68.3%, 62 s | F, 69.8%, 64 s |
+| Ch 2 p1 | D, 75.0%, 37 s | D, 71.4%, 38 s |
+
+<details><summary>7 tool calls</summary>
+
+- **Shell:** Read the baseline output and summary table
+
+  ```bash
+  cat <temp file> sed -n 1,20p docs/beginner-study/2026-12-05/summary.md
+  ```
+- **Shell:** Compare first pages across runs and check seed use
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/beginner-study/2026-12-05/runs && python3 - <<'EOF'
+  import json,glob
+  for f in sorted(glob.glob('*.jsonl')):
+      rows=[json.loads(l) for l in open(f)]
+      pe=[r for r in rows if r['type']=='pageEnd']
+      print(f, [(r['correct'],r['errors'],r['seconds']) for r in pe[:2]])
+  EOF
+  grep -n "seed" ../../../../scripts/beginner/driver.ts | head; grep -n "seed" ../../../../scripts/beginner/typist.ts | head
+  ```
+- **Shell:** Tabulate each run by chapter with boss attempts
+
+  ```bash
+  python3 - <<'EOF'
+  import json,glob,collections
+  for f in sorted(glob.glob('*.jsonl')):
+      rows=[json.loads(l) for l in open(f)]
+      pe=[r for r in rows if r['type']=='pageEnd' and r['mode']=='apprentice']
+      print('\n##',f[:-6])
+      ch=collections.OrderedDict()
+      for r in pe:
+          c=ch.setdefault(r['chapter'],{'start':r['minutes'],'pages':0,'go':0,'bossTries':0,'bossWin':0,'acc':[],'grades':collections.Counter(),'twpm':r['typistWpm']})
+          c['pages']+=1; c['acc'].append(r['accuracy']); c['end']=r['minutes']
+          if r['result']=='gameOver': c['go']+=1
+          else: c['grades'][r['g
+  … (390 more characters)
+  ```
+- **Shell:** List each chapter's pages, new keys and bosses
+
+  ```bash
+  python3 - <<'EOF'
+  import json,collections
+  rows=[json.loads(l) for l in open('quick-s2.jsonl')]
+  seen={}
+  for r in rows:
+      if r['type']=='pageStart' and r['mode']=='apprentice':
+          k=(r['chapter'],r['page'])
+          if k not in seen: seen[k]=r
+  for (c,p),r in sorted(seen.items()):
+      print(c,p,r['keys'][-3:],r['boss'],r['params'].get('kind'),r['params'].get('size'),round(r['params'].get('speed',0)),r['params'].get('maxOnScreen'),r['params'].get('inkLoss'))
+  EOF
+  ```
+- **Shell:** Compare boss and non-boss pages, and look up the Squid
+
+  ```bash
+  python3 - <<'EOF'
+  import json,glob,collections
+  acc=collections.defaultdict(list)
+  for f in glob.glob('*.jsonl'):
+      for r in map(json.loads,open(f)):
+          if r['type']=='pageEnd' and r['mode']=='apprentice' and r['chapter'] in (5,11,8,14,3):
+              acc[(r['chapter'],r['page']==r['pages'])].append((r['accuracy'],r['errors'],r['correct'],r['leaks']))
+  for k in sorted(acc):
+      v=acc[k]; print(k, len(v), 'acc', round(sum(a for a,*_ in v)/len(v),1), 'err/page', round(sum(e for _,e,*_ in v)/len(v),1),'leaks/page',round(sum(x[3] for x in v)/len(v),1))
+  EOF
+  grep -n "squid" /Users/[removed]/pr
+  … (46 more characters)
+  ```
+- **Shell:** Read the boss canStart rule
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && grep -n "export function canStart" -A22 src/core/bosses.ts; grep -n "canStart" src/core/input.ts | head
+  ```
+- **Shell:** Read the game's full rule for which creatures can be started
+
+  ```bash
+  sed -n 265,285p src/core/input.ts; grep -n "function mayStart\|function isRevealed" -A10 src/core/*.ts | head -40
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The fix is to make the bot follow the game's own rules, `isRevealed` and `canStart`. That stops it from going for a guarded Squid body, and also from reading ghost text before it shows:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Make the bot skip creatures the game won't accept yet
+
+  ```bash
+  python3 - <<'EOF'
+  p='scripts/beginner/bot.ts'
+  s=open(p).read()
+  old="""    const live = world.targets.filter((t) => {
+        const text = [...t.text];"""
+  assert old in s
+  s=s.replace(old,"""    // Only what the game would take: no hidden ghost text, no boss part that must wait its turn.
+      const live = world.targets.filter((t) => {
+        if (!isRevealed(t) || !canStart(world, t)) return false;
+        const text = [...t.text];""")
+  s=s.replace("import { pageTotal } from '../../src/core/world.ts';","import { isRevealed, pageTotal } from '../../src/core/world.ts';\nimport { canStart } from '../../src
+  … (103 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Quick check: the quick learner reaches the Squid about 30 minutes in, so one simulated hour will show whether the fix worked.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Run the quick learner for an hour and check Squid pages
+
+  ```bash
+  S=<temp file> && rm -rf $S/squid && node scripts/beginner/career.ts --personas quick --hours 1 --speed 15 --wall 10 --no-shots --out $S/squid 2>&1 | grep -E "done|Report" && python3 - <<'EOF'
+  import json
+  for r in map(json.loads,open('<temp file>')):
+      if r['type']=='pageEnd' and r['chapter']==5: print(r['page'],r['result'],r['grade'],r['accuracy'],r['errors'],r['leaks'])
+  EOF
+  ```
+- **Shell:** Find the fail-streak code in the report
+
+  ```bash
+  grep -n "gameOvers\|longestFailStreak\|bossTries\|Longest fail" scripts/beginner/report.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The "would want a grown-up" counter has the same flaw: clearing page 1 resets it. I'm changing it to count game overs until the chapter is actually finished.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Count fails per chapter and track boss tries in the report
+
+  ```bash
+  python3 - <<'EOF'
+  p='scripts/beginner/driver.ts'
+  s=open(p).read()
+  old="      if (entry.type === 'pageEnd') fails = entry.result === 'gameOver' ? fails + 1 : 0;"
+  assert old in s
+  s=s.replace(old,"""      // Game overs since the chapter was last finished: a lost boss page sends them back to page 1,
+        // so clearing an early page again doesn't count as getting past it.
+        if (entry.type === 'pageEnd') {
+          if (entry.result === 'gameOver') fails++;
+          else if (entry.page === entry.pages) fails = 0;
+        }""")
+  s=s.replace("  /** Game overs in a row. */\n  fails: number;","  /** Gam
+  … (1763 more characters)
+  ```
+- **Shell:** Report the hardest boss instead of the fail streak
+
+  ```bash
+  python3 - <<'EOF'
+  p='scripts/beginner/report.ts'
+  s=open(p).read()
+  old=s[s.index("  let streak = 0;"):s.index("  // Coasting")]
+  s=s.replace(old,"""  const walls = rows.filter((r) => r.bossTries > 0).sort((a, b) => b.bossTries - a.bossTries || b.minutes - a.minutes);
+    const wall = walls[0];
+
+  """)
+  s=s.replace("    longestFailStreak: { ...longest, minutes: round(longest.minutes) },","    worstWall: wall ? { chapter: wall.chapter, boss: wall.boss, tries: wall.bossTries, beaten: wall.bossBeaten, minutes: wall.minutes } : null,")
+  s=s.replace("| Poor pages | Longest fail streak | New things","| Poor 
+  … (1586 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The report now shows the walls plainly. Rerunning the full baseline with the bot fix and the help counter (about an hour):
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Rerun the full Layer 1 baseline with the fixes
+
+  ```bash
+  rm -rf docs/beginner-study/2026-12-05 && node scripts/beginner/career.ts --personas average,slow,quick,kid --seeds 2 --hours 4 --speed 15 --parallel 3 --wall 60 --out docs/beginner-study/2026-12-05 2>&1 | grep -v "extension\|VITE\|without a file"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+While that runs, I'm reading the Spill and Lamp settings to find out why they're walls:
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Read the Spill and Lamp boss tuning
+
+  ```bash
+  grep -n "  boss: {" -A80 src/core/config.ts | grep -n "spill\|lamp\|drips\|dripEvery\|Ms\|lives\|words\|speed" | head -40
+  ```
+- **Shell:** Read the full Spill and Lamp comments
+
+  ```bash
+  sed -n 376,396p src/core/config.ts && sed -n 424,445p src/core/config.ts
+  ```
+- **Shell:** Search for anything reacting to repeated failure
+
+  ```bash
+  grep -rn -i "struggl\|retries\|failCount\|losses\|gameOvers\|catchUp\|easier" src/core/*.ts src/main.ts | grep -v test | head -20
+  ```
+- **Shell:** Read the catch-up keys feature and where it's used
+
+  ```bash
+  sed -n 80,110p src/core/mastery.ts; grep -n "catchUpKeys" src/main.ts src/ui/*.ts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+That's the Free Play key picker, not a reaction to losing. So nothing in Learn to Type responds to a player failing the same boss again and again: no easier retry, no hint, no suggestion. The rerun results will show whether that holds once the bot is fixed.
+
+The baseline rerun is still going, about an hour in total. I'll write up the findings when it finishes.
+
+## 🧑 Prompt
+
+> how much longer do you think on the current run?
+
+---
+
+*The conversation grew too long here, so Claude Code summarized the earlier part and carried on from the summary.*
+
+---
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Check baseline rerun progress
+
+  ```bash
+  cat <temp file> echo; date; ls -la docs/beginner-study/2026-12-05/runs 2>/dev/null | head -20
+  ```
+- **Shell:** Check whether the run is still alive
+
+  ```bash
+  ps aux | grep -E "career.ts|Chrome.*headless|vite" | grep -v grep | awk '{print $2, $9, $10, substr($0, index($0,$11), 120)}' | head; tail -c 600 docs/beginner-study/2026-12-05/runs/kid-s1.jsonl; echo; tail -c 600 docs/beginner-study/2026-12-05/runs/kid-s2.jsonl
+  ```
+- **Shell:** Probe the stuck headless page state
+
+  ```bash
+  curl -s --max-time 3 http://127.0.0.1:9605/json/list | head -c 600; echo; cat > <temp file> <<'EOF'
+  const [t] = await (await fetch('http://127.0.0.1:9605/json/list')).json();
+  const ws = new WebSocket(t.webSocketDebuggerUrl);
+  ws.onopen = () => ws.send(JSON.stringify({id:1, method:'Runtime.evaluate', params:{expression:'JSON.stringify({phase: inkling.world.phase, dialogs:[...document.querySelectorAll(".dialog")].map(d=>d.className+": "+d.innerText.slice(0,150))})', returnByValue:true}}));
+  ws.onmessage = (m) => { console.log(m.data.slice(0,800)); pr
+  … (167 more characters)
+  ```
+- **Shell:** Read the stuck tab's navigation history
+
+  ```bash
+  cd <temp file> && sed -i '' "s/method:'Runtime.evaluate', params:{[^}]*}}/method:'Page.getNavigationHistory', params:{}/" probe.mjs && sed -i '' 's/slice(0,800)/slice(0,3000)/' probe.mjs && node probe.mjs
+  ```
+- **Shell:** Get navigation history and last log lines
+
+  ```bash
+  cat > <temp file> <<'EOF'
+  const [t] = await (await fetch('http://127.0.0.1:9605/json/list')).json();
+  const ws = new WebSocket(t.webSocketDebuggerUrl);
+  ws.onopen = () => ws.send(JSON.stringify({id:1, method:'Page.getNavigationHistory', params:{}}));
+  ws.onmessage = (m) => { const r = JSON.parse(m.data).result; console.log(r.currentIndex, r.entries.map(e => e.url + ' | ' + e.transitionType).join('\n')); process.exit(0); };
+  setTimeout(() => { console.log('timed out'); process.exit(0); }, 4000);
+  EOF
+  node <temp file>
+  … (229 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The run is stuck, not slow. Seven of the eight careers finished by 14:20, but `kid-s1` stopped logging at 14:15. I'm checking why before I stop it.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** List all targets in the stuck Chrome
+
+  ```bash
+  curl -s --max-time 3 http://127.0.0.1:9605/json/list | grep -E '"(type|url|title)"'
+  ```
+- **Shell:** See what is connected to the debug port
+
+  ```bash
+  lsof -nP -iTCP:9605 | head; grep -n "remote-debugging\|port" scripts/lib/cdp.ts | head
+  ```
+- **TaskStop** `{"task_id":"bt4h7g5gq"}`
+- **Shell:** Stop the stray Chrome and build the report
+
+  ```bash
+  sleep 2; kill 7854 2>/dev/null; sleep 1; ps aux | grep -E "career.ts|remote-debugging-port=9605|vite.*5299" | grep -v grep | wc -l; node scripts/beginner/report.ts docs/beginner-study/2026-12-05 2>&1 | tail -3; ls docs/beginner-study/2026-12-05
+  ```
+
+</details>
+
+### 🤖 Claude
+
+It wasn't going to finish. **Seven of the eight careers were done by 14:20, but `kid-s1` hung at 14:15** and would have waited forever. I've stopped it and built the report from what's there: [summary.md](docs/beginner-study/2026-12-05/summary.md). It has all seven finished careers, plus `kid-s1` up to 175 of its 240 simulated minutes, after it beat the chapter-3 boss.
+
+**Why it hung:** at some point the game tab in `kid-s1`'s headless Chrome was replaced by a slickdeals.net deal page (a toy listing with ad-tracking iframes), opened as a brand-new tab. Nothing in the harness or the game goes anywhere but localhost. The likeliest explanation is that something else on this Mac connected to that Chrome's open debugging port (9605) and opened the page. When the game tab vanished, the driver kept waiting for a reply with no timeout. I've closed that Chrome. It used a throwaway temporary profile, so nothing of yours was in it.
+
+You might want to check what on your machine scans or drives local Chrome debug ports. I couldn't tell which program it was. I'd also harden the harness:
+- Give every DevTools call a timeout, so a lost tab ends that career instead of hanging the whole run.
+- Let Chrome pick a random debug port instead of a guessable fixed one.
+- End a career if its tab ever leaves localhost.
+
+Shall I make those three harness fixes, then write up the findings for Q1–Q5 from this baseline?
+
+## 🧑 Prompt
+
+> Yes, both
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Read the CDP helper and driver usage
+
+  ```bash
+  cat scripts/lib/cdp.ts; grep -n "launchChrome\|evaluate\|wallMinutes\|catch\|close()" scripts/beginner/driver.ts | head -40
+  ```
+- **Shell:** Read driver loop structure and callers
+
+  ```bash
+  sed -n 120,160p scripts/beginner/driver.ts; sed -n 270,290p scripts/beginner/driver.ts; grep -n "runCareer\|catch\|Promise.all" scripts/beginner/career.ts scripts/beginner/persona.ts
+  ```
+- **Shell:** Read the driver main loop and career pool
+
+  ```bash
+  sed -n 160,200p scripts/beginner/driver.ts; sed -n 105,135p scripts/beginner/career.ts
+  ```
+- **Shell:** Add port 0, host lockdown and call timeouts to cdp.ts
+
+  ```bash
+  python3 - <<'EOF'
+  p='scripts/lib/cdp.ts'
+  s=open(p).read()
+  s=s.replace(""" * Node 22+ (for the built-in WebSocket). Nothing here touches the network
+   * beyond localhost.
+   */""",""" * Node 22+ (for the built-in WebSocket). Nothing here touches the network
+   * beyond localhost: the browser can't resolve any other host name, and it
+   * takes a debugging port the OS picks, so nothing else can guess it.
+   */""")
+  s=s.replace("import { existsSync, mkdtempSync, rmSync } from 'node:fs';","import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';")
+  s=s.replace("""  /** Profile folder prefix f
+  … (3450 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the driver: stop a career if its tab leaves the game, and record a harness failure instead of crashing the whole batch.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Add origin guard and error handling to the driver
+
+  ```bash
+  python3 - <<'EOF'
+  p='scripts/beginner/driver.ts'
+  s=open(p).read()
+  s=s.replace("""      await drain();
+        await browser.evaluate(`window.__study && window.__study.setSitting(${minutes() - sittingStart})`);""","""      // Anything other than the game in the tab means something else took it over: stop rather than play on.
+        const origin = await browser.evaluate('location.origin');
+        if (origin !== gameOrigin) {
+          stop = `tab left the game (now ${String(origin)})`;
+          break;
+        }
+        await drain();
+        await browser.evaluate(`window.__study && window.__study.setSitting
+  … (2160 more characters)
+  ```
+- **Shell:** Run typecheck, lint and tests
+
+  ```bash
+  npm run check 2>&1 | tail -8
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Checks pass. Next I'll confirm that the locked-down Chrome can't reach other sites, and that a short career still runs.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Probe host lockdown and run a short smoke career
+
+  ```bash
+  cat > scripts/beginner/zz-probe.ts <<'EOF'
+  import { launchChrome } from '../lib/cdp.ts';
+  const b = await launchChrome({ width: 800, height: 600, timeoutMs: 5000 });
+  await b.send('Page.navigate', { url: 'http://example.invalid-host-check.com/' });
+  await new Promise((r) => setTimeout(r, 1500));
+  console.log('external page:', await b.evaluate('location.href + " | " + document.title'));
+  await b.close();
+  try { await b.evaluate('1'); } catch (e) { console.log('after close:', (e as Error).message); }
+  EOF
+  node scripts/beginner/zz-probe.ts; rm scripts/beginner/zz-probe.ts
+  node scripts/beginner/career.ts
+  … (285 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The lockdown works: other hosts fail to resolve, a closed tab fails at once instead of hanging, and a 15-minute career runs normally. Next, a line in the study README, then the analysis.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Find README sections
+
+  ```bash
+  grep -n "^## \|wall" docs/beginner-study/README.md | head -20
+  ```
+- **Shell:** Read the Layer 1 options paragraph
+
+  ```bash
+  sed -n 35,42p docs/beginner-study/README.md
+  ```
+- **Edited** `docs/beginner-study/README.md`
+
+</details>
+
+### 🤖 Claude
+
+Now the analysis. Reading the summary and the per-chapter data:
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Read the baseline summary
+
+  ```bash
+  cat docs/beginner-study/2026-12-05/summary.md | head -150
+  ```
+- **Shell:** Break down boss attempts per run
+
+  ```bash
+  cd docs/beginner-study/2026-12-05 && python3 - <<'EOF'
+  import json,glob,collections
+  for f in sorted(glob.glob('runs/*.jsonl')):
+      run=f.split('/')[-1][:-6]
+      E=[json.loads(l) for l in open(f)]
+      ends=[e for e in E if e['type']=='pageEnd']
+      # boss attempts: boss pages
+      starts=[e for e in E if e['type']=='pageStart']
+      bosses=collections.OrderedDict()
+      for s,e in zip(starts,ends):
+          if s.get('boss'):
+              k=(s['chapter'],s['boss']); b=bosses.setdefault(k,[0,0,[],[]])
+              b[0]+=1; b[1]+= e['result']=='cleared'; b[2].append(e['inkLeft']); b[3].append(e['accura
+  … (503 more characters)
+  ```
+- **Shell:** Why boss pages are lost
+
+  ```bash
+  python3 - <<'EOF'
+  import json,glob,statistics as st
+  for boss in ['spill','lamp','doubler']:
+    for p in ['average','slow','quick','kid']:
+      L=[];W=[]
+      for f in glob.glob(f'runs/{p}-*.jsonl'):
+          E=[json.loads(l) for l in open(f)]
+          S=[e for e in E if e['type']=='pageStart'];X=[e for e in E if e['type']=='pageEnd']
+          for s,e in zip(S,X):
+              if s.get('boss')==boss: (W if e['result']=='cleared' else L).append((e['leaks'],e['errors'],e['correct'],e['seconds'],e['wpm'],s['typistWpm'],s['params'].get('speed')))
+      if L: 
+          m=lambda i: round(st.median([x[i] for x 
+  … (283 more characters)
+  ```
+- **Shell:** Pull per-run struggle, suggestion and menu lines
+
+  ```bash
+  grep -E "^## |Struggling|suggested|Main menu" summary.md | sed 's/(Q[0-9, ]*)//g' | cut -c1-230
+  ```
+- **Shell:** Find file references for the fixes
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && grep -n "dripMs: 1200\|everyMs: {\|speedFactor: 0.45" src/core/config.ts; grep -rn "Retry chapter" src/i18n/en.ts | head -3; grep -n "export function bossFor" src/core/*.ts; grep -n "^export function\|chapter < \|minChapter\|fromChapter" src/core/nudges.ts | head
+  ```
+- **Wrote** `docs/beginner-study/2026-12-05/findings.md`
+
+</details>
+
+### 🤖 Claude
+
+The findings are written. One thing is still owed: the write-up says the triple-counted sticker toasts get fixed in the report, so I'm doing that now.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Find how toasts are logged and counted
+
+  ```bash
+  grep -n "toast" scripts/beginner/report.ts scripts/beginner/driver.ts | head -20
+  ```
+- **Shell:** Read the new-things counting code
+
+  ```bash
+  sed -n 90,110p scripts/beginner/report.ts
+  ```
+- **Shell:** Dedupe repeated new-thing entries in the report
+
+  ```bash
+  python3 - <<'EOF'
+  p='scripts/beginner/report.ts'
+  s=open(p).read()
+  old="""  for (const e of entries) {
+      if (e.type === 'briefing') for (const tip of e.ids as string[]) first(`tip:${tip}`, e.minutes, `tip: ${tip}`);
+      else if (e.type === 'intro') first(`keys:${String(e.keys)}`, e.minutes, `chapter ${String(e.chapter)} keys: ${String(e.keys)}`);
+      else if (e.type === 'toast') first(`toast:${String(e.text)}`, e.minutes, `toast: ${String(e.text)}`);
+      else if (e.type === 'screen' && e.new && e.dialog) first(`screen:${String(e.key)}`, e.minutes, `dialog: ${String((e.dialog as { text: string
+  … (1729 more characters)
+  ```
+- **Shell:** Regenerate the report and check the first 15 minutes
+
+  ```bash
+  node scripts/beginner/report.ts docs/beginner-study/2026-12-05 >/dev/null && head -14 docs/beginner-study/2026-12-05/summary.md | tail -9; awk '/^## average-s1/,/^## average-s2/' docs/beginner-study/2026-12-05/summary.md | grep -E "^- [0-9.]+ min" | awk -F' min' '$1+0<=15 {sub(/^- /,""); print}' | cut -c1-90
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The deduplicated count matches the hand count: 16 in the first 15 minutes for the average player. Updating the findings to match:
+
+<details><summary>4 tool calls</summary>
+
+- **Edited** `docs/beginner-study/2026-12-05/findings.md`
+- **Shell:** Rerun checks after the report change
+
+  ```bash
+  npm run check 2>&1 | grep -E "Tests|error|✗|FAIL" | head -5; git status --short
+  ```
+- **Wrote** `/Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory/beginner-study-paused.md`
+- **Shell:** Update the memory index line
+
+  ```bash
+  cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory && sed -i '' 's|^- \[Beginner study paused\](beginner-study-paused.md).*|- [Beginner study](beginner-study-paused.md) — baseline + findings done 2026-12-05 on feat/beginner-study; fixes uncommitted, Layer 2 not run|' MEMORY.md && grep -n "Beginner" MEMORY.md
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I made the harness fixes and wrote up the baseline findings. `npm run check` passes and a short test career runs normally.
+
+**Harness fixes** ([cdp.ts](scripts/lib/cdp.ts), [driver.ts](scripts/beginner/driver.ts), [career.ts](scripts/beginner/career.ts)):
+- **Localhost only:** the headless Chrome can't resolve any other site. I tested it: an outside address gives an error page.
+- **Random port:** Chrome now uses a debugging port the OS picks, not one from a small fixed range.
+- **Timeouts:** every DevTools call times out after 60 seconds, and a closed tab fails straight away.
+- **One career at a time:** a career ends if its tab leaves the game, the reason goes in its log, and the other careers keep going.
+- **Fairer counts:** the report no longer counts one sticker toast or unlock card two or three times. I rebuilt the summary with the fix.
+
+**Findings** are in [findings.md](docs/beginner-study/2026-12-05/findings.md). In short:
+- **Q3, too hard in two places:**
+  - The chapter-3 Spill boss is a speed wall, not an accuracy one. It drips a new letter every 1.2 s, and a beginner presses about one correct key every 1.5–2 s. The average player needed 32–42 tries, the kid 59–75, and the slow learner never beat it in about 124 tries over nearly 4 hours.
+  - The Night Writer (chapters 8 and 14) beat even the quick learner more than 50 times in a row. The bot can read in the dark, so it's even harder for a real player.
+  - All the other bosses fell in 1–6 tries. Nothing in the game is ever too easy.
+- **Q5, no reaction at all:** each run had 70–120 moments where a child would want help, and the game never eased off, gave a hint or suggested anything. It never suggested another mode in any run.
+- **Q1, easy to start, hard to keep going:** setup leads straight into Learn to Type, and the menu always put Learn to Type first. The earlier Free Play worry didn't come up again. The first moment of needing help comes at minutes 15–26, always at the Spill.
+- **Q2:** a lost boss offers only "Retry chapter", which replays all three pages and never says the problem was speed. Page 1 is graded F for almost everyone.
+- **Q4:** about one new thing per page (16 in the first 15 minutes) is a fine rate. But the Blotter (a three-key chord) arrives at minute 5 and a boss at minute 9.
+
+The write-up ends with eight suggested fixes, ranked. The top three are: ease a boss after repeated losses, retry only the boss page, and say why the page was lost.
+
+None of this is committed yet. That includes the fixes since the WIP commit and the new `docs/beginner-study/2026-12-05/` folder (its `runs/` is gitignored). The persona walkthrough (Layer 2) still hasn't run.
+
+Should I commit this to `feat/beginner-study` now?
+
+## 🧑 Prompt
+
+> Commit the working tree changes with a sensible message.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Build and export the session transcript
+
+  ```bash
+  git branch --show-current && npm run build 2>&1 | tail -3 && npm run transcript 2>&1 | tail -3 && git status --short
   ```
 
 </details>

@@ -34,6 +34,8 @@ npm run beginner -- --personas average,slow,quick,kid --seeds 2 --hours 6
 
 Options: `--personas`, `--seeds` (runs per persona), `--hours` (simulated play), `--speed` (default 15), `--parallel` (browsers at once, default 3), `--wall` (minutes before a run stops anyway), `--out` (default `docs/beginner-study/<date>`) and `--no-shots`.
 
+Each headless Chrome resolves only localhost and takes a debugging port the OS picks. Every DevTools call times out after 60 s. A career whose tab closes, hangs or leaves the game ends there, with the reason on the log's last line (`end`), and the other careers carry on.
+
 What the summary shows, by question:
 - **Q3**: per chapter, the minutes spent, pages, game overs, grades and accuracy, against how fast the simulated player could type then (`Player wpm`) and the page's creature speed. Also the longest run of game overs, the share of pages graded D, F or game over, and stretches of six or more top grades in a row (coasting).
 - **Q4**: every first (tip, new keys, dialog, sticker toast, first boss, first power), with the counts for the first 15, 30, 60 and 120 minutes and the busiest ten minutes.

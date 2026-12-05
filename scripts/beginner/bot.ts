@@ -10,7 +10,8 @@
 import type { KeyboardLayout } from '../../src/content/layouts/types.ts';
 import { pageGrade } from '../../src/core/grade.ts';
 import type { GameEvent, Target, World } from '../../src/core/world.ts';
-import { pageTotal } from '../../src/core/world.ts';
+import { isRevealed, pageTotal } from '../../src/core/world.ts';
+import { canStart } from '../../src/core/bosses.ts';
 import { type Persona, PERSONAS, Typist, type TypistState } from './typist.ts';
 
 export interface LogEntry {
@@ -154,7 +155,9 @@ export function startBot(persona: Persona, seed: number, saved?: TypistState, pl
 
   /** The character the game is waiting for, on the creature a beginner would go for. */
   function wanted(): { target: Target; char: string; startOfWord: boolean } | null {
+    // Only what the game would take: no hidden ghost text, no boss part that must wait its turn.
     const live = world.targets.filter((t) => {
+      if (!isRevealed(t) || !canStart(world, t)) return false;
       const text = [...t.text];
       return t.buffer === undefined ? t.typed < text.length : t.buffer !== t.text;
     });

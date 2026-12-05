@@ -55,7 +55,7 @@ export interface Context {
   persona: Persona;
   /** Simulated minutes so far (play plus reading). */
   minutes: number;
-  /** Game overs in a row. */
+  /** Game overs since the last chapter was finished. */
   fails: number;
   /** Whether this screen (by its text) has been seen before. */
   seenBefore: boolean;
@@ -140,6 +140,7 @@ export async function runCareer(options: CareerOptions): Promise<void> {
   const seen = new Set<string>();
   const toastsSeen = new Set<string>();
   const minutes = () => (readMs + playMs) / 60000;
+  const gameOrigin = new URL(options.url).origin;
 
   const open = async () => {
     await browser.send('Page.navigate', { url: `${options.url}?speed=${speed}&season=none` });
@@ -161,7 +162,12 @@ export async function runCareer(options: CareerOptions): Promise<void> {
     playMs = Number(await browser.evaluate('window.__study ? window.__study.playMs() : 0')) || playMs;
     for (const entry of entries) {
       const minutesAt = (readMs + Number(entry.playMs)) / 60000;
-      if (entry.type === 'pageEnd') fails = entry.result === 'gameOver' ? fails + 1 : 0;
+      // Game overs since the chapter was last finished: a lost boss page sends them back to page 1,
+      // so clearing an early page again doesn't count as getting past it.
+      if (entry.type === 'pageEnd') {
+        if (entry.result === 'gameOver') fails++;
+        else if (entry.page === entry.pages) fails = 0;
+      }
       if (entry.type !== 'phase') log({ ...entry, minutes: round(minutesAt), sitting });
     }
   };
@@ -186,6 +192,12 @@ export async function runCareer(options: CareerOptions): Promise<void> {
       }
       if (minutes() >= options.hours * 60) {
         stop = 'hours played';
+        break;
+      }
+      // Anything other than the game in the tab means something else took it over: stop rather than play on.
+      const origin = await browser.evaluate('location.origin');
+      if (origin !== gameOrigin) {
+        stop = `tab left the game (now ${String(origin)})`;
         break;
       }
       await drain();
@@ -268,11 +280,15 @@ export async function runCareer(options: CareerOptions): Promise<void> {
       }
       await sleep(400);
     }
-    await drain();
+    if (!stop.startsWith('tab left')) await drain();
     log({ type: 'end', reason: stop, minutes: round(minutes()), playMinutes: round(playMs / 60000), readMinutes: round(readMs / 60000), sittings: sitting,
       skills: await browser.evaluate('window.__study && window.__study.typist.skills()') });
+  } catch (error) {
+    // A lost or hung tab ends this career only; the log so far is kept.
+    log({ type: 'end', reason: `harness error: ${(error as Error).message}`, minutes: round(minutes()), playMinutes: round(playMs / 60000), readMinutes: round(readMs / 60000), sittings: sitting });
+    throw error;
   } finally {
-    await browser.close();
+    await browser.close().catch(() => {});
     rmSync(profile, { recursive: true, force: true });
   }
 }

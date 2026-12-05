@@ -16,6 +16,10 @@ interface ChapterRow {
   minutes: number;
   pages: number;
   gameOvers: number;
+  /** The boss at the end of the chapter, if any. */
+  boss: string | null;
+  bossTries: number;
+  bossBeaten: boolean;
   grades: Record<string, number>;
   accuracy: number;
   wpm: number;
@@ -33,7 +37,8 @@ export interface RunSummary {
   newThings: { minutes: number; what: string }[];
   newThingsBy: Record<string, number>;
   busiestTenMinutes: { from: number; count: number };
-  longestFailStreak: { count: number; chapter: number; minutes: number };
+  /** The chapter that took the most tries at its boss. */
+  worstWall: { chapter: number; boss: string | null; tries: number; beaten: boolean; minutes: number } | null;
   helpMoments: { minutes: number; why: string }[];
   coasting: { chapter: number; pages: number; minutes: number }[];
   suggestions: { minutes: number; text: string; accepted: unknown }[];
@@ -52,11 +57,14 @@ export function summarise(id: string, entries: Entry[]): RunSummary {
   const chapters = new Map<number, ChapterRow>();
   for (const start of entries.filter((e) => e.type === 'pageStart' && e.mode === 'apprentice')) {
     const n = Number(start.chapter);
+    const bossName = typeof start.boss === 'string' ? start.boss : null;
+    if (chapters.has(n) && bossName) chapters.get(n)!.boss = bossName;
     if (!chapters.has(n)) {
       chapters.set(n, {
-        chapter: n, startedAt: start.minutes, minutes: 0, pages: 0, gameOvers: 0, grades: {}, accuracy: 0, wpm: 0,
+        chapter: n, startedAt: start.minutes, minutes: 0, pages: 0, gameOvers: 0, boss: null, bossTries: 0, bossBeaten: false, grades: {}, accuracy: 0, wpm: 0,
         typistWpm: Number(start.typistWpm), speed: Number((start.params as Record<string, unknown>)?.speed ?? 0),
       });
+      chapters.get(n)!.boss = bossName;
     }
   }
   for (const end of pageEnds) {
@@ -64,6 +72,10 @@ export function summarise(id: string, entries: Entry[]): RunSummary {
     if (!row || end.mode !== 'apprentice') continue;
     row.pages++;
     if (end.result === 'gameOver') row.gameOvers++;
+    if (end.page === end.pages && row.boss) {
+      row.bossTries++;
+      if (end.result === 'cleared') row.bossBeaten = true;
+    }
     else row.grades[String(end.grade)] = (row.grades[String(end.grade)] ?? 0) + 1;
     row.accuracy += Number(end.accuracy);
     row.wpm += Number(end.wpm);
@@ -87,11 +99,28 @@ export function summarise(id: string, entries: Entry[]): RunSummary {
     firsts.add(key);
     newThings.push({ minutes, what });
   };
+  // One thing on screen can be logged more than once: a toast's title and body come up as toasts of
+  // their own, a briefing is both its tip ids and its card, and an unlock card changes its button
+  // ("Use it now" → "Using it ✓"). Count each once.
+  const toastTexts = entries.filter((e) => e.type === 'toast').map((e) => ({ minutes: e.minutes, text: String(e.text) }));
+  const partOfAnother = (e: Entry) =>
+    toastTexts.some((t) => Math.abs(t.minutes - e.minutes) < 0.05 && t.text !== e.text && t.text.includes(String(e.text)));
+  let lastBriefing = -1;
+  let lastDialog = { minutes: -1, start: '' };
   for (const e of entries) {
-    if (e.type === 'briefing') for (const tip of e.ids as string[]) first(`tip:${tip}`, e.minutes, `tip: ${tip}`);
-    else if (e.type === 'intro') first(`keys:${String(e.keys)}`, e.minutes, `chapter ${String(e.chapter)} keys: ${String(e.keys)}`);
-    else if (e.type === 'toast') first(`toast:${String(e.text)}`, e.minutes, `toast: ${String(e.text)}`);
-    else if (e.type === 'screen' && e.new && e.dialog) first(`screen:${String(e.key)}`, e.minutes, `dialog: ${String((e.dialog as { text: string }).text).slice(0, 70)}`);
+    if (e.type === 'briefing') {
+      lastBriefing = e.minutes;
+      for (const tip of e.ids as string[]) first(`tip:${tip}`, e.minutes, `tip: ${tip}`);
+    } else if (e.type === 'intro') first(`keys:${String(e.keys)}`, e.minutes, `chapter ${String(e.chapter)} keys: ${String(e.keys)}`);
+    else if (e.type === 'toast') {
+      if (!partOfAnother(e)) first(`toast:${String(e.text)}`, e.minutes, `toast: ${String(e.text)}`);
+    } else if (e.type === 'screen' && e.new && e.dialog) {
+      const text = String((e.dialog as { text: string }).text);
+      const sameCard = e.minutes - lastDialog.minutes < 0.5 && text.slice(0, 40) === lastDialog.start;
+      lastDialog = { minutes: e.minutes, start: text.slice(0, 40) };
+      if (sameCard || (e.phase === 'briefing' && e.minutes - lastBriefing < 0.05)) continue;
+      first(`screen:${String(e.key)}`, e.minutes, `dialog: ${text.slice(0, 70)}`);
+    }
     else if (['guide', 'bossSpawn', 'bottleSpawned', 'charged', 'passiveReady', 'ability', 'marginNote', 'shieldUsed', 'eraserUsed'].includes(e.type)) {
       first(`event:${e.type}`, e.minutes, `first ${e.type}`);
     }
@@ -103,12 +132,8 @@ export function summarise(id: string, entries: Entry[]): RunSummary {
     if (count > busiest.count) busiest = { from: n.minutes, count };
   }
 
-  let streak = 0;
-  let longest = { count: 0, chapter: 0, minutes: 0 };
-  for (const e of pageEnds) {
-    streak = e.result === 'gameOver' ? streak + 1 : 0;
-    if (streak > longest.count) longest = { count: streak, chapter: Number(e.chapter), minutes: e.minutes };
-  }
+  const walls = rows.filter((r) => r.bossTries > 0).sort((a, b) => b.bossTries - a.bossTries || b.minutes - a.minutes);
+  const wall = walls[0];
 
   // Coasting: six or more top grades in a row.
   const coasting: { chapter: number; pages: number; minutes: number }[] = [];
@@ -134,7 +159,7 @@ export function summarise(id: string, entries: Entry[]): RunSummary {
     newThings,
     newThingsBy,
     busiestTenMinutes: { from: round(busiest.from), count: busiest.count },
-    longestFailStreak: { ...longest, minutes: round(longest.minutes) },
+    worstWall: wall ? { chapter: wall.chapter, boss: wall.boss, tries: wall.bossTries, beaten: wall.bossBeaten, minutes: wall.minutes } : null,
     helpMoments: entries.filter((e) => e.wantsHelp || e.unsure).map((e) => ({ minutes: e.minutes, why: String(e.wantsHelp ?? e.unsure) })),
     coasting,
     suggestions: entries.filter((e) => e.suggestion).map((e) => ({ minutes: e.minutes, text: String(e.suggestion), accepted: e.accepted })),
@@ -165,26 +190,26 @@ export function writeReport(dir: string): string {
   const summaries = readRuns(dir).map((r) => summarise(r.id, r.entries));
   writeFileSync(join(dir, 'summary.json'), JSON.stringify(summaries, null, 2) + '\n');
   const md: string[] = ['# Beginner study: simulated careers', '', 'Made by `scripts/beginner/report.ts` from the logs in `runs/`. See `docs/beginner-study/README.md` for how to read it.', ''];
-  md.push('| Run | Ended | Minutes | Chapter reached | First page | Poor pages | Longest fail streak | New things in 15 / 30 / 60 min |');
+  md.push('| Run | Ended | Minutes | Chapter reached | First page | Poor pages | Hardest boss | New things in 15 / 30 / 60 min |');
   md.push('|---|---|---|---|---|---|---|---|');
   for (const s of summaries) {
     const by = Object.values(s.newThingsBy).slice(0, 3).join(' / ');
-    md.push(`| ${s.id} | ${s.end} | ${s.minutes} | ${s.chapterReached} | ${String(s.firstPage?.grade ?? '–')} (${String(s.firstPage?.accuracy ?? '–')}%) | ${Math.round(s.poorPageShare * 100)}% | ${s.longestFailStreak.count} (ch ${s.longestFailStreak.chapter}) | ${by} |`);
+    md.push(`| ${s.id} | ${s.end} | ${s.minutes} | ${s.chapterReached} | ${String(s.firstPage?.grade ?? '–')} (${String(s.firstPage?.accuracy ?? '–')}%) | ${Math.round(s.poorPageShare * 100)}% | ${wallText(s.worstWall)} | ${by} |`);
   }
   for (const s of summaries) {
     md.push('', `## ${s.id}`, '');
     md.push('**Difficulty by chapter** (Q3): minutes spent, pages, game overs, grades, page accuracy and speed, against how fast the simulated player could type at the start of the chapter.', '');
-    md.push('| Ch | Start (min) | Minutes | Pages | Game overs | Grades | Accuracy | Page wpm | Player wpm | Creature speed |');
-    md.push('|---|---|---|---|---|---|---|---|---|---|');
+    md.push('| Ch | Start (min) | Minutes | Pages | Game overs | Boss (tries) | Grades | Accuracy | Page wpm | Player wpm | Creature speed |');
+    md.push('|---|---|---|---|---|---|---|---|---|---|---|');
     for (const r of s.chapters) {
       const grades = Object.entries(r.grades).sort().map(([g, n]) => `${g}×${n}`).join(' ');
-      md.push(`| ${r.chapter} | ${round(r.startedAt)} | ${r.minutes} | ${r.pages} | ${r.gameOvers} | ${grades} | ${r.accuracy}% | ${r.wpm} | ${r.typistWpm} | ${round(r.speed)} |`);
+      md.push(`| ${r.chapter} | ${round(r.startedAt)} | ${r.minutes} | ${r.pages} | ${r.gameOvers} | ${r.boss ? `${r.boss} (${r.bossTries}${r.bossBeaten ? '' : ', not beaten'})` : ''} | ${grades} | ${r.accuracy}% | ${r.wpm} | ${r.typistWpm} | ${round(r.speed)} |`);
     }
     md.push('', `**Pacing** (Q4): ${Object.entries(s.newThingsBy).map(([k, v]) => `${v} new things in the ${k}`).join(', ')}. Busiest ten minutes: ${s.busiestTenMinutes.count} new things from minute ${s.busiestTenMinutes.from}.`, '');
     md.push('<details><summary>Every first, in order</summary>', '');
     for (const n of s.newThings) md.push(`- ${round(n.minutes)} min: ${n.what}`);
     md.push('', '</details>', '');
-    md.push(`**Struggling and coasting** (Q3, Q5): longest run of game overs ${s.longestFailStreak.count} (chapter ${s.longestFailStreak.chapter}, minute ${s.longestFailStreak.minutes}); ${s.helpMoments.length} moments where they'd want a grown-up${s.helpMoments.length ? ` (first at minute ${round(s.helpMoments[0]!.minutes)}: ${s.helpMoments[0]!.why})` : ''}; ${s.coasting.length ? s.coasting.map((c) => `${c.pages} top grades in a row from chapter ${c.chapter}`).join(', ') : 'never six top grades in a row'}.`, '');
+    md.push(`**Struggling and coasting** (Q3, Q5): hardest boss ${wallText(s.worstWall)}; ${s.helpMoments.length} moments where they'd want a grown-up${s.helpMoments.length ? ` (first at minute ${round(s.helpMoments[0]!.minutes)}: ${s.helpMoments[0]!.why})` : ''}; ${s.coasting.length ? s.coasting.map((c) => `${c.pages} top grades in a row from chapter ${c.chapter}`).join(', ') : 'never six top grades in a row'}.`, '');
     md.push(`**What the game suggested** (Q5): ${s.suggestions.length ? s.suggestions.map((x) => `minute ${round(x.minutes)}: "${x.text.slice(0, 80)}" (accepted: ${String(x.accepted)})`).join('; ') : 'nothing'}.`, '');
     if (s.readings.length) {
       const counts = ['yes', 'partly', 'no'].map((u) => `${s.readings.filter((r) => r.understood === u).length} ${u}`).join(', ');
@@ -200,6 +225,11 @@ export function writeReport(dir: string): string {
   const path = join(dir, 'summary.md');
   writeFileSync(path, md.join('\n') + '\n');
   return path;
+}
+
+function wallText(wall: RunSummary['worstWall']): string {
+  if (!wall) return 'none yet';
+  return `${wall.boss ?? 'boss'}, ch ${wall.chapter}: ${wall.tries} ${wall.tries === 1 ? 'try' : 'tries'}${wall.beaten ? '' : ', not beaten'}, ${wall.minutes} min`;
 }
 
 function round(n: number): number {

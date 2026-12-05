@@ -3,10 +3,11 @@
  * drive the game in a real browser (snapshots.ts, beginner/career.ts).
  * Needs Google Chrome or Chromium (set CHROME_PATH if it isn't found) and
  * Node 22+ (for the built-in WebSocket). Nothing here touches the network
- * beyond localhost.
+ * beyond localhost: the browser can't resolve any other host name, and it
+ * takes a debugging port the OS picks, so nothing else can guess it.
  */
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -49,6 +50,8 @@ export interface LaunchOptions {
   profile?: string;
   /** Profile folder prefix for the temporary profile. */
   name?: string;
+  /** How long one DevTools call may take before it fails (default 60 s). */
+  timeoutMs?: number;
 }
 
 const SPECIAL_KEYS: Record<string, number> = { Enter: 13, Escape: 27, Tab: 9, Backspace: 8 };
@@ -56,9 +59,14 @@ const SPECIAL_KEYS: Record<string, number> = { Enter: 13, Escape: 27, Tab: 9, Ba
 export async function launchChrome(options: LaunchOptions): Promise<Browser> {
   const temporary = !options.profile;
   const profile = options.profile ?? mkdtempSync(join(tmpdir(), `${options.name ?? 'inkling-cdp'}-`));
-  const debugPort = 9400 + Math.floor(Math.random() * 400);
+  const timeoutMs = options.timeoutMs ?? 60000;
+  const portFile = join(profile, 'DevToolsActivePort');
+  rmSync(portFile, { force: true });
   const chrome = spawn(findChrome(), [
-    '--headless=new', `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`,
+    // Port 0: Chrome picks a free port and writes it to DevToolsActivePort in the profile.
+    '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
+    // Only localhost resolves, so a stray click or another program can't take the tab onto the web.
+    '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1',
     `--window-size=${options.width},${options.height}`, '--hide-scrollbars', '--mute-audio',
     // Keep the game's clock running at full rate while headless.
     '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
@@ -68,6 +76,8 @@ export async function launchChrome(options: LaunchOptions): Promise<Browser> {
   let pageSocketUrl = '';
   for (let i = 0; i < 50 && !pageSocketUrl; i++) {
     try {
+      const debugPort = Number(readFileSync(portFile, 'utf8').split('\n')[0]);
+      if (!debugPort) throw new Error('no port yet');
       const targets = (await (await fetch(`http://127.0.0.1:${debugPort}/json`)).json()) as { type: string; webSocketDebuggerUrl: string }[];
       pageSocketUrl = targets.find((t) => t.type === 'page')?.webSocketDebuggerUrl ?? '';
     } catch {
@@ -82,19 +92,34 @@ export async function launchChrome(options: LaunchOptions): Promise<Browser> {
   const socket = new WebSocket(pageSocketUrl);
   await new Promise((resolve) => socket.addEventListener('open', resolve));
   let nextId = 0;
-  const pending = new Map<number, (result: Record<string, unknown>) => void>();
+  let closed = false;
+  const pending = new Map<number, { resolve: (result: Record<string, unknown>) => void; reject: (error: Error) => void }>();
   socket.addEventListener('message', (event) => {
     const message = JSON.parse(String(event.data)) as { id?: number; result?: Record<string, unknown> };
     if (message.id !== undefined) {
-      pending.get(message.id)?.(message.result ?? {});
+      pending.get(message.id)?.resolve(message.result ?? {});
       pending.delete(message.id);
     }
   });
+  // The tab went away (closed, crashed, or replaced): fail every waiting call instead of hanging.
+  socket.addEventListener('close', () => {
+    closed = true;
+    for (const { reject } of pending.values()) reject(new Error('Chrome tab connection closed'));
+    pending.clear();
+  });
 
   function send(method: string, params: Record<string, unknown> = {}): Promise<Record<string, unknown>> {
+    if (closed) return Promise.reject(new Error('Chrome tab connection closed'));
     const id = ++nextId;
-    return new Promise((resolve) => {
-      pending.set(id, resolve);
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        pending.delete(id);
+        reject(new Error(`${method} timed out after ${timeoutMs / 1000} s`));
+      }, timeoutMs);
+      pending.set(id, {
+        resolve: (result) => (clearTimeout(timer), resolve(result)),
+        reject: (error) => (clearTimeout(timer), reject(error)),
+      });
       socket.send(JSON.stringify({ id, method, params }));
     });
   }
