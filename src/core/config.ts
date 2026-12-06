@@ -747,6 +747,13 @@ export const GAME_CONFIG = {
      * restart or quit by mistake.
      */
     shortcutDelayMs: 400,
+    /**
+     * "Use it now" on the unlock card: how long the card shows the change
+     * ("Using it ✓" and a pop of the picture) before it moves on or closes
+     * (ui/unlockDialog.ts). The persona walkthrough found a card that closed
+     * at once felt like nothing had happened.
+     */
+    equipShowMs: 600,
   },
   /**
    * The bar under capital letters on creatures (src/render/creatures/common.ts),

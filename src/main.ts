@@ -2037,13 +2037,19 @@ async function main(): Promise<void> {
     if (reward.items.length === 0 || dialogOpen) return;
     const levelUp = reward.levelUp;
     dialogOpen = true;
+    // Something put on from the card: once it closes, the Nib shows it off on the page.
+    let equipped = false;
     openUnlockDialog(document.body, {
       levelUp: levelUp ? { level: levelUp, rank: t(`rank.${rankForLevel(levelUp)}` as MessageKey) } : null,
       items: reward.items,
       isEquipped: ({ slot, item }) => store.data.profile.cosmetics[slot] === item,
-      onEquip: ({ slot, item }) => equip(slot, item),
+      onEquip: ({ slot, item }) => {
+        equip(slot, item);
+        equipped = true;
+      },
       onClose: () => {
         dialogOpen = false;
+        if (equipped) renderer.showOff();
         showNudge();
       },
     });

@@ -24,6 +24,11 @@ export interface Release {
 
 export const RELEASES: readonly Release[] = [
   {
+    version: '2.51.1',
+    date: '2026-12-06',
+    notes: ['release.2.51.1.showOff', 'release.2.51.1.setup'],
+  },
+  {
     version: '2.51.0',
     date: '2026-12-06',
     notes: ['release.2.51.0.coursePace', 'release.2.51.0.lettersTyped', 'release.2.51.0.oneKeyPowers'],

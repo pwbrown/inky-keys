@@ -452,6 +452,8 @@ The first beginner study (`docs/beginner-study/2026-12-05/findings.md`) found th
 - **"Use it now" closes the unlock card.** It used to stay open as "Using it ✓" and needed a second press. Now it moves on to the next new thing, or closes after the last (`nextAfterEquip` in `unlockDialog.ts`).
 - **New boss order** (`BOSS_RANK`): the Squid, Carbon Copy, Vanishing Ink, the Spill, the Doubler, the Night Writer. The Spill is a test of speed, so it moved from chapter 3 to chapter 6. Which chapter and which Daily gets which boss changes again.
 - **Plain tips (2.50.2).** The persona walkthrough (`docs/beginner-study/2026-12-05-persona/findings.md`) found a seven-year-old skipped the boss tips and didn't know words like margin, index finger, violet, crimson, lure or "Tab lets go". Tips now say what to type first in a child's words: "the red line" for the margin (How to play still explains the margin), "pointer finger", red and purple ink. Tab is left to How to play.
+- **"Use it now" shows the change (2.51.1).** The persona walkthrough's child pressed it and saw nothing happen, so it stopped bothering. Now the card says "Using it ✓" and the picture hops for a moment (`menu.equipShowMs`) before it moves on or closes, and then the Nib shows off on the page for over a second: a ring, "New look!", a cheer and a splash of its ink (`Renderer.showOff`).
+- **Setup a non-typist can get through (2.51.1).** The name step says the name can be skipped (an empty name was already allowed). The keyboard step shows the guess in one line ("Keyboard: US QWERTY · Words: English"), and the full lists open only behind "Not right? Change it".
 
 ## Beginner-first Learn to Type (2.51.0)
 

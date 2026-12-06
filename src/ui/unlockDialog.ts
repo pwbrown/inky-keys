@@ -5,6 +5,7 @@
  */
 import './dialog.css';
 import './unlock.css';
+import { GAME_CONFIG } from '../core/config';
 import type { CosmeticSlot } from '../core/rewards';
 import { t, type MessageKey } from '../i18n';
 import { artElement, cosmeticSvg } from './art';
@@ -44,6 +45,7 @@ export function openUnlockDialog(host: HTMLElement, options: UnlockDialogOptions
     const name = t(`${unlocked.slot}.${unlocked.item}` as MessageKey);
     const slot = t(`desk.${unlocked.slot}` as MessageKey);
     const button = h('button', { type: 'button', className: 'tc-primary ul-equip' }, []);
+    const art = artElement(cosmeticSvg(unlocked.slot, unlocked.item), `ul-art ul-art-${unlocked.slot}`);
     const sync = () => {
       const on = options.isEquipped(unlocked);
       button.textContent = on ? t('unlock.equipped') : t('unlock.equip');
@@ -51,23 +53,36 @@ export function openUnlockDialog(host: HTMLElement, options: UnlockDialogOptions
       button.setAttribute('aria-label', `${on ? t('unlock.equipped') : t('unlock.equip')}: ${name}`);
     };
     button.addEventListener('click', () => {
+      // A press while the last one is still showing does nothing.
+      if (showing) return;
       options.onEquip(unlocked);
       for (const s of syncs) s();
-      const next = nextAfterEquip(index, options.items.map((item) => options.isEquipped(item)));
-      if (next === null) close();
-      else buttons[next]?.focus();
+      // Show that it took ("Using it ✓", the picture pops), then move on or close.
+      art.classList.remove('ul-art-on');
+      void art.offsetWidth;
+      art.classList.add('ul-art-on');
+      showing = true;
+      window.setTimeout(() => {
+        showing = false;
+        if (closed) return;
+        const next = nextAfterEquip(index, options.items.map((item) => options.isEquipped(item)));
+        if (next === null) close();
+        else buttons[next]?.focus();
+      }, GAME_CONFIG.menu.equipShowMs);
     });
     buttons.push(button);
     syncs.push(sync);
     sync();
     return h('li', { className: 'ul-card' }, [
-      artElement(cosmeticSvg(unlocked.slot, unlocked.item), `ul-art ul-art-${unlocked.slot}`),
+      art,
       h('span', { className: 'ul-slot' }, [slot]),
       h('strong', { className: 'ul-name' }, [name]),
       button,
     ]);
   };
   const syncs: (() => void)[] = [];
+  let showing = false;
+  let closed = false;
 
   const panel = h('div', { className: 'tc-panel ul-panel' }, [
     h('div', { className: 'ul-burst', 'aria-hidden': 'true' }, ['★']),
@@ -91,6 +106,8 @@ export function openUnlockDialog(host: HTMLElement, options: UnlockDialogOptions
   };
 
   function close() {
+    if (closed) return;
+    closed = true;
     root.removeEventListener('keydown', onKeyDown);
     root.remove();
     previousFocus?.focus?.();

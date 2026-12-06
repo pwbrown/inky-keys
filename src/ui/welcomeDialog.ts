@@ -2,7 +2,8 @@
  * The welcome a brand-new browser gets (M38, core/onboarding.ts), and a
  * player just added from the menu (who skips the first step), in three
  * short steps: a name and ink colour, the keyboard and words language
- * (guessed from the browser), then "New to typing?". Picking an answer
+ * (guessed from the browser, shown in one line until "Not right? Change
+ * it"), then "New to typing?". The name can be left empty. Picking an answer
  * finishes it. Escape skips it and keeps the defaults. Plain DOM, like the
  * other dialogs, so screen readers can follow it.
  */
@@ -50,6 +51,8 @@ export function openWelcomeDialog(host: HTMLElement, options: WelcomeOptions): {
   const chosen = { name: '', badge: options.badge, layout: options.layout, wordsLanguage: options.wordsLanguage };
   const firstStep = options.skipName ? 2 : 1;
   let step = firstStep;
+  /** The keyboard step shows its guess in one line until "Not right? Change it" opens the full lists. */
+  let changing = false;
 
   const panel = h('div', { className: 'tc-panel ul-panel wl-panel' });
   const root = h('div', { className: 'dialog unlock welcome', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'wl-title' }, [panel]);
@@ -89,6 +92,7 @@ export function openWelcomeDialog(host: HTMLElement, options: WelcomeOptions): {
       spellcheck: 'false',
       placeholder: options.defaultName,
       value: chosen.name,
+      'aria-describedby': 'welcome-name-hint',
       'data-id': 'welcome-name',
       onInput: (event) => {
         chosen.name = (event.target as HTMLInputElement).value;
@@ -131,6 +135,8 @@ export function openWelcomeDialog(host: HTMLElement, options: WelcomeOptions): {
         [
           h('label', { className: 'menu-field', for: 'welcome-name' }, [t('welcome.name')]),
           name,
+          // Someone who can't type yet shouldn't feel stuck here (an empty name becomes the default).
+          h('p', { className: 'wl-hint', id: 'welcome-name-hint' }, [t('welcome.nameOptional')]),
           h('fieldset', { className: 'st-group' }, [h('legend', {}, [t('welcome.ink')]), badges]),
           h('div', { className: 'tc-actions' }, [button('next', t('welcome.next'), true, () => {}, 'submit')]),
         ],
@@ -143,16 +149,32 @@ export function openWelcomeDialog(host: HTMLElement, options: WelcomeOptions): {
     ];
   };
 
+  /** The guess in one line, with a way to change it: a beginner can't judge the full lists. */
+  const guessLine = (): HTMLElement =>
+    h('div', { className: 'wl-guess' }, [
+      h('p', { className: 'wl-guess-text' }, [
+        t('welcome.guess', { layout: t(`layout.${chosen.layout}` as MessageKey), language: LANGUAGE_NAMES[chosen.wordsLanguage] }),
+      ]),
+      h('button', { type: 'button', className: 'linkish', 'data-id': 'change', onClick: () => {
+        changing = true;
+        render();
+      } }, [t('welcome.change')]),
+    ]);
+
   const keyboardStep = (): HTMLElement[] => [
     stepLine(),
     h('h2', { id: 'wl-title' }, [t('welcome.keyboardTitle')]),
     h('p', { className: 'tc-intro' }, [t(options.skipName ? 'welcome.keyboardIntroAdded' : 'welcome.keyboardIntro')]),
-    radios(t('settings.layout'), LAYOUT_IDS, chosen.layout, (id) => t(`layout.${id}` as MessageKey), (id) => {
-      chosen.layout = id;
-    }),
-    radios(t('settings.wordsLanguage'), LANGUAGES, chosen.wordsLanguage, (lang) => LANGUAGE_NAMES[lang], (lang) => {
-      chosen.wordsLanguage = lang;
-    }),
+    ...(changing
+      ? [
+          radios(t('settings.layout'), LAYOUT_IDS, chosen.layout, (id) => t(`layout.${id}` as MessageKey), (id) => {
+            chosen.layout = id;
+          }),
+          radios(t('settings.wordsLanguage'), LANGUAGES, chosen.wordsLanguage, (lang) => LANGUAGE_NAMES[lang], (lang) => {
+            chosen.wordsLanguage = lang;
+          }),
+        ]
+      : [guessLine()]),
     h('div', { className: 'tc-actions' }, [
       ...(firstStep === 1 ? [button('back', t('welcome.back'), false, () => go(1))] : []),
       button('next', t('welcome.next'), true, () => go(3)),
@@ -191,7 +213,14 @@ export function openWelcomeDialog(host: HTMLElement, options: WelcomeOptions): {
 
   function render() {
     panel.replaceChildren(...(step === 1 ? nameStep() : step === 2 ? keyboardStep() : levelStep()));
-    const first = step === 1 ? panel.querySelector<HTMLElement>('#welcome-name') : panel.querySelector<HTMLElement>(step === 3 ? '.wl-answer' : 'input:checked');
+    const first =
+      step === 1
+        ? panel.querySelector<HTMLElement>('#welcome-name')
+        : step === 3
+          ? panel.querySelector<HTMLElement>('.wl-answer')
+          : changing
+            ? panel.querySelector<HTMLElement>('input:checked')
+            : panel.querySelector<HTMLElement>('[data-id=next]');
     first?.focus();
   }
 

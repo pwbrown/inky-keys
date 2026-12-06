@@ -81,6 +81,20 @@
   color: var(--tc-ink) !important;
 }
 
+/* "Use it now" took: the picture gives a little hop (unlockDialog.ts). */
+.ul-art-on {
+  animation: ul-hop 500ms ease-out;
+}
+
+@keyframes ul-hop {
+  40% {
+    transform: scale(1.25) rotate(-6deg);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
 @keyframes ul-pop {
   from {
     transform: scale(0.6);
@@ -97,14 +111,16 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ul-burst,
-  .ul-card {
+  .ul-card,
+  .ul-art-on {
     animation: none;
   }
 }
 
 /* The in-game Motion setting, as well as the OS one. */
 :root[data-motion='reduced'] .ul-burst,
-:root[data-motion='reduced'] .ul-card {
+:root[data-motion='reduced'] .ul-card,
+:root[data-motion='reduced'] .ul-art-on {
   animation: none;
 }
 

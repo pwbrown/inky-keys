@@ -80,6 +80,12 @@ export interface Renderer {
   setWheel(shown: WheelShown | null): void;
   /** Show or hide the red-pen note that teaches the wheel, pointing at the power icons. */
   setCoach(on: boolean): void;
+  /**
+   * The Nib shows off a new look (after "Use it now" on the unlock card):
+   * it cheers, with a ring, "New look!" and a splash in its ink. No splash or
+   * cheer with reduced motion.
+   */
+  showOff(): void;
   destroy(): void;
 }
 
@@ -1428,6 +1434,15 @@ export async function createRenderer(
         // The picture is a helper; the card still explains the creature in words.
         return null;
       }
+    },
+    showOff() {
+      // Long enough to be noticed, after the card has closed.
+      effects.ring(nib.x, nib.y, COLORS.margin, 44, 1400, 0.6);
+      effects.popup(nib.x + 40, nib.y - 56, t('popup.newLook'), { color: COLORS.margin, size: 24 });
+      if (reducedMotion) return;
+      const tip = nibTip();
+      nibMood.cheerMs = 1600;
+      effects.splatter(tip.x + 24, tip.y, 14);
     },
     destroy() {
       app.destroy(true, { children: true });

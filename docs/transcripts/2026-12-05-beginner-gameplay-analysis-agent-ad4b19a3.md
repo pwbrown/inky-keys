@@ -1,6 +1,6 @@
 # Beginner gameplay analysis agent
 
-Claude Code session started 2026-12-05. 51 prompts.
+Claude Code session started 2026-12-05. 55 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -8324,12 +8324,695 @@ Should I leave the level as it is, commit this study, and merge 2.51.0 into `mai
 
 > Yes, merge it
 
-<details><summary>1 tool call</summary>
+<details><summary>4 tool calls</summary>
 
 - **Shell:** Export, redact and scan the transcript
 
   ```bash
   npm run transcript >/dev/null 2>&1; f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's#/Users/[removed]#/Users/[removed]#g; s#\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b#[removed]#g' "$f" && for p in '/Users/[a-z]+' '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' '[a-z0-9._%+-]+@gmail\.com' '[removed]' '(sk|ghp|gho|xox)[a-zA-Z0-9_-]{16,}'; do printf '%s: ' "$p"; grep -Eoc "$p" "$f"; done; git status --short
+  ```
+- **Shell:** Commit the rerun study
+
+  ```bash
+  git add docs/beginner-study/2026-12-06-smooth-run docs/transcripts && git status --short && git commit -q -F - <<'EOF'
+  Beginner study: stepping up later (2026-12-06-smooth-run)
+
+  - Rerun after smoothRun: no early step up, same chapters reached, and
+    smaller Night Writer walls (slow 47 -> 33 tries, kid 19 -> 9)
+  - Only the quick persona steps up to Normal, and it falls back within
+    1-2 chapters; the level stays Relaxed, which suits a beginner
+  - Session transcript
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  EOF
+  git log --oneline -1
+  ```
+- **Shell:** Run check and build before merging
+
+  ```bash
+  npm run check 2>&1 | grep -E "error|Tests |FAIL" | grep -v "file extension\|directory index"; npm run build 2>&1 | grep -iE "error|built in" | head -3
+  ```
+- **Shell:** Fast-forward main and delete the branch
+
+  ```bash
+  git switch -q main && git merge --ff-only feat/beginner-first-course && git branch -d feat/beginner-first-course && git log --oneline -4 && git status -sb | head -1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Updating the memory notes to match:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Point memory at the merged release and latest study
+
+  ```bash
+  cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory && python3 - <<'EOF'
+  p='idea-hidden-difficulty-learn-to-type.md'; s=open(p).read()
+  s=s.replace('description: "Built 2026-12-06 on feat/beginner-first-course (2.51.0, not yet merged): Learn to Type\'s hidden, automatic level"','description: "Merged to main 2026-12-06 as 2.51.0 (not tagged or pushed yet): Learn to Type\'s hidden, automatic level"')
+  s=s.replace("Built on 2026-12-06 on `feat/beginner-first-course` as 2.51.0, along with a plainer early page card and one-key powers. It's not merged or released until 
+  … (994 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+2.51.0 is merged into `main`, and the `feat/beginner-first-course` branch is deleted.
+
+Before merging I committed the rerun study as `d2af2b9`, with this session's transcript after a privacy scan. `npm run check` and `npm run build` passed on the branch, then `main` fast-forwarded to it.
+
+`main` is now three commits ahead of `origin/main`:
+- `4809d94` Let Learn to Type pick the pace for a beginner (2.51.0)
+- `d1ee7ae` Step up later in Learn to Type, and name powers fired by a slip
+- `d2af2b9` Beginner study: stepping up later (2026-12-06-smooth-run)
+
+The automatic level stays as it is, which mostly means Relaxed for a beginner. I updated the memory notes: 2.51.0 is merged, and future studies compare against `2026-12-06-smooth-run`.
+
+Nothing is pushed or tagged yet. To release it, run `npm run release:tag` on `main`, then push `main` and the tag.
+
+Should I tag 2.51.0 and push it?
+
+## 🧑 Prompt
+
+> Yes, tag and push
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Tag the 2.51.0 release
+
+  ```bash
+  git status -sb | head -1 && npm run release:tag 2>&1 | tail -8 && git tag --points-at HEAD
+  ```
+- **Shell:** Push main and the v2.51.0 tag
+
+  ```bash
+  git push origin main 2>&1 | tail -2 && git push origin v2.51.0 2>&1 | tail -2 && git status -sb | head -1
+  ```
+- **Shell:** See which workflows the push started
+
+  ```bash
+  sleep 20; gh run list --limit 4 2>&1 | head -6
+  ```
+- **Shell:** Mark 2.51.0 as released in memory
+
+  ```bash
+  memdir=/Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory && sed -i '' 's/merged to main as 2.51.0, not tagged or pushed/released as 2.51.0 (tagged and pushed 2026-12-06)/' $memdir/MEMORY.md && sed -i '' 's/(not tagged or pushed yet)/(tagged and pushed)/; s/; not tagged or pushed yet\./; tagged v2.51.0 and pushed the same day./' $memdir/idea-hidden-difficulty-learn-to-type.md && grep -c "pushed" $memdir/idea-hidden-difficulty-learn-to-type.md
+  ```
+
+</details>
+
+### 🤖 Claude
+
+2.51.0 is tagged as `v2.51.0` and pushed to GitHub along with `main`, so your local `main` and GitHub now match.
+
+The push started three GitHub workflows:
+- **Release** for `v2.51.0` finished successfully.
+- **CI** and **Deploy** were still running when I last checked, a few seconds in. The site updates once Deploy finishes.
+
+I updated the memory notes to say 2.51.0 is released.
+
+## 🧑 Prompt
+
+> what's next
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Check CI and Deploy results
+
+  ```bash
+  gh run list --limit 3 2>&1 | cut -f1,2,4,5 | head -4
+  ```
+
+</details>
+
+### 🤖 Claude
+
+CI and Deploy both passed, so 2.51.0 is live. Here's what's left, roughly from smallest to biggest.
+
+**Left over from the child walkthrough:**
+1. **"Use it now" seems to do nothing.** The child picked a new look on the unlock card and couldn't see anything change, so by the third prize it stopped bothering. A fix would be a short preview on the card, or a puff on the pen when the look changes.
+2. **Setup asks a non-typist to type their name,** then shows a list of keyboard layouts they can't judge. We could let the name be skipped or picked, and hide the layout list behind "Not right?" unless the game's guess is unsure.
+
+**Check what we just shipped:**
+3. **A new walkthrough with the simulated child** (about 120k Sonnet tokens). It's the only way to learn whether a seven-year-old understands "Letters typed", presses 3 on purpose, and reads the shorter tips. The simulated typists in the study don't read cards or choose powers.
+
+**Still open from the studies:**
+4. **The Night Writer at chapter 14** is still the hardest boss for the slow persona (33 tries).
+5. **Most pages still get a grade below C.** That needs checking with real players before we tune it.
+
+**Your parked ideas** (bigger, each needs scoping first):
+6. Reading pages in Learn to Type.
+7. Numbers and symbols at the end of the course.
+8. Player feedback and reviews, including a form for people without GitHub.
+9. Making hidden features easier to find.
+10. "The Snob" difficulty.
+11. Measuring how close to the right edge words are finished.
+
+Also waiting: the parked book-animation work, and a native speaker's review of the French and Spanish.
+
+I'd do 1 and 2 first. They're small and come straight from what the child struggled with. Then one walkthrough (3) can check them together with everything in 2.51.0, so we pay for it once.
+
+Want me to plan fixes for "Use it now" and the setup screen?
+
+## 🧑 Prompt
+
+> Yes, plan them
+
+<details><summary>4 tool calls</summary>
+
+- **EnterPlanMode** `{}`
+- **Shell:** Read the unlock dialog
+
+  ```bash
+  wc -l src/ui/unlockDialog.ts src/ui/welcomeDialog.ts src/ui/unlock.css src/ui/welcome.css; cat src/ui/unlockDialog.ts
+  ```
+- **Shell:** Look at cosmetics, effects and the equip flow
+
+  ```bash
+  grep -n "CosmeticSlot\b\|export type CosmeticSlot" src/core/rewards.ts | head -3; grep -n "export type CosmeticSlot" -A3 src/core/rewards.ts; grep -n "splatter(\|  splatter\|ring(" src/render/effects.ts | head; grep -n "rebuild(\|keepCard\|cheerMs\|interface Renderer" src/render/renderer.ts | head -20; grep -n "const equip\|showUnlocks\|openUnlockDialog" src/main.ts
+  ```
+- **Shell:** Read cosmetic slots and rebuild
+
+  ```bash
+  sed -n 10,24p src/core/rewards.ts; sed -n 365,400p src/render/renderer.ts; grep -n "nib\.x\|const nib\b\|nib = " src/render/renderer.ts | head -5
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I'm reading the unlock card and the setup screens to plan both fixes. Checking one renderer helper that may already do a show-off:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Read nearby renderer code and showUnlocks
+
+  ```bash
+  sed -n 555,580p src/render/renderer.ts; sed -n 2036,2060p src/main.ts; sed -n 2145,2155p src/main.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The pen is still visible at the left edge, next to the page card, so a show-off there would be seen. Now the setup screens:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Read the welcome dialog
+
+  ```bash
+  cat src/ui/welcomeDialog.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The name is already optional (it falls back to "Player 1"), but nothing says so. Checking how the keyboard guess is made, to know when it's "unsure":
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Read guessSetup and welcome strings
+
+  ```bash
+  grep -n "export function guessSetup" -B8 -A30 src/core/onboarding.ts; grep -n "guessSetup\|openWelcomeDialog" -A3 src/main.ts | head -30; grep -n "'welcome\." src/i18n/en.ts
+  ```
+- **Shell:** Check for layout detection and the welcome call
+
+  ```bash
+  grep -rn "getLayoutMap\|navigator.keyboard\|detectLayout\|layoutHint" src | head; sed -n 2700,2730p src/main.ts
+  ```
+- **Shell:** Find tests and harness uses; release rules
+
+  ```bash
+  ls src/ui/*.test.ts 2>/dev/null; grep -rln "openWelcomeDialog\|nextAfterEquip\|welcome-name\|wl-answer" src scripts | grep -v "welcomeDialog.ts$"; grep -n "PATCH\|minor\|patch" docs/RELEASING.md | head -5
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I have what I need. Writing the plan:
+
+<details><summary>1 tool call</summary>
+
+- **Wrote** `/Users/[removed]/.claude/plans/i-have-been-slowly-lexical-diffie-of-[removed].md`
+
+</details>
+
+<details><summary><strong>📋 Plan for approval</strong></summary>
+
+# Show what "Use it now" changed, and a gentler setup
+
+## Context
+The persona walkthrough (`docs/beginner-study/2026-12-05-persona/findings.md`, findings 4 and 5) found two places where a seven-year-old got stuck:
+- **Unlocks feel like nothing happens.** It loved the prizes, but "Use it now" showed no visible change. By the third unlock it pressed "Keep going": "Last time 'use it now' didn't seem to do much."
+  - The cause: since 2.50.1, "Use it now" closes the card at once (`nextAfterEquip`, `src/ui/unlockDialog.ts`). The new look is applied by `renderer.rebuild({ keepCard: true })` (`equip` in `src/main.ts` ~2145) behind the page card, with no moment that points at it.
+- **Setup asks a non-typist to type.**
+  - Step 1 opens on a text box: "What's your name?" The child: "I don't know how to type my name yet." The name is already optional (an empty name becomes "Player 1"), but nothing says so.
+  - Step 2 lists five layouts and three languages: "What do I pick?" The guess comes from the browser language (`guessSetup` in `core/onboarding.ts`) and was right.
+
+Branch `fix/unlock-and-setup`, release 2.51.1. These are small changes a player will notice.
+
+## 1. "Use it now" shows the change
+- **On the card** (`src/ui/unlockDialog.ts`): pressing "Use it now" shows it took, before the card moves on or closes.
+  - The button reads "On! ✓" (the existing `unlock.equipped` text).
+  - The picture gives a short pop (a CSS keyframe in `unlock.css`, skipped under `prefers-reduced-motion`).
+  - The card moves on or closes about 600 ms later, as `nextAfterEquip` says today. Clicks during that pause are ignored.
+  - The delay goes in `GAME_CONFIG.menu` (or a new `unlock` entry) in `config.ts`: `equipShowMs: 600`.
+- **On the page** (`src/render/renderer.ts`): a new `Renderer.showOff()` makes the Nib show off its new look once the card closes:
+  - a cheer (`nibMood.cheerMs`);
+  - a ring around the Nib;
+  - a small splatter beside it in the current ink (`effects.ring`/`effects.splatter`, which use the new splatter colour after `rebuild`).
+  - The pen, hat and ink are on the Nib, and the paper is all around it, so every kind of prize gets something to look at.
+  - With reduced motion: the ring only.
+- **In `src/main.ts`**, `showUnlocks`: remember whether anything was equipped while the card was open (in `onEquip`). In `onClose`, call `renderer.showOff()` if it was.
+- **Test:** extend `src/ui/unlockDialog.test.ts` if it can drive the DOM. Otherwise keep the timing in a small pure helper and test that.
+
+## 2. Setup a non-typist can get through
+- **Step 1, name** (`src/ui/welcomeDialog.ts`):
+  - Under the name box add one line: "You can skip this." (new key `welcome.nameOptional`).
+  - The placeholder already shows the default name.
+  - The ink choice stays as it is. Next works with an empty name, as today.
+- **Step 2, keyboard:** show the guess as one line, and hide the full lists behind a link.
+  - "Keyboard: US QWERTY · Words: English" (new key `welcome.guess`), with the intro "We guessed these from your browser."
+  - "Not right? Change it" (new key `welcome.change`) opens the existing radio groups in place and moves focus to the checked layout.
+  - "Added player" (`skipName`) behaves the same.
+- **The study harness** clicks "Next" by its label (`scripts/beginner/career.ts`), so it carries on working. Check the persona inbox text still reads sensibly.
+- **en/fr/es** strings for the new keys.
+
+## 3. Docs and release
+- `docs/REQUIREMENTS.md`: add both to the "Beginner study fixes" section (persona findings 4 and 5).
+- `src/ui/CLAUDE.md`:
+  - the unlock card shows the change, then `showOff`;
+  - the welcome's keyboard step is collapsed.
+- `src/render/CLAUDE.md`: `showOff`.
+- Release 2.51.1 in `src/core/releases.ts`:
+  - "“Use it now” shows off your new look straight away."
+  - "Setting up is quicker: your name is optional, and your keyboard is guessed for you."
+- Bump `package.json` and `package-lock.json`.
+
+## Verification
+- `npm run check` and `npm run build`.
+- In the browser (`inky-keys-dev`):
+  - Earn an unlock (a fresh player clearing chapter 1 gets one). Press "Use it now": the button says "On! ✓", the picture pops, the card closes, and the Nib cheers with a ring and a splash of ink. Check each slot that's easy to reach (ink, pen, paper).
+  - Check with reduced motion on (Settings, or the media emulation): no pop, ring only.
+  - Fresh profile (erase the save): step 1 says the name can be skipped, and Next with an empty name gives "Player 1". Step 2 shows the one-line guess, and "Not right? Change it" opens the lists. Picking Dvorak there still starts Learn to Type on Dvorak's first keys.
+  - Escape still skips the welcome.
+- Optional: a short `npm run beginner` (one persona, one seed) to check the harness still gets through setup.
+
+
+</details>
+
+<details><summary>1 tool call</summary>
+
+- **Presented the plan** (shown above)
+
+</details>
+
+### 🤖 Claude
+
+Both fixes add strings to the same translation files, so I'll do them in turn here rather than in parallel sessions.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Branch; read the unlock test, CSS and menu config
+
+  ```bash
+  git switch -c fix/unlock-and-setup && cat src/ui/unlockDialog.test.ts | head -40; cat src/ui/unlock.css | head -80; grep -n "menu: {" -A12 src/core/config.ts | head -20
+  ```
+- **Shell:** Read the rest of the unlock CSS and strings
+
+  ```bash
+  sed -n 80,136p src/ui/unlock.css; grep -n "'unlock\." src/i18n/en.ts; grep -n "import.*config" src/ui/*.ts | head -3
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The equipped label already reads "Using it ✓", so I'll keep that rather than add "On! ✓". Now the card change:
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Show the change on the card before moving on
+
+  ```bash
+  python3 - <<'EOF'
+  def rep(p,a,b):
+      s=open(p).read(); assert a in s, (p,a[:60]); open(p,'w').write(s.replace(a,b))
+  rep('src/core/config.ts',"""    shortcutDelayMs: 400,
+    },""","""    shortcutDelayMs: 400,
+      /**
+       * "Use it now" on the unlock card: how long the card shows the change
+       * ("Using it ✓" and a pop of the picture) before it moves on or closes
+       * (ui/unlockDialog.ts). The persona walkthrough found a card that closed
+       * at once felt like nothing had happened.
+       */
+      equipShowMs: 600,
+    },""")
+  p='src/ui/unlockDialog.ts'
+  rep(p,"""import type { CosmeticSlot } from
+  … (3035 more characters)
+  ```
+- **Shell:** Read the Renderer interface and its object
+
+  ```bash
+  sed -n 67,100p src/render/renderer.ts; sed -n 1418,1440p src/render/renderer.ts; grep -n "const nibTip\|nibTip = " src/render/renderer.ts
+  ```
+- **Shell:** Add showOff and call it after the card
+
+  ```bash
+  python3 - <<'EOF'
+  def rep(p,a,b):
+      s=open(p).read(); assert a in s, (p,a[:60]); open(p,'w').write(s.replace(a,b))
+  p='src/render/renderer.ts'
+  rep(p,"""  /** Show or hide the red-pen note that teaches the wheel, pointing at the power icons. */
+    setCoach(on: boolean): void;
+    destroy(): void;
+  }""","""  /** Show or hide the red-pen note that teaches the wheel, pointing at the power icons. */
+    setCoach(on: boolean): void;
+    /**
+     * The Nib shows off a new look (after "Use it now" on the unlock card):
+     * it cheers, with a ring and a splash in its ink. A ring only with reduced motion.
+     */
+   
+  … (1226 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The pen now shows off once the card closes. On to the setup steps:
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Read welcome CSS and layout names
+
+  ```bash
+  cat src/ui/welcome.css | head -60; grep -n "'layout\.us-qwerty'\|'welcome.keyboardIntro'" src/i18n/*.ts
+  ```
+- **Shell:** Read the rest of the welcome CSS
+
+  ```bash
+  sed -n 60,110p src/ui/welcome.css
+  ```
+- **Shell:** Gentler name and keyboard steps
+
+  ```bash
+  python3 - <<'EOF'
+  def rep(p,a,b):
+      s=open(p).read(); assert a in s, (p,a[:60]); open(p,'w').write(s.replace(a,b))
+  p='src/ui/welcomeDialog.ts'
+  rep(p,"""  const firstStep = options.skipName ? 2 : 1;
+    let step = firstStep;""","""  const firstStep = options.skipName ? 2 : 1;
+    let step = firstStep;
+    /** The keyboard step shows its guess in one line until "Not right? Change it" opens the full lists. */
+    let changing = false;""")
+  rep(p,"""          h('label', { className: 'menu-field', for: 'welcome-name' }, [t('welcome.name')]),
+            name,""","""          h('label', { className: 'menu-fi
+  … (4593 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Setup changes are in. Now the docs, release notes and version bump:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Release notes, version, docs; run check
+
+  ```bash
+  python3 - <<'EOF'
+  def rep(p,a,b):
+      s=open(p).read(); assert a in s, (p,a[:60]); open(p,'w').write(s.replace(a,b))
+  rep('src/core/releases.ts',"""export const RELEASES: readonly Release[] = [
+    {""","""export const RELEASES: readonly Release[] = [
+    {
+      version: '2.51.1',
+      date: '2026-12-06',
+      notes: ['release.2.51.1.showOff', 'release.2.51.1.setup'],
+    },
+    {""")
+  p='src/i18n/en.ts'; s=open(p).read()
+  a="  'release.2.51.0.coursePace':"
+  assert a in s
+  s=s.replace(a,"  'release.2.51.1.showOff': '“Use it now” shows off your new look straight away.',\n  'release.2.51.1.setup': 'Setting up i
+  … (2262 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Check passes. Now the browser, starting with a fresh player to see setup:
+
+<details><summary>2 tool calls</summary>
+
+- **preview_start** `{"name":"inky-keys-dev"}`
+- **Shell:** Look for a dev way to open the welcome
+
+  ```bash
+  grep -n "showWelcome(" src/main.ts | head; grep -n "searchParams\|URLSearchParams(location.search)" src/main.ts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+A fresh profile needs an empty save, and this pane holds the test player from earlier. I'll copy it to a backup database first, clear it, test, then restore it.
+
+<details><summary>5 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const open = (name, up) => new Promise((res, rej) => { const r = indexedDB.open(name); if (up) r.onupgradeneeded = () => up(r.result); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });\nconst db = await open('inkling'); const stores = [...db.o
+… (744 more characters)`
+- **tabs_context** `{}`
+- **preview_start** `{"name":"inky-keys-dev"}`
+- **show_pane** `{"pane":"preview"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"const open = (name, up) => new Promise((res, rej) => { const r = indexedDB.open(name); if (up) r.onupgradeneeded = () => up(r.result); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });\nconst db = await open('inkling'); const stores = [...db.o
+… (744 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Backed up (two save records). Clearing the save store and reloading:
+
+<details><summary>3 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const db = await new Promise(res => { const r = indexedDB.open('inkling'); r.onsuccess = () => res(r.result); }); await new Promise(res => { const tx = db.transaction('saves', 'readwrite'); tx.objectStore('saves').clear(); tx.oncomplete = res; }); db.close(); setT
+… (48 more characters)`
+- **computer** `{"action":"screenshot","scale":0.6}`
+- **computer** `{"action":"screenshot","scale":0.7}`
+
+</details>
+
+### 🤖 Claude
+
+Step 1 says "You can skip this." Pressing Next with an empty name:
+
+<details><summary>2 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"document.querySelector('.welcome [data-id=next]').click(); await new Promise(r => setTimeout(r, 300)); ({ text: document.querySelector('.welcome').innerText, focused: document.activeElement?.dataset?.id, radios: document.querySelectorAll('.welcome input[type=radio
+… (15 more characters)`
+- **computer** `{"action":"zoom","region":[60,200,640,620],"scale":0.7}`
+
+</details>
+
+### 🤖 Claude
+
+Step 2 shows the guess in one line with Next focused. Opening "Not right? Change it" and picking Dvorak:
+
+<details><summary>1 tool call</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"document.querySelector('.welcome [data-id=change]').click(); await new Promise(r => setTimeout(r, 200)); const focused = document.activeElement?.value; const dv = [...document.querySelectorAll('.welcome input[type=radio]')].find(i => i.value === 'dvorak'); dv.clic
+… (480 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Setup works: the empty name became "Player 1", and Dvorak starts on U and H. Now the unlock: I'll play the first page, which earns a prize.
+
+<details><summary>3 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const L = window.inkling.world.layout; const codeOf = (ch) => { for (const row of L.rows) for (const k of row) if (k.base === ch) return k.code; return ch === ' ' ? 'Space' : 'Enter'; };\nwindow.press = (key) => { const init = { key, code: codeOf(key), bubbles: tr
+… (988 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","text":"const btns = [...document.querySelectorAll('.dialog.unlock .ul-equip')]; btns[1].click(); await new Promise(r => setTimeout(r, 100)); const during = { text: btns[1].innerText, artOn: btns[1].closest('.ul-card').querySelector('.ul-art').classList.contains('ul-art-o
+… (247 more characters)`
+- **computer** `{"action":"screenshot","scale":0.7}`
+
+</details>
+
+### 🤖 Claude
+
+The card said "Using it ✓", the picture hopped, a second click was ignored, and the card closed. The pen now wears the Santa hat, with the show-off ring still fading around it. Zooming in:
+
+<details><summary>1 tool call</summary>
+
+- **computer** `{"action":"zoom","region":[0,400,200,500],"scale":0.6}`
+
+</details>
+
+### 🤖 Claude
+
+The effect is brief, so I'll trigger `showOff()` from the console and screenshot straight away:
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"javascript_tool","input":{"action":"javascript_exec","text":"window.inkling.renderer.showOff(); 'ok'"}},{"name":"computer","input":{"action":"zoom","region":[0,380,260,520],"scale":0.8}}]}`
+
+</details>
+
+### 🤖 Claude
+
+Nothing visible. Checking whether motion is reduced in this pane, which would leave only the brief ring:
+
+<details><summary>1 tool call</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"({ os: matchMedia('(prefers-reduced-motion: reduce)').matches, attr: document.documentElement.dataset.motion ?? null })"}`
+
+</details>
+
+### 🤖 Claude
+
+Motion is on, so the effects should play. Checking how long rings, splatters and popups last:
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Read effect lifetimes and layer order
+
+  ```bash
+  sed -n 40,100p src/render/effects.ts; grep -n "popup(" -A12 src/render/effects.ts | head -30; grep -n "effects.update\|effects.root\|overlay.root\|addChild(" src/render/renderer.ts | head -20
+  ```
+- **Shell:** Make the show-off last and add a popup
+
+  ```bash
+  python3 - <<'EOF'
+  def rep(p,a,b):
+      s=open(p).read(); assert a in s, (p,a[:60]); open(p,'w').write(s.replace(a,b))
+  rep('src/render/renderer.ts',"""    showOff() {
+        const tip = nibTip();
+        effects.ring(nib.x, nib.y, COLORS.margin, 40, 520);
+        if (reducedMotion) return;
+        nibMood.cheerMs = 1200;
+        effects.splatter(tip.x + 24, tip.y, 12);
+        effects.ring(tip.x + 24, tip.y, undefined, 22, 420);
+      },""","""    showOff() {
+        // Long enough to be noticed, after the card has closed.
+        effects.ring(nib.x, nib.y, COLORS.margin, 44, 1400, 0.6);
+        effects.popup(nib.
+  … (860 more characters)
+  ```
+- **javascript_tool** `{"action":"javascript_exec","text":"setTimeout(() => location.reload(), 50); 'reloading'"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r => setTimeout(r, 1500)); document.querySelector('[data-id=apprentice]').click(); await new Promise(r => setTimeout(r, 300)); document.querySelector('[data-id=chapter-0]').click(); await new Promise(r => setTimeout(r, 800)); window.inkling.world
+… (8 more characters)`
+- **browser_batch** `{"actions":[{"name":"javascript_tool","input":{"action":"javascript_exec","text":"window.inkling.renderer.showOff(); 'ok'"}},{"name":"computer","input":{"action":"zoom","region":[0,340,300,520],"scale":0.8}}]}`
+
+</details>
+
+### 🤖 Claude
+
+Still nothing on screen. Checking whether the effects are actually added, by counting what's on the stage:
+
+<details><summary>1 tool call</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const app = window.inkling.renderer.app; const count = (c) => c.children.reduce((n, ch) => n + 1 + count(ch), 0); const before = count(app.stage); window.inkling.renderer.showOff(); const after = count(app.stage); await new Promise(r => setTimeout(r, 300)); const 
+… (270 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Sixteen effects were added. Checking that they expire over time and where the pen actually is:
+
+<details><summary>1 tool call</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const app = window.inkling.renderer.app; const count = (c) => c.children.reduce((n, ch) => n + 1 + count(ch), 0); window.inkling.renderer.showOff(); const a = count(app.stage); await new Promise(r => setTimeout(r, 2000)); const b = count(app.stage); const scene = 
+… (118 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+They're added and expire as expected, so the screenshot was probably just missing them. I'll repeat the show-off for a few seconds and capture it mid-way:
+
+<details><summary>3 tool calls</summary>
+
+- **browser_batch** `{"actions":[{"name":"javascript_tool","input":{"action":"javascript_exec","text":"window.inkling.renderer.showOff(); window.sh = setInterval(() => window.inkling.renderer.showOff(), 700); setTimeout(() => clearInterval(window.sh), 4000); 'ok'"}},{"name":"computer","input":{"action":"wait","duration"
+… (89 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","text":"const open = (name) => new Promise((res, rej) => { const r = indexedDB.open(name); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });\nconst bk = await open('claude-test-backup'); const snap = await new Promise(res => { const g = bk.transaction
+… (565 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r => setTimeout(r, 1500)); const d = window.inkling.store.data; ({ unlocked: d.apprentice.unlocked, course: d.apprentice.difficulty, layout: d.layout, welcome: !!document.querySelector('.dialog.welcome') })"}`
+
+</details>
+
+### 🤖 Claude
+
+The earlier save is back: chapter 3 open, US QWERTY, and no welcome screen. Running the full check and build:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Run check and build
+
+  ```bash
+  npm run check 2>&1 | grep -E "error|Tests |FAIL" | grep -v "file extension\|directory index"; npm run build 2>&1 | grep -iE "error|built in" | head -3
+  ```
+- **Shell:** Note the popup in the requirements
+
+  ```bash
+  python3 - <<'EOF'
+  p='docs/REQUIREMENTS.md'; s=open(p).read()
+  a="and then the Nib shows off on the page: a cheer, a ring and a splash of its ink (`Renderer.showOff`)."
+  assert a in s
+  s=s.replace(a,"and then the Nib shows off on the page for over a second: a ring, \"New look!\", a cheer and a splash of its ink (`Renderer.showOff`).")
+  open(p,'w').write(s)
+  EOF
+  git status --short
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Both fixes from the child walkthrough are built on `fix/unlock-and-setup` as release 2.51.1. `npm run check` and `npm run build` pass, and I checked both in the browser.
+
+**"Use it now" now shows the change:**
+- On the card, the button changes to "Using it ✓" and the picture hops, for 0.6 seconds before the card moves on or closes. Clicking again during that pause does nothing.
+- Once the card closes, the pen shows off on the page for over a second: a red ring, "New look!" above it, a happy face and a splash of its ink.
+- My first version faded in under a second, too fast to catch in a screenshot and probably too fast for a child to notice. I made it last longer and added the "New look!" text, and both show up now.
+- With reduced motion turned on, the ink splash and the happy face are skipped. I didn't test that setting in the browser.
+
+**Setup is gentler:**
+- Step 1 says "You can skip this." under the name box. Pressing Next with an empty name still gives "Player 1".
+- Step 2 shows the guess in one line, "Keyboard: US QWERTY · Words: English", with Next selected. The full lists open only from "Not right? Change it".
+- Picking Dvorak there still started Learn to Type on U and H.
+
+To test a brand-new player, I copied the test save in the browser pane to a backup, cleared it, and restored it afterwards. Chapter 3 is open again and nothing was lost.
+
+I didn't recheck that Escape skips the welcome, since that code didn't change. I also didn't rerun the beginner study. Its harness clicks Next by its label, which still works with the new keyboard step.
+
+The release notes, version bump, `docs/REQUIREMENTS.md` and the `src/ui` and `src/render` maps are updated. Nothing is committed yet.
+
+Should I commit this?
+
+## 🧑 Prompt
+
+> Yes, commit it
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Export, redact and scan the transcript
+
+  ```bash
+  npm run transcript >/dev/null 2>&1; f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's#/Users/[removed]#/Users/[removed]#g; s#\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b#[removed]#g' "$f" && for p in '/Users/[a-z]+' '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' '[a-z0-9._%+-]+@gmail\.com' '[removed]' '(sk|ghp|gho|xox)[a-zA-Z0-9_-]{16,}'; do printf '%s: ' "$p"; grep -Eoc "$p" "$f"; done; git status --short | grep -v "^ M src\|package"
   ```
 
 </details>
