@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createContentSource } from '../content/contentSource';
-import { GAME_CONFIG } from './config';
-import { MARGIN_X, accentPaced, SPAWN_X, WORLD_HEIGHT, WORLD_WIDTH, createPage, createWorld, estimateWidth, laneCount, laneY, renderX, setContent, switchKeys, spawnTarget, stepWorld, type World, type Target } from './world';
+import { GAME_CONFIG, paceEaseScale } from './config';
+import { MARGIN_X, accentPaced, SPAWN_X, WORLD_HEIGHT, WORLD_WIDTH, createPage, createWorld, estimateWidth, laneCount, paceEase, pageEase, laneY, renderX, setContent, switchKeys, spawnTarget, stepWorld, type World, type Target } from './world';
 
 /** Put a target just short of having crossed the margin: one more step takes all of it past (M39). */
 const atMargin = <T extends Target>(world: World, t: T): T => {
@@ -262,5 +262,59 @@ describe('accent pacing', () => {
     expect(slower).toBeLessThan(100);
     const distance = SPAWN_X - MARGIN_X;
     expect(distance / slower - distance / 100).toBeCloseTo(2 * GAME_CONFIG.accents.slowdownSecPerPress);
+  });
+});
+
+describe('Learn to Type keeps pace with the player', () => {
+  const P = GAME_CONFIG.apprentice.paceEase;
+  const course = (over: Partial<World> = {}): World => {
+    const world = createWorld({ random: () => 0.5, content: createContentSource({ keys: [...'fj'] }) });
+    world.mode = 'apprentice';
+    world.phase = 'playing';
+    Object.assign(world, over);
+    return world;
+  };
+
+  it('slows down after a few lost pages, to a floor', () => {
+    expect(paceEaseScale(P.afterLosses - 1)).toBe(1);
+    expect(paceEaseScale(P.afterLosses)).toBeCloseTo(1 - P.step);
+    expect(paceEaseScale(1000)).toBe(P.minScale);
+    expect(paceEase(course({ paceLosses: 1000 }))).toBe(P.minScale);
+  });
+
+  it('only in Learn to Type, never on the Daily Page or in co-op', () => {
+    expect(paceEase(course({ mode: 'practice', paceLosses: 1000 }))).toBe(1);
+    expect(paceEase(course({ paceLosses: 1000, daily: { id: 1, counted: true } }))).toBe(1);
+  });
+
+  it('counts each lost ordinary page, and gives one back for each chapter cleared', () => {
+    const lost = course({ paceLosses: 2 });
+    lost.ink = 0;
+    stepWorld(lost, 16);
+    expect(lost.phase).toBe('gameOver');
+    expect(lost.paceLosses).toBe(3);
+
+    const cleared = course({ paceLosses: 3 });
+    cleared.page = createPage('normal', 0, cleared.page.pageCount - 1, cleared.content, 'apprentice');
+    cleared.page.spawned = cleared.page.params.size;
+    stepWorld(cleared, 16);
+    expect(cleared.phase).toBe('pageCleared');
+    expect(cleared.paceLosses).toBe(3 - P.recoverPerChapter);
+
+    // A page that isn't the chapter's last gives nothing back.
+    const midway = course({ paceLosses: 3 });
+    midway.page.spawned = midway.page.params.size;
+    stepWorld(midway, 16);
+    expect(midway.phase).toBe('pageCleared');
+    expect(midway.paceLosses).toBe(3);
+  });
+
+  it('slows the page but not its clock, and says so once', () => {
+    const world = course({ paceLosses: 1000 });
+    world.events.length = 0;
+    for (let i = 0; i < 10; i++) stepWorld(world, 100);
+    expect(world.pageStats.playMs).toBe(1000);
+    expect(world.events.filter((e) => e.type === 'paceEased')).toEqual([{ type: 'paceEased', scale: P.minScale }]);
+    expect(pageEase(world)).toBe(P.minScale);
   });
 });

@@ -136,6 +136,8 @@ export const fr: Messages = {
   'tutorial.recovery.body': 'Les séries sans faute remplissent ton encrier.',
   'boss.eased.title': 'Plus lent cette fois',
   'boss.eased.body': 'Les boss ralentissent après quelques essais.',
+  'pace.eased.title': 'Plus lent pour l’instant',
+  'pace.eased.body': 'Les pages ralentissent après quelques échecs, et accélèrent quand tu finis des chapitres.',
   'tutorial.team.title': 'Créature d’équipe',
   'tutorial.team.body': 'Tape le mot avec ton initiale. Chacun a le sien.',
   'tutorial.clash.title': 'Trop tard',

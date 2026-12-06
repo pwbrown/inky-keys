@@ -332,3 +332,12 @@ describe('lost tries at a boss (version 21)', () => {
       expect(migrate({ ...defaultSave(), bossLosses: bad }).bossLosses).toBeNull();
   });
 });
+
+describe("Learn to Type's slowdown (version 22)", () => {
+  it('starts at 0, migrates from 21, and keeps only a sensible count', () => {
+    expect(defaultSave().paceLosses).toBe(0);
+    expect(migrate({ ...defaultSave(), version: 21, paceLosses: undefined }).paceLosses).toBe(0);
+    expect(migrate({ ...defaultSave(), paceLosses: 4 }).paceLosses).toBe(4);
+    for (const bad of [-2, 'lots', Number.NaN]) expect(migrate({ ...defaultSave(), paceLosses: bad }).paceLosses).toBe(0);
+  });
+});

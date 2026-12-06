@@ -129,6 +129,8 @@ export const en = {
   'tutorial.recovery.body': 'Clean runs refill your ink well.',
   'boss.eased.title': 'Slower this time',
   'boss.eased.body': 'Bosses slow down after a few tries.',
+  'pace.eased.title': 'Slower for now',
+  'pace.eased.body': 'Pages slow down after a few lost ones, and speed up as you clear chapters.',
   'tutorial.team.title': 'Team creature',
   'tutorial.team.body': 'Type the word with your initial. Each player has their own.',
   'tutorial.clash.title': 'Beaten to it',

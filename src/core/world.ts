@@ -12,6 +12,7 @@ import {
   DIFFICULTY_PROFILES,
   GAME_CONFIG,
   bossEaseScale,
+  paceEaseScale,
   bottleParams,
   chapterPlan,
   pageParams,
@@ -164,6 +165,8 @@ export type GameEvent =
   | { type: 'bossDefeated'; target: Target }
   /** This boss page runs slower than normal (`scale` of normal speed), after lost tries in a row. */
   | { type: 'bossEased'; scale: number }
+  /** This Learn to Type page runs slower than normal (`scale`), after lost pages (`paceEase`). */
+  | { type: 'paceEased'; scale: number }
   /** A Squid tentacle squirted ink over a lane. */
   | { type: 'squirt'; target: Target; lane: number }
   /** A clean run of keys earned an ability charge. */
@@ -355,6 +358,11 @@ export interface World {
   timeScale: number;
   /** Lost tries in a row at the current boss; boss pages run slower as it grows (`bossEase`). */
   bossLosses: number;
+  /**
+   * Learn to Type's slowdown: one more for each ordinary page lost, fewer for
+   * each chapter cleared (`paceEase`). src/main.ts keeps it in the save.
+   */
+  paceLosses: number;
   /** Time left on Pen Pals (core/penPals.ts), and the helpers typing meanwhile. */
   palsMs: number;
   pals: Pal[];
@@ -559,6 +567,7 @@ export function createWorld(options: WorldOptions = {}): World {
     highlightMs: 0,
     timeScale: 1,
     bossLosses: 0,
+    paceLosses: 0,
     palsMs: 0,
     pals: [],
     palTurn: null,
@@ -1068,11 +1077,12 @@ export function stepWorld(world: World, realStepMs: number): void {
   world.stats.playMs += clockMs;
   world.pageStats.playMs += clockMs;
 
-  // A boss lost to again and again runs slower; the clock above (and so wpm) doesn't.
-  const ease = bossEase(world);
+  // A boss lost to again and again runs slower, and so do Learn to Type pages
+  // after lost pages; the clock above (and so wpm) doesn't.
+  const ease = pageEase(world);
   if (ease < 1 && !world.page.eased) {
     world.page.eased = true;
-    world.events.push({ type: 'bossEased', scale: ease });
+    world.events.push({ type: bossEase(world) === ease ? 'bossEased' : 'paceEased', scale: ease });
   }
   const stepMs = clockMs * ease;
   updateSpawner(world, stepMs);
@@ -1159,6 +1169,7 @@ export function stepWorld(world: World, realStepMs: number): void {
   if (world.ink <= 0) {
     world.lockedId = null;
     if (world.page.hasBoss) world.bossLosses++;
+    else if (keepsPace(world)) world.paceLosses++;
     setPhase(world, 'gameOver');
   } else if (
     world.page.spawned >= world.page.params.size &&
@@ -1182,6 +1193,9 @@ export function stepWorld(world: World, realStepMs: number): void {
     world.highlightMs = 0;
     endPals(world);
     if (world.page.hasBoss) world.bossLosses = 0;
+    if (keepsPace(world) && isLastPageOfChapter(world.page)) {
+      world.paceLosses = Math.max(0, world.paceLosses - GAME_CONFIG.apprentice.paceEase.recoverPerChapter);
+    }
     setPhase(world, 'pageCleared');
   }
 }
@@ -1193,6 +1207,24 @@ export function stepWorld(world: World, realStepMs: number): void {
 export function bossEase(world: World): number {
   if (!world.page.hasBoss || world.daily || world.coop) return 1;
   return bossEaseScale(world.bossLosses);
+}
+
+/** Learn to Type keeps pace with the player (`paceEase`); nothing else does. */
+function keepsPace(world: World): boolean {
+  return world.mode === 'apprentice' && !world.daily && !world.coop;
+}
+
+/**
+ * How fast Learn to Type runs at `World.paceLosses` (`paceEaseScale`): 1 in
+ * every other mode. Boss pages too, so a boss never comes faster than its chapter.
+ */
+export function paceEase(world: World): number {
+  return keepsPace(world) ? paceEaseScale(world.paceLosses) : 1;
+}
+
+/** How fast this page runs: the slower of `bossEase` and `paceEase`. */
+export function pageEase(world: World): number {
+  return Math.min(bossEase(world), paceEase(world));
 }
 
 /** Ink lost when `target` reaches the margin. Sprinkled kinds cost what their own kind costs. */

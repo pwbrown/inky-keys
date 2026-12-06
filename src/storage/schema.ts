@@ -20,7 +20,7 @@ import { DEFAULT_LAYOUT_ID, isLayoutId } from '../content/layouts';
 import type { LayoutId } from '../content/layouts/types';
 import { DEFAULT_LANGUAGE, LANGUAGES, isLanguage, type Language } from '../core/languages';
 
-export const SAVE_VERSION = 21;
+export const SAVE_VERSION = 22;
 
 export interface KeyStat {
   /** Times typed correctly. */
@@ -221,6 +221,8 @@ export interface SaveData {
   coopBest: CoopBest | null;
   /** Lost tries in a row at one chapter's boss (added in version 21), or null. */
   bossLosses: BossLosses | null;
+  /** Learn to Type's slowdown after lost pages (added in version 22; core/world.ts `World.paceLosses`). */
+  paceLosses: number;
 }
 
 /**
@@ -294,6 +296,7 @@ export function defaultSave(): SaveData {
     runLog: [],
     coopBest: null,
     bossLosses: null,
+    paceLosses: 0,
   };
 }
 
@@ -452,6 +455,7 @@ function sanitize(v: Json): SaveData {
     runLog: readRunLog(v.runLog),
     coopBest: sanitizeCoopBest(v.coopBest),
     bossLosses: sanitizeBossLosses(v.bossLosses),
+    paceLosses: Math.min(count(v.paceLosses), 1000),
   };
 }
 
@@ -676,6 +680,8 @@ const MIGRATIONS: Record<number, (save: Json) => Json> = {
   19: (save) => ({ ...save, version: 20, fairCopy: { ...(isObject(save.fairCopy) ? save.fairCopy : {}), recent: {} }, powers: { passive: true, triggered: true } }),
   // v21 keeps lost tries in a row at a boss, so its slowdown survives a reload; none were kept before.
   20: (save) => ({ ...save, version: 21, bossLosses: null }),
+  // v22 keeps Learn to Type's slowdown after lost pages; nobody had one before.
+  21: (save) => ({ ...save, version: 22, paceLosses: 0 }),
 };
 
 /** Load any supported save shape as the current version, or throw SaveFormatError. */

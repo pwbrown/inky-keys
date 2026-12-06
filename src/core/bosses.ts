@@ -10,7 +10,7 @@
  * started, and what happens when a part is beaten.
  */
 import { DIFFICULTY_PROFILES, GAME_CONFIG, type BossKind } from './config';
-import { MARGIN_X, WORLD_WIDTH, bossEase, estimateWidth, laneCount, laneY, rngFor, spawnTarget, type Target, type World } from './world';
+import { MARGIN_X, WORLD_WIDTH, estimateWidth, pageEase, laneCount, laneY, rngFor, spawnTarget, type Target, type World } from './world';
 
 /** The word complexity bosses use: a notch above the page. */
 function bossComplexity(world: World): number {
@@ -62,7 +62,7 @@ export function spawnBoss(world: World, kind: BossKind): Target {
           boss: true,
           bossKind: kind,
           speed: params.speed * (kind === 'lamp' ? b.lamp.speedFactor : b.speedFactor),
-          ...(kind === 'spill' ? { bossTimerMs: b.spill.dripMs, dripped: 0 } : {}),
+          ...(kind === 'spill' ? { bossTimerMs: spillWaitMs(world), dripped: 0 } : {}),
           ...(kind === 'vanish' ? { seepTo: 0, slips: 0 } : {}),
           ...(kind === 'lamp' ? { bossTimerMs: lampWaitMs(world, b.lives), dripped: 0, lureMs: 0 } : {}),
         })!;
@@ -266,9 +266,9 @@ function scootFromSpill(world: World, spill: Target): void {
 function stepSpill(world: World, spill: Target, stepMs: number): void {
   const s = GAME_CONFIG.boss.spill;
   scootFromSpill(world, spill);
-  spill.bossTimerMs = (spill.bossTimerMs ?? s.dripMs) - stepMs;
+  spill.bossTimerMs = (spill.bossTimerMs ?? spillWaitMs(world)) - stepMs;
   if (spill.bossTimerMs > 0) return;
-  spill.bossTimerMs = s.dripMs;
+  spill.bossTimerMs = spillWaitMs(world);
   const count = (spill.dripped ?? 0) + 1;
   spill.dripped = count;
   const x = Math.min(WORLD_WIDTH - 40, spill.x + estimateWidth(spill, world.targetScale) + 12);
@@ -340,13 +340,21 @@ export function lampEveryMs(lives: number): number {
 }
 
 /**
+ * How long the Spill waits before its next drip, in eased page time:
+ * `spill.dripMs`, spaced like the Night Writer's Scrawlers (`lampWaitMs`).
+ */
+export function spillWaitMs(world: World): number {
+  return (GAME_CONFIG.boss.spill.dripMs * DIFFICULTY_PROFILES[world.difficulty].spawnInterval) / pageEase(world);
+}
+
+/**
  * How long the Night Writer waits before its next Scrawler, in eased page time:
- * `lampEveryMs`, spaced by the difficulty, and further apart while the boss is
- * eased. The wait is in eased time already, so easing slows it twice over: a
+ * `lampEveryMs`, spaced by the difficulty, and further apart while the page is
+ * eased (`pageEase`). The wait is in eased time already, so easing slows it twice over: a
  * struggling player gets fewer Scrawlers, not just slower ones.
  */
 export function lampWaitMs(world: World, lives: number): number {
-  return (lampEveryMs(lives) * DIFFICULTY_PROFILES[world.difficulty].spawnInterval) / bossEase(world);
+  return (lampEveryMs(lives) * DIFFICULTY_PROFILES[world.difficulty].spawnInterval) / pageEase(world);
 }
 
 /** Where the Night Writer's lure is on the page, kept on it. */

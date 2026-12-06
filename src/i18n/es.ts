@@ -136,6 +136,8 @@ export const es: Messages = {
   'tutorial.recovery.body': 'Las rachas sin fallos rellenan tu tintero.',
   'boss.eased.title': 'Más lento esta vez',
   'boss.eased.body': 'Los jefes van más despacio tras unos intentos.',
+  'pace.eased.title': 'Más lento por ahora',
+  'pace.eased.body': 'Las páginas van más despacio tras perder unas cuantas, y más rápido al terminar capítulos.',
   'tutorial.team.title': 'Criatura de equipo',
   'tutorial.team.body': 'Escribe la palabra con tu inicial. Cada jugador tiene la suya.',
   'tutorial.clash.title': 'Se te adelantaron',

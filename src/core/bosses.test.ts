@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createContentSource } from '../content/contentSource';
-import { aboutToSquirt, bossToCome, bossWordCount, bossWordsFor, lampEveryMs, lampWaitMs, lureAt, vanishShown, vanished, canStart, squidGuards } from './bosses';
+import { aboutToSquirt, bossToCome, bossWordCount, bossWordsFor, lampEveryMs, lampWaitMs, spillWaitMs, lureAt, vanishShown, vanished, canStart, squidGuards } from './bosses';
 import { ALL_BOSS_KINDS, GAME_CONFIG, bossEaseScale, type BossKind } from './config';
 import { retryChapter, typeChar, useBlotter } from './input';
 import { MARGIN_X, WORLD_WIDTH, bossEase, createPage, createWorld, estimateWidth, laneY, pageDone, pageTotal, spawnBoss, spawnTarget, stepWorld, type Target, type World } from './world';
@@ -308,6 +308,17 @@ describe('the Night Writer (on trial)', () => {
   it('spits slowly while violet, and quicker as it weakens', () => {
     expect(lampEveryMs(3)).toBeGreaterThan(lampEveryMs(2));
     expect(lampEveryMs(2)).toBeGreaterThan(lampEveryMs(1));
+  });
+
+  it('drips less often on easier difficulties and when eased, like the Night Writer', () => {
+    const { world } = bossWorld('spill');
+    world.difficulty = 'normal';
+    expect(spillWaitMs(world)).toBe(GAME_CONFIG.boss.spill.dripMs);
+    world.difficulty = 'relaxed';
+    const relaxed = spillWaitMs(world);
+    expect(relaxed).toBeGreaterThan(GAME_CONFIG.boss.spill.dripMs);
+    world.bossLosses = 99;
+    expect(spillWaitMs(world)).toBeCloseTo(relaxed / GAME_CONFIG.boss.ease.minScale);
   });
 
   it('spits less often on easier difficulties, and when it has been eased after losses', () => {

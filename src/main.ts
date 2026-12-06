@@ -2254,6 +2254,8 @@ async function main(): Promise<void> {
         if (lastPhase !== 'paused') pendingNudge = null;
         // A boss lost to before (even before a reload) stays as slow as it had got.
         if (lastPhase !== 'paused' && game.page.hasBoss) game.bossLosses = Math.max(game.bossLosses, savedBossLosses(store.data, game));
+        // Learn to Type's slowdown after lost pages (core/world.ts paceEase) is kept in the save.
+        if (lastPhase !== 'paused' && game.mode === 'apprentice') game.paceLosses = store.data.paceLosses;
         if (lastPhase !== 'paused' && game.mode !== 'daily' && game.mode !== 'accents') {
           if (lastPhase === 'ready') newBest = false;
           store.update((save) => {
@@ -2272,6 +2274,7 @@ async function main(): Promise<void> {
         if (isLastPageOfChapter(game.page)) stuck.losses = 0;
         store.update((save) => {
           recordBossTry(save, game);
+          if (game.mode === 'apprentice') save.paceLosses = game.paceLosses;
           const before = structuredClone(save.keyStats);
           mergeKeyStats(save, game.pageStats);
           newlyMastered = improvedKeys(before, save.keyStats);
@@ -2373,6 +2376,7 @@ async function main(): Promise<void> {
         store.update((save) => {
           mergeKeyStats(save, game.pageStats);
           recordBossTry(save, game);
+          if (game.mode === 'apprentice') save.paceLosses = game.paceLosses;
           newBest = recordResult(save, game.difficulty, game.stats.score, game.page.chapter + 1);
           save.notebook = null;
         });
@@ -2649,6 +2653,7 @@ async function main(): Promise<void> {
       }
       // A boss lost to again and again runs slower: say so, every time, so the player knows why.
       if (event.type === 'bossEased' && !by) showNoteToast(document.body, t('boss.eased.title'), t('boss.eased.body'));
+      if (event.type === 'paceEased' && !by) showNoteToast(document.body, t('pace.eased.title'), t('pace.eased.body'));
       const sound = soundFor[event.type];
       // The pen scratch and combo chime rise in pitch with the run.
       if (sound) sfx.play(sound, event.type === 'comboStep' ? event.multiplier : game.stats.combo);

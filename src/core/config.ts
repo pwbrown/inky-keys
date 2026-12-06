@@ -397,6 +397,7 @@ export const GAME_CONFIG = {
      * two lanes away) would slide across it. One in its own lane trails behind it at its pace.
      */
     spill: {
+      /** On Normal, spaced like the Night Writer's `everyMs` (bosses.ts spillWaitMs). */
       dripMs: 1200,
       dripLanes: [0, -3, 3] as readonly number[],
       /** Where a creature under the Spill, or stuck behind it, scoots to (lanes from the Spill's), first free wins. */
@@ -534,6 +535,15 @@ export const GAME_CONFIG = {
      */
     profileEaseChapters: 10,
     profileEaseFloor: 0.35,
+    /**
+     * Learn to Type keeps pace with the player (core/world.ts `paceEase`): each
+     * ordinary page lost adds one to `World.paceLosses`, and each chapter
+     * cleared takes `recoverPerChapter` off. From `afterLosses` on, ordinary
+     * pages run `step` slower per loss, down to `minScale` of normal speed, so
+     * the course settles at a pace the player can keep up with. The beginner
+     * study found pages past chapter 8 outran every persona, even on Relaxed.
+     */
+    paceEase: { afterLosses: 3, step: 0.1, minScale: 0.5, recoverPerChapter: 1 },
   },
 
   /**
@@ -1052,11 +1062,20 @@ export function streakKeys(chapter: number): number {
   return Math.min(s.maxKeys, s.keys + s.keysPerChapter * chapter);
 }
 
-/** How fast a boss page runs after `losses` lost tries in a row at it: 1 is normal speed. */
-export function bossEaseScale(losses: number): number {
-  const e = GAME_CONFIG.boss.ease;
+/** How fast a page runs after `losses` (1 is normal speed), by an ease curve like `boss.ease`. */
+function easeScale(e: { afterLosses: number; step: number; minScale: number }, losses: number): number {
   if (losses < e.afterLosses) return 1;
   return Math.max(e.minScale, Math.round((1 - e.step * (losses - e.afterLosses + 1)) * 100) / 100);
+}
+
+/** How fast a boss page runs after `losses` lost tries in a row at it: 1 is normal speed. */
+export function bossEaseScale(losses: number): number {
+  return easeScale(GAME_CONFIG.boss.ease, losses);
+}
+
+/** How fast Learn to Type's pages run at `paceLosses` (GAME_CONFIG.apprentice.paceEase): 1 is normal speed. */
+export function paceEaseScale(paceLosses: number): number {
+  return easeScale(GAME_CONFIG.apprentice.paceEase, paceLosses);
 }
 
 /** Chance that an ordinary spawn also sends an ink bottle, and how fast it moves. */

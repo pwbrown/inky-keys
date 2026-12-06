@@ -1,6 +1,6 @@
 # Beginner gameplay analysis agent
 
-Claude Code session started 2026-12-05. 27 prompts.
+Claude Code session started 2026-12-05. 29 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -4623,12 +4623,543 @@ Shall I commit them?
 
 > Commit the working tree changes with a sensible message.
 
-<details><summary>1 tool call</summary>
+<details><summary>2 tool calls</summary>
 
 - **Shell:** Export the transcript, redact, and scan it
 
   ```bash
   npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's/[removed]/[removed]/g; s/[removed]/[removed]/gi; s/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -ciE '[removed]|[removed]|[a-z0-9._%+-]+@gmail|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]' $F; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}" $F | sort -u | head; git status --short docs/transcripts
+  ```
+- **Shell:** Show the one remaining match
+
+  ```bash
+  grep -noiE ".{40}([removed]|[removed]|@gmail|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]).{20}" docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md
+  ```
+
+</details>
+
+### 🤖 Claude
+
+That match is only the scan pattern itself, not a secret. Committing:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Commit the fixes, study write-ups and transcript
+
+  ```bash
+  git add -A docs src && git commit -q -F - <<'EOF'
+  Offer Normal again after smooth chapters, and thin out the Night Writer
+
+  - "Tricky chapter?" counts only ordinary pages; boss pages already ease off after losses
+  - "Ready for more?" in Learn to Type: after 2 chapters in a row below Normal with no game over and nothing past the margin, offer the next difficulty up (never past Normal)
+  - The Night Writer sends fewer Scrawlers on easier difficulties and while it's eased (lampWaitMs)
+  - Beginner study write-ups for the fixes 1–8 and 1–10 runs: the Lamp wall drops from ~100 tries to 17 at most; Learn 
+  … (175 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've committed the work on `feat/boss-easing` as `47c7a5e`. The working tree is clean.
+
+The commit includes:
+- **"Tricky chapter?" change:** boss losses no longer count toward it, only losses on ordinary pages.
+- **"Ready for more?" in Learn to Type:** it offers the next difficulty up after 2 smooth chapters on Relaxed, and never goes past Normal.
+- **The Night Writer change:** it sends fewer creatures on easier difficulties and after repeated losses.
+- **Two study write-ups**, for the fixes 5–8 run and this latest run. The run logs stay out, as git already ignores them.
+- **The updated transcript.** I removed your home folder path and some IDs as before, and a scan found no secrets.
+
+Nothing is merged to `main`, pushed or tagged.
+
+The main problem left from the study is that Learn to Type outpaces every persona from chapter 8 on, even on Relaxed. Should I work on that next?
+
+## 🧑 Prompt
+
+> Yes, start it
+
+<details><summary>10 tool calls</summary>
+
+- **Shell:** Read the apprentice config and where its easing is used
+
+  ```bash
+  grep -n "apprentice: {" -A60 src/core/config.ts | head -90; grep -n "easeChapters\|apprentice.ease\|catchUp\|playerWpm\|recentWpm" -r src --include=*.ts 2>/dev/null | grep -v test | head -20
+  ```
+- **Shell:** Read pageParams and the apprentice easing code
+
+  ```bash
+  grep -rn "easeChapters\|apprentice.pace\|\.pace\b" src | grep -v "test\." | head; grep -n "export function pageParams" -B5 -A60 src/core/config.ts | head -100
+  ```
+- **Shell:** Read the apprentice easing and progression settings
+
+  ```bash
+  sed -n 85,140p src/core/campaign.ts; sed -n 500,516p src/core/config.ts; grep -n "progression: {" -A20 src/core/config.ts; grep -n "apprenticePlan\|apprenticeParams\|easedParams" src/core/world.ts | head
+  ```
+- **Shell:** Per-chapter speed against the players' typing speed
+
+  ```bash
+  node -e '
+  const S=require("./docs/beginner-study/2026-12-05-steady-lamp/summary.json");
+  for (const r of S.filter(r=>/-s1/.test(r.id))) { console.log(r.id); for (const c of r.chapters) console.log("  ch",c.chapter,"min",c.minutes,"pages",c.pages,"GO",c.gameOvers,"boss",c.boss,c.bossTries,"acc",c.accuracy,"wpm",c.wpm,"typist",c.typistWpm,"speed",c.speed); }' | head -80
+  ```
+- **Shell:** See whether ordinary pages are lost to leaks or wrong keys
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/beginner-study/2026-12-05-steady-lamp/runs && head -c 1500 <(grep '"type":"pageEnd"' slow-s1.jsonl | grep '"result":"gameOver"' | grep '"chapter":10' | head -1); echo; node -e '
+  const fs=require("fs");
+  for (const f of ["slow-s1.jsonl","kid-s1.jsonl","average-s1.jsonl","quick-s1.jsonl"]) {
+    const L=fs.readFileSync(f,"utf8").trim().split("\n").map(JSON.parse);
+    const starts={}; for(const e of L) if(e.type==="pageStart") starts[e.playMs+":"+e.chapter+":"+e.page]=e;
+    const go=L.filter(e=>e.type==="pageEnd"&&e.result==="gameOver"&&e.mode==="apprentic
+  … (375 more characters)
+  ```
+- **Shell:** Read the mistake ink and recovery settings
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && grep -n "  mistakes: {" -A22 src/core/config.ts; grep -n "  recovery: {" -A25 src/core/config.ts | head -35
+  ```
+- **Shell:** Find every use of boss easing
+
+  ```bash
+  grep -n "bossLosses\|bossEase\|bossEased\|eased" src/core/world.ts src/core/input.ts src/core/bosses.ts src/main.ts src/storage/*.ts src/render/*.ts | grep -v test
+  ```
+- **Shell:** Read the boss easing code paths and save helpers
+
+  ```bash
+  sed -n 1060,1080p src/core/world.ts; sed -n 1150,1200p src/core/world.ts; sed -n 80,110p src/storage/progress.ts; grep -n "boss.eased" src/i18n/en.ts; sed -n 1050,1066p src/core/config.ts; grep -n "bossLosses" src/core/input.ts src/core/coop*.ts src/core/world.ts | head
+  ```
+- **Shell:** Read the world fields and save schema around boss losses
+
+  ```bash
+  sed -n 160,170p src/core/world.ts; sed -n 352,360p src/core/world.ts; grep -n "export function resetWorld" -A30 src/core/world.ts | grep -n "bossLosses\|Object.assign\|createWorld" ; grep -n "isLastPageOfChapter" src/core/world.ts | head -3; grep -n "SAVE_VERSION =" src/storage/schema.ts; sed -n 215,226p src/storage/schema.ts; sed -n 290,298p src/storage/schema.ts; sed -n 448,456p src/storage/schema.ts; grep -n "function sanitizeBossLosses" -A12 src/storage/schema.ts
+  ```
+- **Shell:** Read resetWorld and the boss-loss tests
+
+  ```bash
+  sed -n 645,672p src/core/world.ts; grep -n "bossLosses" src/core/*.test.ts src/storage/*.test.ts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the code. Config and world first:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Add the Learn to Type pace easing to config, world and the Lamp
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a,s.count(a))
+          s=s.replace(a,b)
+      open(p,'w').write(s)
+
+  edit('src/core/config.ts',[
+  ("""    profileEaseChapters: 10,
+      profileEaseFloor: 0.35,
+    },""","""    profileEaseChapters: 10,
+      profileEaseFloor: 0.35,
+      /**
+       * Learn to Type keeps pace with the player (core/world.ts `paceEase`): each
+       * ordinary page lost adds one to `World.paceLosses`, and each chapter
+       * cleared takes `recoverPerChapter` off. From `afterLosses` on, ordinary
+       * pages run `step`
+  … (4618 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Typecheck is clean. Now the save (version 22) and main.ts:
+
+<details><summary>7 tool calls</summary>
+
+- **Shell:** Read the migrations and schema tests
+
+  ```bash
+  grep -n "^function count\|^const count" -A4 src/storage/schema.ts | head -6; sed -n 670,690p src/storage/schema.ts; grep -n "21" src/storage/schema.test.ts | head
+  ```
+- **Shell:** Read the version 21 schema test
+
+  ```bash
+  sed -n 320,360p src/storage/schema.test.ts
+  ```
+- **Shell:** Find tests that pin the save version
+
+  ```bash
+  grep -rn "SAVE_VERSION\|version: 21\|toBe(21)" src --include=*.test.ts 2>/dev/null | head; grep -rln "version: 21\|toBe(21)" src | head
+  ```
+- **Shell:** Save the slowdown (save version 22), restore it in main.ts, and add the toast
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a,s.count(a))
+          s=s.replace(a,b)
+      open(p,'w').write(s)
+  edit('src/storage/schema.ts',[
+  ("export const SAVE_VERSION = 21;","export const SAVE_VERSION = 22;"),
+  ("""  bossLosses: BossLosses | null;
+  }""","""  bossLosses: BossLosses | null;
+    /** Learn to Type's slowdown after lost pages (added in version 22; core/world.ts `World.paceLosses`). */
+    paceLosses: number;
+  }"""),
+  ("""    bossLosses: null,
+    };""","""    bossLosses: null,
+      paceLosses: 0,
+    };"""),
+  ("""    bossLosses
+  … (3237 more characters)
+  ```
+- **Shell:** Read the boss easing tests to mirror them
+
+  ```bash
+  sed -n 600,680p src/core/bosses.test.ts
+  ```
+- **Shell:** List the core test files
+
+  ```bash
+  ls src/core/*.test.ts | tr '\n' ' '; grep -n "^import" src/core/consequences.test.ts
+  ```
+- **Shell:** Read world.test.ts imports
+
+  ```bash
+  sed -n 1,12p src/core/world.test.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Writing tests for the new Learn to Type slowdown.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Add tests for the pace easing and run them
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/world.test.ts'; s=open(p).read()
+  s=s.replace("import { GAME_CONFIG } from './config';","import { GAME_CONFIG, paceEaseScale } from './config';",1)
+  s=s.replace("createWorld, estimateWidth, laneCount,","createWorld, estimateWidth, laneCount, paceEase, pageEase,",1)
+  s+="""
+  describe('Learn to Type keeps pace with the player', () => {
+    const P = GAME_CONFIG.apprentice.paceEase;
+    const course = (over: Partial<World> = {}): World => {
+      const world = createWorld({ random: () => 0.5, content: createContentSource({ keys: [...'fj'] }) });
+      world.mode = 'apprentice';
+
+  … (2081 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Tests pass. Updating the folder maps and requirements:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Update docs, then run check and build
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a,s.count(a))
+          s=s.replace(a,b)
+      open(p,'w').write(s)
+  edit('src/core/CLAUDE.md',[
+  ("`rngFor`, `inkLossFor`, `bossEase`, `renderX`,","`rngFor`, `inkLossFor`, `bossEase`/`paceEase`/`pageEase`, `renderX`,"),
+  ("`mistakeInk`, `bottleParams`, `bossEaseScale`.","`mistakeInk`, `bottleParams`, `bossEaseScale`, `paceEaseScale`."),
+  ("""  1. Time is scaled by `timeScale` (the page clock), then by `bossEase` for everything else: a boss page runs slower after lost tries in a row (`world
+  … (1892 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+`npm run check` (825 tests) and the build pass. Browser check next: lose three pages, then look for the "Slower for now" toast on the next try.
+
+<details><summary>2 tool calls</summary>
+
+- **navigate** `{"url":"http://localhost:5173/?speed=10"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r=>setTimeout(r,2500));\nconst w=window.inkling.world;\n[...document.querySelectorAll('button')].find(b=>/Continue/.test(b.innerText))?.click();\nawait new Promise(r=>setTimeout(r,800));\nwindow.__log=[]; const log=window.__log;\nconst key=(k)=>d
+… (1080 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+My script mistook the main menu for a dialog and kept toggling the player picker. Checking it didn't change anything:
+
+<details><summary>1 tool call</summary>
+
+- **computer** `{"action":"screenshot","scale":0.5}`
+
+</details>
+
+### 🤖 Claude
+
+Still Player 1, so nothing changed. Starting chapter 3 by hand this time:
+
+<details><summary>2 tool calls</summary>
+
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"left_click","coordinate":[300,394],"action_summary":"Opens Learn to Type"}},{"name":"computer","input":{"action":"wait","duration":1}},{"name":"computer","input":{"action":"left_click","coordinate":[270,310],"action_summary":"Starts chapter 3"}},{"na
+… (120 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","text":"const w=window.inkling.world;\nwindow.__log=[]; const log=window.__log;\nconst key=(k)=>document.dispatchEvent(new KeyboardEvent('keydown',{key:k,code:'Enter',bubbles:true}));\nlet last='';\nfor (let i=0;i<100;i++){\n  const top=[...document.querySelectorAll('.dia
+… (921 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The counter goes up with each lost page, "Tricky chapter?" comes on the third loss, the toast shows on the next try, and the count is saved. Screenshot, then I'll reset the count on your dev save:
+
+<details><summary>2 tool calls</summary>
+
+- **computer** `{"action":"screenshot","scale":0.6}`
+- **javascript_tool** `{"action":"javascript_exec","text":"window.inkling.store.update(s=>{s.paceLosses=0}); window.inkling.world.paceLosses=0; window.inkling.store.current.paceLosses"}`
+
+</details>
+
+### 🤖 Claude
+
+Now the study rerun:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Rerun the beginner study with the pace easing
+
+  ```bash
+  npm run beginner -- --personas average,kid,quick,slow --seeds 2 --hours 4 --speed 15 --parallel 4 --out docs/beginner-study/2026-12-05-pace 2>&1 | grep --line-buffered -vE "^\s*$" | tail -40
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've built the fix, and it works in the browser. Nothing is committed yet, and the study is rerunning now (about 35 minutes).
+
+**What I found:** creature speed isn't what rises past chapter 8. On Relaxed it stays flat at about 79 from chapter 9 to 12, and wrong keys cost no ink there. Pages are lost because creatures get past the margin: there are more words to type, and longer ones, than a beginner can keep up with.
+
+**The fix:** Learn to Type now slows down after lost pages and speeds back up as the player clears chapters. Boss easing already works this way for bosses, and it cut those walls from hours to minutes.
+- Each lost ordinary page adds 1 to a count, and each cleared chapter takes 1 off.
+- From 3, Learn to Type pages (boss pages included) run 10% slower per step, down to half speed. A toast says "Slower for now. Pages slow down after a few lost ones, and speed up as you clear chapters."
+- Only the creatures slow down. The page clock doesn't, so words per minute and grades are measured as before.
+- The count is saved, so it survives a reload. That's a new save field, so the save format moves to version 22, with a migration.
+- The Night Writer's creatures follow the same slowdown.
+- The numbers are in `apprentice.paceEase` in `config.ts`.
+
+**Checks:**
+- `npm run check` (825 tests) and `npm run build` pass.
+- In the browser, losing three pages in chapter 3 raised the count 1 → 2 → 3, brought "Tricky chapter?" on the third loss, and showed the toast on the next try. The count was saved, and I reset it to 0 on your dev save afterwards.
+
+When the study finishes, I'll compare game overs on ordinary pages from chapter 9 on against the last run, especially for the slow learner and the kid.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Compare the pace run with the last one
+
+  ```bash
+  tail -2 <temp file> sed -n 7,14p docs/beginner-study/2026-12-05-pace/summary.md; node <temp file> docs/beginner-study/2026-12-05-steady-lamp docs/beginner-study/2026-12-05-pace; node -e '
+  const fs=require("fs");
+  for (const d of ["2026-12-05-steady-lamp","2026-12-05-pace"]) { const dir="docs/beginner-study/"+d+"/runs/";
+   for (const f of fs.readdirSync(dir).filter(f=>f.endsWith(".jsonl"))) {
+    const L=fs.readFileSync(dir+f,"utf8").trim().spl
+  … (796 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Clearly better. Checking why the slow learner's chapter 12 Spill got worse (53–78 tries):
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Inspect the slow learner's chapter 12 Spill tries
+
+  ```bash
+  node -e '
+  const fs=require("fs"); const L=fs.readFileSync("docs/beginner-study/2026-12-05-pace/runs/slow-s2.jsonl","utf8").trim().split("\n").map(JSON.parse);
+  const s=L.filter(e=>(e.type==="pageEnd"||e.type==="pageStart")&&e.chapter===12&&e.page===e.pages);
+  const ends=s.filter(e=>e.type==="pageEnd"); console.log("tries",ends.length);
+  for (const e of [...ends.slice(0,2),...ends.slice(-3)]) console.log(JSON.stringify({r:e.result,acc:e.accuracy,leaks:e.leaks,err:e.errors,sec:e.seconds,wpm:e.wpm,tw:e.typistWpm,diff:e.difficulty,eased:e.counts?.bossEased||e.counts?.paceEased, c:e.counts}).slice(0,3
+  … (160 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Same pattern as the Lamp had: the Spill drips every 1.2 s whatever the difficulty, 19–29 drops a try, and the tries are lost to about 20 leaks. I'll give it the same spacing the Lamp got.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Find where the Spill's drip timer is used
+
+  ```bash
+  grep -n "dripMs" src/core/*.ts src/render/*.ts
+  ```
+- **Shell:** Space out the Spill's drips like the Lamp's, with a test
+
+  ```bash
+  sed -n 258,275p src/core/bosses.ts && python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a,s.count(a))
+          s=s.replace(a,b)
+      open(p,'w').write(s)
+  edit('src/core/bosses.ts',[
+  ("bossTimerMs: b.spill.dripMs, dripped: 0","bossTimerMs: spillWaitMs(world), dripped: 0"),
+  ("spill.bossTimerMs = (spill.bossTimerMs ?? s.dripMs) - stepMs;","spill.bossTimerMs = (spill.bossTimerMs ?? spillWaitMs(world)) - stepMs;"),
+  ("  spill.bossTimerMs = s.dripMs;","  spill.bossTimerMs = spillWaitMs(world);"),
+  ("""/**
+   * How long the Night Writer waits""
+  … (1442 more characters)
+  ```
+- **Shell:** Confirm the edit and run checks
+
+  ```bash
+  sed -n 266,275p src/core/bosses.ts; npm run check 2>&1 | grep -E "Tests |error|✖|warning" | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Checks pass (826 tests). Updating the docs, then a quick rerun to check the Spill:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Update docs and rerun the study with the Spill change
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a,s.count(a))
+          s=s.replace(a,b)
+      open(p,'w').write(s)
+  edit('docs/REQUIREMENTS.md',[("""- **The Night Writer spaces out its Scrawlers** on easier difficulties (by `spawnInterval`) and while it's eased, so a struggling player gets fewer of them, not just slower ones (`lampWaitMs` in `bosses.ts`). It had been a 100-try wall for the slow learner.""","""- **The Night Writer and the Spill space out what they send** on easier difficulties (by `spawnInterval`) and while the page i
+  … (658 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+While that runs, I'll write up the pace run (docs only, so the running study isn't affected):
+
+<details><summary>1 tool call</summary>
+
+- **Wrote** `docs/beginner-study/2026-12-05-pace/findings.md`
+
+</details>
+
+### 🤖 Claude
+
+The pace fix works, and the study is rerunning now to check a further fix to the Spill (about 35 minutes). Nothing is committed.
+
+**What the pace fix did:**
+- **Fewer lost pages:** from chapter 9 on, the share of ordinary pages lost dropped from 20–43% to 13–26%.
+- **Everyone got further:** the average player reached chapter 21–22 (was 17), and the slow learner 14–15 (was 13). The quick player finished all 27 chapters in about 3½ hours, the first persona to do so.
+- **The toast stays quiet:** each persona saw "Slower for now" twice in 4 hours.
+
+**A new wall: the Spill at chapter 12, for the slow learner.** It took 53 and 78 tries (over an hour each). The Spill drips every 1.2 s whatever the difficulty, like the Night Writer used to, and tries were lost to about 20 drops reaching the margin.
+
+**Fix in progress:** I've spaced the Spill's drips the same way as the Night Writer's, by difficulty and while the page is eased. Checks pass (826 tests).
+
+The write-up for this run is in [findings.md](docs/beginner-study/2026-12-05-pace/findings.md). It links to the next run's findings, which I'll write when the rerun finishes.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Read the Spill rerun's results
+
+  ```bash
+  tail -2 <temp file> sed -n 7,14p docs/beginner-study/2026-12-05-pace-spill/summary.md; node <temp file> docs/beginner-study/2026-12-05-pace-spill; node -e '
+  const fs=require("fs"); const dir="docs/beginner-study/2026-12-05-pace-spill/runs/";
+  for (const f of fs.readdirSync(dir).filter(f=>f.endsWith(".jsonl"))) {
+    const L=fs.readFileSync(dir+f,"utf8").trim().split("\n").map(JSON.parse);
+    const ord=L.filter(e=>e.type==="pageEnd"&&e.mode==="
+  … (217 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The Spill wall is gone too. No boss takes more than 19 tries now, and the slow learner reaches chapter 16. Writing it up:
+
+<details><summary>3 tool calls</summary>
+
+- **Wrote** `docs/beginner-study/2026-12-05-pace-spill/findings.md`
+- **Shell:** Check time on Relaxed and Ready for more in this run
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/beginner-study/2026-12-05-pace-spill/runs && for f in *.jsonl; do echo "$f relaxed $(( 100 * $(grep '"type":"pageStart"' $f | grep -c '"difficulty":"relaxed"') / $(grep -c '"type":"pageStart"' $f) ))% ready=$(grep -c 'Ready for more' $f)"; done
+  ```
+- **Shell:** Correct two figures and show the working tree
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && f=docs/beginner-study/2026-12-05-pace-spill/findings.md && sed -i '' 's/72–94% of pages are on Relaxed./69–88% of pages are on Relaxed./; s/- \*\*Average:\*\* chapter 8 → 22/- **Average:** chapter 8–13 → 21–22/' $f && grep -n "69–88\|8–13 →" $f && git status --short
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Learn to Type now keeps pace with the player, and the last boss wall is gone. No boss takes any persona more than 19 tries, and every persona gets much further. Nothing is committed yet.
+
+**What changed:**
+- **Pace easing:** Learn to Type slows down after lost pages and speeds back up as chapters are cleared. The count is saved, so the save format is now version 22.
+- **The Spill:** its drips are now spaced like the Night Writer's creatures, by difficulty and while the page is eased. It had become a 53–78-try wall for the slow learner at chapter 12.
+
+**Checks:**
+- `npm run check` (826 tests) and the build pass.
+- I checked the slowdown toast in the browser. The Spill change is checked only by a unit test and the study.
+
+**Since the very first study, in the same 4 hours:**
+
+| Persona | Furthest chapter, before → now |
+|---|---|
+| Average | 8–13 → 21–22 |
+| Kid | 3–8 → 17 |
+| Quick | 14 → finishes all 27 chapters, in about 3 hours 40 minutes |
+| Slow | 3 → 16 |
+
+The longest boss fight went from 124 tries, never beaten, to 19.
+
+**Still open, both design questions rather than pacing:**
+- **Grades:** most pages are still below C for everyone except the quick persona, because beginners' accuracy stays at 60–80% for hours.
+- **Time on Relaxed:** 69–88% of pages are played on Relaxed, and "Ready for more?" never comes up. That seems fair for these personas, but it's worth checking with real players.
+
+Write-ups for the last two runs are in [pace/findings.md](docs/beginner-study/2026-12-05-pace/findings.md) and [pace-spill/findings.md](docs/beginner-study/2026-12-05-pace-spill/findings.md).
+
+Shall I commit this?
+
+## 🧑 Prompt
+
+> Commit the working tree changes with a sensible message.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Export, redact and scan the transcript
+
+  ```bash
+  npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's/[removed]/[removed]/g; s/[removed]/[removed]/gi; s/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -noiE ".{30}([removed]|[removed]|@gmail|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]).{10}" $F | grep -v "gmail|" ; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}" $F | sort -u; git status --short
   ```
 
 </details>
