@@ -20,7 +20,7 @@ import { DEFAULT_LAYOUT_ID, isLayoutId } from '../content/layouts';
 import type { LayoutId } from '../content/layouts/types';
 import { DEFAULT_LANGUAGE, LANGUAGES, isLanguage, type Language } from '../core/languages';
 
-export const SAVE_VERSION = 22;
+export const SAVE_VERSION = 23;
 
 export interface KeyStat {
   /** Times typed correctly. */
@@ -81,6 +81,8 @@ export interface ApprenticeProgress {
   completed: boolean;
   /** Best stars per accent chapter (up to 3 a page), by words language (added in version 16). Index = chapter (0-based); 0 = not yet played. */
   accentStars: Partial<Record<Language, number[]>>;
+  /** Learn to Type's own level, set by the game and never picked by the player: relaxed or normal (added in version 23). */
+  difficulty: Difficulty;
 }
 
 /** Accent options and what's been taught (added in version 16). */
@@ -282,7 +284,7 @@ export function defaultSave(): SaveData {
     records: { bestScore: {}, furthestChapter: {}, pageBest: {} },
     notebook: null,
     vocab: [],
-    apprentice: { unlocked: 1, stars: {}, completed: false, accentStars: {} },
+    apprentice: { unlocked: 1, stars: {}, completed: false, accentStars: {}, difficulty: 'relaxed' },
     profile: { ink: 0, cosmetics: { ...DEFAULT_COSMETICS } },
     tutorials: { enabled: true, seen: [] },
     powers: { passive: true, triggered: true },
@@ -395,6 +397,7 @@ function sanitizeApprentice(v: unknown): ApprenticeProgress {
     stars,
     completed: a.completed === true,
     accentStars,
+    difficulty: a.difficulty === GAME_CONFIG.nudges.steady.upTo ? GAME_CONFIG.nudges.steady.upTo : 'relaxed',
   };
 }
 
@@ -682,6 +685,14 @@ const MIGRATIONS: Record<number, (save: Json) => Json> = {
   20: (save) => ({ ...save, version: 21, bossLosses: null }),
   // v22 keeps Learn to Type's slowdown after lost pages; nobody had one before.
   21: (save) => ({ ...save, version: 22, paceLosses: 0 }),
+  // v23 gives Learn to Type its own hidden level. Everyone starts it again at
+  // Relaxed, including a Learn to Type notebook waiting to be continued.
+  22: (save) => ({
+    ...save,
+    version: 23,
+    apprentice: { ...(isObject(save.apprentice) ? save.apprentice : {}), difficulty: 'relaxed' },
+    notebook: isObject(save.notebook) && save.notebook.mode === 'apprentice' ? { ...save.notebook, difficulty: 'relaxed' } : save.notebook,
+  }),
 };
 
 /** Load any supported save shape as the current version, or throw SaveFormatError. */

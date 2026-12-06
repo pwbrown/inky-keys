@@ -150,6 +150,15 @@ export function isGraded(mode: GameMode, chapter: number): boolean {
   return mode !== 'apprentice' || chapter >= GAME_CONFIG.apprentice.ungradedChapters;
 }
 
+/**
+ * Does the page card show the numbers (score, speed, accuracy and the rest)?
+ * Not in Learn to Type's first `apprentice.statsFromChapter` chapters: those
+ * show only the letters typed.
+ */
+export function showsStats(mode: GameMode, chapter: number): boolean {
+  return mode !== 'apprentice' || chapter >= GAME_CONFIG.apprentice.statsFromChapter;
+}
+
 /** Stars a cleared page earns: from its grade, or all three for finishing an ungraded page. */
 export function pageStars(mode: GameMode, chapter: number, grade: Grade): 1 | 2 | 3 {
   return isGraded(mode, chapter) ? starsForGrade(grade) : 3;

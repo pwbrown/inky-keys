@@ -4,9 +4,8 @@
  * difficulty. Only after a whole chapter of top grades, never before chapter
  * 5, and not again for a few chapters after an answer. Pure, so the rules are
  * easy to test; main.ts shows the card and saves the answer.
- * Tuning is in GAME_CONFIG.nudges. The other way round, `stuckOffer` suggests
- * an easier difficulty to a Learn to Type player who keeps losing a chapter,
- * and `steadyOffer` the way back up once the chapters go smoothly.
+ * Tuning is in GAME_CONFIG.nudges. Learn to Type has no card: `courseStep`
+ * moves its hidden level up or down by itself.
  */
 import { DIFFICULTIES, GAME_CONFIG, type Difficulty } from './config';
 import type { Grade } from './grade';
@@ -43,29 +42,22 @@ export function easierThan(difficulty: Difficulty): Difficulty | null {
 }
 
 /**
- * "Tricky chapter?": a Learn to Type player who has lost `nudges.stuck.afterLosses`
- * pages in a row in one chapter is offered the next easier difficulty. Null:
- * nothing to offer (not stuck yet, not Learn to Type, or already on Relaxed,
- * where bosses still slow down after losses, config.ts `boss.ease`).
- * main.ts counts the losses and shows the card once per chapter.
+ * Learn to Type's hidden level (2.51.0): the player never picks one. It starts
+ * at Relaxed and steps by itself:
+ * - down one level after `nudges.stuck.afterLosses` lost ordinary pages in a row
+ *   in one chapter (boss pages don't count: bosses slow down on their own,
+ *   config.ts `boss.ease`);
+ * - up one level, never past `nudges.steady.upTo`, after `nudges.steady.chapters`
+ *   chapters in a row with no game over and nothing past the red line.
+ * Returns the new level, or null to stay. main.ts counts the losses and the
+ * chapters, applies the step and shows a one-line toast.
  */
-export function stuckOffer(mode: string, lossesInARow: number, difficulty: Difficulty): Difficulty | null {
-  if (mode !== 'apprentice' || lossesInARow < GAME_CONFIG.nudges.stuck.afterLosses) return null;
-  return easierThan(difficulty);
-}
-
-/**
- * "Ready for more?" in Learn to Type: after `nudges.steady.chapters` chapters
- * in a row with no game over and nothing past the margin, a player below
- * `nudges.steady.upTo` is offered the next difficulty up. Null: nothing to
- * offer. Shares "Not now" and "Don't suggest this again" with Free Write's.
- * main.ts counts the chapters.
- */
-export function steadyOffer(mode: string, steadyChapters: number, difficulty: Difficulty, state: NudgeState): Difficulty | null {
-  const cfg = GAME_CONFIG.nudges.steady;
-  if (mode !== 'apprentice' || state.off || state.wait > 0 || steadyChapters < cfg.chapters) return null;
-  if (DIFFICULTIES.indexOf(difficulty) >= DIFFICULTIES.indexOf(cfg.upTo)) return null;
-  return harderThan(difficulty);
+export function courseStep(mode: string, difficulty: Difficulty, lossesInARow: number, smoothChapters: number): Difficulty | null {
+  if (mode !== 'apprentice') return null;
+  const { stuck, steady } = GAME_CONFIG.nudges;
+  if (lossesInARow >= stuck.afterLosses) return easierThan(difficulty);
+  if (smoothChapters >= steady.chapters && DIFFICULTIES.indexOf(difficulty) < DIFFICULTIES.indexOf(steady.upTo)) return harderThan(difficulty);
+  return null;
 }
 
 /** The next difficulty up, or null on Expert. */
@@ -86,7 +78,7 @@ export function nudgesFor(result: ChapterResult, state: NudgeState): NudgeKind[]
   return out;
 }
 
-/** A Free Write or Learn to Type chapter ended: count down the wait. */
+/** A Free Write chapter ended: count down the wait. */
 export function afterChapter(state: NudgeState): NudgeState {
   return { ...state, wait: Math.max(0, state.wait - 1) };
 }

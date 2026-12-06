@@ -658,12 +658,12 @@ export class Menu {
     ];
   }
 
-  /** Difficulty choice, shared by the Contents and Practice screens. */
-  private difficultyPicker(compact: boolean): HTMLElement {
+  /** Free Play's difficulty choice. Learn to Type has none: it picks its own level (main.ts stepCourse). */
+  private difficultyPicker(): HTMLElement {
     const selected = this.hooks.selectedDifficulty();
     return h(
       'div',
-      { className: `menu-difficulties${compact ? ' menu-difficulties-compact' : ''}`, role: 'radiogroup', 'aria-label': t('newNotebook.intro') },
+      { className: 'menu-difficulties', role: 'radiogroup', 'aria-label': t('newNotebook.intro') },
       DIFFICULTIES.map((d, i) =>
         h(
           'button',
@@ -681,7 +681,7 @@ export class Menu {
           },
           [
             h('span', { className: 'menu-label' }, [t(`difficulty.${d}` as MessageKey)]),
-            compact ? null : h('span', { className: 'menu-detail' }, [t(`difficulty.${d}.description` as MessageKey)]),
+            h('span', { className: 'menu-detail' }, [t(`difficulty.${d}.description` as MessageKey)]),
             h('kbd', { className: 'menu-key', 'aria-hidden': 'true' }, [String(i + 1)]),
           ],
         ),
@@ -696,7 +696,6 @@ export class Menu {
     return [
       h('h2', { id: 'menu-title' }, [t('contents.title')]),
       h('p', { className: 'tc-intro' }, [t('contents.intro')]),
-      this.difficultyPicker(true),
       h(
         'ol',
         { className: 'menu-chapters' },
@@ -785,7 +784,7 @@ export class Menu {
       ...(this.partyChoice() ? [this.partyChoice()!] : []),
       ...(this.playingTogether() ? [h('p', { className: 'tc-intro menu-party-note' }, [t('newNotebook.introTogether')])] : []),
       ...this.lInkPromo(),
-      this.difficultyPicker(false),
+      this.difficultyPicker(),
       h('p', { className: 'menu-keys-line' }, [
         t('newNotebook.keys', { keys: this.hooks.keysSummary() }),
         ' ',

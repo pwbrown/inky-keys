@@ -152,6 +152,9 @@ describe('page bests', () => {
     recordPageBest(save, pageBestKey('apprentice', 'normal', 0, 2), 50);
     recordPageBest(save, pageBestKey('apprentice', 'hard', 0, 1), 999);
     expect(chapterBest(save, 'normal', 0, 3)).toBe(150);
+    // Learn to Type's level is hidden: each page's best on any difficulty.
+    recordPageBest(save, pageBestKey('apprentice', 'relaxed', 0, 0), 80);
+    expect(chapterBest(save, 'any', 0, 3)).toBe(100 + 999 + 50);
   });
 });
 

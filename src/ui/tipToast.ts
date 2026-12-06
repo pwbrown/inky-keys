@@ -11,8 +11,16 @@ import { h } from './dom';
 
 let current: HTMLElement | null = null;
 
-export function showTipToast(host: HTMLElement, id: MechanicId, ms = 4500): void {
-  showNoteToast(host, t(`tutorial.${id}.title` as MessageKey), t(`tutorial.${id}.body` as MessageKey), ms);
+/** Powers fired with their number alone in Learn to Type (core/abilities.ts oneKeyPowers): their tips say so. */
+const ONE_KEY_TIPS: readonly string[] = ['blotter', 'paperweight', 'highlighter', 'penPals'];
+
+/** A tip's body. `oneKey`: powers fire on their number alone, so their tips skip "Hold Enter". */
+export function tipBody(id: MechanicId, oneKey = false): string {
+  return t((oneKey && ONE_KEY_TIPS.includes(id) ? `tutorial.${id}.bodyKey` : `tutorial.${id}.body`) as MessageKey);
+}
+
+export function showTipToast(host: HTMLElement, id: MechanicId, oneKey = false, ms = 4500): void {
+  showNoteToast(host, t(`tutorial.${id}.title` as MessageKey), tipBody(id, oneKey), ms);
 }
 
 /** The same one-line toast for any title and body (already translated). */

@@ -3,7 +3,7 @@
 Plain DOM for accessibility. The UI holds no game state: the menu calls `MenuHooks` that `src/main.ts` implements. Every string goes through `t()`. Overview and recipes: `docs/ARCHITECTURE.md`. `src/contextMaps.test.ts` checks that this map lists every file.
 
 ## Files
-- `menu.ts`: `Menu` with `show(screen)`, `hide()` and `refresh()`. Also exports `MenuScreen`, `MenuHooks` and `REPO_URL`. The screens are title, contents, newNotebook, howToPlay, pause, desk, players, playerEdit, about, daily, fairCopy, passages, stickers, challenge and transfer. How to play lists creatures and bosses by hand.
+- `menu.ts`: `Menu` with `show(screen)`, `hide()` and `refresh()`. Also exports `MenuScreen`, `MenuHooks` and `REPO_URL`. The screens are title, contents, newNotebook, howToPlay, pause, desk, players, playerEdit, about, daily, fairCopy, passages, stickers, challenge and transfer. How to play lists creatures and bosses by hand. Only Free Play's newNotebook screen has a difficulty picker; Learn to Type's Contents has none (its level is picked for the player).
 - `settingsDialog.ts`: `openSettings`, with `SETTINGS_TABS` (language, look, help).
 - `typeCase.ts`: `openTypeCase`, for choosing keys. Also exports `capLabel` and `presetName`.
 - `saveData.ts`: `openSaveData` (export, import, erase) and `exportFileName`.
@@ -16,9 +16,9 @@ Plain DOM for accessibility. The UI holds no game state: the menu calls `MenuHoo
 - `accentIntro.ts`: `openAccentIntro`. `accentHelp.ts`: `openAccentHelp`. `keySteps.ts`: `keyStepsView`, the numbered keycap steps.
 - `unlockDialog.ts`: `openUnlockDialog`, the level-up unlocks. "Use it now" moves on to the next item, or closes the card after the last (`nextAfterEquip`).
 - `whatsNewDialog.ts`: `openWhatsNewDialog`, the release notes.
-- `choiceDialog.ts`: `openChoiceDialog`, a generic card with buttons (used for the mobile notice and nudges).
+- `choiceDialog.ts`: `openChoiceDialog`, a generic card with buttons (used for the mobile notice and Free Write's nudge).
 - `mobileNotice.ts`: `needsKeyboardNotice`, `isTouchOnly` and `markKeyboardNoticeSeen` (kept in localStorage).
-- `stickerToast.ts`: `showStickerToast` and `stickerArt`. `tipToast.ts`: `showTipToast`. `wordsNote.ts`: `showWordsNote`/`hideWordsNote`, shown while the word pack loads.
+- `stickerToast.ts`: `showStickerToast` and `stickerArt`. `tipToast.ts`: `showTipToast`, `showNoteToast` and `tipBody` (the one-key power tips in Learn to Type). `wordsNote.ts`: `showWordsNote`/`hideWordsNote`, shown while the word pack loads.
 - `scrollArrows.ts`: the "there's more" chevrons.
 - `art.ts`: inline SVG (`badgeSvg`, `cosmeticSvg`, `streakDropSvg`, `artElement`). Its paper colours are hard-coded.
 - `icons.ts`: `IconId` and `iconSvg`, the menu tile icons.

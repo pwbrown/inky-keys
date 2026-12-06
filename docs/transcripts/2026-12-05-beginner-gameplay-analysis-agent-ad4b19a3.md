@@ -1,6 +1,6 @@
 # Beginner gameplay analysis agent
 
-Claude Code session started 2026-12-05. 41 prompts.
+Claude Code session started 2026-12-05. 48 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -68,7 +68,7 @@ Gathering is done. I've confirmed the game already exposes `window.inkling` and 
 
 <details><summary>1 tool call</summary>
 
-- **Wrote** `/Users/[removed]/.claude/plans/i-have-been-slowly-lexical-diffie-of-ad4b19a3-7ba9-4022-a781-05759b522cff.md`
+- **Wrote** `/Users/[removed]/.claude/plans/i-have-been-slowly-lexical-diffie-of-[removed].md`
 
 </details>
 
@@ -78,7 +78,7 @@ Gathering is done. I've confirmed the game already exposes `window.inkling` and 
 
 <details><summary>1 tool call</summary>
 
-- **Edited** `/Users/[removed]/.claude/plans/i-have-been-slowly-lexical-diffie-of-ad4b19a3-7ba9-4022-a781-05759b522cff.md`
+- **Edited** `/Users/[removed]/.claude/plans/i-have-been-slowly-lexical-diffie-of-[removed].md`
 
 </details>
 
@@ -1051,7 +1051,7 @@ The only hit is `/Users/[removed]`, the mistyped path from my failed write earli
 - **Shell:** Redact the mistyped path and recheck for personal names
 
   ```bash
-  sed -i '' 's#/Users/[removed]#/Users/[removed]#g' 2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && grep -c "[removed]" 2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; grep -n "[removed]\|[removed]" *.md | head -3
+  sed -i '' 's#/Users/[removed]#/Users/[removed]#g' 2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && grep -c "playerbrown" 2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; grep -n "[removed]\|[removed]" *.md | head -3
   ```
 
 </details>
@@ -1796,7 +1796,7 @@ The re-export brought back the mistyped home path that was redacted last time. I
 - **Shell:** Redact path and inspect tracker mentions
 
   ```bash
-  cd docs/transcripts && F=2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#/Users/[removed]#/Users/[removed]#g; s#[removed]#[removed]#g' $F && grep -c "[removed]" $F; grep -n 'doubleclick\|slickdeals\|adnxs\|[id]\|duid' $F | cut -c1-220
+  cd docs/transcripts && F=2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#/Users/[removed]#/Users/[removed]#g; s#playerbrown#[removed]#g' $F && grep -c "playerbrown" $F; grep -n 'doubleclick\|slickdeals\|adnxs\|9942528E\|duid' $F | cut -c1-220
   ```
 - **Shell:** Check for email or home path in committed files
 
@@ -2424,7 +2424,7 @@ The loss count now survives a reload. It's still uncommitted on `feat/boss-easin
 - **Shell:** Export transcript and scan for private details
 
   ```bash
-  git branch --show-current && npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#/Users/[removed]#/Users/[removed]#g; s#[removed]#[removed]#g' $F && grep -cEi 'gmail\.com|/Users/[removed]|[removed]' $F; grep -nEi '(sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|api[_-]?key[=:]|bearer [a-z0-9]|password[=:])' $F | head -3; grep -nEo '(duid|dspuid|ta_id|cid)=[A-Za-z0-9-]{16,}' $F | head -3; git status --short
+  git branch --show-current && npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#/Users/[removed]#/Users/[removed]#g; s#playerbrown#[removed]#g' $F && grep -cEi 'gmail\.com|/Users/[removed]|playerbrown' $F; grep -nEi '(sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|api[_-]?key[=:]|bearer [a-z0-9]|password[=:])' $F | head -3; grep -nEo '(duid|dspuid|ta_id|cid)=[A-Za-z0-9-]{16,}' $F | head -3; git status --short
   ```
 
 </details>
@@ -2438,12 +2438,12 @@ The scan is clean. One more check: the DevTools target list I printed earlier co
 - **Shell:** Check transcript for tracker IDs
 
   ```bash
-  grep -cE '[id]|doubleclick|adnxs|liadm|[id]' docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md
+  grep -cE '9942528E|doubleclick|adnxs|liadm|dc8464a8' docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md
   ```
 - **Shell:** Show the tracker matches
 
   ```bash
-  grep -nE '[id]|doubleclick|adnxs|liadm|[id]' docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md | cut -c1-240
+  grep -nE '9942528E|doubleclick|adnxs|liadm|dc8464a8' docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md | cut -c1-240
   ```
 - **Shell:** Mask ad-tracker IDs in the transcript
 
@@ -2713,7 +2713,7 @@ Should I commit fix 2?
 - **Shell:** Export and scan the transcript
 
   ```bash
-  npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#[removed]#[removed]#g' $F && perl -pi -e 's/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -cEi 'gmail\.com|/Users/[removed]|[removed]|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|password[=:]' $F; git status --short
+  npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#playerbrown#[removed]#g' $F && perl -pi -e 's/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -cEi 'gmail\.com|/Users/[removed]|playerbrown|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|password[=:]' $F; git status --short
   ```
 - **Shell:** Commit fix 2
 
@@ -2967,7 +2967,7 @@ Should I commit fix 3?
 - **Shell:** Build, export and scan the transcript
 
   ```bash
-  npm run build 2>&1 | grep -iE "error|built in" | head -2; npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#[removed]#[removed]#g' $F && perl -pi -e 's/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -cEi 'gmail\.com|/Users/[removed]|[removed]|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|password[=:]' $F; git status --short
+  npm run build 2>&1 | grep -iE "error|built in" | head -2; npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#playerbrown#[removed]#g' $F && perl -pi -e 's/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -cEi 'gmail\.com|/Users/[removed]|playerbrown|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|password[=:]' $F; git status --short
   ```
 - **Shell:** Commit fix 3
 
@@ -3284,7 +3284,7 @@ Should I commit fix 4 and the study's no-reload change now?
 - **Shell:** Export and scan the transcript
 
   ```bash
-  npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#[removed]#[removed]#g' $F && perl -pi -e 's/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -cEi 'gmail\.com|/Users/[removed]|[removed]|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|password[=:]' $F; git status --short
+  npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#playerbrown#[removed]#g' $F && perl -pi -e 's/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -cEi 'gmail\.com|/Users/[removed]|playerbrown|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|password[=:]' $F; git status --short
   ```
 - **Shell:** Commit fix 4
 
@@ -4091,7 +4091,7 @@ Runs are git-ignored, good. Now scanning the transcript diff with generic patter
 - **Shell:** See which personal paths the transcript contains
 
   ```bash
-  f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; grep -on "/Users/[^ \`\"')]\{0,40\}" $f | sort -t: -k2 | uniq -c -f0 | awk '{print $2}' | cut -d: -f2- | sort | uniq -c; git log -p -1 --format= -- $f | grep -c [removed]; git log --format=%s -3 -- $f
+  f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; grep -on "/Users/[^ \`\"')]\{0,40\}" $f | sort -t: -k2 | uniq -c -f0 | awk '{print $2}' | cut -d: -f2- | sort | uniq -c; git log -p -1 --format= -- $f | grep -c playerbrown; git log --format=%s -3 -- $f
   ```
 - **Shell:** See how earlier commits redacted the transcript
 
@@ -4101,12 +4101,12 @@ Runs are git-ignored, good. Now scanning the transcript diff with generic patter
 - **Shell:** Redact the personal path from the transcript
 
   ```bash
-  f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; perl -pi -e 's/[removed]/[removed]/g; s/[removed]/[removed]/gi' $f; grep -ciE "[removed]|[removed]|gmail" $f; git show HEAD:$f | grep -c "agent-ad4b19a3"
+  f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; perl -pi -e 's/playerbrown/[removed]/g; s/[removed]/[removed]/gi' $f; grep -ciE "playerbrown|[removed]|gmail" $f; git show HEAD:$f | grep -c "agent-ad4b19a3"
   ```
 - **Shell:** Show the remaining matches
 
   ```bash
-  f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; grep -noiE ".{30}([removed]|[removed]|gmail).{30}" $f
+  f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; grep -noiE ".{30}(playerbrown|[removed]|gmail).{30}" $f
   ```
 - **Shell:** Read the previous redaction command
 
@@ -4628,12 +4628,12 @@ Shall I commit them?
 - **Shell:** Export the transcript, redact, and scan it
 
   ```bash
-  npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's/[removed]/[removed]/g; s/[removed]/[removed]/gi; s/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -ciE '[removed]|[removed]|[a-z0-9._%+-]+@gmail|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]' $F; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}" $F | sort -u | head; git status --short docs/transcripts
+  npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's/playerbrown/[removed]/g; s/[removed]/[removed]/gi; s/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -ciE 'playerbrown|[removed]|[a-z0-9._%+-]+@gmail|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]' $F; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}" $F | sort -u | head; git status --short docs/transcripts
   ```
 - **Shell:** Show the one remaining match
 
   ```bash
-  grep -noiE ".{40}([removed]|[removed]|@gmail|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]).{20}" docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md
+  grep -noiE ".{40}(playerbrown|[removed]|@gmail|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]).{20}" docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md
   ```
 
 </details>
@@ -5159,7 +5159,7 @@ Shall I commit this?
 - **Shell:** Export, redact and scan the transcript
 
   ```bash
-  npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's/[removed]/[removed]/g; s/[removed]/[removed]/gi; s/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -noiE ".{30}([removed]|[removed]|@gmail|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]).{10}" $F | grep -v "gmail|" ; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}" $F | sort -u; git status --short
+  npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's/playerbrown/[removed]/g; s/[removed]/[removed]/gi; s/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -noiE ".{30}(playerbrown|[removed]|@gmail|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]).{10}" $F | grep -v "gmail|" ; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}" $F | sort -u; git status --short
   ```
 
 </details>
@@ -5569,7 +5569,7 @@ Do you want to start on any of these findings, or commit the write-up and script
 - **Shell:** Branch, export the transcript, redact and scan it
 
   ```bash
-  git checkout -q -b chore/persona-walkthrough && git branch --show-current && npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's/[removed]/[removed]/g; s/[removed]/[removed]/gi; s/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -noiE ".{30}([removed]|[removed]|@gmail|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]).{10}" $F | grep -v "gmail|"; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}" $F | sort -u; ls docs/beginner-
+  git checkout -q -b chore/persona-walkthrough && git branch --show-current && npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's/playerbrown/[removed]/g; s/[removed]/[removed]/gi; s/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -noiE ".{30}(playerbrown|[removed]|@gmail|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]).{10}" $F | grep -v "gmail|"; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}" $F | sort -u; ls docs/beginner-
   … (44 more characters)
   ```
 
@@ -5917,12 +5917,1895 @@ Shall I commit it?
 
 > Yes, commit it
 
-<details><summary>1 tool call</summary>
+<details><summary>2 tool calls</summary>
 
 - **Shell:** Export, redact and scan the transcript
 
   ```bash
-  npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's/[removed]/[removed]/g; s/[removed]/[removed]/gi; s/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -noiE ".{30}([removed]|[removed]|@gmail|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]).{10}" $F | grep -v "gmail|"; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}" $F | sort -u; git status --short
+  npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's/playerbrown/[removed]/g; s/[removed]/[removed]/gi; s/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -noiE ".{30}(playerbrown|[removed]|@gmail|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]).{10}" $F | grep -v "gmail|"; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}" $F | sort -u; git status --short
+  ```
+- **Shell:** Commit the plain tips and version bump
+
+  ```bash
+  git add -A docs src package.json package-lock.json && git commit -q -F - <<'EOF'
+  Rewrite the tips in plain words (2.50.2)
+
+  - Tips say what to type first in words a seven-year-old knows: "the red line" for the margin, "pointer finger", red and purple ink
+  - Boss tips cut to one or two short sentences; Tab is left to How to play
+  - The same in French and Spanish
+  - Release 2.50.2: "Tips are shorter and use plainer words"
+  - Transcript update
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  EOF
+  git log --oneline -1 && git status --short
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've committed it on `feat/plain-tips` as `b66fff8` ("Rewrite the tips in plain words (2.50.2)"). The working tree is clean.
+
+The commit includes the English, French and Spanish tip rewrites, the 2.50.2 release entry and version bump, the note in `REQUIREMENTS.md`, and the updated transcript. I removed your home folder path and IDs as before, and the scan found no secrets.
+
+Nothing is merged, tagged or pushed. To ship it, the steps are: fast-forward `main` and delete the branch, run `npm run release:tag` for v2.50.2, then push `main` and the tag. That triggers the GitHub Release and redeploys the site.
+
+Shall I merge it into `main`?
+
+## 🧑 Prompt
+
+> Yes, merge it
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Fast-forward main and delete the branch
+
+  ```bash
+  git checkout -q main && git merge --ff-only feat/plain-tips 2>&1 | tail -1 && git branch -d feat/plain-tips && git log --oneline -1 && git branch && git status -sb | head -1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've fast-forwarded `main` to `b66fff8`, the plain-tips commit, and deleted `feat/plain-tips`. The only other local branch left is `feat/book-animations`, your parked work.
+
+`main` is 1 commit ahead of GitHub. Nothing is tagged or pushed.
+
+To ship 2.50.2, the remaining steps are to tag it with `npm run release:tag`, then push `main` and the tag. Pushing creates the GitHub Release and redeploys the site with the new tips.
+
+Shall I tag v2.50.2 and push `main` and the tag?
+
+## 🧑 Prompt
+
+> Yes, tag and push
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Tag v2.50.2 and push main and the tag
+
+  ```bash
+  npm run release:tag 2>&1 | tail -3 && git push origin main 2>&1 | tail -1 && git push origin v2.50.2 2>&1 | tail -1 && git status -sb | head -1
+  ```
+- **Shell:** Check the release, deploy and CI runs
+
+  ```bash
+  sleep 75; gh run list --repo pwbrown/inky-keys --limit 3 2>&1 | cut -f1,2,4,5
+  ```
+- **Shell:** Check the release, deploy and CI runs
+
+  ```bash
+  gh run list --repo pwbrown/inky-keys --limit 3 2>&1 | cut -f1,2,4,5
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've tagged `v2.50.2` and pushed both `main` and the tag, so `main` matches GitHub again.
+
+The three GitHub workflows have started but hadn't finished when I last checked:
+- **Release** was queued. When it finishes, it publishes the [v2.50.2 GitHub Release](https://github.com/pwbrown/inky-keys/releases/tag/v2.50.2) with the note "Tips are shorter and use plainer words, like 'the red line' for the margin."
+- **Deploy** and **CI** were running. Last time they took about a minute, after which inkykeys.com will have the new tips. Players will see the note in "What's new" on their next visit.
+
+## 🧑 Prompt
+
+> what's next
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Confirm the 2.50.2 workflows finished
+
+  ```bash
+  gh run list --repo pwbrown/inky-keys --limit 3 2>&1 | cut -f1,2,4,5
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The 2.50.2 GitHub Release is published. When I just checked, Deploy and CI were still running.
+
+Next, I'd make Learn to Type beginner-first. This is your hidden-difficulty idea, together with the two walkthrough findings that touch the same screens:
+- **No difficulty choice in Learn to Type.** Everyone starts on Relaxed and the game adjusts on its own, using the slowdowns and offers 2.50.1 added. "Tricky chapter?" and "Ready for more?" might become quiet changes instead of cards.
+- **A simpler page card in the early chapters.** It would show one plain result, such as "You typed 14 letters!" plus ink and stickers, and bring WPM, accuracy and the wrong-key count in later.
+- **Powers that don't overwhelm a beginner.** Space the three "hold Enter, press a number" powers much further apart in Learn to Type, or give them a one-key way in. Then show each one in use once, not just on a card.
+
+This needs a plan before code, because of a few open questions:
+- `save.difficulty` is shared with Free Play.
+- The Contents screen shows difficulty buttons and stars, and stars are earned per difficulty.
+- Players who already chose Hard or Expert in Learn to Type need somewhere to go.
+- Whether the automatic adjustment is ever visible to the player.
+
+**After that:**
+1. **Scope the reading pages:** short typing tests made from the keys learned so far.
+2. **Show a prize as soon as "Use it now" is pressed.**
+3. **Let a child skip typing their name** in setup.
+4. **Real-world checks:** a native speaker for the French and Spanish, and one session watched with your kids.
+
+Shall I draft a plan for beginner-first Learn to Type?
+
+## 🧑 Prompt
+
+> Yes, draft the plan
+
+<details><summary>4 tool calls</summary>
+
+- **EnterPlanMode** `{}`
+- **Shell:** Find how difficulty shows in the menu and progress
+
+  ```bash
+  grep -n "difficulty" src/ui/menu.ts | head -40; grep -n "difficulty\|Difficulty" src/storage/progress.ts | head -20; grep -n "apprentice:\|interface Progression\|stars:" -A3 src/storage/schema.ts | head -30
+  ```
+- **Shell:** Read the difficulty picker and where it's used
+
+  ```bash
+  sed -n 655,720p src/ui/menu.ts; sed -n 775,800p src/ui/menu.ts; grep -n "onSelectDifficulty\|selectedDifficulty" src/main.ts | head -20
+  ```
+- **Shell:** Read how Learn to Type starts and how difficulty eases
+
+  ```bash
+  grep -n "startApprentice" src/core/input.ts | head -3; grep -n "export function startApprentice" -A20 src/core/input.ts; grep -n "onStartApprentice\|onContinue" -A10 src/main.ts | grep -n "difficulty\|startApprentice\|continueNotebook" | head; grep -n "export function easeDifficulty" -B3 -A25 src/core/campaign.ts | head -40
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I'm mapping how difficulty, the page card and powers work today before writing the plan. Next: the power unlock chapters, and whether number keys ever come up as targets in Learn to Type.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Read power unlocks and how the power keys are read
+
+  ```bash
+  grep -n "fromChapter\|fromLevel" src/core/config.ts | sed -n 1,20p; grep -n "APPRENTICE_KEYS\|apprenticeKeys\|LESSONS\|const lessons" src/core/campaign.ts | head; grep -n "wheelPick\|'Digit\|/\^\[1-4\]" src/main.ts src/input/*.ts | head
+  ```
+- **Shell:** Read the Learn to Type key list and the power-key handling
+
+  ```bash
+  sed -n 20,60p src/core/campaign.ts; sed -n 2530,2560p src/main.ts
+  ```
+- **Shell:** Find where difficulty and stat tiles show on the cards
+
+  ```bash
+  grep -n "difficulty" src/render/overlay.ts | head -20; grep -n "'menu.continue\|continueDetail\|'overlay.reached\|reached" src/i18n/en.ts | head -8; grep -n "tile\b\|tiles\|overlay.tile" src/render/overlay.ts | head -20
+  ```
+
+</details>
+
+### ❓ Claude asked
+
+- When Learn to Type picks the difficulty by itself (everyone starts on Relaxed), how high should it be allowed to go for a player who's doing well?
+  - Up to Normal (Recommended)
+  - Up to Expert
+  - Always Relaxed
+- Should the player be told when Learn to Type changes its own difficulty?
+  - A one-line toast (Recommended)
+  - Completely silent
+- What happens to players already partway through Learn to Type on a difficulty they chose (e.g. Hard)?
+  - Keep their level (Recommended)
+  - Reset everyone to Relaxed
+- For powers in Learn to Type (the child never used "hold Enter, press a number"), what should change?
+  - One key to use them (Recommended)
+  - Unlock by chapter only
+  - Show it when it's ready
+
+**Answer:** Your questions have been answered: "When Learn to Type picks the difficulty by itself (everyone starts on Relaxed), how high should it be allowed to go for a player who's doing well?"="Up to Normal (Recommended)", "Should the player be told when Learn to Type changes its own difficulty?"="A one-line toast (Recommended)", "What happens to players already partway through Learn to Type on a difficulty they chose (e.g. Hard)?"="Reset everyone to Relaxed", "For powers in Learn to Type (the child never used "hold Enter, press a number"), what should change?"="One key to use them (Recommended)". You can now continue with these answers in mind.
+
+<details><summary>1 tool call</summary>
+
+- **Asked questions** (shown above)
+
+</details>
+
+### 🤖 Claude
+
+Thanks. That settles the design: up to Normal at most, a one-line toast when it changes, everyone reset to Relaxed, and powers on one key. Writing the plan:
+
+<details><summary>1 tool call</summary>
+
+- **Wrote** `/Users/[removed]/.claude/plans/i-have-been-slowly-lexical-diffie-of-[removed].md`
+
+</details>
+
+<details><summary><strong>📋 Plan for approval</strong></summary>
+
+# Beginner-first Learn to Type
+
+## Context
+Learn to Type should assume an absolute beginner and not ask anyone to pick a difficulty (the user's idea, recorded 2026-12-05). The beginner studies back this up:
+- 69–88% of simulated pages ended up on Relaxed anyway.
+- The persona walkthrough (`docs/beginner-study/2026-12-05-persona/findings.md`) found a seven-year-old:
+  - didn't understand the page card's numbers ("Did I do good or bad?");
+  - never used a power, because "hold Enter, press a number" felt impossible.
+
+2.50.1 already added the pieces that adjust to the player: "Tricky chapter?" (`stuckOffer`), "Ready for more?" in Learn to Type (`steadyOffer`), the pace slowdown (`paceEase`) and boss easing. This change turns the two offers into automatic steps, hides difficulty in Learn to Type, simplifies the early page card, and puts powers on one key.
+
+**Decisions (from the user):**
+- The automatic level goes from Relaxed up to Normal at most. Hard and Expert stay a Free Play choice.
+- A one-line toast says when it changes. There are no choice cards.
+- Everyone's Learn to Type level resets to Relaxed.
+- In Learn to Type, pressing a power's number alone fires it. Unlock timing is unchanged.
+
+Branch: `feat/beginner-first-course`. Release 2.51.0.
+
+## 1. Learn to Type keeps its own hidden level
+- **Save (v23).** Add `SaveData.apprentice.difficulty: Difficulty`, default `'relaxed'`, kept to relaxed or normal by `sanitize`.
+  - Migration 22→23 sets it to `'relaxed'` for everyone.
+  - If `save.notebook?.mode` is `'apprentice'` or `'accents'`, the migration also sets `notebook.difficulty = 'relaxed'`, so Continue resumes at Relaxed.
+  - `save.difficulty` stays as Free Play's own choice.
+  - Files: `src/storage/schema.ts`, `schema.test.ts`.
+- **Starting the course.** Learn to Type and accent chapters start at `save.apprentice.difficulty`, not `game.selectedDifficulty`.
+  - `startApprentice` and `startAccents` in `src/core/input.ts` already take a `difficulty` argument. The callers in `src/main.ts` (`onStartApprentice`, the accent start, Retry and Continue) pass the course level.
+  - `continueNotebook` (`src/storage/progress.ts`) already uses the notebook's own difficulty.
+  - In `main.ts`, the `'playing'` handler writes `save.difficulty = game.difficulty` for every mode except daily and accents. Change it to write `save.apprentice.difficulty` in Learn to Type and accent chapters, so a Learn to Type page never overwrites Free Play's choice.
+- **Contents screen.** Drop `this.difficultyPicker(true)` from `contents()` in `src/ui/menu.ts`. Free Play's New notebook screen keeps the picker.
+  - Each chapter's "best" line (`chapterBest` in `src/storage/progress.ts`, called at `main.ts` ~1711) becomes the best across difficulties for Learn to Type, since the player never chose one. Add an `anyDifficulty` variant that takes the max over `DIFFICULTIES`.
+- **Don't name the difficulty in Learn to Type.**
+  - Game-over line (`overlay.gameOver.reached`, `src/render/overlay.ts` ~250): new key `overlay.gameOver.reachedCourse` = "Reached chapter {chapter}, page {page}".
+  - Menu Continue detail (`menu.continueDetail`): new key `menu.continueDetailCourse` without `{difficulty}`.
+  - "New best score for {difficulty}!" (`overlay.gameOver.newBest`): new key `overlay.gameOver.newBestCourse` = "New best score!". Records stay per difficulty underneath (`recordResult`).
+
+## 2. Automatic steps instead of the two cards
+- **Rules, kept pure in `src/core/nudges.ts`.** One function, `courseStep(mode, difficulty, lossesInARow, smoothChapters): Difficulty | null`:
+  - Down: at `normal`, after `nudges.stuck.afterLosses` (3) lost ordinary pages in a row in one chapter → `relaxed`. At most once per chapter (`stuck.offered`, already in `main.ts`).
+  - Up: below `nudges.steady.upTo` (`normal`), after `nudges.steady.chapters` (2) smooth chapters in a row (no game over, nothing past the red line) → the next level up.
+  - Anything other than Learn to Type returns null.
+- **Replacing the cards.** `stuckOffer` and `steadyOffer` are replaced. Their tests in `nudges.test.ts` are rewritten for `courseStep`. `NudgeState` (wait, "Don't suggest this again") is no longer involved in Learn to Type. Free Write's "Ready for more?" (`nudgesFor`) is unchanged.
+- **In `src/main.ts`:**
+  - `offerEasier()` becomes `stepCourse()`. It reuses the `stuck` and `steady` counters that are already there, and the `onPick` bodies of the old cards:
+    - set `game.difficulty` and `save.apprentice.difficulty`;
+    - on a step up, snapshot the notebook with `nextPagePosition`;
+    - reset `steady.chapters`.
+  - Remove the 🐢 "Tricky chapter?" choice dialog, and the `pendingNudge` `steady` path that showed "Ready for more?" in Learn to Type.
+  - Show a toast with `showNoteToast` (`src/ui/tipToast.ts`), as `pace.eased` does:
+    - up: "Speeding up a little" / "You're getting quicker!"
+    - down: "Slowing down a little" / "Take your time."
+    - New keys `course.up.*` and `course.down.*` in en/fr/es.
+  - Remove the strings that are no longer used: `stuck.*` and `nudge.steadyBody`.
+- **Pace easing.** `paceEase` (2.50.1) still slows pages below Relaxed after lost pages, so a struggling player at the floor is still helped.
+
+## 3. A plainer page card in the first chapters
+- New config: `apprentice.statsFromChapter: 5` (0-based, so chapter 6, after the first three bosses).
+- Before that chapter in Learn to Type, `statTiles` (`src/render/overlay.ts` ~147) shows one tile: "Letters typed" (`stats.correct`, new key `overlay.tile.letters`). Score, WPM, accuracy, combo and wrong keys are hidden.
+- The grade and stars (from chapter 2, `isGraded`), the ink, unlock and sticker chips, and the teacher's note stay. The game-over card follows the same rule.
+- Add a pure helper `showsStats(mode, chapter)` in `src/core/campaign.ts`, next to `isGraded`, and test it in `campaign.test.ts`.
+
+## 4. Powers on one key in Learn to Type
+- **Firing.** In the key handler in `src/main.ts` (~2545, where `wheel.held` routes digits to `pickOnWheel(wheelPick(digit))`), add a case for Learn to Type and accent chapters while playing, with the wheel not held, when the digit is a power's number (`wheelPick(digit)` is not null):
+  - fire it through the same path the wheel uses (`useAbility` plus its sound and feedback; find the function `pickOnWheel` ends in and call that);
+  - never type the digit, so a digit with no charge or a locked power is ignored, not counted as a mistake.
+  - Holding Enter still works.
+- **Safety check.** Add a test in `src/core/campaign.test.ts` or a layout test that no layout's `lessons` contain a digit. Then a digit can never be a Learn to Type target.
+- **Tips.** The power tips say "Hold Enter, press 3, let go." In Learn to Type the briefing uses a one-key body: new keys `tutorial.blotter.bodyKey`, `tutorial.paperweight.bodyKey`, `tutorial.highlighter.bodyKey` and `tutorial.penPals.bodyKey`, e.g. "Press 3 to blot every creature."
+  - Find where briefing text is chosen from the mechanic id (`src/ui/briefingDialog.ts` or `mechanics.ts` `TIP_STYLE`) and pick the `Key` variant when `world.mode` is apprentice or accents.
+  - `wheel.coach` ("Hold Enter for your powers") is left to Free Play.
+
+## 5. Docs, release, maps
+- `docs/REQUIREMENTS.md`: a "Beginner-first Learn to Type (2.51.0)" section.
+- `src/core/CLAUDE.md`: the `nudges.ts` and `campaign.ts` entries.
+- `src/storage/CLAUDE.md`: v23.
+- `src/ui/CLAUDE.md`: the Contents screen has no picker.
+- `docs/ARCHITECTURE.md`, if it describes difficulty selection.
+- Release 2.51.0 in `src/core/releases.ts` (at most 4 notes):
+  - "Learn to Type picks the pace for you now, and speeds up as you get quicker."
+  - "Early pages show how many letters you typed instead of lots of numbers."
+  - "In Learn to Type, press a power's number to use it."
+- Bump `package.json` to 2.51.0. The memory note `idea-hidden-difficulty-learn-to-type` becomes done.
+
+## Verification
+- `npm run check` and `npm run build`. New tests:
+  - the v23 migration, including an apprentice notebook reset to relaxed;
+  - `courseStep`: up and down, capped at normal, null outside Learn to Type;
+  - `showsStats`;
+  - no digits in any layout's lessons.
+- In the browser (`inky-keys-dev`, fresh profile and an existing save):
+  - Contents has no difficulty buttons;
+  - a new player starts on Relaxed;
+  - chapter 1's card shows only "Letters typed";
+  - after 2 clean chapters the "Speeding up" toast shows, and the next page is on Normal (`window.inkling.world.difficulty`);
+  - 3 losses on Normal show the "Slowing down" toast;
+  - with a charge, pressing 3 fires the Blotter, and a digit with no charge isn't a mistake;
+  - Free Play still has its picker and keeps its own difficulty.
+- `npm run beginner` (4 personas × 2 seeds, 4 h, 15×), compared with `docs/beginner-study/2026-12-05-pace-spill/`. Expect chapters reached about the same or better, and the quick persona stepping up to Normal.
+- Optionally, a persona walkthrough (Layer 2, kid) to check the plainer card and one-key powers. It costs about 120k Sonnet tokens, so ask first.
+
+
+</details>
+
+<details><summary>2 tool calls</summary>
+
+- **Presented the plan** (shown above)
+- **Edited** `/Users/[removed]/.claude/plans/i-have-been-slowly-lexical-diffie-of-[removed].md`
+
+</details>
+
+---
+
+*The conversation grew too long here, so Claude Code summarized the earlier part and carried on from the summary.*
+
+---
+
+<details><summary><strong>📋 Plan for approval</strong></summary>
+
+# Beginner-first Learn to Type
+
+## Context
+Learn to Type should assume an absolute beginner and not ask anyone to pick a difficulty (the user's idea, recorded 2026-12-05). The beginner studies back this up:
+- 69–88% of simulated pages ended up on Relaxed anyway.
+- The persona walkthrough (`docs/beginner-study/2026-12-05-persona/findings.md`) found a seven-year-old:
+  - didn't understand the page card's numbers ("Did I do good or bad?");
+  - never used a power, because "hold Enter, press a number" felt impossible.
+
+2.50.1 already added the pieces that adjust to the player: "Tricky chapter?" (`stuckOffer`), "Ready for more?" in Learn to Type (`steadyOffer`), the pace slowdown (`paceEase`) and boss easing. This change turns the two offers into automatic steps, hides difficulty in Learn to Type, simplifies the early page card, and puts powers on one key.
+
+**Decisions (from the user):**
+- The automatic level goes from Relaxed up to Normal at most. Hard and Expert stay a Free Play choice.
+- A one-line toast says when it changes. There are no choice cards.
+- Everyone's Learn to Type level resets to Relaxed.
+- In Learn to Type, pressing a power's number alone fires it. Unlock timing is unchanged.
+
+Branch: `feat/beginner-first-course`. Release 2.51.0.
+
+## 1. Learn to Type keeps its own hidden level
+- **Save (v23).** Add `SaveData.apprentice.difficulty: Difficulty`, default `'relaxed'`, kept to relaxed or normal by `sanitize`.
+  - Migration 22→23 sets it to `'relaxed'` for everyone.
+  - If `save.notebook?.mode` is `'apprentice'` or `'accents'`, the migration also sets `notebook.difficulty = 'relaxed'`, so Continue resumes at Relaxed.
+  - `save.difficulty` stays as Free Play's own choice.
+  - Files: `src/storage/schema.ts`, `schema.test.ts`.
+- **Starting the course.** Learn to Type and accent chapters start at `save.apprentice.difficulty`, not `game.selectedDifficulty`.
+  - `startApprentice` and `startAccents` in `src/core/input.ts` already take a `difficulty` argument. The callers in `src/main.ts` (`onStartApprentice`, the accent start, Retry and Continue) pass the course level.
+  - `continueNotebook` (`src/storage/progress.ts`) already uses the notebook's own difficulty.
+  - In `main.ts`, the `'playing'` handler writes `save.difficulty = game.difficulty` for every mode except daily and accents. Change it to write `save.apprentice.difficulty` in Learn to Type and accent chapters, so a Learn to Type page never overwrites Free Play's choice.
+- **Contents screen.** Drop `this.difficultyPicker(true)` from `contents()` in `src/ui/menu.ts`. Free Play's New notebook screen keeps the picker.
+  - Each chapter's "best" line (`chapterBest` in `src/storage/progress.ts`, called at `main.ts` ~1711) becomes the best across difficulties for Learn to Type, since the player never chose one. Add an `anyDifficulty` variant that takes the max over `DIFFICULTIES`.
+- **Don't name the difficulty in Learn to Type.**
+  - Game-over line (`overlay.gameOver.reached`, `src/render/overlay.ts` ~250): new key `overlay.gameOver.reachedCourse` = "Reached chapter {chapter}, page {page}".
+  - Menu Continue detail (`menu.continueDetail`): new key `menu.continueDetailCourse` without `{difficulty}`.
+  - "New best score for {difficulty}!" (`overlay.gameOver.newBest`): new key `overlay.gameOver.newBestCourse` = "New best score!". Records stay per difficulty underneath (`recordResult`).
+
+## 2. Automatic steps instead of the two cards
+- **Rules, kept pure in `src/core/nudges.ts`.** One function, `courseStep(mode, difficulty, lossesInARow, smoothChapters): Difficulty | null`:
+  - Down: at `normal`, after `nudges.stuck.afterLosses` (3) lost ordinary pages in a row in one chapter → `relaxed`. At most once per chapter (`stuck.offered`, already in `main.ts`).
+  - Up: below `nudges.steady.upTo` (`normal`), after `nudges.steady.chapters` (2) smooth chapters in a row (no game over, nothing past the red line) → the next level up.
+  - Anything other than Learn to Type returns null.
+- **Replacing the cards.** `stuckOffer` and `steadyOffer` are replaced. Their tests in `nudges.test.ts` are rewritten for `courseStep`. `NudgeState` (wait, "Don't suggest this again") is no longer involved in Learn to Type. Free Write's "Ready for more?" (`nudgesFor`) is unchanged.
+- **In `src/main.ts`:**
+  - `offerEasier()` becomes `stepCourse()`. It reuses the `stuck` and `steady` counters that are already there, and the `onPick` bodies of the old cards:
+    - set `game.difficulty` and `save.apprentice.difficulty`;
+    - on a step up, snapshot the notebook with `nextPagePosition`;
+    - reset `steady.chapters`.
+  - Remove the 🐢 "Tricky chapter?" choice dialog, and the `pendingNudge` `steady` path that showed "Ready for more?" in Learn to Type.
+  - Show a toast with `showNoteToast` (`src/ui/tipToast.ts`), as `pace.eased` does:
+    - up: "Speeding up a little" / "You're getting quicker!"
+    - down: "Slowing down a little" / "Take your time."
+    - New keys `course.up.*` and `course.down.*` in en/fr/es.
+  - Remove the strings that are no longer used: `stuck.*` and `nudge.steadyBody`.
+- **Pace easing.** `paceEase` (2.50.1) still slows pages below Relaxed after lost pages, so a struggling player at the floor is still helped.
+
+## 3. A plainer page card in the first chapters
+- New config: `apprentice.statsFromChapter: 5` (0-based, so chapter 6, after the first three bosses).
+- Before that chapter in Learn to Type, `statTiles` (`src/render/overlay.ts` ~147) shows one tile: "Letters typed" (`stats.correct`, new key `overlay.tile.letters`). Score, WPM, accuracy, combo and wrong keys are hidden.
+- The grade and stars (from chapter 2, `isGraded`), the ink, unlock and sticker chips, and the teacher's note stay. The game-over card follows the same rule.
+- Add a pure helper `showsStats(mode, chapter)` in `src/core/campaign.ts`, next to `isGraded`, and test it in `campaign.test.ts`.
+
+## 4. Powers on one key while digits aren't being typed
+- **The rule.** A pure helper `oneKeyPowers(mode, keys)` in `src/core/abilities.ts` is true in Learn to Type and accent chapters while none of the player's current keys is a digit. Today that's the whole course: no layout's `lessons` contain a digit. If number chapters are added at the end of the course later (see Future), one-key powers switch off there by themselves, and those chapters use hold Enter, as Free Play does.
+- **Firing.** In the key handler in `src/main.ts` (~2545, where `wheel.held` routes digits to `pickOnWheel(wheelPick(digit))`), add a case for when `oneKeyPowers` is true, the game is playing, the wheel isn't held, and the digit is a power's number (`wheelPick(digit)` is not null):
+  - fire it through the same path the wheel uses (`useAbility` plus its sound and feedback; find the function `pickOnWheel` ends in and call that);
+  - never type the digit, so a digit with no charge or a locked power is ignored, not counted as a mistake.
+  - Holding Enter still works.
+- **Tests.** Cover `oneKeyPowers` (true for course keys, false once a digit is among them or in Free Play), plus a layout test that today's lessons contain no digits.
+- **Tips.** The power tips say "Hold Enter, press 3, let go." While `oneKeyPowers` is true, the briefing uses a one-key body: new keys `tutorial.blotter.bodyKey`, `tutorial.paperweight.bodyKey`, `tutorial.highlighter.bodyKey` and `tutorial.penPals.bodyKey`, e.g. "Press 3 to blot every creature."
+  - Find where briefing text is chosen from the mechanic id (`src/ui/briefingDialog.ts` or `mechanics.ts` `TIP_STYLE`) and pick the `Key` variant there.
+  - `wheel.coach` ("Hold Enter for your powers") is left to Free Play.
+
+## Future (not in this change): numbers and symbols at the end of the course
+Learn to Type teaches letters and space only; numbers and symbols are never taught. The user wants them taught at the end of the curriculum. This is a separate plan for later, saved as a memory note now.
+- New chapters after the letter chapters: digits, then common symbols.
+- New chapters need lessons in every layout's data (AZERTY digits need Shift), and changes to the Finale and `APPRENTICE_CHAPTERS`.
+- Generated content with digits and symbols already exists for Free Play: `symbolPages`, the `symbols` pool.
+- Powers in those chapters use hold Enter (section 4's rule).
+
+## 5. Docs, release, maps
+- `docs/REQUIREMENTS.md`: a "Beginner-first Learn to Type (2.51.0)" section.
+- `src/core/CLAUDE.md`: the `nudges.ts` and `campaign.ts` entries.
+- `src/storage/CLAUDE.md`: v23.
+- `src/ui/CLAUDE.md`: the Contents screen has no picker.
+- `docs/ARCHITECTURE.md`, if it describes difficulty selection.
+- Release 2.51.0 in `src/core/releases.ts` (at most 4 notes):
+  - "Learn to Type picks the pace for you now, and speeds up as you get quicker."
+  - "Early pages show how many letters you typed instead of lots of numbers."
+  - "In Learn to Type, press a power's number to use it."
+- Bump `package.json` to 2.51.0. The memory note `idea-hidden-difficulty-learn-to-type` becomes done.
+
+## Verification
+- `npm run check` and `npm run build`. New tests:
+  - the v23 migration, including an apprentice notebook reset to relaxed;
+  - `courseStep`: up and down, capped at normal, null outside Learn to Type;
+  - `showsStats`;
+  - no digits in any layout's lessons.
+- In the browser (`inky-keys-dev`, fresh profile and an existing save):
+  - Contents has no difficulty buttons;
+  - a new player starts on Relaxed;
+  - chapter 1's card shows only "Letters typed";
+  - after 2 clean chapters the "Speeding up" toast shows, and the next page is on Normal (`window.inkling.world.difficulty`);
+  - 3 losses on Normal show the "Slowing down" toast;
+  - with a charge, pressing 3 fires the Blotter, and a digit with no charge isn't a mistake;
+  - Free Play still has its picker and keeps its own difficulty.
+- `npm run beginner` (4 personas × 2 seeds, 4 h, 15×), compared with `docs/beginner-study/2026-12-05-pace-spill/`. Expect chapters reached about the same or better, and the quick persona stepping up to Normal.
+- Optionally, a persona walkthrough (Layer 2, kid) to check the plainer card and one-key powers. It costs about 120k Sonnet tokens, so ask first.
+
+
+</details>
+
+<details><summary>2 tool calls</summary>
+
+- **Presented the plan** (shown above)
+- **Edited** `/Users/[removed]/.claude/plans/i-have-been-slowly-lexical-diffie-of-[removed].md`
+
+</details>
+
+<details><summary><strong>📋 Plan for approval</strong></summary>
+
+# Beginner-first Learn to Type
+
+## Context
+Learn to Type should assume an absolute beginner and not ask anyone to pick a difficulty (the user's idea, recorded 2026-12-05). The beginner studies back this up:
+- 69–88% of simulated pages ended up on Relaxed anyway.
+- The persona walkthrough (`docs/beginner-study/2026-12-05-persona/findings.md`) found a seven-year-old:
+  - didn't understand the page card's numbers ("Did I do good or bad?");
+  - never used a power, because "hold Enter, press a number" felt impossible.
+
+2.50.1 already added the pieces that adjust to the player: "Tricky chapter?" (`stuckOffer`), "Ready for more?" in Learn to Type (`steadyOffer`), the pace slowdown (`paceEase`) and boss easing. This change turns the two offers into automatic steps, hides difficulty in Learn to Type, simplifies the early page card, and puts powers on one key.
+
+**Decisions (from the user):**
+- The automatic level goes from Relaxed up to Normal at most. Hard and Expert stay a Free Play choice.
+- A one-line toast says when it changes. There are no choice cards.
+- Everyone's Learn to Type level resets to Relaxed.
+- In Learn to Type, pressing a power's number alone fires it. Unlock timing is unchanged.
+
+Branch: `feat/beginner-first-course`. Release 2.51.0.
+
+## 1. Learn to Type keeps its own hidden level
+- **Save (v23).** Add `SaveData.apprentice.difficulty: Difficulty`, default `'relaxed'`, kept to relaxed or normal by `sanitize`.
+  - Migration 22→23 sets it to `'relaxed'` for everyone.
+  - If `save.notebook?.mode` is `'apprentice'` or `'accents'`, the migration also sets `notebook.difficulty = 'relaxed'`, so Continue resumes at Relaxed.
+  - `save.difficulty` stays as Free Play's own choice.
+  - Files: `src/storage/schema.ts`, `schema.test.ts`.
+- **Starting the course.** Learn to Type and accent chapters start at `save.apprentice.difficulty`, not `game.selectedDifficulty`.
+  - `startApprentice` and `startAccents` in `src/core/input.ts` already take a `difficulty` argument. The callers in `src/main.ts` (`onStartApprentice`, the accent start, Retry and Continue) pass the course level.
+  - `continueNotebook` (`src/storage/progress.ts`) already uses the notebook's own difficulty.
+  - In `main.ts`, the `'playing'` handler writes `save.difficulty = game.difficulty` for every mode except daily and accents. Change it to write `save.apprentice.difficulty` in Learn to Type and accent chapters, so a Learn to Type page never overwrites Free Play's choice.
+- **Contents screen.** Drop `this.difficultyPicker(true)` from `contents()` in `src/ui/menu.ts`. Free Play's New notebook screen keeps the picker.
+  - Each chapter's "best" line (`chapterBest` in `src/storage/progress.ts`, called at `main.ts` ~1711) becomes the best across difficulties for Learn to Type, since the player never chose one. Add an `anyDifficulty` variant that takes the max over `DIFFICULTIES`.
+- **Don't name the difficulty in Learn to Type.**
+  - Game-over line (`overlay.gameOver.reached`, `src/render/overlay.ts` ~250): new key `overlay.gameOver.reachedCourse` = "Reached chapter {chapter}, page {page}".
+  - Menu Continue detail (`menu.continueDetail`): new key `menu.continueDetailCourse` without `{difficulty}`.
+  - "New best score for {difficulty}!" (`overlay.gameOver.newBest`): new key `overlay.gameOver.newBestCourse` = "New best score!". Records stay per difficulty underneath (`recordResult`).
+
+## 2. Automatic steps instead of the two cards
+- **Rules, kept pure in `src/core/nudges.ts`.** One function, `courseStep(mode, difficulty, lossesInARow, smoothChapters): Difficulty | null`:
+  - Down: at `normal`, after `nudges.stuck.afterLosses` (3) lost ordinary pages in a row in one chapter → `relaxed`. At most once per chapter (`stuck.offered`, already in `main.ts`).
+  - Up: below `nudges.steady.upTo` (`normal`), after `nudges.steady.chapters` (2) smooth chapters in a row (no game over, nothing past the red line) → the next level up.
+  - Anything other than Learn to Type returns null.
+- **Replacing the cards.** `stuckOffer` and `steadyOffer` are replaced. Their tests in `nudges.test.ts` are rewritten for `courseStep`. `NudgeState` (wait, "Don't suggest this again") is no longer involved in Learn to Type. Free Write's "Ready for more?" (`nudgesFor`) is unchanged.
+- **In `src/main.ts`:**
+  - `offerEasier()` becomes `stepCourse()`. It reuses the `stuck` and `steady` counters that are already there, and the `onPick` bodies of the old cards:
+    - set `game.difficulty` and `save.apprentice.difficulty`;
+    - on a step up, snapshot the notebook with `nextPagePosition`;
+    - reset `steady.chapters`.
+  - Remove the 🐢 "Tricky chapter?" choice dialog, and the `pendingNudge` `steady` path that showed "Ready for more?" in Learn to Type.
+  - Show a toast with `showNoteToast` (`src/ui/tipToast.ts`), as `pace.eased` does:
+    - up: "Speeding up a little" / "You're getting quicker!"
+    - down: "Slowing down a little" / "Take your time."
+    - New keys `course.up.*` and `course.down.*` in en/fr/es.
+  - Remove the strings that are no longer used: `stuck.*` and `nudge.steadyBody`.
+- **Pace easing.** `paceEase` (2.50.1) still slows pages below Relaxed after lost pages, so a struggling player at the floor is still helped.
+
+## 3. A plainer page card in the first chapters
+- New config: `apprentice.statsFromChapter: 5` (0-based, so chapter 6, after the first three bosses).
+- Before that chapter in Learn to Type, `statTiles` (`src/render/overlay.ts` ~147) shows one tile: "Letters typed" (`stats.correct`, new key `overlay.tile.letters`). Score, WPM, accuracy, combo and wrong keys are hidden.
+- The grade and stars (from chapter 2, `isGraded`), the ink, unlock and sticker chips, and the teacher's note stay. The game-over card follows the same rule.
+- Add a pure helper `showsStats(mode, chapter)` in `src/core/campaign.ts`, next to `isGraded`, and test it in `campaign.test.ts`.
+
+## 4. Powers on one key while digits aren't being typed
+- **The rule.** A pure helper `oneKeyPowers(mode, keys)` in `src/core/abilities.ts` is true in Learn to Type and accent chapters while none of the player's current keys is a digit. Today that's the whole course: no layout's `lessons` contain a digit. If number chapters are added at the end of the course later (see Future), one-key powers switch off there by themselves, and those chapters use hold Enter, as Free Play does.
+- **Firing.** In the key handler in `src/main.ts` (~2545, where `wheel.held` routes digits to `pickOnWheel(wheelPick(digit))`), add a case for when `oneKeyPowers` is true, the game is playing, the wheel isn't held, and the digit is a power's number (`wheelPick(digit)` is not null):
+  - fire it through the same path the wheel uses (`useAbility` plus its sound and feedback; find the function `pickOnWheel` ends in and call that);
+  - never type the digit, so a digit with no charge or a locked power is ignored, not counted as a mistake.
+  - Holding Enter still works.
+- **Tests.** Cover `oneKeyPowers` (true for course keys, false once a digit is among them or in Free Play), plus a layout test that today's lessons contain no digits.
+- **Tips.** The power tips say "Hold Enter, press 3, let go." While `oneKeyPowers` is true, the briefing uses a one-key body: new keys `tutorial.blotter.bodyKey`, `tutorial.paperweight.bodyKey`, `tutorial.highlighter.bodyKey` and `tutorial.penPals.bodyKey`, e.g. "Press 3 to blot every creature."
+  - Find where briefing text is chosen from the mechanic id (`src/ui/briefingDialog.ts` or `mechanics.ts` `TIP_STYLE`) and pick the `Key` variant there.
+  - `wheel.coach` ("Hold Enter for your powers") is left to Free Play.
+
+## Future (not in this change): numbers and symbols at the end of the course
+Learn to Type teaches letters and space only; numbers and symbols are never taught. The user wants them taught at the end of the curriculum. This is a separate plan for later, saved as a memory note now.
+- New chapters after the letter chapters: digits, then common symbols.
+- New chapters need lessons in every layout's data (AZERTY digits need Shift), and changes to the Finale and `APPRENTICE_CHAPTERS`.
+- Generated content with digits and symbols already exists for Free Play: `symbolPages`, the `symbols` pool.
+- Powers in those chapters use hold Enter (section 4's rule).
+
+## Ideas to save as memory notes (not in this change)
+The user's ideas from 2026-12-06. Each becomes a parked memory note as soon as plan mode ends, before any code is written:
+- **Numbers and symbols at the end of the course** (above).
+- **Player reviews.** Brainstorm a way for players to review the game. It may not be possible with GitHub alone.
+- **Gentle feedback prompts and a non-GitHub form.**
+  - Now: About links to GitHub issues for bugs and feature requests.
+  - Idea: occasionally suggest leaving a bug report or request at a natural moment, never obnoxiously.
+  - Most players won't have a GitHub account, so consider another form. That touches `PRIVACY.md` and the no-network rule; a form opened in the browser by the player, rather than a request from the game, may keep the game itself offline.
+- **Promote hidden features**, such as turning powers off and especially learning another keyboard layout, which experts might try for fun. For a layout the game doesn't have, send them to a pre-filled feature request.
+- **"The Snob": a hidden hardest difficulty**, an easter egg unlocked by doing very well on Expert. No powers, no retries, maybe harder bosses and creatures.
+- **Measure how far from the right edge words are finished.** This is a skill signal rather than a reward: words finished just after they appear, page after page, mean the game is too easy. It could feed the automatic course level from section 2 later.
+
+## 5. Docs, release, maps
+- `docs/REQUIREMENTS.md`: a "Beginner-first Learn to Type (2.51.0)" section.
+- `src/core/CLAUDE.md`: the `nudges.ts` and `campaign.ts` entries.
+- `src/storage/CLAUDE.md`: v23.
+- `src/ui/CLAUDE.md`: the Contents screen has no picker.
+- `docs/ARCHITECTURE.md`, if it describes difficulty selection.
+- Release 2.51.0 in `src/core/releases.ts` (at most 4 notes):
+  - "Learn to Type picks the pace for you now, and speeds up as you get quicker."
+  - "Early pages show how many letters you typed instead of lots of numbers."
+  - "In Learn to Type, press a power's number to use it."
+- Bump `package.json` to 2.51.0. The memory note `idea-hidden-difficulty-learn-to-type` becomes done.
+
+## Verification
+- `npm run check` and `npm run build`. New tests:
+  - the v23 migration, including an apprentice notebook reset to relaxed;
+  - `courseStep`: up and down, capped at normal, null outside Learn to Type;
+  - `showsStats`;
+  - no digits in any layout's lessons.
+- In the browser (`inky-keys-dev`, fresh profile and an existing save):
+  - Contents has no difficulty buttons;
+  - a new player starts on Relaxed;
+  - chapter 1's card shows only "Letters typed";
+  - after 2 clean chapters the "Speeding up" toast shows, and the next page is on Normal (`window.inkling.world.difficulty`);
+  - 3 losses on Normal show the "Slowing down" toast;
+  - with a charge, pressing 3 fires the Blotter, and a digit with no charge isn't a mistake;
+  - Free Play still has its picker and keeps its own difficulty.
+- `npm run beginner` (4 personas × 2 seeds, 4 h, 15×), compared with `docs/beginner-study/2026-12-05-pace-spill/`. Expect chapters reached about the same or better, and the quick persona stepping up to Normal.
+- Optionally, a persona walkthrough (Layer 2, kid) to check the plainer card and one-key powers. It costs about 120k Sonnet tokens, so ask first.
+
+
+</details>
+
+<details><summary>10 tool calls</summary>
+
+- **Presented the plan** (shown above)
+- **Wrote** `/Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory/idea-numbers-symbols-in-learn-to-type.md`
+- **Wrote** `/Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory/idea-player-feedback.md`
+- **Wrote** `/Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory/idea-promote-hidden-features.md`
+- **Wrote** `/Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory/idea-the-snob-difficulty.md`
+- **Wrote** `/Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory/idea-finish-distance-skill-signal.md`
+- **Shell:** Index the new memory notes and create the feature branch
+
+  ```bash
+  cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory && cat >> MEMORY.md <<'EOF'
+  - [Idea: numbers and symbols in Learn to Type](idea-numbers-symbols-in-learn-to-type.md) — teach digits, then symbols, as the last chapters (future)
+  - [Idea: player feedback](idea-player-feedback.md) — reviews, gentle prompts, a form for non-GitHub players (privacy!)
+  - [Idea: promote hidden features](idea-promote-hidden-features.md) — powers off, other layouts; pre-filled layout request
+  - [Idea: The Snob](idea-the-snob-difficulty.md) — hidden difficulty above Expert, unlocked by exce
+  … (246 more characters)
+  ```
+- **Shell:** Find save schema and main.ts touch points
+
+  ```bash
+  grep -n "SAVE_VERSION\|apprentice\b\|apprentice:\|^  21:\|22:" src/storage/schema.ts | head -60; echo ---; grep -n "selectedDifficulty\|save.difficulty\|stuckOffer\|steadyOffer\|offerEasier\|stuck\.\|steady\.\|pendingNudge\|wheelPick\|pickOnWheel\|chapterBest\|continueDetail" src/main.ts | head -100
+  ```
+- **Shell:** Read save schema pieces
+
+  ```bash
+  sed -n 180,200p src/storage/schema.ts; grep -n "ApprenticeProgress" -A12 src/storage/schema.ts | head -30; grep -n "function sanitizeApprentice" -A25 src/storage/schema.ts; sed -n 660,700p src/storage/schema.ts
+  ```
+- **Shell:** Read notebook sanitizing and resets
+
+  ```bash
+  sed -n 320,376p src/storage/schema.ts; sed -n 600,630p src/storage/schema.ts; grep -n "interface SavedNotebook" -A20 src/storage/schema.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Saved the six ideas as memory notes and created `feat/beginner-first-course`. Now I'm starting the save change (v23, a hidden course level).
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Add the v23 course level and migration
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/storage/schema.ts'
+  s=open(p).read()
+  s=s.replace("export const SAVE_VERSION = 22;","export const SAVE_VERSION = 23;")
+  s=s.replace("""  accentStars: Partial<Record<Language, number[]>>;
+  }
+  ""","""  accentStars: Partial<Record<Language, number[]>>;
+    /** Learn to Type's own level, set by the game and never picked by the player: relaxed or normal (added in version 23). */
+    difficulty: Difficulty;
+  }
+  """,1)
+  s=s.replace("""    completed: a.completed === true,
+      accentStars,
+    };""","""    completed: a.completed === true,
+      accentStars,
+      difficulty: a.difficulty === GAM
+  … (1035 more characters)
+  ```
+- **Shell:** Read the paceLosses test block
+
+  ```bash
+  sed -n 330,345p src/storage/schema.test.ts
+  ```
+- **Shell:** Add v23 tests and run storage tests
+
+  ```bash
+  cat >> src/storage/schema.test.ts <<'EOF'
+
+  describe("Learn to Type's own level (version 23)", () => {
+    it('starts at relaxed, and the migration resets everyone, including a Learn to Type notebook', () => {
+      expect(defaultSave().apprentice.difficulty).toBe('relaxed');
+      const old = defaultSave();
+      const notebook = { ...old.notebook, mode: 'apprentice', difficulty: 'hard', chapter: 4, page: 2, ink: 0, score: 0, correct: 0, errors: 0, destroyed: 0, bestCombo: 0, playMs: 0, charges: 0, eraser: false, shield: false, savedAt: new Date(0).toISOString() };
+      const save = migrate({ ...old, v
+  … (1123 more characters)
+  ```
+- **Shell:** Show failing tests
+
+  ```bash
+  npx vitest run src/storage 2>&1 | grep -E "FAIL|toEqual|Expected|Received|^\s+[-+] " | head -40
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Old tests compare the whole apprentice object; add `difficulty: 'relaxed'` to them.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Show the four expectations
+
+  ```bash
+  for l in 41 47 67 207; do sed -n "${l}p" src/storage/schema.test.ts; done
+  ```
+- **Shell:** Fix expectations and rerun
+
+  ```bash
+  sed -i '' -E '41s/accentStars: \{\} \}/accentStars: {}, difficulty: '"'relaxed'"' }/;47s/accentStars: \{\} \}/accentStars: {}, difficulty: '"'relaxed'"' }/;67s/accentStars: \{\} \}/accentStars: {}, difficulty: '"'relaxed'"' }/;207s/accentStars: \{\} \}/accentStars: {}, difficulty: '"'relaxed'"' }/' src/storage/schema.test.ts && npx vitest run src/storage 2>&1 | grep -E "Tests|FAIL"
+  ```
+- **Shell:** Read difficulty selection and continue code
+
+  ```bash
+  sed -n 1250,1270p src/main.ts; echo ----; sed -n 1505,1530p src/main.ts; echo ----; sed -n 1675,1720p src/main.ts
+  ```
+- **Shell:** Find chapter starts and chapterBest
+
+  ```bash
+  grep -n "startApprentice\|startAccents\|const startChapter\|retry\b\|const retry\|onRetry" src/main.ts | head -30; grep -n "export function chapterBest" -A15 src/storage/progress.ts
+  ```
+- **Shell:** Read start code and difficulty uses
+
+  ```bash
+  sed -n 600,640p src/main.ts; grep -n "export function startApprentice\|export function startAccents" -A12 src/core/input.ts; grep -n "game.difficulty\b\|game.difficulty =" src/main.ts | head -40
+  ```
+- **Shell:** Find every start and selectedDifficulty use
+
+  ```bash
+  grep -rn "startApprentice(\|startAccents(\|selectedDifficulty" src --include=*.ts | grep -v test | grep -v "^src/main.ts:\(28\|29\)"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Save v23 is done and its tests pass. Next I'm finding every place a Learn to Type chapter starts, so each one uses the hidden course level.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Find every start and selectedDifficulty use
+
+  ```bash
+  grep -rn -e "startApprentice(" -e "startAccents(" -e "selectedDifficulty" src | grep -v "\.test\.ts"
+  ```
+- **Shell:** Read continue, retry and playing handlers
+
+  ```bash
+  sed -n 640,660p src/core/input.ts; sed -n 1385,1400p src/main.ts; sed -n 2245,2270p src/main.ts; sed -n 2750,2770p src/main.ts
+  ```
+- **Shell:** Use the course level when starting and saving
+
+  ```bash
+  python3 - <<'EOF'
+  import re
+  p='src/main.ts'; s=open(p).read()
+  s=s.replace("""    startAccents(game, chapter, letters);
+      loop.reset();""","""    startAccents(game, chapter, letters, store.data.apprentice.difficulty);
+      loop.reset();""")
+  s=s.replace("""    startApprentice(game, chapter);
+      loop.reset();""","""    // Learn to Type picks its own level (see stepCourse); the player never chooses one.
+      startApprentice(game, chapter, store.data.apprentice.difficulty);
+      loop.reset();""")
+  s=s.replace("""  /** Pause menu in an Apprentice chapter: leave it and practice its keys at the same di
+  … (3736 more characters)
+  ```
+- **Shell:** Import DIFFICULTIES; find overlay strings
+
+  ```bash
+  sed -i '' "6s/.*/import { DIFFICULTIES, GAME_CONFIG, type BossKind, type Difficulty } from '..\/core\/config';/" src/storage/progress.ts && sed -i '' "s|^/\*\* An Apprentice chapter's best score: its pages' best scores added up, or null before any page is cleared. \*/|/** An Apprentice chapter's best score: its pages' best scores added up, or null before any page is cleared. With 'any', each page's best on any difficulty (Learn to Type's level is hidden). */|" src/storage/progress.ts && grep -n "chapterBest" src/storage/progress.test.ts | head -3; grep -n "continueDetail\|reachedCourse\|newBes
+  … (84 more characters)
+  ```
+- **Shell:** Read test, overlay and translations
+
+  ```bash
+  sed -n 145,160p src/storage/progress.test.ts; grep -n "overlay.gameOver.newBest" -r src | grep -v i18n; sed -n 240,256p src/render/overlay.ts; for f in fr es; do grep -n "'overlay.gameOver.newBest'\|'overlay.gameOver.reached'\|'menu.continueDetail'" src/i18n/$f.ts; done
+  ```
+- **Shell:** Course wording for game over and Continue; typecheck
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/storage/progress.test.ts'; s=open(p).read()
+  s=s.replace("""    expect(chapterBest(save, 'normal', 0, 3)).toBe(150);
+    });""","""    expect(chapterBest(save, 'normal', 0, 3)).toBe(150);
+      // Learn to Type's level is hidden: each page's best on any difficulty.
+      recordPageBest(save, pageBestKey('apprentice', 'relaxed', 0, 0), 80);
+      expect(chapterBest(save, 'any', 0, 3)).toBe(100 + 999 + 50);
+    });""")
+  open(p,'w').write(s)
+
+  p='src/render/overlay.ts'; s=open(p).read()
+  s=s.replace("""        lines: [t('overlay.gameOver.reached', { difficulty: difficultyLabel(world.di
+  … (2213 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Learn to Type now starts at its own hidden level and never names it. Next I'm removing the difficulty picker from the Contents screen.
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Find the picker in the menu
+
+  ```bash
+  grep -n "difficultyPicker" src/ui/menu.ts; sed -n 495,510p src/ui/menu.ts
+  ```
+- **Shell:** Read picker and contents()
+
+  ```bash
+  sed -n 655,705p src/ui/menu.ts
+  ```
+- **Shell:** Remove the Contents difficulty picker
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/ui/menu.ts'; s=open(p).read()
+  s=s.replace("""      h('p', { className: 'tc-intro' }, [t('contents.intro')]),
+        this.difficultyPicker(true),
+  ""","""      h('p', { className: 'tc-intro' }, [t('contents.intro')]),
+  """)
+  s=s.replace("""  /** Difficulty choice, shared by the Contents and Practice screens. */
+    private difficultyPicker(compact: boolean): HTMLElement {""","""  /** Free Play's difficulty choice. Learn to Type has none: it picks its own level (main.ts stepCourse). */
+    private difficultyPicker(): HTMLElement {""")
+  s=s.replace("{ className: `menu-difficulties
+  … (405 more characters)
+  ```
+- **Shell:** Read compact picker CSS
+
+  ```bash
+  sed -n 236,255p src/ui/menu.css; sed -n 403,414p src/ui/menu.css
+  ```
+- **Shell:** Drop unused CSS; typecheck
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/ui/menu.css'; s=open(p).read()
+  s=s.replace(""".menu-difficulties-compact {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .menu-difficulties-compact .menu-btn {
+    padding: 8px 10px;
+    text-align: center;
+  }
+
+  .menu-difficulties-compact .menu-key {
+    display: none;
+  }
+
+  ""","")
+  s=s.replace("""  .menu-chapters,
+    .menu-difficulties-compact {""","""  .menu-chapters {""")
+  open(p,'w').write(s)
+  EOF
+  npx tsc --noEmit && echo ok
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Step 1 done. Now the automatic steps that replace the two offer cards.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Read nudges.ts and its users
+
+  ```bash
+  cat src/core/nudges.ts; grep -n "stuckOffer\|steadyOffer\|easierThan" -r src scripts | grep -v "^src/core/nudges.ts"
+  ```
+- **Shell:** Add courseStep; read old tests and config
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/nudges.ts'; s=open(p).read()
+  start=s.index("/**\n * \"Tricky chapter?\"")
+  end=s.index("/** The next difficulty up, or null on Expert. */")
+  s=s[:start]+'''/**
+   * Learn to Type's hidden level (2.51.0): the player never picks one. It starts
+   * at Relaxed and steps by itself:
+   * - down one level after `nudges.stuck.afterLosses` lost ordinary pages in a row
+   *   in one chapter (boss pages don't count: bosses slow down on their own,
+   *   config.ts `boss.ease`);
+   * - up one level, never past `nudges.steady.upTo`, after `nudges.steady.chapters`
+   *   chapters in a row with
+  … (1279 more characters)
+  ```
+- **Shell:** Rewrite nudge tests for courseStep
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/nudges.test.ts'; s=open(p).read()
+  start=s.index("describe('a stuck Learn to Type player'")
+  s=s[:start]+'''describe("Learn to Type's hidden level", () => {
+    const after = GAME_CONFIG.nudges.stuck.afterLosses;
+    const { chapters, upTo } = GAME_CONFIG.nudges.steady;
+
+    it('steps down after a few lost pages in a row', () => {
+      expect(courseStep('apprentice', 'normal', after - 1, 0)).toBeNull();
+      expect(courseStep('apprentice', 'normal', after, 0)).toBe('relaxed');
+      // Losing wins over an earlier smooth run.
+      expect(courseStep('apprentice', 'normal', after
+  … (2508 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now main.ts: replace the two cards with `stepCourse`.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Read offerEasier and nudge card code
+
+  ```bash
+  grep -n "const stuck =\|const steady =\|let stuck\|let steady" src/main.ts; sed -n 2045,2175p src/main.ts
+  ```
+- **Shell:** Read counters, pageCleared and gameOver code
+
+  ```bash
+  sed -n 220,232p src/main.ts; sed -n 2268,2345p src/main.ts; sed -n 2375,2395p src/main.ts; grep -n "pace.eased\|showNoteToast" src/main.ts | head
+  ```
+- **Shell:** Replace the cards with automatic steps
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/main.ts'; s=open(p).read()
+  def rep(a,b):
+      global s
+      assert a in s, a[:80]
+      s=s.replace(a,b)
+  rep("""  /** `steady`: offered because Learn to Type chapters went smoothly (core/nudges.ts steadyOffer), not for top grades. */
+    let pendingNudge: { chapter: number; offers: NudgeKind[]; steady?: boolean } | null = null;
+    /** Learn to Type game overs in a row in one chapter, and the chapters already offered an easier difficulty (this session). */
+    const stuck = { chapter: -1, losses: 0, offered: new Set<number>() };""","""  let pendingNudge: { chapter: number; offer
+  … (3724 more characters)
+  ```
+- **Shell:** Check config import and typecheck
+
+  ```bash
+  grep -n "from './core/config'" src/main.ts; npx tsc --noEmit 2>&1 | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the strings: add the course toasts and drop the unused `stuck.*` and `nudge.steadyBody`.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Fix imports; find strings to change
+
+  ```bash
+  sed -i '' "43s/.*/import { ALL_BOSS_KINDS, DIFFICULTIES, GAME_CONFIG, type BossKind, type Difficulty } from '.\/core\/config';/" src/main.ts && grep -n "'stuck\.\|'nudge.steadyBody'\|'pace.eased" src/i18n/*.ts
+  ```
+- **Shell:** Add course toast strings; run all tests
+
+  ```bash
+  python3 - <<'EOF'
+  import re
+  new = {
+   'en': ["  'course.up.title': 'Speeding up a little',","  'course.up.body': 'You’re getting quicker!',","  'course.down.title': 'Slowing down a little',","  'course.down.body': 'Take your time.',"],
+   'fr': ["  'course.up.title': 'Un peu plus vite',","  'course.up.body': 'Tu vas de plus en plus vite !',","  'course.down.title': 'Un peu plus lent',","  'course.down.body': 'Prends ton temps.',"],
+   'es': ["  'course.up.title': 'Un poco más rápido',","  'course.up.body': '¡Cada vez vas más rápido!',","  'course.down.title': 'Un poco más despacio',","  'course.dow
+  … (479 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Tests pass. Checking whether the study harness relies on the removed cards or buttons:
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Search the harness for removed UI
+
+  ```bash
+  grep -rn "stuck-\|nudge-harder\|difficulty-\|Tricky\|steady" scripts/beginner scripts/*.ts 2>/dev/null | head -20
+  ```
+- **Shell:** Look at how the harness handles choice cards
+
+  ```bash
+  grep -rln "choice\|nudge\|difficulty" scripts/beginner/ | head; grep -n "choice\|nudge\|easier\|harder" scripts/beginner/career.ts | head -20
+  ```
+- **Shell:** Read the harness's scripted choices and report
+
+  ```bash
+  sed -n 55,100p scripts/beginner/career.ts; grep -n "difficulty\|nudge\|choice" scripts/beginner/report.ts scripts/beginner/bot.ts | head -30
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The harness copes without the cards. Steps 1 and 2 done; on to the plainer page card.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Read isGraded, statTiles and apprentice config
+
+  ```bash
+  grep -n "export function isGraded" -B6 -A6 src/core/campaign.ts; grep -n "statTiles" src/render/overlay.ts; sed -n 140,180p src/render/overlay.ts; grep -n "apprentice: {" -A30 src/core/config.ts | head -45
+  ```
+- **Shell:** Read statTiles call sites
+
+  ```bash
+  sed -n 195,320p src/render/overlay.ts
+  ```
+- **Shell:** Add showsStats and the plain card
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/config.ts'; s=open(p).read()
+  s=s.replace("""    ungradedChapters: 1,
+      pace: 0.25,""","""    ungradedChapters: 1,
+      /**
+       * Before this chapter (0-based), Learn to Type's page cards show only how
+       * many letters were typed: no score, speed or accuracy (campaign.ts
+       * showsStats). The persona walkthrough found a beginner couldn't tell
+       * from those numbers whether they'd done well.
+       */
+      statsFromChapter: 5,
+      pace: 0.25,""")
+  open(p,'w').write(s)
+
+  p='src/core/campaign.ts'; s=open(p).read()
+  s=s.replace("""/** Stars a cleared page earns:"""
+  … (2284 more characters)
+  ```
+- **Shell:** Import helper, add tile string, find tests
+
+  ```bash
+  sed -i '' "7s/isGraded, newKeysFor/isGraded, newKeysFor, showsStats/" src/render/overlay.ts && grep -n "correct" src/core/stats.ts | head -5 && python3 - <<'EOF'
+  for lang, v in {'en':"Letters typed",'fr':"Lettres tapées",'es':"Letras escritas"}.items():
+      p=f'src/i18n/{lang}.ts'; lines=open(p).read().split('\n'); out=[]
+      for l in lines:
+          out.append(l)
+          if l.startswith("  'overlay.tile.score':"): out.append(f"  'overlay.tile.letters': '{v}',")
+      open(p,'w').write('\n'.join(out))
+  EOF
+  grep -n "describe('isGraded\|isGraded" src/core/campaign.test.ts | head -3
+  ```
+- **Shell:** Read the isGraded test
+
+  ```bash
+  sed -n 58,72p src/core/campaign.test.ts
+  ```
+- **Shell:** Test showsStats
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/campaign.test.ts'; s=open(p).read()
+  s=s.replace("""    expect(pageStars('practice', 0, 'F')).toBe(1);
+    });
+  ""","""    expect(pageStars('practice', 0, 'F')).toBe(1);
+    });
+
+    it('come with the numbers only after the first chapters of Learn to Type', () => {
+      const from = GAME_CONFIG.apprentice.statsFromChapter;
+      expect(from).toBeGreaterThan(GAME_CONFIG.apprentice.ungradedChapters);
+      expect(showsStats('apprentice', 0)).toBe(false);
+      expect(showsStats('apprentice', from - 1)).toBe(false);
+      expect(showsStats('apprentice', from)).toBe(true);
+      for (co
+  … (281 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The early page card now shows only "Letters typed". Next: powers on one key.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Read the wheel and key handler
+
+  ```bash
+  sed -n 2440,2475p src/main.ts; sed -n 2520,2575p src/main.ts; grep -n "export function wheelPick" -B3 -A10 src/core/abilities.ts
+  ```
+- **Shell:** Read pickOnWheel, abilities and useAbility
+
+  ```bash
+  grep -n "const pickOnWheel" -A20 src/main.ts; grep -n "ACTIVE_ABILITIES =" src/core/abilities.ts; grep -n "world.keys\b\|keys: string\[\]\|  keys:" src/core/world.ts | head -5; grep -n "export function useAbility" -A25 src/core/input.ts | head -35
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Accent chapters on AZERTY type é and è on the digit keys, so the rule needs to check the character typed, not only the physical key.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Read abilities.ts header
+
+  ```bash
+  sed -n 1,17p src/core/abilities.ts; grep -n "^import" src/core/abilities.ts
+  ```
+- **Shell:** Add oneKeyPowers helpers
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/abilities.ts'; s=open(p).read()
+  s=s.replace("""export function isActive(id: AbilityId)""","""/**
+   * Learn to Type (and its accent chapters) fires a power with its number key
+   * alone, no Enter to hold, while the course isn't teaching digits: none of
+   * `keys` (the keys being practised) is a digit. Today that's the whole course.
+   */
+  export function oneKeyPowers(mode: string, keys: readonly string[]): boolean {
+    return (mode === 'apprentice' || mode === 'accents') && !keys.some((k) => /^\\d$/.test(k));
+  }
+
+  /**
+   * The power a key press fires on its own (see `oneKeyPo
+  … (690 more characters)
+  ```
+- **Shell:** Find layout list and course keys
+
+  ```bash
+  grep -n "^export" src/content/layouts/index.ts | head; grep -n "export function apprenticeKeys" src/core/campaign.ts
+  ```
+- **Shell:** Test one-key powers
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/abilities.test.ts'; s=open(p).read()
+  s=s.replace("eraserKeys, unlockedAbilities,","eraserKeys, oneKeyPower, oneKeyPowers, unlockedAbilities,")
+  s=s.replace("import { GAME_CONFIG } from './config';","import { GAME_CONFIG } from './config';\nimport { APPRENTICE_CHAPTERS, apprenticeKeys } from './campaign';\nimport { LAYOUTS } from '../content/layouts';",1)
+  s+='''
+  describe('powers on one key in Learn to Type', () => {
+    it('works while no key being practised is a digit, and only in the course', () => {
+      expect(oneKeyPowers('apprentice', ['f', 'j', ' '])).toBe(true)
+  … (1192 more characters)
+  ```
+- **Shell:** Read top of the char handler
+
+  ```bash
+  sed -n 2490,2522p src/main.ts
+  ```
+- **Shell:** Fire powers on one key in the course
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/main.ts'; s=open(p).read()
+  a="""          pickOnWheel(wheelPick(digit ?? ''));
+            return;
+          }
+          typeChar(game, char);"""
+  assert a in s
+  s=s.replace(a,"""          pickOnWheel(wheelPick(digit ?? ''));
+            return;
+          }
+          // Learn to Type: a power's number fires it on its own (core/abilities.ts oneKeyPower).
+          // It's never typed, so a power that isn't ready is simply nothing, not a mistake.
+          const power = game.phase === 'playing' ? oneKeyPower(game.mode, [...game.keys, ...game.accentLetters], digit, char) : null;
+          if
+  … (871 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Pressing a power's number now fires it in Learn to Type. Next I'm adding the one-key wording to the power tips.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Find power tip strings and their lookup
+
+  ```bash
+  grep -n "'tutorial\.\(blotter\|paperweight\|highlighter\|penPals\)\.body'" src/i18n/*.ts; grep -rn "\.body\`\|tutorial\.\${" src/ui src/main.ts src/core/mechanics.ts | head
+  ```
+- **Shell:** Read briefing and tip toast
+
+  ```bash
+  sed -n 1,60p src/ui/briefingDialog.ts; sed -n 1,25p src/ui/tipToast.ts; grep -n "openBriefingDialog\|showTipToast(" src/main.ts
+  ```
+- **Shell:** One-key tip bodies in briefings and toasts
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/ui/tipToast.ts'; s=open(p).read()
+  s=s.replace("""export function showTipToast(host: HTMLElement, id: MechanicId, ms = 4500): void {
+    showNoteToast(host, t(`tutorial.${id}.title` as MessageKey), t(`tutorial.${id}.body` as MessageKey), ms);
+  }""","""/** Powers fired with their number alone in Learn to Type (core/abilities.ts oneKeyPowers): their tips say so. */
+  const ONE_KEY_TIPS: readonly string[] = ['blotter', 'paperweight', 'highlighter', 'penPals'];
+
+  /** A tip's body. `oneKey`: powers fire on their number alone, so their tips skip "Hold Enter". */
+  export function tip
+  … (2247 more characters)
+  ```
+- **Shell:** Find other player text about holding Enter
+
+  ```bash
+  grep -n "Enter" src/i18n/en.ts | grep -iv "press enter to\|'menu\.\|fairCopy" | head -20
+  ```
+- **Shell:** Check the wheel mechanic
+
+  ```bash
+  grep -n "wheel" src/core/mechanics.ts | head; grep -n "'tutorial.wheel.body'" src/i18n/en.ts
+  ```
+- **Shell:** Read how the wheel tip is triggered
+
+  ```bash
+  sed -n 150,175p src/core/mechanics.ts; grep -n "tipForEvent\|'wheel'" src/main.ts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The power tips now say "Press 3" in Learn to Type. Running the full check (typecheck, lint, tests) now.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Run typecheck, lint and tests
+
+  ```bash
+  npm run check 2>&1 | tail -25
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Check passes. On to the docs, release notes and version bump.
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Read release notes and doc anchors
+
+  ```bash
+  sed -n 1,40p src/core/releases.ts; grep -n "release.2.50.2" src/i18n/*.ts; grep -n "\"version\"" package.json; grep -n "Beginner study fixes (2.50.1)" docs/REQUIREMENTS.md; grep -n -i "difficulty\|stuckOffer\|steadyOffer\|Tricky" docs/ARCHITECTURE.md | head
+  ```
+- **Shell:** Add 2.51.0 notes and bump version
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/releases.ts'; s=open(p).read()
+  s=s.replace("""export const RELEASES: readonly Release[] = [
+    {""","""export const RELEASES: readonly Release[] = [
+    {
+      version: '2.51.0',
+      date: '2026-12-06',
+      notes: ['release.2.51.0.coursePace', 'release.2.51.0.lettersTyped', 'release.2.51.0.oneKeyPowers'],
+    },
+    {""",1)
+  open(p,'w').write(s)
+  notes = {
+   'en': ["Learn to Type picks the pace for you now, and speeds up as you get quicker.","Early chapters show how many letters you typed instead of lots of numbers.","In Learn to Type, press a power’s number to use it. No ne
+  … (1154 more characters)
+  ```
+- **Shell:** Fix Spanish course name; bump lockfile; read requirements
+
+  ```bash
+  sed -i '' "s/'release.2.51.0.coursePace': 'Aprender a escribir elige/'release.2.51.0.coursePace': 'Aprende a escribir elige/; s/'release.2.51.0.oneKeyPowers': 'En Aprender a escribir,/'release.2.51.0.oneKeyPowers': 'En Aprende a escribir,/" src/i18n/es.ts && sed -i '' '3s/2.50.2/2.51.0/;9s/2.50.2/2.51.0/' package-lock.json && grep -n "release.2.51" src/i18n/es.ts && sed -n 439,470p docs/REQUIREMENTS.md
+  ```
+- **Shell:** Check what got written
+
+  ```bash
+  grep -n "release.2.51" src/i18n/*.ts; grep -n '"version"' package-lock.json | head -2
+  ```
+- **Shell:** Find release note keys in fr and es
+
+  ```bash
+  grep -n "2.50.2\|release.2.50.1.bossEase" src/i18n/fr.ts src/i18n/es.ts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+French and Spanish don't translate release notes (they fall back to English), so only `en` needs them. Now the docs.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Read docs sections to update
+
+  ```bash
+  sed -n 439,475p docs/REQUIREMENTS.md; grep -n "Contents\|nudges\|difficulty picker" docs/ARCHITECTURE.md | head -15; grep -n "Contents\|contents" src/ui/CLAUDE.md
+  ```
+- **Shell:** Update requirements and folder maps
+
+  ```bash
+  python3 - <<'EOF'
+  p='docs/REQUIREMENTS.md'; s=open(p).read()
+  s=s.replace("""
+  ## 14. Open Questions / TODO""","""
+  ## Beginner-first Learn to Type (2.51.0)
+
+  Learn to Type assumes an absolute beginner and never asks for a difficulty. The studies found 69–88% of pages ended up on Relaxed anyway, and the persona walkthrough found a seven-year-old couldn't read the page card's numbers and never used a power.
+
+  - **A hidden level.** Learn to Type keeps its own level (`SaveData.apprentice.difficulty`, save v23), separate from Free Play's choice. Everyone started again at Relaxed, including a Learn to T
+  … (3834 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Docs and maps are updated. Last step: build, check in the browser, then run the beginner study.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Run check and build
+
+  ```bash
+  npm run check 2>&1 | grep -E "error|Tests |FAIL|warning" | grep -v "file extension\|resolves to a directory" | head; npm run build 2>&1 | tail -4
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Both pass. Starting the beginner study in the background (it takes a while) while I check the game in the browser.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Run the beginner study on the new course
+
+  ```bash
+  npm run beginner -- --personas average,kid,quick,slow --seeds 2 --hours 4 --speed 15 --parallel 4 --out docs/beginner-study/2026-12-06-beginner-first > <temp file> 2>&1
+  ```
+- **preview_start** `{"name":"inky-keys-dev"}`
+- **show_pane** `{"pane":"preview"}`
+- **navigate** `{"url":"http://localhost:5173/"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"const w = window.inkling; ({ keys: Object.keys(w || {}), phase: w?.world?.phase, sel: w?.world?.selectedDifficulty, menu: [...document.querySelectorAll('.menu button')].map(b => b.dataset.id).slice(0, 20) })"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"const d = window.inkling.store.data; document.querySelector('[data-id=apprentice]').click(); await new Promise(r => setTimeout(r, 400)); ({ version: d.version, course: d.apprentice.difficulty, free: d.difficulty, notebook: d.notebook && { mode: d.notebook.mode, di
+… (282 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Migration worked: save v23, course at Relaxed, Free Play still Normal, and Contents has no difficulty buttons. Now playing chapter 1:
+
+<details><summary>8 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"document.querySelector('[data-id=chapter-0]').click(); await new Promise(r => setTimeout(r, 800)); const w = window.inkling.world; ({ phase: w.phase, mode: w.mode, difficulty: w.difficulty, sel: w.selectedDifficulty })"}`
+- **Shell:** Read goToMenu and resetWorld
+
+  ```bash
+  grep -n "const goToMenu" -A15 src/main.ts; grep -n "export function resetWorld" -A6 src/core/world.ts; sed -n 520,530p src/main.ts
+  ```
+- **Shell:** Read resetWorld and its callers
+
+  ```bash
+  sed -n 661,700p src/core/world.ts; grep -n "resetWorld(" src/core/*.ts src/main.ts | grep -v test
+  ```
+- **Shell:** Keep Free Play's choice when a chapter starts
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/input.ts'; s=open(p).read()
+  a="""export function startApprentice(world: World, chapter: number, difficulty: Difficulty = world.selectedDifficulty): void {
+    resetWorld(world, difficulty);
+  """
+  assert a in s
+  s=s.replace(a,"""export function startApprentice(world: World, chapter: number, difficulty: Difficulty = world.selectedDifficulty): void {
+    // Learn to Type's level is its own (main.ts): Free Play's choice stays as it was.
+    const freePlay = world.selectedDifficulty;
+    resetWorld(world, difficulty);
+    world.selectedDifficulty = freePlay;
+  """)
+  a="""export functi
+  … (617 more characters)
+  ```
+- **Shell:** Find a test file using startApprentice
+
+  ```bash
+  grep -rln "startApprentice" src --include=*.test.ts 2>/dev/null || grep -rl "startApprentice" src | grep test
+  ```
+- **Shell:** Find a test file using startApprentice
+
+  ```bash
+  grep -rl "startApprentice" src | grep test; grep -n "^import\|startApprentice" src/core/campaign.test.ts | head
+  ```
+- **Shell:** Read nearby campaign tests
+
+  ```bash
+  sed -n 95,120p src/core/campaign.test.ts
+  ```
+- **Shell:** Test that Free Play's choice survives
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/campaign.test.ts'; s=open(p).read()
+  s=s.replace("""    confirm(world);
+      expect(world.phase).toBe('playing');
+    });""","""    confirm(world);
+      expect(world.phase).toBe('playing');
+    });
+
+    it("plays at its own level without changing Free Play's choice, even after quitting", () => {
+      const world = apprenticeWorld();
+      world.selectedDifficulty = 'expert';
+      startApprentice(world, 0, 'relaxed');
+      expect(world.difficulty).toBe('relaxed');
+      expect(world.selectedDifficulty).toBe('expert');
+      quitToMenu(world);
+      expect(world.selectedDifficulty).toB
+  … (329 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Fixed and tested: starting a chapter no longer changes Free Play's difficulty. Back to the browser to play a page of chapter 1.
+
+<details><summary>4 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"location.reload(); await new Promise(r => setTimeout(r, 2500)); document.querySelector('[data-id=apprentice]').click(); await new Promise(r => setTimeout(r, 300)); document.querySelector('[data-id=chapter-0]').click(); await new Promise(r => setTimeout(r, 600)); c
+… (106 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","text":"document.querySelector('[data-id=apprentice]').click(); await new Promise(r => setTimeout(r, 300)); document.querySelector('[data-id=chapter-0]').click(); await new Promise(r => setTimeout(r, 600)); const w = window.inkling.world; ({ phase: w.phase, difficulty: w.
+… (42 more characters)`
+- **Shell:** See how keys reach the game
+
+  ```bash
+  grep -rn "export function bindKeyboard" -A30 src | grep -n "addEventListener\|beforeinput\|keydown" | head; ls scripts/beginner/; grep -n "dispatch\|Input.dispatchKeyEvent\|insertText" scripts/beginner/bot.ts | head -5
+  ```
+- **Shell:** Read the bot's key dispatch
+
+  ```bash
+  sed -n 190,210p scripts/beginner/bot.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Writing a small in-page typist so I can play pages quickly:
+
+<details><summary>7 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"window.press = (key, code) => { const init = { key, code: code || (key === ' ' ? 'Space' : key === 'Enter' ? 'Enter' : /^\\d$/.test(key) ? 'Digit' + key : 'Key' + key.toUpperCase()), bubbles: true, cancelable: true }; window.dispatchEvent(new KeyboardEvent('keydow
+… (652 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","text":"document.querySelector('.dialog [data-id=start]')?.click(); await new Promise(r => setTimeout(r, 1500)); const w = window.inkling.world; ({ phase: w.phase, target: w.targets[0] && JSON.stringify(w.targets[0]).slice(0, 400) })"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"autoType(90); const w = window.inkling.world; for (let i = 0; i < 120 && w.phase === 'playing'; i++) await new Promise(r => setTimeout(r, 500)); clearInterval(window.typer); ({ phase: w.phase, page: w.page.index, correct: w.stats.correct })"}`
+- **computer** `{"action":"screenshot","scale":0.6}`
+- **find** `{"query":"Keep going"}`
+- **computer** `{"action":"left_click","ref":"ref_1133","action_summary":"Closes the unlock card"}`
+- **computer** `{"action":"screenshot","scale":0.6}`
+
+</details>
+
+### 🤖 Claude
+
+The chapter 1 card shows only "Letters typed 14". Now playing two clean chapters to check the automatic step up to Normal:
+
+<details><summary>1 tool call</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"window.toasts = []; new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.classList?.contains('tip-toast') && toasts.push({ text: n.innerText, at: window.inkling.world.page.chapter + '-' + window.inkling.world.page.index, diff: window.inkling.worl
+… (939 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Two clean chapters stepped the level up to Normal with the "Speeding up a little" toast. Now losing three pages in a row to check the step down:
+
+<details><summary>2 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"clearInterval(window.typer); const w = window.inkling.world; const log = []; for (let loss = 0; loss < 3; loss++) { const t0 = Date.now(); while (w.phase !== 'gameOver' && Date.now() - t0 < 120000) { const dlg = [...document.querySelectorAll('.dialog')].filter(d =
+… (549 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r => setTimeout(r, 40000)); const w = window.inkling.world; ({ phase: w.phase, chapter: w.page.chapter, page: w.page.index, diff: w.difficulty, toasts, saved: window.inkling.store.data.apprentice.difficulty })"}`
+
+</details>
+
+### 🤖 Claude
+
+Losing a page takes a while when nothing is typed. Waiting for the three losses:
+
+<details><summary>3 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r => setTimeout(r, 42000)); const w = window.inkling.world; ({ phase: w.phase, chapter: w.page.chapter, page: w.page.index, diff: w.difficulty, toasts: toasts.map(t => t.text.split('\\n')[0] + ' @' + t.at + ' ' + t.diff), saved: window.inkling.st
+… (35 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","text":"const w = window.inkling.world; ({ ink: w.ink, targets: w.targets.map(t => [t.text, Math.round(t.x)]), elapsed: w.pageElapsedMs ?? w.elapsedMs, lock: w.lockedId })"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"const w = window.inkling.world; const a = w.targets.map(t => Math.round(t.x)); await new Promise(r => setTimeout(r, 3000)); ({ before: a, after: w.targets.map(t => Math.round(t.x)), phase: w.phase, guided: w.guided ?? null, slow: w.slowMs })"}`
+
+</details>
+
+### 🤖 Claude
+
+Creatures barely move, likely because the hidden pane throttles animation frames. `window.inkling.speed` looks like a dev speed control; checking it:
+
+<details><summary>2 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"({ speed: typeof window.inkling.speed, src: String(window.inkling.speed).slice(0, 300), hidden: document.hidden, vis: document.visibilityState })"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"let n = 0; const t0 = performance.now(); await new Promise(r => { const f = () => { n++; performance.now() - t0 < 1000 ? requestAnimationFrame(f) : r(); }; requestAnimationFrame(f); }); const w = window.inkling.world; ({ fps: n, targets: w.targets.map(t => [t.text
+… (64 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+It's running at 60 fps now (earlier the pane wasn't in front). Waiting for the losses:
+
+<details><summary>1 tool call</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const w = window.inkling.world; const t0 = Date.now(); while (w.phase === 'playing' && Date.now() - t0 < 40000) await new Promise(r => setTimeout(r, 500)); ({ phase: w.phase, ink: w.ink, chapter: w.page.chapter, page: w.page.index, diff: w.difficulty, toasts: toas
+… (69 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Ink went up with nothing typing, which needs explaining. Checking whether something is still pressing keys:
+
+<details><summary>3 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const w = window.inkling.world; const a = { c: w.stats.correct, e: w.stats.errors, leaks: w.stats.leaks, ink: w.ink, inkMax: w.maxInk ?? w.inkMax }; await new Promise(r => setTimeout(r, 5000)); ({ a, b: { c: w.stats.correct, e: w.stats.errors, leaks: w.stats.leaks
+… (74 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","text":"const w = window.inkling.world; const t0 = Date.now(); while (w.phase === 'playing' && Date.now() - t0 < 40000) await new Promise(r => setTimeout(r, 500)); ({ phase: w.phase, ink: w.ink, chapter: w.page.chapter, page: w.page.index, diff: w.difficulty, card: w.phas
+… (21 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","text":"({ toasts: toasts.map(t => t.text.replace('\\n', ' / ') + ' @' + t.at + ' ' + t.diff), saved: window.inkling.store.data.apprentice.difficulty, free: window.inkling.store.data.difficulty, sel: window.inkling.world.selectedDifficulty, paceLosses: window.inkling.worl
+… (17 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Third loss stepped it back to Relaxed with "Slowing down a little", and Free Play stayed on Normal. Here's the game-over card:
+
+<details><summary>1 tool call</summary>
+
+- **computer** `{"action":"zoom","region":[150,450,650,800],"scale":0.7}`
+
+</details>
+
+### 🤖 Claude
+
+The card says "Reached chapter 3, page 1" with no difficulty name, and shows only "Letters typed". Now the one-key Blotter. I'll give the world a charge from the console to test it:
+
+<details><summary>1 tool call</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const w = window.inkling.world; press('r'); const t0 = Date.now(); while (w.phase !== 'playing' && Date.now() - t0 < 8000) { const dlg = [...document.querySelectorAll('.dialog')].filter(d => d.getClientRects().length).pop(); if (dlg) (dlg.querySelector('[data-id=s
+… (769 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Pressing 3 with no charge did nothing and counted no mistake. With a charge, it blotted both creatures. Last check: Free Play still has its picker on Normal.
+
+<details><summary>2 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"setTimeout(() => location.reload(), 50); 'reloading'"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r => setTimeout(r, 1500)); const cont = document.querySelector('.menu')?.innerText.match(/Continue[^\\n]*\\n[^\\n]*/)?.[0]; document.querySelector('[data-id=practice]').click(); await new Promise(r => setTimeout(r, 400)); ({ cont, picker: [...doc
+… (122 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+All browser checks pass. Continue reads "Learn to Type · chapter 3, page 1", and Free Play's picker is still on Normal. Rerunning the check after the last fix, and looking for console errors:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Rerun check
+
+  ```bash
+  npm run check 2>&1 | grep -E "error|Tests |FAIL" | grep -v "file extension\|directory index"
+  ```
+- **read_console_messages** `{"onlyErrors":true}`
+
+</details>
+
+### 🤖 Claude
+
+Both console errors came from earlier page loads, during hot reloads while I was mid-edit. The study is still running, so I'll update the memory note while I wait.
+
+<details><summary>2 tool calls</summary>
+
+- **Wrote** `/Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory/idea-hidden-difficulty-learn-to-type.md`
+- **Shell:** Update the memory index; peek at study progress
+
+  ```bash
+  cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory && sed -i '' 's#^- \[Idea: hidden difficulty in Learn to Type\](idea-hidden-difficulty-learn-to-type.md).*#- [Hidden Learn to Type level](idea-hidden-difficulty-learn-to-type.md) — built on feat/beginner-first-course (2.51.0), not merged yet#' MEMORY.md && grep -n "hidden" MEMORY.md; tail -3 <temp file>
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've built beginner-first Learn to Type on `feat/beginner-first-course` (version 2.51.0). `npm run check` and `npm run build` pass, and everything below works in the browser. The beginner study is still running in the background; I'll compare it with the last study when it finishes. Nothing is committed yet.
+
+**What changed:**
+- **No difficulty picker in Learn to Type.** The course keeps its own hidden level, separate from Free Play's. The save is now version 23, and the upgrade puts everyone back on Relaxed, including a saved Learn to Type game waiting to be continued. Learn to Type's cards and its Continue line no longer name the level.
+- **The level moves by itself:**
+  - Two smooth chapters in a row move it up to Normal (never higher), with a "Speeding up a little" toast.
+  - Three lost pages in a row in one chapter move it back down, with "Slowing down a little".
+  - The "Tricky chapter?" and Learn to Type "Ready for more?" cards are gone.
+- **A plainer page card.** Until chapter 6, the page and game-over cards show one number, "Letters typed".
+- **Powers on one key.** In Learn to Type, pressing a power's number uses it. The number is never typed, so pressing one with no charge doesn't count as a mistake. The power tips say "Press 3." On a French keyboard, keys that type a letter being learned (é and è sit on the 2 and 7 keys) still type it.
+- **Release notes** for 2.51.0, plus updates to `docs/REQUIREMENTS.md` and the folder maps.
+
+**Checked in the browser, starting from your existing save:**
+- The save upgraded with Learn to Type on Relaxed and Free Play still on Normal.
+- Contents has no difficulty buttons.
+- Chapter 1's card shows only "Letters typed".
+- Two clean chapters moved it up to Normal; three losses moved it back to Relaxed. The toast showed each time.
+- Pressing 3 fired the Blotter; with no charge it did nothing.
+- Free Play's picker still shows Normal.
+
+The browser check caught one bug: starting a chapter quietly switched Free Play's difficulty to Relaxed. It's fixed and has a test. That fix landed after the study started, but it doesn't change how Learn to Type plays.
+
+**Two things to know:**
+- **The score still shows in the top corner while playing,** even in the early chapters with the plain card. It wasn't in the plan, so I left it.
+- **One-key powers only work until the course teaches digits.** Once number chapters exist, those chapters will use holding Enter again.
+
+Your six new ideas are saved as memory notes, separate from this change: numbers and symbols at the end of the course, player reviews, gentle feedback prompts with a form for people without GitHub, promoting hidden features, "The Snob", and measuring how close to the right edge words are finished.
+
+## 🧑 Prompt
+
+> Hide the score in the corner too for early chapters
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Find the HUD score code
+
+  ```bash
+  grep -n "score\|Score" src/render/hud.ts | head -30; grep -n "hud.sync\|hud.update\|new Hud" src/render/renderer.ts
+  ```
+- **Shell:** Hide the HUD score before statsFromChapter
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/render/hud.ts'; s=open(p).read()
+  a="""    this.lastScore = score;
+      setText(this.score, t('hud.score', { score: formatNumber(Math.round(this.shownScore)) }));"""
+  assert a in s
+  s=s.replace(a,"""    this.lastScore = score;
+      // Learn to Type's first chapters show no numbers, here or on the page card (campaign.ts showsStats).
+      this.score.visible = showsStats(world.mode, world.page.chapter);
+      setText(this.score, t('hud.score', { score: formatNumber(Math.round(this.shownScore)) }));""")
+  s=s.replace("import { teamScore } from '../core/coop';","import { showsStats }
+  … (123 more characters)
+  ```
+- **Shell:** Update docs and config comment
+
+  ```bash
+  python3 - <<'EOF'
+  p='docs/REQUIREMENTS.md'; s=open(p).read()
+  a="""Learn to Type's page and game-over cards show one number, "Letters typed" (`showsStats` in `campaign.ts`)."""
+  assert a in s
+  s=s.replace(a,"""Learn to Type's page and game-over cards show one number, "Letters typed", and the score in the corner is hidden (`showsStats` in `campaign.ts`).""")
+  open(p,'w').write(s)
+  p='src/core/config.ts'; s=open(p).read()
+  a="""     * Before this chapter (0-based), Learn to Type's page cards show only how
+       * many letters were typed: no score, speed or accuracy (campaign.ts
+       * showsStats)."""
+  a
+  … (333 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The release note already covers it. Now checking in the browser:
+
+<details><summary>3 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"setTimeout(() => location.reload(), 50); 'reloading'"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r => setTimeout(r, 1500)); document.querySelector('[data-id=apprentice]').click(); await new Promise(r => setTimeout(r, 300)); document.querySelector('[data-id=chapter-0]').click(); await new Promise(r => setTimeout(r, 500)); const init = { key: 
+… (332 more characters)`
+- **computer** `{"action":"zoom","region":[0,380,800,440],"scale":0.8}`
+
+</details>
+
+### 🤖 Claude
+
+The score is gone in chapter 1. Checking that Free Play still shows it:
+
+<details><summary>4 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"setTimeout(() => location.reload(), 50); 'reloading'"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r => setTimeout(r, 1500)); document.querySelector('[data-id=practice]').click(); await new Promise(r => setTimeout(r, 300)); const btns = [...document.querySelectorAll('.menu button')].map(b => b.dataset.id); const start = document.querySelector(
+… (349 more characters)`
+- **computer** `{"action":"zoom","region":[0,380,800,440],"scale":0.8}`
+- **Shell:** Run check and build
+
+  ```bash
+  npm run check 2>&1 | grep -E "error|Tests |FAIL" | grep -v "file extension\|directory index"; npm run build 2>&1 | grep -iE "error|built in" | head -3
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The score in the top corner is now hidden in Learn to Type's first five chapters, the same chapters that show only "Letters typed" on the page card.
+
+In the browser, chapter 1 shows just the ink bar, and Free Play still shows "Score 0" in the corner. `npm run check` and `npm run build` pass. The change is in [hud.ts](src/render/hud.ts), using the same `showsStats` rule as the card. I also updated the comment in `config.ts` and the 2.51.0 section of `docs/REQUIREMENTS.md`; the "Letters typed" release note already covers this.
+
+The combo counter still appears during play in those chapters, since you only asked about the score. Starting the Free Play test game replaced the saved Learn to Type game behind Continue; there is only one saved game at a time.
+
+The beginner study is still running in the background, and I'll compare it with the last one when it finishes. Nothing is committed yet.
+
+## 🧑 Prompt
+
+> Hide the combo counter too in early chapters
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Find the combo display code
+
+  ```bash
+  grep -n "comboBar\|comboLost\|this.combo\b\|this.combo\.\|updateCombo" src/render/hud.ts | head -30
+  ```
+- **Shell:** Read updateCombo
+
+  ```bash
+  sed -n 105,115p src/render/hud.ts; sed -n 294,345p src/render/hud.ts
+  ```
+- **Shell:** Check for other combo visuals
+
+  ```bash
+  grep -n -i "combo\|multiplier" src/render/effects.ts src/render/renderer.ts | head -20
+  ```
+- **Shell:** Read combo popups in renderer
+
+  ```bash
+  sed -n 785,805p src/render/renderer.ts; grep -n "showsStats\|^import.*campaign" src/render/renderer.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The "×2" popup by the Nib is part of the combo too. Checking for points popups as well:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** List all popups
+
+  ```bash
+  grep -n "effects.popup" src/render/renderer.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The `+points` and `−points` popups are score too, so they should go along with the hidden score. Checking what the other popups mean:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Read the points popups
+
+  ```bash
+  sed -n 612,624p src/render/renderer.ts; sed -n 658,666p src/render/renderer.ts; sed -n 730,740p src/render/renderer.ts; sed -n 774,782p src/render/renderer.ts; grep -n "sync(world" src/render/renderer.ts | head -3
+  ```
+
+</details>
+
+### 🤖 Claude
+
+`+1` is a power charge, so it stays. Hiding the combo in the corner and the ×N popup, plus the score popups:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Hide combo and points popups in early chapters
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/render/hud.ts'; s=open(p).read()
+  a="""  private updateCombo(world: World, dtMs: number, reducedMotion: boolean): void {
+      const combo = world.stats.combo;"""
+  assert a in s
+  s=s.replace(a,"""  private updateCombo(world: World, dtMs: number, reducedMotion: boolean): void {
+      // Learn to Type's first chapters show no numbers (campaign.ts showsStats): no multiplier, no bar.
+      const shown = showsStats(world.mode, world.page.chapter);
+      this.combo.visible = shown;
+      this.comboBar.visible = shown;
+      if (!shown) this.comboLost.visible = false;
+      const combo = worl
+  … (2277 more characters)
+  ```
+- **javascript_tool** `{"action":"javascript_exec","text":"setTimeout(() => location.reload(), 50); 'reloading'"}`
+
+</details>
+
+### 🤖 Claude
+
+Playing chapter 2 with a long run of correct keys to build a combo:
+
+<details><summary>1 tool call</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r => setTimeout(r, 1500));\nwindow.press = (key) => { const init = { key, code: key === ' ' ? 'Space' : key === 'Enter' ? 'Enter' : 'Key' + key.toUpperCase(), bubbles: true, cancelable: true }; window.dispatchEvent(new KeyboardEvent('keydown', in
+… (1086 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The game paused itself, probably because the page lost focus. Resuming:
+
+<details><summary>5 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const w = window.inkling.world; const init = { key: 'Escape', code: 'Escape', bubbles: true }; window.dispatchEvent(new KeyboardEvent('keydown', init)); await new Promise(r => setTimeout(r, 400)); const t0 = Date.now(); while (w.stats.combo < 25 && w.phase === 'pl
+… (236 more characters)`
+- **find** `{"query":"Resume"}`
+- **computer** `{"action":"left_click","ref":"ref_2008","action_summary":"Resumes the paused game"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"const w = window.inkling.world; autoType(60); const t0 = Date.now(); while (w.stats.combo < 25 && w.phase === 'playing' && Date.now() - t0 < 30000) await new Promise(r => setTimeout(r, 200)); ({ combo: w.stats.combo, phase: w.phase, chapter: w.page.chapter })"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"const w = window.inkling.world; ({ phase: w.phase, mode: w.mode, chapter: w.page.chapter, menu: window.inkling.menu?.visible })"}`
+
+</details>
+
+### 🤖 Claude
+
+The browser pane reloaded itself, so I'm starting again in one go:
+
+<details><summary>2 tool calls</summary>
+
+- **show_pane** `{"pane":"preview"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"window.press = (key) => { const init = { key, code: key === ' ' ? 'Space' : key === 'Enter' ? 'Enter' : 'Key' + key.toUpperCase(), bubbles: true, cancelable: true }; window.dispatchEvent(new KeyboardEvent('keydown', init)); window.dispatchEvent(new KeyboardEvent('
+… (1039 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The page ended before I could look. Next page, with a screenshot mid-run:
+
+<details><summary>2 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const w = window.inkling.world; const t0 = Date.now(); while (w.phase !== 'playing' && Date.now() - t0 < 8000) { const dlg = [...document.querySelectorAll('.dialog')].filter(d => d.getClientRects().length && !d.classList.contains('menu')).pop(); if (dlg) ([...dlg.
+… (521 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","text":"const w = window.inkling.world; ({ stats: { combo: w.stats.combo, best: w.stats.bestCombo, errors: w.stats.errors }, page: { combo: w.pageStats.combo, best: w.pageStats.bestCombo, errors: w.pageStats.errors } })"}`
+
+</details>
+
+### 🤖 Claude
+
+The bot is making mistakes (58 errors), which keeps breaking the combo. Checking the target fields to fix the bot:
+
+<details><summary>2 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const w = window.inkling.world; press('Enter'); await new Promise(r => setTimeout(r, 1500)); const s = []; for (let i = 0; i < 6; i++) { s.push(w.targets.map(t => '${t.id}:${t.text}:${t.typed}:${t.entering}:${t.ghost}').join(' | ') + ' lock=' + w.lockedId); await 
+… (79 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","text":"const w = window.inkling.world; const e0 = w.stats.errors; press('j'); await new Promise(r => setTimeout(r, 100)); const mid = { errors: w.stats.errors - e0, t: w.targets.map(t => '${t.text}:${t.typed}'), lock: w.lockedId }; press('f'); await new Promise(r => setT
+… (126 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Typing by hand works. The bot was probably just too fast, so I'm slowing it down:
+
+<details><summary>1 tool call</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const w = window.inkling.world; const e0 = w.stats.errors; autoType(160); const t1 = Date.now(); while (w.phase === 'playing' && w.stats.combo < 12 && Date.now() - t1 < 25000) await new Promise(r => setTimeout(r, 100)); clearInterval(window.typer); ({ combo: w.sta
+… (58 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The bot keeps slipping, so I'll set the combo directly from the console instead. It's only for this check, and the HUD reads that value.
+
+<details><summary>4 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const w = window.inkling.world; press('Enter'); await new Promise(r => setTimeout(r, 1200)); w.stats.combo = 30; w.pageStats.combo = 30; await new Promise(r => setTimeout(r, 300)); ({ phase: w.phase, chapter: w.page.chapter, combo: w.stats.combo })"}`
+- **computer** `{"action":"zoom","region":[0,380,800,480],"scale":0.8}`
+- **javascript_tool** `{"action":"javascript_exec","text":"const w = window.inkling.world; const t0 = Date.now(); while (w.phase !== 'playing' && Date.now() - t0 < 8000) { const dlg = [...document.querySelectorAll('.dialog')].filter(d => d.getClientRects().length && !d.classList.contains('menu')).pop(); if (dlg) (dlg.quer
+… (295 more characters)`
+- **computer** `{"action":"screenshot","scale":0.6}`
+
+</details>
+
+### 🤖 Claude
+
+With a combo of 30 in chapter 3, the corner is empty: no score and no multiplier. Same check in Free Play:
+
+<details><summary>4 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"setTimeout(() => location.reload(), 50); 'reloading'"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r => setTimeout(r, 1500)); document.querySelector('[data-id=practice]').click(); await new Promise(r => setTimeout(r, 300)); document.querySelector('.menu [data-id=start]').click(); await new Promise(r => setTimeout(r, 1500)); for (const d of doc
+… (262 more characters)`
+- **computer** `{"action":"zoom","region":[0,250,700,330],"scale":0.8}`
+- **Shell:** Run check and build
+
+  ```bash
+  npm run check 2>&1 | grep -E "error|Tests |FAIL" | grep -v "file extension\|directory index"; npm run build 2>&1 | grep -iE "error|built in" | head -3
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The combo counter is now hidden in Learn to Type's first five chapters. I also took out the floating number popups there: the "+points" when a creature is cleared, the "−points" after a mistake, and the "×2" next to your pen. They're all part of the score, so they made no sense with the score hidden.
+
+What still shows in those chapters:
+- The pen still cheers when you keep a run going.
+- The "+1" for a power charge, and the ink lost when a creature gets past.
+
+To check it, I set the combo to 30 from the console, since my typing bot kept making mistakes and breaking the run. In chapter 3 the corner stayed empty. In Free Play it showed "Score 0" with "×4" and the combo bar under it. `npm run check` and `npm run build` pass.
+
+The change is in [hud.ts](src/render/hud.ts) and [renderer.ts](src/render/renderer.ts). It uses the same rule (`showsStats`) as the page card and the score, so all of these come back together at chapter 6. `docs/REQUIREMENTS.md` and the comment in `config.ts` now list everything that's hidden.
+
+The beginner study is still running, and nothing is committed yet.
+
+## 🧑 Prompt
+
+> Commit the working tree changes with a sensible message.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Show status and export the transcript
+
+  ```bash
+  git status --short && npm run transcript 2>&1 | tail -3 && git status --short docs/transcripts
   ```
 
 </details>

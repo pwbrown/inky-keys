@@ -521,6 +521,13 @@ export const GAME_CONFIG = {
      * found nearly every new typist got an F on page 1.
      */
     ungradedChapters: 1,
+    /**
+     * Before this chapter (0-based), Learn to Type's page cards show only how
+     * many letters were typed (no score, speed or accuracy), and play shows
+     * no score, combo or points popups (campaign.ts showsStats). The persona walkthrough found a beginner couldn't tell
+     * from those numbers whether they'd done well.
+     */
+    statsFromChapter: 5,
     pace: 0.25,
     easeChapters: 8,
     /** At chapter 1: 35% slower, 50% longer between spawns, 3 fewer on screen, 30% shorter pages. */
@@ -659,16 +666,15 @@ export const GAME_CONFIG = {
     grades: ['A+', 'A'] as Grade[],
     waitChapters: 3,
     /**
-     * A Learn to Type player stuck on a chapter: after this many game overs in
-     * a row on its ordinary pages, offer the next easier difficulty
-     * (core/nudges.ts stuckOffer). Boss pages don't count: bosses slow down
-     * after losses already (`boss.ease`).
+     * Learn to Type's hidden level steps down after this many game overs in a
+     * row on a chapter's ordinary pages (core/nudges.ts courseStep). Boss pages
+     * don't count: bosses slow down after losses already (`boss.ease`).
      */
     stuck: { afterLosses: 3 },
     /**
-     * The other way: a Learn to Type player below `upTo` who clears `chapters`
-     * chapters in a row with no game over and nothing past the margin is
-     * offered the next difficulty up (core/nudges.ts steadyOffer).
+     * The other way: below `upTo`, after `chapters` chapters in a row with no
+     * game over and nothing past the red line, the level steps up
+     * (core/nudges.ts courseStep). Hard and Expert stay a Free Play choice.
      */
     steady: { chapters: 2, upTo: 'normal' as Difficulty },
   },

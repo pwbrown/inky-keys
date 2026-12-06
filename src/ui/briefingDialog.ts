@@ -10,9 +10,12 @@ import './briefing.css';
 import type { MechanicId } from '../core/mechanics';
 import { t, type MessageKey } from '../i18n';
 import { h, trapFocus } from './dom';
+import { tipBody } from './tipToast';
 
 export interface BriefingDialogOptions {
   mechanics: readonly MechanicId[];
+  /** Powers fire on their number alone (Learn to Type), so their tips say so. */
+  oneKey?: boolean;
   /** A picture of the creature for a mechanic, as an image URL, if it has one. */
   portrait(id: MechanicId): string | null;
   /** Called once, when the card is dismissed. `showTips` is false if the player asked for no more. */
@@ -28,7 +31,7 @@ export function openBriefingDialog(host: HTMLElement, options: BriefingDialogOpt
       picture ? h('img', { className: 'bf-art', src: picture, alt: '' }) : h('div', { className: 'bf-art bf-art-none', 'aria-hidden': 'true' }, ['✎']),
       h('div', { className: 'bf-text' }, [
         h('strong', { className: 'bf-name' }, [t(`tutorial.${id}.title` as MessageKey)]),
-        h('p', {}, [t(`tutorial.${id}.body` as MessageKey)]),
+        h('p', {}, [tipBody(id, options.oneKey)]),
       ]),
     ]);
   };

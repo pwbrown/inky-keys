@@ -8,9 +8,9 @@ Pure TypeScript: no DOM, no PixiJS, so all of it is unit tested. Tuning numbers 
 - `loop.ts`: `FixedStepLoop` (`advance` returns the render alpha).
 - `config.ts`: `GAME_CONFIG` and core types: `BossKind`, `BOSS_RANK`, `BOSS_KINDS`, `BOSS_TRIALS` (dev-only bosses), `Difficulty`/`DIFFICULTY_PROFILES`, `pageParams`, `chapterPlan`, `mistakeInk`, `bottleParams`, `bossEaseScale`, `paceEaseScale`. Lines 2–20 explain the difficulty formula. Its sections, in order: ink, points, combo, base, limits, progression, symbolPages, sprinkles, targetsPerKeys, phraseWords, mastery, variants, mistakes, recovery, abilities, boss, apprentice, rewards, stickers, daily, accents, seasons, lossReason, nudges, pushBack, onboarding, entry, menu, capitalTick, fairCopy, net, runLog, coop, race, manuscript, vocab.
 - `bosses.ts`: how each boss behaves: `spawnBoss`, `stepBosses`, `bossWordsFor`/`bossWordCount`, `partWord`, `canStart`, `onBossKey`/`onBossSlip`/`onBossPartDone`, `bossToCome`, `doubleUp`, `costsBossInk`, `lampEveryMs`/`lampWaitMs` and `spillWaitMs` (how often the Night Writer spits and the Spill drips, by stage, difficulty and easing).
-- `abilities.ts`: powers, their unlock order and cost (`ABILITIES`, `ACTIVE_ABILITIES`, `abilityCost`, `unlockedAbilities`, `enabledAbilities`, `PowerSwitches`). Firing one is in `input.ts`.
+- `abilities.ts`: powers, their unlock order and cost (`ABILITIES`, `ACTIVE_ABILITIES`, `abilityCost`, `unlockedAbilities`, `enabledAbilities`, `PowerSwitches`), and `oneKeyPowers`/`oneKeyPower` (Learn to Type fires a power with its number alone). Firing one is in `input.ts`.
 - `mechanics.ts`: first-time tutorials: `MECHANICS` (teaching order), `TIP_STYLE` (must cover every id), `mechanicsForPage`, `pendingBriefings`, `tipForEvent`, `guidedSpawn`, `applyBriefings`.
-- `campaign.ts`: the Apprentice course (lessons, chapter keys, `apprenticePlan`), `bossFor` (which boss appears in which chapter, including the Finale), stars (`starsForGrade`, `pageStars`, `chapterStars`, `totalStars`), and which pages are graded (`isGraded`: not Learn to Type's first chapter).
+- `campaign.ts`: the Apprentice course (lessons, chapter keys, `apprenticePlan`), `bossFor` (which boss appears in which chapter, including the Finale), stars (`starsForGrade`, `pageStars`, `chapterStars`, `totalStars`), which pages are graded (`isGraded`: not Learn to Type's first chapter), and which page cards show the numbers (`showsStats`: not Learn to Type's first chapters).
 - `pushBack.ts`: correct keys stall and knock back creatures (`stall`, `knockBack`, `heldBack`).
 - `editing.ts`: string edits for Run-on buffer mode (`applyEdit`, `correctPrefix`).
 - `text.ts`: code-point-safe string helpers (`charAt`, `charCount`, `splitAt`).
@@ -19,7 +19,7 @@ Pure TypeScript: no DOM, no PixiJS, so all of it is unit tested. Tuning numbers 
 - `mastery.ts`: per-key mastery from hits and misses (`masteryLevel`, `suggestNextKeys`, `catchUpKeys`, `lessonOrder`).
 - `rewards.ts`: ink (XP), levels, ranks and cosmetic `UNLOCKS` (`inkForPage`, `levelForInk`, `rankForLevel`, `newUnlocks`, `stickerUnlocks`).
 - `stickers.ts`: achievements as pure rules over `*Facts` (`STICKERS`, `StickerGroup`, `newStickers`, `STICKER_IDS`).
-- `nudges.ts`: the "Ready for more?" suggestion (`nudgesFor`, `afterChapter`), "Tricky chapter?" for a stuck Learn to Type player (`stuckOffer`, `easierThan`), and the way back up after smooth chapters (`steadyOffer`).
+- `nudges.ts`: Free Write's "Ready for more?" suggestion (`nudgesFor`, `afterChapter`), and Learn to Type's hidden level, which steps down after lost pages and up after smooth chapters, never past Normal (`courseStep`, `easierThan`, `harderThan`).
 - `onboarding.ts`: the first-run welcome (`EXPERIENCES`, `startPlan`, `guessSetup`, `isBrandNew`).
 - `keySelection.ts`: Type Case regions and presets (`REGIONS`, `regionsFor`, `builtInPresets`, `remapSelection`, `homeRowLesson`).
 - `accents.ts`: data on how to type accented letters on each layout and platform (`ACCENT_CHAPTERS`, `howToType`, `pressCostFor`, `needsKeySteps`).

@@ -485,7 +485,10 @@ export function finishedNotebook(world: World): boolean {
  * card introducing its new keys.
  */
 export function startApprentice(world: World, chapter: number, difficulty: Difficulty = world.selectedDifficulty): void {
+  // Learn to Type's level is its own (main.ts): Free Play's choice stays as it was.
+  const freePlay = world.selectedDifficulty;
   resetWorld(world, difficulty);
+  world.selectedDifficulty = freePlay;
   world.mode = 'apprentice';
   const ch = Math.max(0, Math.min(chapter, APPRENTICE_CHAPTERS - 1));
   useApprenticeKeys(world, ch);
@@ -501,7 +504,9 @@ export function startApprentice(world: World, chapter: number, difficulty: Diffi
  * plus the accents learned so far) must already be set.
  */
 export function startAccents(world: World, chapter: number, letters: readonly string[], difficulty: Difficulty = world.selectedDifficulty): void {
+  const freePlay = world.selectedDifficulty;
   resetWorld(world, difficulty);
+  world.selectedDifficulty = freePlay;
   world.mode = 'accents';
   world.accentLetters = [...letters];
   world.page = createPage(difficulty, chapter, 0, world.content, 'accents');
@@ -650,7 +655,8 @@ export function retryAfterLoss(world: World): void {
 export function quitToMenu(world: World): void {
   world.targets = [];
   world.lockedId = null;
-  world.selectedDifficulty = world.difficulty;
+  // Learn to Type's level is its own (main.ts stepCourse), so it isn't carried into Free Play's choice.
+  if (world.mode !== 'apprentice' && world.mode !== 'accents') world.selectedDifficulty = world.difficulty;
   world.events.push({ type: 'reset' });
   setPhase(world, 'ready');
 }

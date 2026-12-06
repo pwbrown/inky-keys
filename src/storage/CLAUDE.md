@@ -12,7 +12,7 @@ Overview and recipes: `docs/ARCHITECTURE.md`. `src/contextMaps.test.ts` checks t
   - `SaveStore` methods: `open`, `switchTo(key)`, `data`, `update(draft => …)` (writes debounced 250 ms), `replace`, `erase` and `flush`.
   - A save nobody has changed is never written.
 - `profiles.ts`: several players in one browser. `PlayerStore` keeps the player list under its own key with its own `PROFILES_VERSION`, so the list never changes the save format. `saveKeyFor(id)` gives `main` or `save:<id>`.
-- `progress.ts`: pure functions that apply results to `SaveData`: `recordResult`, `mergeKeyStats`, `keyWeights` (weak keys come up more), `recordApprenticePage`, `recordDaily`, `recordFairCopy`, `recordCoopBest`, `stickerFacts`, `awardStickers`, `recordBossBeaten`, `recordBossTry`/`savedBossLosses` (lost tries in a row at a boss, so its slowdown survives a reload; Learn to Type's own slowdown, `paceLosses`, is a plain number saved by `src/main.ts`) and `currentStreak`.
+- `progress.ts`: pure functions that apply results to `SaveData`: `recordResult`, `mergeKeyStats`, `keyWeights` (weak keys come up more), `recordApprenticePage`, `recordDaily`, `recordFairCopy`, `recordCoopBest`, `stickerFacts`, `awardStickers`, `recordBossBeaten`, `recordBossTry`/`savedBossLosses` (lost tries in a row at a boss, so its slowdown survives a reload; Learn to Type's own slowdown, `paceLosses`, is a plain number saved by `src/main.ts`; so is its hidden level, `apprentice.difficulty`, since v23), `chapterBest` (`'any'`: the best on any difficulty) and `currentStreak`.
 - `transfer.ts`: `#t=` transfer links (save compressed with deflate-raw, then base64url). Vocab and runLog are left out of links. Decoding is capped at 2 MB and goes through `migrate`.
 
 ## Gotchas

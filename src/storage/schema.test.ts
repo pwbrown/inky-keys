@@ -38,13 +38,13 @@ describe('save schema', () => {
   it('upgrades version 2 saves: Apprentice progress starts fresh, old notebooks are Practice', () => {
     const save = migrate({ version: 2, notebook: { difficulty: 'hard', chapter: 1, page: 2, ink: 50 } });
     expect(save.version).toBe(SAVE_VERSION);
-    expect(save.apprentice).toEqual({ unlocked: 1, stars: {}, completed: false, accentStars: {} });
+    expect(save.apprentice).toEqual({ unlocked: 1, stars: {}, completed: false, accentStars: {}, difficulty: 'relaxed' });
     expect(save.notebook?.mode).toBe('practice');
   });
 
   it('keeps valid Apprentice progress and drops bad entries', () => {
     const save = migrate({ version: 5, apprentice: { unlocked: 99, stars: { '0-1': 3, '2-0': 7, bad: 2 }, completed: true } });
-    expect(save.apprentice).toEqual({ unlocked: 27, stars: { '0-1': 3 }, completed: true, accentStars: {} });
+    expect(save.apprentice).toEqual({ unlocked: 27, stars: { '0-1': 3 }, completed: true, accentStars: {}, difficulty: 'relaxed' });
   });
 
   it('upgrades version 3 saves with no ink and default cosmetics', () => {
@@ -64,7 +64,7 @@ describe('save schema', () => {
       notebook: { mode: 'apprentice', difficulty: 'normal', chapter: 3, page: 1, ink: 50 },
       profile: { ink: 300, cosmetics: { nib: 'quill' } },
     });
-    expect(appr.apprentice).toEqual({ unlocked: 1, stars: {}, completed: false, accentStars: {} });
+    expect(appr.apprentice).toEqual({ unlocked: 1, stars: {}, completed: false, accentStars: {}, difficulty: 'relaxed' });
     expect(appr.notebook).toBeNull();
     expect(appr.profile.ink).toBe(300);
 
@@ -204,7 +204,7 @@ describe('save schema', () => {
     const save = migrate(old);
     expect(save.wordsLanguage).toBe('en');
     expect(save.accents).toEqual({ forgiving: false, seen: [] });
-    expect(save.apprentice).toEqual({ unlocked: 4, stars: { '0-0': 3 }, completed: false, accentStars: {} });
+    expect(save.apprentice).toEqual({ unlocked: 4, stars: { '0-0': 3 }, completed: false, accentStars: {}, difficulty: 'relaxed' });
   });
 
   it('checks the words language, accent options and accent stars', () => {
@@ -339,5 +339,29 @@ describe("Learn to Type's slowdown (version 22)", () => {
     expect(migrate({ ...defaultSave(), version: 21, paceLosses: undefined }).paceLosses).toBe(0);
     expect(migrate({ ...defaultSave(), paceLosses: 4 }).paceLosses).toBe(4);
     for (const bad of [-2, 'lots', Number.NaN]) expect(migrate({ ...defaultSave(), paceLosses: bad }).paceLosses).toBe(0);
+  });
+});
+
+describe("Learn to Type's own level (version 23)", () => {
+  it('starts at relaxed, and the migration resets everyone, including a Learn to Type notebook', () => {
+    expect(defaultSave().apprentice.difficulty).toBe('relaxed');
+    const old = defaultSave();
+    const notebook = { ...old.notebook, mode: 'apprentice', difficulty: 'hard', chapter: 4, page: 2, ink: 0, score: 0, correct: 0, errors: 0, destroyed: 0, bestCombo: 0, playMs: 0, charges: 0, eraser: false, shield: false, savedAt: new Date(0).toISOString() };
+    const save = migrate({ ...old, version: 22, difficulty: 'expert', apprentice: { ...old.apprentice, difficulty: undefined }, notebook });
+    expect(save.apprentice.difficulty).toBe('relaxed');
+    expect(save.notebook?.difficulty).toBe('relaxed');
+    expect(save.difficulty).toBe('expert');
+  });
+
+  it('leaves a Free Play notebook alone', () => {
+    const old = defaultSave();
+    const notebook = { mode: 'practice', difficulty: 'hard', chapter: 1, page: 0, ink: 0, score: 0, correct: 0, errors: 0, destroyed: 0, bestCombo: 0, playMs: 0, charges: 0, eraser: false, shield: false, savedAt: new Date(0).toISOString() };
+    expect(migrate({ ...old, version: 22, notebook }).notebook?.difficulty).toBe('hard');
+  });
+
+  it('keeps only relaxed or normal', () => {
+    const save = defaultSave();
+    expect(migrate({ ...save, apprentice: { ...save.apprentice, difficulty: 'normal' } }).apprentice.difficulty).toBe('normal');
+    for (const bad of ['expert', 'hard', 'lots', 3]) expect(migrate({ ...save, apprentice: { ...save.apprentice, difficulty: bad } }).apprentice.difficulty).toBe('relaxed');
   });
 });

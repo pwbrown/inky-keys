@@ -237,19 +237,6 @@
   width: min(640px, 100%);
 }
 
-.menu-difficulties-compact {
-  grid-template-columns: repeat(4, 1fr);
-}
-
-.menu-difficulties-compact .menu-btn {
-  padding: 8px 10px;
-  text-align: center;
-}
-
-.menu-difficulties-compact .menu-key {
-  display: none;
-}
-
 .menu-chapters {
   list-style: none;
   margin: 0;
@@ -404,8 +391,7 @@
 }
 
 @media (max-width: 560px) {
-  .menu-chapters,
-  .menu-difficulties-compact {
+  .menu-chapters {
     grid-template-columns: 1fr;
   }
 }

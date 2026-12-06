@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { ABILITIES, ACTIVE_ABILITIES, abilityCost, abilityUnlockedAt, chargeKeys, enabledAbilities, eraserKeys, unlockedAbilities, wheelNumber, wheelPick } from './abilities';
+import { ABILITIES, ACTIVE_ABILITIES, abilityCost, abilityUnlockedAt, chargeKeys, enabledAbilities, eraserKeys, oneKeyPower, oneKeyPowers, unlockedAbilities, wheelNumber, wheelPick } from './abilities';
 import { GAME_CONFIG } from './config';
+import { APPRENTICE_CHAPTERS, apprenticeKeys } from './campaign';
+import { LAYOUTS } from '../content/layouts';
 import { restartPage, typeChar, useAbility } from './input';
 import { estimateWidth, MARGIN_X, WORLD_WIDTH, createWorld, isRevealed, markPageStart, spawnTarget, stepWorld, type World } from './world';
 
@@ -246,5 +248,32 @@ describe('the ability wheel', () => {
     expect(wheelPick('2')).toBe('highlighter');
     expect(wheelPick('5')).toBeNull();
     expect(wheelPick('ArrowUp')).toBeNull();
+  });
+});
+
+describe('powers on one key in Learn to Type', () => {
+  it('works while no key being practised is a digit, and only in the course', () => {
+    expect(oneKeyPowers('apprentice', ['f', 'j', ' '])).toBe(true);
+    expect(oneKeyPowers('accents', ['é', 'e'])).toBe(true);
+    expect(oneKeyPowers('apprentice', ['f', 'j', '3'])).toBe(false);
+    expect(oneKeyPowers('practice', ['f', 'j'])).toBe(false);
+    expect(oneKeyPowers('daily', ['f', 'j'])).toBe(false);
+  });
+
+  it("fires the number's power, unless the key types a letter being practised", () => {
+    expect(oneKeyPower('apprentice', ['f', 'j'], '3', '3')).toBe('blotter');
+    expect(oneKeyPower('apprentice', ['f', 'j'], '1', '&')).toBe('paperweight');
+    // AZERTY: é sits on the 2 key.
+    expect(oneKeyPower('accents', ['e', 'é'], '2', 'é')).toBeNull();
+    expect(oneKeyPower('apprentice', ['f', 'j'], null, 'f')).toBeNull();
+    expect(oneKeyPower('practice', ['f', 'j'], '3', '3')).toBeNull();
+  });
+
+  it('is on for the whole course today: no layout teaches a digit', () => {
+    for (const layout of LAYOUTS) {
+      const keys = apprenticeKeys(layout, APPRENTICE_CHAPTERS - 1);
+      expect(keys.filter((k) => /\d/.test(k)), layout.id).toEqual([]);
+      expect(oneKeyPowers('apprentice', keys)).toBe(true);
+    }
   });
 });

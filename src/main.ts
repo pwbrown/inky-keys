@@ -39,8 +39,8 @@ import {
   type EditKey,
 } from './core/input';
 import { LETTERS_ACCENTS, apprenticePreset, builtInPresets, matchingPreset, remapSelection, type Preset } from './core/keySelection';
-import { ACTIVE_ABILITIES, abilityCost, enabledAbilities, isActive, unlockedAbilities, wheelPick, type ActiveAbility } from './core/abilities';
-import { ALL_BOSS_KINDS, GAME_CONFIG, type BossKind } from './core/config';
+import { ACTIVE_ABILITIES, abilityCost, enabledAbilities, isActive, oneKeyPower, oneKeyPowers, unlockedAbilities, wheelPick, type ActiveAbility } from './core/abilities';
+import { ALL_BOSS_KINDS, DIFFICULTIES, GAME_CONFIG, type BossKind, type Difficulty } from './core/config';
 import { tipForEvent } from './core/mechanics';
 import { guessSetup, isBrandNew, opensFromLink, startPlan } from './core/onboarding';
 import { FixedStepLoop } from './core/loop';
@@ -114,7 +114,7 @@ import { openWelcomeDialog, type WelcomeChoices } from './ui/welcomeDialog';
 import { hideWordsNote, showWordsNote } from './ui/wordsNote';
 import { openChoiceDialog, type Choice } from './ui/choiceDialog';
 import { startTogether } from './ui/partyStart';
-import { afterChapter, answered, harderThan, nudgesFor, steadyOffer, stuckOffer, type NudgeKind } from './core/nudges';
+import { afterChapter, answered, courseStep, harderThan, nudgesFor, type NudgeKind } from './core/nudges';
 import { markKeyboardNoticeSeen, needsKeyboardNotice } from './ui/mobileNotice';
 import { STICKERS, type StickerFacts, type StickerGroup } from './core/stickers';
 import { RELEASES, compareVersions, releasesToAnnounce, MAX_NEW_RELEASES_SHOWN, type Release } from './core/releases';
@@ -222,10 +222,9 @@ async function main(): Promise<void> {
   let reward: { ink: number; levelUp: number | null; unlocked: string[]; items: UnlockedItem[] } = { ink: 0, levelUp: null, unlocked: [], items: [] };
   /** Grades of the Free Write chapter being played, and a suggestion waiting to show (M29). */
   let chapterGrades: { chapter: number; grades: Grade[] } = { chapter: -1, grades: [] };
-  /** `steady`: offered because Learn to Type chapters went smoothly (core/nudges.ts steadyOffer), not for top grades. */
-  let pendingNudge: { chapter: number; offers: NudgeKind[]; steady?: boolean } | null = null;
-  /** Learn to Type game overs in a row in one chapter, and the chapters already offered an easier difficulty (this session). */
-  const stuck = { chapter: -1, losses: 0, offered: new Set<number>() };
+  let pendingNudge: { chapter: number; offers: NudgeKind[] } | null = null;
+  /** Learn to Type game overs in a row in one chapter, and the chapters whose level already stepped down (this session). */
+  const stuck = { chapter: -1, losses: 0, stepped: new Set<number>() };
   /** Learn to Type chapters in a row with no game over and nothing past the margin, and whether this one has slipped yet. */
   const steady = { chapters: 0, slipped: false };
   /** Every key of the Everything preset on the player's layout. */
@@ -370,7 +369,8 @@ async function main(): Promise<void> {
           return best ? [t('overlay.teamBest.best', { score: formatNumber(best.score) })] : [];
         }
         if (w.phase === 'gameOver') {
-          return newBest ? [t('overlay.gameOver.newBest', { difficulty: difficultyLabel(w.difficulty) })] : [];
+          if (!newBest) return [];
+          return [w.mode === 'apprentice' || w.mode === 'accents' ? t('overlay.gameOver.newBestCourse') : t('overlay.gameOver.newBest', { difficulty: difficultyLabel(w.difficulty) })];
         }
         if (w.phase === 'notebookComplete' && w.mode === 'accents') {
           const lines = [t('overlay.accents.stars', { earned: accentRunStars.reduce((a, b) => a + b, 0), max: 3 * GAME_CONFIG.accents.plan.length })];
@@ -622,13 +622,14 @@ async function main(): Promise<void> {
     });
     accentRunStars = [];
     setContent(game, accentContent(chapter));
-    startAccents(game, chapter, letters);
+    startAccents(game, chapter, letters, store.data.apprentice.difficulty);
     loop.reset();
   });
 
   const startChapter = withWords((chapter: number) => {
     if (dialogOpen || game.phase !== 'ready') return;
-    startApprentice(game, chapter);
+    // Learn to Type picks its own level (see stepCourse); the player never chooses one.
+    startApprentice(game, chapter, store.data.apprentice.difficulty);
     loop.reset();
   });
 
@@ -1252,18 +1253,13 @@ async function main(): Promise<void> {
     });
   };
 
-  /** Pause menu in an Apprentice chapter: leave it and practice its keys at the same difficulty. */
+  /** Pause menu in an Apprentice chapter: leave it and practice its keys in Free Play, at Free Play's own difficulty. */
   const practiceChapterKeys = () => {
     if (game.phase !== 'paused' || game.mode !== 'apprentice') return;
     const keys = apprenticeKeys(game.layout, game.page.chapter);
-    const difficulty = game.difficulty;
     quitToMenu(game);
     useKeys(keys);
-    store.update((save) => {
-      save.difficulty = difficulty;
-    });
-    game.selectedDifficulty = difficulty;
-    startPractice(game, difficulty);
+    startPractice(game, store.data.difficulty);
     loop.reset();
   };
 
@@ -1679,14 +1675,16 @@ async function main(): Promise<void> {
   const menu = new Menu(document.body, {
     continueDetail: () => {
       const saved = store.data.notebook;
-      return saved
-        ? t('menu.continueDetail', {
-            mode: t(saved.mode === 'apprentice' ? 'menu.apprentice' : 'menu.practice'),
+      if (!saved) return null;
+      // Learn to Type never names its level.
+      return saved.mode === 'apprentice'
+        ? t('menu.continueDetailCourse', { mode: t('menu.apprentice'), chapter: saved.chapter + 1, page: saved.page + 1 })
+        : t('menu.continueDetail', {
+            mode: t('menu.practice'),
             difficulty: difficultyLabel(saved.difficulty),
             chapter: saved.chapter + 1,
             page: saved.page + 1,
-          })
-        : null;
+          });
     },
     keysSummary: () => `${describeKeys(store.data.keys)} · ${t('menu.keyCount', { count: store.data.keys.length })}`,
     portrait: (id) => renderer.portrait(id),
@@ -1708,7 +1706,7 @@ async function main(): Promise<void> {
         stars: chapterStars(store.data.apprentice.stars, chapter),
         locked: chapter >= store.data.apprentice.unlocked,
         best: (() => {
-          const best = chapterBest(store.data, game.selectedDifficulty, chapter, apprenticePlan(chapter).length);
+          const best = chapterBest(store.data, 'any', chapter, apprenticePlan(chapter).length);
           return best === null ? null : t('contents.best', { score: formatNumber(best) });
         })(),
       })),
@@ -2052,47 +2050,32 @@ async function main(): Promise<void> {
   };
 
   /**
-   * "Tricky chapter?" (core/nudges.ts stuckOffer): after a few game overs in a
-   * row on one Learn to Type chapter's ordinary pages, offer the next easier
-   * difficulty, once per chapter. Boss pages don't count: they ease off after
-   * losses already. Picking it changes the retry and every page after it.
+   * Learn to Type's hidden level moved (core/nudges.ts courseStep): play on at
+   * `to`, keep it in the save, and say so in one line. No card, no choice.
    */
-  const offerEasier = () => {
+  const setCourseLevel = (save: SaveData, to: Difficulty) => {
+    const up = DIFFICULTIES.indexOf(to) > DIFFICULTIES.indexOf(game.difficulty);
+    steady.chapters = 0;
+    game.difficulty = to;
+    save.apprentice.difficulty = to;
+    const kind = up ? 'up' : 'down';
+    showNoteToast(document.body, t(`course.${kind}.title`), t(`course.${kind}.body`));
+  };
+
+  /**
+   * A lost Learn to Type page: after a few in a row on one chapter's ordinary
+   * pages, the level steps down, once per chapter. Boss pages don't count:
+   * they ease off after losses already. The retry is at the new level.
+   */
+  const stepCourseDown = () => {
     if (game.mode !== 'apprentice' || game.coop || game.page.hasBoss) return;
     const chapter = game.page.chapter;
     stuck.losses = stuck.chapter === chapter ? stuck.losses + 1 : 1;
     stuck.chapter = chapter;
-    const easier = stuckOffer(game.mode, stuck.losses, game.difficulty);
-    if (!easier || stuck.offered.has(chapter) || dialogOpen) return;
-    stuck.offered.add(chapter);
-    const label = difficultyLabel(easier);
-    dialogOpen = true;
-    openChoiceDialog(document.body, {
-      emoji: '🐢',
-      title: t('stuck.title'),
-      lines: [t('stuck.body', { difficulty: label })],
-      choices: [
-        {
-          id: 'stuck-easier',
-          label: t('stuck.easier', { difficulty: label }),
-          primary: true,
-          onPick: () => {
-            steady.chapters = 0;
-            game.difficulty = easier;
-            game.selectedDifficulty = easier;
-            store.update((save) => {
-              save.difficulty = easier;
-            });
-            menu.refresh();
-          },
-        },
-        { id: 'stuck-keep', label: t('stuck.keep'), onPick: () => {} },
-      ],
-      escapeId: 'stuck-keep',
-      onClose: () => {
-        dialogOpen = false;
-      },
-    });
+    const easier = courseStep(game.mode, game.difficulty, stuck.losses, 0);
+    if (!easier || stuck.stepped.has(chapter)) return;
+    stuck.stepped.add(chapter);
+    store.update((save) => setCourseLevel(save, easier));
   };
 
   /**
@@ -2149,7 +2132,7 @@ async function main(): Promise<void> {
     openChoiceDialog(document.body, {
       emoji: '🚀',
       title: t('nudge.title'),
-      lines: [nudge.steady ? t('nudge.steadyBody', { chapters: GAME_CONFIG.nudges.steady.chapters }) : t('nudge.body', { chapter: nudge.chapter }), t(nudge.offers.length > 1 ? 'nudge.bothHelp' : nudge.offers[0] === 'everything' ? 'nudge.everythingHelp' : 'nudge.harderHelp')],
+      lines: [t('nudge.body', { chapter: nudge.chapter }), t(nudge.offers.length > 1 ? 'nudge.bothHelp' : nudge.offers[0] === 'everything' ? 'nudge.everythingHelp' : 'nudge.harderHelp')],
       choices,
       footer: { id: 'nudge-never', label: t('nudge.never'), onPick: () => answer(true) },
       escapeId: 'nudge-later',
@@ -2176,6 +2159,7 @@ async function main(): Promise<void> {
     }
     dialogOpen = true;
     openBriefingDialog(document.body, {
+      oneKey: oneKeyPowers(game.mode, game.keys),
       mechanics: game.briefing,
       portrait: (id) => renderer.portrait(id),
       onClose: (showTips) => {
@@ -2259,7 +2243,9 @@ async function main(): Promise<void> {
         if (lastPhase !== 'paused' && game.mode !== 'daily' && game.mode !== 'accents') {
           if (lastPhase === 'ready') newBest = false;
           store.update((save) => {
-            save.difficulty = game.difficulty;
+            // Learn to Type keeps its own hidden level; Free Play keeps the one the player picked.
+            if (game.mode === 'apprentice') save.apprentice.difficulty = game.difficulty;
+            else save.difficulty = game.difficulty;
             save.notebook = snapshotNotebook(
               game,
               { chapter: game.page.chapter, page: game.pageStart.pageIndex },
@@ -2300,16 +2286,14 @@ async function main(): Promise<void> {
             const earned = pageStars(game.mode, game.page.chapter, pageGrade(game.pageStats, pageTotal(game.page)));
             stars = earned;
             recordApprenticePage(save, game.page.chapter, game.page.index, earned, isLastPageOfChapter(game.page));
-            // "Ready for more?" in Learn to Type: smooth chapters in a row on an easier difficulty.
+            // The hidden level steps up after smooth chapters in a row (core/nudges.ts courseStep),
+            // before the notebook is saved below, so the next page is at the new level.
             if (game.pageStats.leaks > 0) steady.slipped = true;
             if (isLastPageOfChapter(game.page)) {
               steady.chapters = steady.slipped ? 0 : steady.chapters + 1;
               steady.slipped = false;
-              save.nudges = afterChapter(save.nudges);
-              if (steadyOffer(game.mode, steady.chapters, game.difficulty, save.nudges)) {
-                steady.chapters = 0;
-                pendingNudge = { chapter: game.page.chapter + 1, offers: ['harder'], steady: true };
-              }
+              const harder = courseStep(game.mode, game.difficulty, 0, steady.chapters);
+              if (harder) setCourseLevel(save, harder);
             }
           }
           // "Ready for more?": every Free Write page's grade, for the check when its chapter ends.
@@ -2381,7 +2365,7 @@ async function main(): Promise<void> {
           save.notebook = null;
         });
         if (game.mode === 'apprentice') steady.slipped = true;
-        offerEasier();
+        stepCourseDown();
         break;
       default:
         break;
@@ -2481,6 +2465,8 @@ async function main(): Promise<void> {
     game.phase === 'playing' &&
     !wheel.held &&
     !game.seenMechanics.includes('wheel') &&
+    // Learn to Type uses a power's number alone, so there's no Enter to teach.
+    !oneKeyPowers(game.mode, game.keys) &&
     game.abilities.some((id) => isActive(id) && game.charges >= abilityCost(id, game.difficulty));
   /** The digit on a number key (Digit4 or Numpad4 → '4'), whatever the layout types there. */
   const digitOf = (code: string | undefined): string | null => /^(?:Digit|Numpad)(\d)$/.exec(code ?? '')?.[1] ?? null;
@@ -2547,6 +2533,13 @@ async function main(): Promise<void> {
         // without Shift), and nothing is typed: the game is crawling.
         if (wheel.held && game.phase === 'playing') {
           pickOnWheel(wheelPick(digit ?? ''));
+          return;
+        }
+        // Learn to Type: a power's number fires it on its own (core/abilities.ts oneKeyPower).
+        // It's never typed, so a power that isn't ready is simply nothing, not a mistake.
+        const power = game.phase === 'playing' ? oneKeyPower(game.mode, [...game.keys, ...game.accentLetters], digit, char) : null;
+        if (power) {
+          if (game.abilities.includes(power)) useAbility(game, power);
           return;
         }
         typeChar(game, char);
@@ -2649,7 +2642,7 @@ async function main(): Promise<void> {
         store.update((save) => {
           save.tutorials.seen = [...game.seenMechanics];
         });
-        showTipToast(document.body, tip);
+        showTipToast(document.body, tip, oneKeyPowers(game.mode, game.keys));
       }
       // A boss lost to again and again runs slower: say so, every time, so the player knows why.
       if (event.type === 'bossEased' && !by) showNoteToast(document.body, t('boss.eased.title'), t('boss.eased.body'));

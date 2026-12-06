@@ -36,7 +36,7 @@ import {
 import { Effects } from './effects';
 import { Manuscript } from './manuscript';
 import { hashSeed } from '../core/rng';
-import { APPRENTICE_CHAPTERS } from '../core/campaign';
+import { APPRENTICE_CHAPTERS, showsStats } from '../core/campaign';
 import { Scribe } from './scribe';
 import { Hud } from './hud';
 import { Overlay, type OverlayActions } from './overlay';
@@ -618,7 +618,7 @@ export async function createRenderer(
           effects.splatter(at.x, at.y, event.target.kind === 'drip' ? 8 : 12);
           effects.ring(at.x, at.y);
           // A Pen Pal's blot earns the player nothing, so it shows no points.
-          if (!by?.startsWith(PAL_ID_PREFIX)) effects.popup(at.x, at.y - 30, `+${event.points}`, { size: 22 });
+          if (!by?.startsWith(PAL_ID_PREFIX) && showsStats(world.mode, world.page.chapter)) effects.popup(at.x, at.y - 30, `+${event.points}`, { size: 22 });
         };
         if (event.blotted || !view || reducedMotion) {
           finish(center(event.target, view));
@@ -661,7 +661,7 @@ export async function createRenderer(
           const at = center(event.target, views.get(event.target.id));
           effects.splatter(at.x, at.y, 8);
           effects.ring(at.x, at.y);
-          effects.popup(at.x, at.y - 30, `+${event.points}`);
+          if (showsStats(world.mode, world.page.chapter)) effects.popup(at.x, at.y - 30, `+${event.points}`);
         };
         if (view && !reducedMotion) shoot(event.target, view, -1, splash);
         else splash();
@@ -778,7 +778,7 @@ export async function createRenderer(
           effects.smudge(at.x, at.y);
           if (target) reactionFor(target.id).tauntMs = 450;
         }
-        if (event.pointsLost > 0) effects.popup(nib.x + 70, nib.y - 34, `−${event.pointsLost}`, { color: COLORS.margin, size: 20 });
+        if (event.pointsLost > 0 && showsStats(world.mode, world.page.chapter)) effects.popup(nib.x + 70, nib.y - 34, `−${event.pointsLost}`, { color: COLORS.margin, size: 20 });
         if (event.inkLost > 0) {
           // Ink spilt by the slip: a red tick on the well.
           const well = hud.inkPoint();
@@ -790,7 +790,8 @@ export async function createRenderer(
         break;
       }
       case 'comboStep':
-        effects.popup(nib.x + 30, nib.y - 46, `×${event.multiplier}`, { color: COLORS.margin, size: 26 });
+        // Learn to Type's first chapters show no numbers (campaign.ts showsStats); the Nib still cheers.
+        if (showsStats(world.mode, world.page.chapter)) effects.popup(nib.x + 30, nib.y - 46, `×${event.multiplier}`, { color: COLORS.margin, size: 26 });
         nibMood.cheerMs = 500;
         break;
       case 'comboBroken':

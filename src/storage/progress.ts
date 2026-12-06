@@ -3,7 +3,7 @@
  * saving/resuming a notebook. Pure functions, so they're easy to test.
  */
 import { APPRENTICE_CHAPTERS, starKey, type GameMode } from '../core/campaign';
-import { GAME_CONFIG, type BossKind, type Difficulty } from '../core/config';
+import { DIFFICULTIES, GAME_CONFIG, type BossKind, type Difficulty } from '../core/config';
 import type { Stats } from '../core/stats';
 import {
   beginPage,
@@ -166,12 +166,14 @@ export function recordPageBest(save: SaveData, key: string, score: number): { pr
   return { previous, isNew };
 }
 
-/** An Apprentice chapter's best score: its pages' best scores added up, or null before any page is cleared. */
-export function chapterBest(save: Readonly<SaveData>, difficulty: Difficulty, chapter: number, pages: number): number | null {
+/** An Apprentice chapter's best score: its pages' best scores added up, or null before any page is cleared. With 'any', each page's best on any difficulty (Learn to Type's level is hidden). */
+export function chapterBest(save: Readonly<SaveData>, difficulty: Difficulty | 'any', chapter: number, pages: number): number | null {
   let total = 0;
   let any = false;
   for (let page = 0; page < pages; page++) {
-    const best = save.records.pageBest[pageBestKey('apprentice', difficulty, chapter, page)];
+    const levels = difficulty === 'any' ? DIFFICULTIES : [difficulty];
+    const scores = levels.flatMap((d) => save.records.pageBest[pageBestKey('apprentice', d, chapter, page)] ?? []);
+    const best = scores.length > 0 ? Math.max(...scores) : undefined;
     if (best !== undefined) {
       total += best;
       any = true;

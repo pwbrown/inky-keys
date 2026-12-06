@@ -1,4 +1,5 @@
 /** Heads-up display: ink well (health), score, combo and page progress (DESIGN §6). */
+import { showsStats } from '../core/campaign';
 import { teamScore } from '../core/coop';
 import { Container, Graphics, Text } from 'pixi.js';
 import { APPRENTICE_CHAPTERS, newKeysFor } from '../core/campaign';
@@ -284,6 +285,8 @@ export class Hud {
       this.shownScore = settle(approach(this.shownScore, score, 14, dtMs), score, 0.6);
     }
     this.lastScore = score;
+    // Learn to Type's first chapters show no numbers, here or on the page card (campaign.ts showsStats).
+    this.score.visible = showsStats(world.mode, world.page.chapter);
     setText(this.score, t('hud.score', { score: formatNumber(Math.round(this.shownScore)) }));
     const k = reducedMotion ? 0 : this.scorePunch.update(dtMs);
     this.score.scale.set(1 + 0.12 * k);
@@ -291,10 +294,15 @@ export class Hud {
 
   /** The multiplier kicks when it steps up, and falls off the page when the run is broken. */
   private updateCombo(world: World, dtMs: number, reducedMotion: boolean): void {
+    // Learn to Type's first chapters show no numbers (campaign.ts showsStats): no multiplier, no bar.
+    const shown = showsStats(world.mode, world.page.chapter);
+    this.combo.visible = shown;
+    this.comboBar.visible = shown;
+    if (!shown) this.comboLost.visible = false;
     const combo = world.stats.combo;
     const mult = multiplier(combo);
     if (mult > this.lastMult) this.comboPunch.hit();
-    if (mult < this.lastMult && !reducedMotion && dtMs > 0) {
+    if (shown && mult < this.lastMult && !reducedMotion && dtMs > 0) {
       this.comboLost.text = t('hud.multiplier', { multiplier: this.lastMult });
       this.comboLost.visible = true;
       this.lostMs = 600;

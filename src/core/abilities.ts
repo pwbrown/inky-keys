@@ -22,6 +22,26 @@ export function wheelPick(key: string): ActiveAbility | null {
   return /^[1-9]$/.test(key) ? (ACTIVE_ABILITIES[Number(key) - 1] ?? null) : null;
 }
 
+/**
+ * Learn to Type (and its accent chapters) fires a power with its number key
+ * alone, no Enter to hold, while the course isn't teaching digits: none of
+ * `keys` (the keys being practised) is a digit. Today that's the whole course.
+ */
+export function oneKeyPowers(mode: string, keys: readonly string[]): boolean {
+  return (mode === 'apprentice' || mode === 'accents') && !keys.some((k) => /^\d$/.test(k));
+}
+
+/**
+ * The power a key press fires on its own (see `oneKeyPowers`), or null to type
+ * it as usual. `digit` is the number on the physical key (Digit3 → '3'), and
+ * `char` what the layout typed there: a key being practised is always typed,
+ * so AZERTY's é and è (on the 2 and 7 keys) still work in accent chapters.
+ */
+export function oneKeyPower(mode: string, keys: readonly string[], digit: string | null, char: string): ActiveAbility | null {
+  if (!digit || !oneKeyPowers(mode, keys) || keys.includes(char) || keys.includes(char.toLowerCase())) return null;
+  return wheelPick(digit);
+}
+
 export function isActive(id: AbilityId): id is ActiveAbility {
   return (ACTIVE_ABILITIES as readonly string[]).includes(id);
 }

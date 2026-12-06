@@ -13,10 +13,11 @@ import {
   starText,
   starsForGrade,
   isGraded,
+  showsStats,
   pageStars,
   totalStars,
 } from './campaign';
-import { confirm, finishedNotebook, retryChapter, startApprentice, startPractice } from './input';
+import { confirm, finishedNotebook, quitToMenu, retryChapter, startApprentice, startPractice } from './input';
 import { BOSS_KINDS, BOSS_RANK, GAME_CONFIG } from './config';
 import { createPage, createWorld, spawnTarget, type World } from './world';
 
@@ -69,6 +70,15 @@ describe('stars', () => {
     expect(pageStars('practice', 0, 'F')).toBe(1);
   });
 
+  it('come with the numbers only after the first chapters of Learn to Type', () => {
+    const from = GAME_CONFIG.apprentice.statsFromChapter;
+    expect(from).toBeGreaterThan(GAME_CONFIG.apprentice.ungradedChapters);
+    expect(showsStats('apprentice', 0)).toBe(false);
+    expect(showsStats('apprentice', from - 1)).toBe(false);
+    expect(showsStats('apprentice', from)).toBe(true);
+    for (const mode of ['practice', 'daily', 'accents'] as const) expect(showsStats(mode, 0)).toBe(true);
+  });
+
   it('add up per chapter and in total', () => {
     const stars = { [starKey(0, 0)]: 3, [starKey(0, 2)]: 1, [starKey(1, 0)]: 2 };
     expect(chapterStars(stars, 0)).toEqual({ earned: 4, max: apprenticePlan(0).length * 3 });
@@ -107,6 +117,16 @@ describe('Apprentice flow', () => {
     expect(world.page.pageCount).toBe(apprenticePlan(2).length);
     confirm(world);
     expect(world.phase).toBe('playing');
+  });
+
+  it("plays at its own level without changing Free Play's choice, even after quitting", () => {
+    const world = apprenticeWorld();
+    world.selectedDifficulty = 'expert';
+    startApprentice(world, 0, 'relaxed');
+    expect(world.difficulty).toBe('relaxed');
+    expect(world.selectedDifficulty).toBe('expert');
+    quitToMenu(world);
+    expect(world.selectedDifficulty).toBe('expert');
   });
 
   it('moves to the next chapter with new keys and a new card', () => {

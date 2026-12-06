@@ -4,7 +4,7 @@
  */
 import { Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 import { GAME_CONFIG, type Difficulty } from '../core/config';
-import { APPRENTICE_CHAPTERS, isGraded, newKeysFor, starsForGrade } from '../core/campaign';
+import { APPRENTICE_CHAPTERS, isGraded, newKeysFor, showsStats, starsForGrade } from '../core/campaign';
 import { lossReason, pageGrade, teacherNote, type Grade } from '../core/grade';
 import { findKey, layoutById } from '../content/layouts';
 import type { KeyboardLayout, LayoutId } from '../content/layouts/types';
@@ -141,10 +141,12 @@ const NO_CONTEXT: OverlayContext = {
 /**
  * The numbers for a run of play, as boxes: always score, speed and accuracy;
  * then combo and highlighter points, the best run, wrong keys and creatures
- * that reached the margin, when there are any.
+ * that reached the margin, when there are any. `plain`: only the letters typed.
  */
-function statTiles(stats: Stats, opts: { leaks?: boolean } = {}): StatTile[] {
+function statTiles(stats: Stats, opts: { leaks?: boolean; plain?: boolean } = {}): StatTile[] {
   const tile = (key: string, value: string): StatTile => ({ label: t(`overlay.tile.${key}` as MessageKey), value });
+  // Learn to Type's first chapters: one number a beginner can read (campaign.ts showsStats).
+  if (opts.plain) return [tile('letters', formatNumber(stats.correct))];
   const tiles = [
     tile('score', formatNumber(stats.score)),
     tile('wpm', formatNumber(Math.round(wpm(stats)))),
@@ -201,7 +203,7 @@ function phaseContent(world: World, context: OverlayContext): OverlayContent | n
       const daily = world.mode === 'daily' && world.daily;
       // Co-op: the first box is the team's score; the rest are this player's, and everyone gets a row.
       const team = teamRows(world, true);
-      const tiles = statTiles(stats, { leaks: true });
+      const tiles = statTiles(stats, { leaks: true, plain: !showsStats(world.mode, world.page.chapter) });
       if (team) tiles[0] = { label: t('overlay.tile.teamScore'), value: formatNumber(teamScore(world, (s) => s.score, true)) };
       return {
         title: daily
@@ -242,12 +244,18 @@ function phaseContent(world: World, context: OverlayContext): OverlayContent | n
       }
       // Co-op: the team's score for the whole notebook first, then a row per player.
       const team = teamRows(world, false);
-      const tiles = statTiles(world.stats);
+      const tiles = statTiles(world.stats, { plain: !showsStats(world.mode, world.page.chapter) });
       if (team) tiles[0] = { label: t('overlay.tile.teamScore'), value: formatNumber(teamScore(world)) };
       return {
         title: t('overlay.gameOver.title'),
         // What went wrong, in one line, so the next try can go differently.
-        lines: [t('overlay.gameOver.reached', { difficulty: difficultyLabel(world.difficulty), chapter, page }), t(`overlay.lost.${lossReason(world.inkLost)}`)],
+        lines: [
+          // Learn to Type never names its level (it's picked for the player).
+          world.mode === 'apprentice' || world.mode === 'accents'
+            ? t('overlay.gameOver.reachedCourse', { chapter, page })
+            : t('overlay.gameOver.reached', { difficulty: difficultyLabel(world.difficulty), chapter, page }),
+          t(`overlay.lost.${lossReason(world.inkLost)}`),
+        ],
         tiles,
         ...(team ? { team } : {}),
         chips: extra,
