@@ -186,6 +186,8 @@ export const en = {
   'tutorial.penPals.bodyKey': 'Press 4. Two friends help.',
   'tutorial.wheel.title': 'Hold Enter for your powers',
   'tutorial.wheel.body': 'Press a power’s number, then let go.',
+  'tutorial.oneKey.title': 'You used the {power} ({key})',
+  'tutorial.oneKey.body': 'Each number key uses a power when it’s ready.',
   'tutorial.blottingPaper.title': 'Blotting paper',
   'tutorial.blottingPaper.body': 'It soaked that one up. Keep a page clear to earn more.',
   'settings.sound': 'Sound effects',

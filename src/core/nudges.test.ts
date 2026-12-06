@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_CONFIG } from './config';
-import { DEFAULT_NUDGES, afterChapter, answered, courseStep, easierThan, harderThan, nudgesFor, type ChapterResult } from './nudges';
+import { DEFAULT_NUDGES, afterChapter, answered, courseStep, easierThan, harderThan, nudgesFor, smoothRun, type ChapterResult } from './nudges';
 
 const letters = [...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', ' '];
 const everything = [...letters, ...'1234567890!@#'];
@@ -79,6 +79,18 @@ describe("Learn to Type's hidden level", () => {
     expect(courseStep('apprentice', 'relaxed', 0, chapters - 1)).toBeNull();
     expect(courseStep('apprentice', 'relaxed', 0, chapters)).toBe('normal');
     expect(courseStep('apprentice', 'normal', 0, chapters + 5)).toBeNull();
+  });
+
+  it('counts only smooth chapters from the first that counts, allowing a leak or so', () => {
+    const { fromChapter, leaksAllowed } = GAME_CONFIG.nudges.steady;
+    expect(fromChapter).toBeGreaterThan(1);
+    // The first chapters leave the run as it is, smooth or not.
+    expect(smoothRun(0, 0, 0, false)).toBe(0);
+    expect(smoothRun(1, fromChapter - 1, 99, true)).toBe(1);
+    expect(smoothRun(0, fromChapter, leaksAllowed, false)).toBe(1);
+    expect(smoothRun(1, fromChapter + 1, 0, false)).toBe(2);
+    expect(smoothRun(1, fromChapter, leaksAllowed + 1, false)).toBe(0);
+    expect(smoothRun(1, fromChapter, 0, true)).toBe(0);
   });
 
   it('only runs in Learn to Type', () => {

@@ -193,6 +193,8 @@ export const es: Messages = {
   'tutorial.penPals.bodyKey': 'Pulsa 4. Dos amigos te ayudan.',
   'tutorial.wheel.title': 'Mantén Intro para tus poderes',
   'tutorial.wheel.body': 'Pulsa el número de un poder y suelta.',
+  'tutorial.oneKey.title': 'Poder usado: {power} ({key})',
+  'tutorial.oneKey.body': 'Cada tecla de número usa un poder cuando está listo.',
   'tutorial.blottingPaper.title': 'El Papel secante',
   'tutorial.blottingPaper.body': 'Ha absorbido esa. Mantén una página limpia para ganar más.',
   'settings.sound': 'Efectos de sonido',

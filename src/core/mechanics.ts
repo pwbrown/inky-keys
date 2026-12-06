@@ -36,6 +36,8 @@ export type MechanicId =
   | 'clash'
   /** Holding Enter for the ability wheel: taught by a toast once two or more active abilities are unlocked. */
   | 'wheel'
+  /** A power fired by its number alone in Learn to Type, often by a slip: said once, naming it (main.ts). */
+  | 'oneKey'
   | AbilityId;
 
 /** In teaching order: when several are new at once, the earlier ones are shown first. */
@@ -64,6 +66,7 @@ export const MECHANICS: readonly MechanicId[] = [
   'clash',
   ...ABILITIES,
   'wheel',
+  'oneKey',
 ];
 
 export function isMechanic(value: unknown): value is MechanicId {
@@ -106,6 +109,7 @@ export const TIP_STYLE: Record<MechanicId, TipStyle> = {
   blottingPaper: 'toast',
   penPals: 'card',
   wheel: 'toast',
+  oneKey: 'toast',
   team: 'toast',
   clash: 'toast',
 };
@@ -159,6 +163,7 @@ export function mechanicsForPage(world: PageWorld): MechanicId[] {
     penPals: abilities.includes('penPals'),
     // Taught when Enter is tapped with a choice of powers (main.ts).
     wheel: false,
+    oneKey: false,
   };
   return MECHANICS.filter((id) => has[id]);
 }

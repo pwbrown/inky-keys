@@ -39,7 +39,7 @@ import {
   type EditKey,
 } from './core/input';
 import { LETTERS_ACCENTS, apprenticePreset, builtInPresets, matchingPreset, remapSelection, type Preset } from './core/keySelection';
-import { ACTIVE_ABILITIES, abilityCost, enabledAbilities, isActive, oneKeyPower, oneKeyPowers, unlockedAbilities, wheelPick, type ActiveAbility } from './core/abilities';
+import { ACTIVE_ABILITIES, abilityCost, enabledAbilities, isActive, oneKeyPower, oneKeyPowers, unlockedAbilities, wheelNumber, wheelPick, type ActiveAbility } from './core/abilities';
 import { ALL_BOSS_KINDS, DIFFICULTIES, GAME_CONFIG, type BossKind, type Difficulty } from './core/config';
 import { tipForEvent } from './core/mechanics';
 import { guessSetup, isBrandNew, opensFromLink, startPlan } from './core/onboarding';
@@ -114,7 +114,7 @@ import { openWelcomeDialog, type WelcomeChoices } from './ui/welcomeDialog';
 import { hideWordsNote, showWordsNote } from './ui/wordsNote';
 import { openChoiceDialog, type Choice } from './ui/choiceDialog';
 import { startTogether } from './ui/partyStart';
-import { afterChapter, answered, courseStep, harderThan, nudgesFor, type NudgeKind } from './core/nudges';
+import { afterChapter, answered, courseStep, harderThan, nudgesFor, smoothRun, type NudgeKind } from './core/nudges';
 import { markKeyboardNoticeSeen, needsKeyboardNotice } from './ui/mobileNotice';
 import { STICKERS, type StickerFacts, type StickerGroup } from './core/stickers';
 import { RELEASES, compareVersions, releasesToAnnounce, MAX_NEW_RELEASES_SHOWN, type Release } from './core/releases';
@@ -225,8 +225,8 @@ async function main(): Promise<void> {
   let pendingNudge: { chapter: number; offers: NudgeKind[] } | null = null;
   /** Learn to Type game overs in a row in one chapter, and the chapters whose level already stepped down (this session). */
   const stuck = { chapter: -1, losses: 0, stepped: new Set<number>() };
-  /** Learn to Type chapters in a row with no game over and nothing past the margin, and whether this one has slipped yet. */
-  const steady = { chapters: 0, slipped: false };
+  /** Smooth Learn to Type chapters in a row (core/nudges.ts smoothRun), and this chapter's leaks and game overs so far. */
+  const steady = { chapters: 0, leaks: 0, lost: false };
   /** Every key of the Everything preset on the player's layout. */
   const everythingKeys = (): string[] => [...(presets().find((p) => p.id === 'everything')?.chars ?? [])];
 
@@ -2288,10 +2288,11 @@ async function main(): Promise<void> {
             recordApprenticePage(save, game.page.chapter, game.page.index, earned, isLastPageOfChapter(game.page));
             // The hidden level steps up after smooth chapters in a row (core/nudges.ts courseStep),
             // before the notebook is saved below, so the next page is at the new level.
-            if (game.pageStats.leaks > 0) steady.slipped = true;
+            steady.leaks += game.pageStats.leaks;
             if (isLastPageOfChapter(game.page)) {
-              steady.chapters = steady.slipped ? 0 : steady.chapters + 1;
-              steady.slipped = false;
+              steady.chapters = smoothRun(steady.chapters, game.page.chapter, steady.leaks, steady.lost);
+              steady.leaks = 0;
+              steady.lost = false;
               const harder = courseStep(game.mode, game.difficulty, 0, steady.chapters);
               if (harder) setCourseLevel(save, harder);
             }
@@ -2364,7 +2365,7 @@ async function main(): Promise<void> {
           newBest = recordResult(save, game.difficulty, game.stats.score, game.page.chapter + 1);
           save.notebook = null;
         });
-        if (game.mode === 'apprentice') steady.slipped = true;
+        if (game.mode === 'apprentice') steady.lost = true;
         stepCourseDown();
         break;
       default:
@@ -2539,7 +2540,15 @@ async function main(): Promise<void> {
         // It's never typed, so a power that isn't ready is simply nothing, not a mistake.
         const power = game.phase === 'playing' ? oneKeyPower(game.mode, [...game.keys, ...game.accentLetters], digit, char) : null;
         if (power) {
-          if (game.abilities.includes(power)) useAbility(game, power);
+          // Said once, naming the power and its key, since it's often fired by a slip.
+          if (game.abilities.includes(power) && useAbility(game, power) && game.tips && !game.seenMechanics.includes('oneKey')) {
+            game.seenMechanics = [...game.seenMechanics, 'oneKey'];
+            store.update((save) => {
+              save.tutorials.seen = [...game.seenMechanics];
+            });
+            const name = t(`ability.${power}` as MessageKey);
+            showNoteToast(document.body, t('tutorial.oneKey.title', { power: name, key: wheelNumber(power) }), t('tutorial.oneKey.body'));
+          }
           return;
         }
         typeChar(game, char);

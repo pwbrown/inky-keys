@@ -672,11 +672,15 @@ export const GAME_CONFIG = {
      */
     stuck: { afterLosses: 3 },
     /**
-     * The other way: below `upTo`, after `chapters` chapters in a row with no
-     * game over and nothing past the red line, the level steps up
-     * (core/nudges.ts courseStep). Hard and Expert stay a Free Play choice.
+     * The other way: below `upTo`, after `chapters` smooth chapters in a row,
+     * the level steps up (core/nudges.ts courseStep, smoothRun). Smooth: no
+     * game over, and at most `leaksAllowed` creatures past the red line.
+     * Chapters before `fromChapter` (0-based) don't count either way: with two
+     * or three keys they prove little, and the 2.51.0 study saw every persona
+     * step up after them only to step down a few chapters later.
+     * Hard and Expert stay a Free Play choice.
      */
-    steady: { chapters: 2, upTo: 'normal' as Difficulty },
+    steady: { chapters: 2, upTo: 'normal' as Difficulty, fromChapter: 5, leaksAllowed: 1 },
   },
 
   /**

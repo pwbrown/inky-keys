@@ -1,6 +1,6 @@
 # Beginner gameplay analysis agent
 
-Claude Code session started 2026-12-05. 48 prompts.
+Claude Code session started 2026-12-05. 50 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -7806,6 +7806,431 @@ The beginner study is still running, and nothing is committed yet.
 
   ```bash
   git status --short && npm run transcript 2>&1 | tail -3 && git status --short docs/transcripts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Scanning the updated transcript with generic patterns:
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Count private-looking strings in the transcript
+
+  ```bash
+  f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && for p in '/Users/[a-z]+' '[removed]' '@[a-z0-9.-]+\.(com|org|net)' '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' '(sk|pk|ghp|gho|xox)[a-zA-Z0-9_-]{16,}' 'claude-501' 'tool-results'; do printf '%s: ' "$p"; grep -Eoc "$p" "$f"; done
+  ```
+- **Shell:** Show context of the matches
+
+  ```bash
+  f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && grep -Eo '.{30}/Users/[a-z]+.{20}' "$f" | head; grep -Eo '.{30}@[a-z0-9.-]+\.(com|org|net).{10}' "$f"; grep -Eo '.{20}[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' "$f" | head
+  ```
+- **Shell:** Show every path and email match
+
+  ```bash
+  f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && grep -Eo '.{0,15}/Users/[a-z]+.{0,15}' "$f" | sort | uniq -c; grep -Eo '.{0,15}@[a-z0-9.-]+\.(com|org|net)' "$f"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Redacting the mistyped home path and the session UUIDs, then re-scanning:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Redact and re-scan the transcript
+
+  ```bash
+  f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's#/Users/[removed]#/Users/[removed]#g; s#\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b#[removed]#g' "$f" && for p in '/Users/[a-z]+' '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' 'gmail'; do printf '%s: ' "$p"; grep -Eoc "$p" "$f"; done; git diff --stat docs/transcripts | tail -1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The scan found 15 matches for "gmail". Checking what they are:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Show gmail matches and compare with the committed file
+
+  ```bash
+  f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && grep -Eio '.{0,40}gmail.{0,20}' "$f" | sort | uniq -c | head; git show HEAD:"$f" | grep -ic gmail
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The matches are all from earlier scan commands, not real addresses. One last check for an actual gmail address:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Look for a real gmail address
+
+  ```bash
+  grep -cE '[a-z0-9._%+-]+@gmail\.com' docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md
+  ```
+- **Shell:** Commit the tracked changes
+
+  ```bash
+  git add -u && git status --short | grep -v "^M " ; git commit -q -F - <<'EOF'
+  Let Learn to Type pick the pace for a beginner (2.51.0)
+
+  - Learn to Type keeps its own hidden level (save v23, everyone reset to
+    Relaxed); the Contents screen has no difficulty picker, and course
+    cards and Continue don't name a level
+  - courseStep replaces "Tricky chapter?" and the course's "Ready for
+    more?": two smooth chapters step up (never past Normal), three lost
+    pages in a chapter step down, each with a one-line toast
+  - Until chapter 6 the page card shows only "Letters typed", and play
+    hides the score,
+  … (441 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I committed the work as `4809d94` on `feat/beginner-first-course`, with the summary line "Let Learn to Type pick the pace for a beginner (2.51.0)". The bullets cover:
+- the hidden course level and save v23;
+- the automatic up and down steps;
+- the plainer early chapters;
+- one-key powers;
+- the Free Play difficulty fix;
+- the docs and the transcript.
+
+I exported this session's transcript and scanned it before committing. The only private-looking strings were the mistyped home path and some session IDs, and I replaced those with `[removed]`. The "gmail" matches were only the patterns from earlier scan commands, not real addresses.
+
+The branch isn't merged or pushed. The beginner study is still running and isn't in this commit; when it finishes I'll compare it with the last study.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Check study output
+
+  ```bash
+  tail -5 <temp file> ls docs/beginner-study/2026-12-06-beginner-first/; git check-ignore -v docs/beginner-study/2026-12-06-beginner-first/summary.md; wc -l docs/beginner-study/2026-12-06-beginner-first/summary.md docs/beginner-study/2026-12-05-pace-spill/summary.md
+  ```
+- **Shell:** Read the new study summary
+
+  ```bash
+  sed -n 1,60p docs/beginner-study/2026-12-06-beginner-first/summary.md
+  ```
+- **Shell:** Compare runs and difficulty shares
+
+  ```bash
+  sed -n 5,14p docs/beginner-study/2026-12-05-pace-spill/summary.md; for d in 2026-12-05-pace-spill 2026-12-06-beginner-first; do echo "== $d"; for r in docs/beginner-study/$d/runs/*; do n=$(basename $r); f=$(ls $r/*.jsonl 2>/dev/null | head -1); [ -z "$f" ] && f=$(ls $r/* | head -1); echo "$n $(grep -o '"difficulty":"[a-z]*"' $f | sort | uniq -c | tr '\n' ' ') up=$(grep -c 'Speeding up' $f) down=$(grep -c 'Slowing down a little' $f)"; done; done 2>/dev/null | head -30
+  ```
+- **Shell:** Inspect the run log format
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/beginner-study/2026-12-06-beginner-first/runs && ls | head; head -c 600 average-s1.jsonl; echo; grep -o '"type":"[a-zA-Z]*"' average-s1.jsonl | sort | uniq -c
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The logs have per-page and toast events. Tallying level, steps and power use for both studies:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Tally levels, steps and power use
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/beginner-study && python3 - <<'EOF'
+  import json,glob,collections,os
+  for d in ['2026-12-05-pace-spill','2026-12-06-beginner-first']:
+      print('==',d)
+      for f in sorted(glob.glob(f'{d}/runs/*.jsonl')):
+          diffs=collections.Counter(); up=down=abil=0; steps=[]; mx=0
+          for l in open(f):
+              e=json.loads(l)
+              if e['type']=='pageStart':
+                  diffs[e.get('difficulty') or e.get('where',{}).get('difficulty')]+=1
+              if e['type']=='ability': abil+=1
+              if e['type']=='toast':
+                  tx=json.d
+  … (414 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Each toast is logged twice, so every run stepped up once and down once. Checking how the bot uses powers, since it never did before:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** See if the bot fires powers
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && grep -n -i "abilit\|power\|Enter'\|digit\|charges" scripts/beginner/bot.ts scripts/beginner/typist.ts | head -20; grep -h '"type":"ability"' docs/beginner-study/2026-12-06-beginner-first/runs/quick-s1.jsonl | head -3
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The bot never presses digits on purpose, so these power uses must be typos. Checking the typist's error model:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Check the typist's mistakes and which powers fired
+
+  ```bash
+  grep -n -i "neighbo\|slip\|wrong\|adjacent" scripts/beginner/typist.ts | head -12; python3 - <<'EOF'
+  import json,glob,collections
+  c=collections.Counter()
+  for f in glob.glob('docs/beginner-study/2026-12-06-beginner-first/runs/*.jsonl'):
+      for l in open(f):
+          e=json.loads(l)
+          if e['type']=='ability': c[e['id']]+=1
+  print(c)
+  EOF
+  ```
+- **Shell:** Find the chapter of each step
+
+  ```bash
+  python3 - <<'EOF'
+  import json,glob,os
+  for f in sorted(glob.glob('docs/beginner-study/2026-12-06-beginner-first/runs/*.jsonl')):
+      ch=None; out=[]; seen=set()
+      for l in open(f):
+          e=json.loads(l)
+          if e['type']=='pageStart': ch=e.get('chapter') or e.get('where',{}).get('chapter')
+          if e['type']=='toast':
+              tx=json.dumps(e)
+              for k,s in (('Speeding up a little','up'),('Slowing down a little','down')):
+                  if k in tx and (s,ch) not in seen: seen.add((s,ch)); out.append(f"{s}@ch{ch}")
+      print(os.path.basename(f), out)
+  EOF
+  head -c 300 docs/be
+  … (170 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Every run except kid-s1 stepped up after chapters 1 and 2, then back down somewhere in chapters 5–10, and never went up again. Writing this up in the study folder:
+
+<details><summary>2 tool calls</summary>
+
+- **Wrote** `docs/beginner-study/2026-12-06-beginner-first/findings.md`
+- **Shell:** See what the study folder adds
+
+  ```bash
+  git status --short | head; git ls-files docs/beginner-study/2026-12-05-pace-spill | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The study finished. Progress is the same or slightly better, but it found two problems with the new course.
+
+**Results, compared with the last study:**
+- **Chapters reached are the same.** Average, kid, quick and slow got to chapters 22, 17, 27 and 16. The quick persona finished the course 2–4 minutes sooner.
+- **Grades haven't changed.** Most pages are still below C.
+- **The Night Writer boss is still the wall, at a different spot.** The worst case is one slow run that took 47 tries (73 minutes) at chapter 14, where the last study's worst was 19 tries at chapter 8.
+
+**1. The level goes up too early, then never again.**
+- Seven runs of eight moved up to Normal right after chapters 1 and 2, which only have two or three keys.
+- All seven dropped back down 3–8 chapters later and never went up again. In later chapters something almost always gets past the red line, so "two chapters with nothing past" stops happening.
+- So the quick persona spent more time on Relaxed than before (79–81%, up from 69–76%), the opposite of what the plan expected.
+
+**2. Typos on the number row now fire powers.**
+- The simulated typist sometimes hits the key next to the one it wants, and q, w and e sit under 1, 2 and 3.
+- Those slips used to count as mistakes. Now they fired 34 powers by accident (21 Highlighters, 7 Paperweights, 6 Blotters); the bot never presses a number on purpose.
+- That's kinder than a mistake, but a beginner may not know why the page suddenly slowed or turned yellow, and it spends charges they wanted later.
+
+The bot doesn't read cards or choose to use powers, so this study can't judge the "Letters typed" card or the "Press 3" tips. The persona walkthrough could, but it costs about 120k Sonnet tokens.
+
+The write-up is in [findings.md](docs/beginner-study/2026-12-06-beginner-first/findings.md), next to the usual summary. Nothing is committed yet.
+
+For finding 1, I'd count only chapters from 6 on toward moving up (where the plain card ends), and allow one creature past the red line per chapter. For finding 2, I'd keep accidental powers, since they're harmless and show the power, and add a one-line toast the first time one fires ("You used the Highlighter (2)").
+
+Should I make those two changes and rerun the study?
+
+## 🧑 Prompt
+
+> Yes, change and rerun
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Find the steady counter code
+
+  ```bash
+  grep -n "steady\.\|steady =" src/main.ts; grep -n "steady: {" src/core/config.ts
+  ```
+- **Shell:** Read the counting code and config
+
+  ```bash
+  sed -n 2285,2300p src/main.ts; sed -n 2362,2370p src/main.ts; sed -n 670,680p src/core/config.ts
+  ```
+- **Shell:** Count only later chapters and allow one leak
+
+  ```bash
+  python3 - <<'EOF'
+  def rep(p,a,b):
+      s=open(p).read(); assert a in s, (p,a[:60]); open(p,'w').write(s.replace(a,b))
+  rep('src/core/config.ts',"""    /**
+       * The other way: below `upTo`, after `chapters` chapters in a row with no
+       * game over and nothing past the red line, the level steps up
+       * (core/nudges.ts courseStep). Hard and Expert stay a Free Play choice.
+       */
+      steady: { chapters: 2, upTo: 'normal' as Difficulty },""","""    /**
+       * The other way: below `upTo`, after `chapters` smooth chapters in a row,
+       * the level steps up (core/nudges.ts courseStep, smoothRun)
+  … (2229 more characters)
+  ```
+- **Shell:** Test smoothRun
+
+  ```bash
+  python3 - <<'EOF'
+  def rep(p,a,b):
+      s=open(p).read(); assert a in s, (p,a[:60]); open(p,'w').write(s.replace(a,b))
+  rep('src/main.ts',"""  /** Learn to Type chapters in a row with no game over and nothing past the margin, and whether this one has slipped yet. */""","""  /** Smooth Learn to Type chapters in a row (core/nudges.ts smoothRun), and this chapter's leaks and game overs so far. */""")
+  rep('src/core/nudges.test.ts',"""  it('only runs in Learn to Type', () => {""","""  it('counts only smooth chapters from the first that counts, allowing a leak or so', () => {
+      const { fromChapter, l
+  … (794 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the toast the first time a power fires on one key. Looking at how event tips work:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Read tipForEvent and its use
+
+  ```bash
+  grep -n "export function tipForEvent" -A25 src/core/mechanics.ts; sed -n 2636,2660p src/main.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I'll add a `oneKey` tip to the existing first-time tips, so it's saved per player like the others and respects "tips off":
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Read the mechanics list and tip styles
+
+  ```bash
+  sed -n 30,70p src/core/mechanics.ts; sed -n 95,112p src/core/mechanics.ts; grep -n "MECHANICS_BEFORE_V7\|wheel" src/core/mechanics.test.ts src/storage/schema.ts | head
+  ```
+- **Shell:** Read the toast-count test and wheel strings
+
+  ```bash
+  sed -n 140,165p src/core/mechanics.test.ts; grep -n "'tutorial.wheel" src/i18n/*.ts
+  ```
+- **Shell:** Find every use of tutorial strings by id
+
+  ```bash
+  grep -rn 'tutorial\.\${' src | grep -v test; grep -rn "MECHANICS\b" src --include=*.ts | grep -v "mechanics.ts\|test" | head
+  ```
+- **Shell:** Add the one-key power toast
+
+  ```bash
+  python3 - <<'EOF'
+  def rep(p,a,b):
+      s=open(p).read(); assert a in s, (p,a[:60]); open(p,'w').write(s.replace(a,b))
+  rep('src/core/mechanics.ts',"""  | 'wheel'
+    | AbilityId;""","""  | 'wheel'
+    /** A power fired by its number alone in Learn to Type, often by a slip: said once, naming it (main.ts). */
+    | 'oneKey'
+    | AbilityId;""")
+  rep('src/core/mechanics.ts',"""  ...ABILITIES,
+    'wheel',
+  ];""","""  ...ABILITIES,
+    'wheel',
+    'oneKey',
+  ];""")
+  rep('src/core/mechanics.ts',"""  wheel: 'toast',
+    team: 'toast',""","""  wheel: 'toast',
+    oneKey: 'toast',
+    team: 'toast',""")
+  rep('src/core/mechanic
+  … (2392 more characters)
+  ```
+- **Shell:** Fix fr/es wording; run check
+
+  ```bash
+  sed -i '' "s/'tutorial.oneKey.title': 'Tu as utilisé {power} ({key})'/'tutorial.oneKey.title': 'Pouvoir utilisé : {power} ({key})'/" src/i18n/fr.ts && sed -i '' "s/'tutorial.oneKey.title': 'Usaste {power} ({key})'/'tutorial.oneKey.title': 'Poder usado: {power} ({key})'/" src/i18n/es.ts && grep -n "tutorial.oneKey.title" src/i18n/*.ts && npm run check 2>&1 | grep -E "error|Tests |FAIL|✗|×" | grep -v "file extension\|directory index" | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Check passes. Updating the docs, then a quick browser check of the toast:
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Update requirements and core map
+
+  ```bash
+  python3 - <<'EOF'
+  def rep(p,a,b):
+      s=open(p).read(); assert a in s, (p,a[:60]); open(p,'w').write(s.replace(a,b))
+  rep('docs/REQUIREMENTS.md',"""two smooth chapters in a row (no game over, nothing past the red line) step it up, never past Normal.""","""two smooth chapters in a row (no game over, at most one creature past the red line) step it up, never past Normal. Chapters 1–5 don't count toward that: the first study of 2.51.0 (`docs/beginner-study/2026-12-06-beginner-first/`) saw every persona step up after the two-key chapters and back down soon after (`smoothRun`, `GAME_CONFIG.nudges.ste
+  … (457 more characters)
+  ```
+- **show_pane** `{"pane":"preview"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"setTimeout(() => location.reload(), 50); 'reloading'"}`
+- **preview_start** `{"name":"inky-keys-dev"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r => setTimeout(r, 1500));\nwindow.press = (key) => { const init = { key, code: key === ' ' ? 'Space' : key === 'Enter' ? 'Enter' : /^\\d$/.test(key) ? 'Digit' + key : 'Key' + key.toUpperCase(), bubbles: true, cancelable: true }; window.dispatchE
+… (1256 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The toast shows once, names the power and its key, and is saved as seen. Building, then rerunning the study:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Build
+
+  ```bash
+  npm run build 2>&1 | grep -iE "error|built in" | head -3
+  ```
+- **Shell:** Rerun the beginner study
+
+  ```bash
+  npm run beginner -- --personas average,kid,quick,slow --seeds 2 --hours 4 --speed 15 --parallel 4 --out docs/beginner-study/2026-12-06-smooth-run > <temp file> 2>&1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I made both changes, and the study is rerunning in the background. The last one took about 35 minutes, and I'll compare it when it finishes.
+
+- **Moving up later.** Chapters 1–5 no longer count toward moving up to Normal. A chapter counts as smooth with no game over and at most one creature past the red line. The rule is `smoothRun` in [nudges.ts](src/core/nudges.ts), with its numbers in `config.ts`, and it has tests.
+- **Naming a power the first time it fires.** In Learn to Type, the first time a number key fires a power, a toast says "You used the Highlighter (2)" and "Each number key uses a power when it's ready." It's a normal first-time tip, so it's saved per player and stays quiet when tips are off.
+
+In the browser, pressing 2 showed the toast once and saved it as seen, and a second press didn't show it again. `npm run check` and `npm run build` pass, and `docs/REQUIREMENTS.md` describes both changes.
+
+None of this is committed yet, including the first study's write-up.
+
+## 🧑 Prompt
+
+> Commit the working tree changes with a sensible message.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Export, redact and scan the transcript
+
+  ```bash
+  npm run transcript >/dev/null 2>&1; f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's#/Users/[removed]#/Users/[removed]#g; s#\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b#[removed]#g' "$f" && for p in '/Users/[a-z]+' '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' '[a-z0-9._%+-]+@gmail\.com' '[removed]' '(sk|ghp|gho|xox)[a-zA-Z0-9_-]{16,}'; do printf '%s: ' "$p"; grep -Eoc "$p" "$f"; done; git status --short
   ```
 
 </details>

@@ -60,6 +60,18 @@ export function courseStep(mode: string, difficulty: Difficulty, lossesInARow: n
   return null;
 }
 
+/**
+ * Smooth Learn to Type chapters in a row, after one more chapter ends
+ * (`nudges.steady`): one more if it was smooth (no game over, at most
+ * `leaksAllowed` past the red line), back to 0 if not. Chapters before
+ * `fromChapter` leave the count as it is.
+ */
+export function smoothRun(run: number, chapter: number, leaks: number, lost: boolean): number {
+  const { fromChapter, leaksAllowed } = GAME_CONFIG.nudges.steady;
+  if (chapter < fromChapter) return run;
+  return lost || leaks > leaksAllowed ? 0 : run + 1;
+}
+
 /** The next difficulty up, or null on Expert. */
 export function harderThan(difficulty: Difficulty): Difficulty | null {
   return DIFFICULTIES[DIFFICULTIES.indexOf(difficulty) + 1] ?? null;

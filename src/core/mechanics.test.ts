@@ -156,8 +156,9 @@ describe('toast tips', () => {
 
   it('cover every mechanic that is not on a card or a note', () => {
     const taught = new Set(['comboStep', 'error', 'inkRestored', 'bottleSpawned', 'eraserUsed', 'shieldUsed', 'teamSpawned', 'clashForgiven']);
-    // The ability wheel's toast comes from the app (main.ts), when Enter is tapped with a choice of powers.
-    expect(MECHANICS.filter((id) => TIP_STYLE[id] === 'toast' && id !== 'wheel').length).toBe(taught.size);
+    // The ability wheel's toast comes from the app (main.ts), when Enter is tapped with a choice of powers,
+    // and so does the one-key power's, when a number fires one.
+    expect(MECHANICS.filter((id) => TIP_STYLE[id] === 'toast' && id !== 'wheel' && id !== 'oneKey').length).toBe(taught.size);
   });
 });
 

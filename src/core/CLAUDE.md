@@ -19,7 +19,7 @@ Pure TypeScript: no DOM, no PixiJS, so all of it is unit tested. Tuning numbers 
 - `mastery.ts`: per-key mastery from hits and misses (`masteryLevel`, `suggestNextKeys`, `catchUpKeys`, `lessonOrder`).
 - `rewards.ts`: ink (XP), levels, ranks and cosmetic `UNLOCKS` (`inkForPage`, `levelForInk`, `rankForLevel`, `newUnlocks`, `stickerUnlocks`).
 - `stickers.ts`: achievements as pure rules over `*Facts` (`STICKERS`, `StickerGroup`, `newStickers`, `STICKER_IDS`).
-- `nudges.ts`: Free Write's "Ready for more?" suggestion (`nudgesFor`, `afterChapter`), and Learn to Type's hidden level, which steps down after lost pages and up after smooth chapters, never past Normal (`courseStep`, `easierThan`, `harderThan`).
+- `nudges.ts`: Free Write's "Ready for more?" suggestion (`nudgesFor`, `afterChapter`), and Learn to Type's hidden level, which steps down after lost pages and up after smooth chapters, never past Normal (`courseStep`, `smoothRun`, `easierThan`, `harderThan`).
 - `onboarding.ts`: the first-run welcome (`EXPERIENCES`, `startPlan`, `guessSetup`, `isBrandNew`).
 - `keySelection.ts`: Type Case regions and presets (`REGIONS`, `regionsFor`, `builtInPresets`, `remapSelection`, `homeRowLesson`).
 - `accents.ts`: data on how to type accented letters on each layout and platform (`ACCENT_CHAPTERS`, `howToType`, `pressCostFor`, `needsKeySteps`).

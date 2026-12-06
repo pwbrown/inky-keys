@@ -193,6 +193,8 @@ export const fr: Messages = {
   'tutorial.penPals.bodyKey': 'Appuie sur 4. Deux amis t’aident.',
   'tutorial.wheel.title': 'Maintiens Entrée pour tes pouvoirs',
   'tutorial.wheel.body': 'Appuie sur le numéro d’un pouvoir, puis relâche.',
+  'tutorial.oneKey.title': 'Pouvoir utilisé : {power} ({key})',
+  'tutorial.oneKey.body': 'Chaque touche chiffre utilise un pouvoir quand il est prêt.',
   'tutorial.blottingPaper.title': 'Le papier buvard',
   'tutorial.blottingPaper.body': 'Il a absorbé celle-là. Garde une page propre pour en gagner d’autres.',
   'settings.sound': 'Effets sonores',
