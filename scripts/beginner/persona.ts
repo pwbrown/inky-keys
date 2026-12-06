@@ -120,6 +120,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       shots: true, wallMinutes: Number(values.wall), id: `persona-${persona.id}-s${values.seed}`,
     });
   } finally {
+    // Tells the persona to stop watching the inbox (docs/beginner-study/README.md).
+    writeFileSync(join(inbox, 'done'), '');
     await server.close();
   }
   console.log(`Report: ${writeReport(outDir)}`);
