@@ -1,6 +1,6 @@
 # Beginner gameplay analysis agent
 
-Claude Code session started 2026-12-05. 50 prompts.
+Claude Code session started 2026-12-05. 51 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -8224,6 +8224,105 @@ None of this is committed yet, including the first study's write-up.
 ## 🧑 Prompt
 
 > Commit the working tree changes with a sensible message.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Export, redact and scan the transcript
+
+  ```bash
+  npm run transcript >/dev/null 2>&1; f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's#/Users/[removed]#/Users/[removed]#g; s#\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b#[removed]#g' "$f" && for p in '/Users/[a-z]+' '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' '[a-z0-9._%+-]+@gmail\.com' '[removed]' '(sk|ghp|gho|xox)[a-zA-Z0-9_-]{16,}'; do printf '%s: ' "$p"; grep -Eoc "$p" "$f"; done; git status --short
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The scan is clean. Committing the tracked changes and the first study's write-up; the study that's still running stays out:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Commit the changes and the first study
+
+  ```bash
+  git add -u && git add docs/beginner-study/2026-12-06-beginner-first && git status --short && git commit -q -F - <<'EOF'
+  Step up later in Learn to Type, and name powers fired by a slip
+
+  - Chapters 1-5 no longer count toward stepping up to Normal, and a
+    smooth chapter may let one creature past the red line (smoothRun,
+    nudges.steady.fromChapter and leaksAllowed)
+  - The first power fired by a number key says which it was ("You used
+    the Highlighter (2)"), as the oneKey tip
+  - Beginner study of 2.51.0 (2026-12-06-beginner-first): the level
+    stepped up after the two-key chapters and never again,
+  … (202 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I committed the work on `feat/beginner-first-course` as `d1ee7ae`, "Step up later in Learn to Type, and name powers fired by a slip". The bullets cover:
+- the later step up to Normal, with one creature allowed past the red line;
+- the first-time toast that names a power fired by a number key;
+- the first 2.51.0 study (`2026-12-06-beginner-first`): its findings, summary and data;
+- `docs/REQUIREMENTS.md`, the `src/core` map and this session's transcript.
+
+I scanned the transcript before committing, and nothing private was left in it. The study that's still running isn't in this commit, and I'll compare it with the first one when it finishes. The branch isn't merged or pushed.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Compare the rerun with the first study
+
+  ```bash
+  tail -2 <temp file> sed -n 5,14p docs/beginner-study/2026-12-06-smooth-run/summary.md; python3 - <<'EOF'
+  import json,glob,collections,os
+  for d in ['2026-12-06-beginner-first','2026-12-06-smooth-run']:
+      print('==',d)
+      for f in sorted(glob.glob(f'docs/beginner-study/{d}/runs/*.jsonl')):
+          diffs=collections.Counter(); abil=collections.Counter(); ch=None; out=[]; seen=set(); onekey=0
+          for l in open(f):
+              e=json.loads(l)
+              if e['type']=='pageStart': diffs[e.get('difficulty')]+=1; ch=e.get('chapter')
+             
+  … (458 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now hardly anyone moves up. Only the quick persona does, around chapter 10–11, and it drops back 1–2 chapters later. Writing it up:
+
+<details><summary>1 tool call</summary>
+
+- **Wrote** `docs/beginner-study/2026-12-06-smooth-run/findings.md`
+
+</details>
+
+### 🤖 Claude
+
+The rerun fixed the early bounce, but it shows Normal is too big a step for these simulated beginners.
+
+**Results:**
+- **No early bounce.** Nobody moves up after the two-key chapters any more.
+- **Progress is the same.** Every persona reached the same chapter, and one quick run finished 10 minutes sooner.
+- **The worst boss walls are smaller.** The slow persona's Night Writer at chapter 14 went from 47 tries to 33. The kid's worst went from 19 to 9.
+- **The power toast showed once per player, as meant.** For most runs that was in chapter 11, at the first slip that fired a power. One quick run fired powers but never logged the toast. Its first slip probably landed while another toast was on screen; I didn't confirm that.
+
+**What it shows:** only the quick persona ever earns the move up to Normal, around chapter 10–11. Both times it fell back down 1–2 chapters later. Everyone else stayed on Relaxed for all four hours. So the hidden level now acts almost like "always Relaxed". What adapts is the slowdown below Relaxed after losses, which is what's helping.
+
+I see three options:
+- **Leave it.** Relaxed suits a beginner, and Normal stays a Free Play choice. This is my recommendation.
+- **Add steps between Relaxed and Normal,** so the course can speed up a little at a time. That's a bigger change to the difficulty system.
+- **Judge "ready for more" by speed,** using your parked idea about how far from the right edge words are finished.
+
+The write-up is in [findings.md](docs/beginner-study/2026-12-06-smooth-run/findings.md), next to the summary. It isn't committed yet. The branch is two commits ahead of `main` and not pushed.
+
+Should I leave the level as it is, commit this study, and merge 2.51.0 into `main`?
+
+## 🧑 Prompt
+
+> Yes, merge it
 
 <details><summary>1 tool call</summary>
 
