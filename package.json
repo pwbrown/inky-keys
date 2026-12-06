@@ -1,6 +1,6 @@
 {
   "name": "inky-keys",
-  "version": "2.50.1",
+  "version": "2.50.2",
   "private": true,
   "description": "An offline-first, open-source typing game where you choose which keys to practice.",
   "license": "MIT",

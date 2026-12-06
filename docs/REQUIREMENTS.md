@@ -451,6 +451,7 @@ The first beginner study (`docs/beginner-study/2026-12-05/findings.md`) found th
 - **No grade on the first chapter.** Learn to Type's first chapter (`apprentice.ungradedChapters`) shows "Page done! Grades start in chapter 2." in place of a letter and stars, and finishing a page earns full stars (`isGraded`, `pageStars` in `campaign.ts`). Stickers and records still see the real grade.
 - **"Use it now" closes the unlock card.** It used to stay open as "Using it ✓" and needed a second press. Now it moves on to the next new thing, or closes after the last (`nextAfterEquip` in `unlockDialog.ts`).
 - **New boss order** (`BOSS_RANK`): the Squid, Carbon Copy, Vanishing Ink, the Spill, the Doubler, the Night Writer. The Spill is a test of speed, so it moved from chapter 3 to chapter 6. Which chapter and which Daily gets which boss changes again.
+- **Plain tips (2.50.2).** The persona walkthrough (`docs/beginner-study/2026-12-05-persona/findings.md`) found a seven-year-old skipped the boss tips and didn't know words like margin, index finger, violet, crimson, lure or "Tab lets go". Tips now say what to type first in a child's words: "the red line" for the margin (How to play still explains the margin), "pointer finger", red and purple ink. Tab is left to How to play.
 
 ## 14. Open Questions / TODO
 

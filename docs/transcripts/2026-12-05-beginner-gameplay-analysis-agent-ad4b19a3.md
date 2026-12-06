@@ -1,6 +1,6 @@
 # Beginner gameplay analysis agent
 
-Claude Code session started 2026-12-05. 36 prompts.
+Claude Code session started 2026-12-05. 41 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -5571,6 +5571,358 @@ Do you want to start on any of these findings, or commit the write-up and script
   ```bash
   git checkout -q -b chore/persona-walkthrough && git branch --show-current && npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's/[removed]/[removed]/g; s/[removed]/[removed]/gi; s/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -noiE ".{30}([removed]|[removed]|@gmail|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]).{10}" $F | grep -v "gmail|"; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}" $F | sort -u; ls docs/beginner-
   … (44 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The transcript scan is clean, and `inbox/` and `runs/` stay git-ignored. Committing:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Commit the walkthrough write-up, script fix and transcript
+
+  ```bash
+  git add -A docs scripts && git status --short | grep -E "inbox|runs/" ; git commit -q -F - <<'EOF'
+  Beginner study: first persona walkthrough (Layer 2)
+
+  - A simulated seven-year-old (Claude Sonnet, seeing only the screen) played 90 minutes of Learn to Type on 2.50.1 and judged 27 new screens
+  - Findings: tips are too long and use words a child doesn't know, powers (hold Enter + a number) are never used, the page card's numbers mean nothing yet, "Use it now" shows no visible change, and setup asks a non-typist to type a name
+  - What worked: "Tricky chapter?", the spacebar tip, prizes and stickers
+
+  … (209 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've committed it as `007efc9` ("Beginner study: first persona walkthrough (Layer 2)"). The project's rules say not to commit on `main`, so it's on a new branch, `chore/persona-walkthrough`.
+
+The commit includes the walkthrough's findings and summary, the fix that tells the child the run is over, and the updated transcript. The scan found no private details, and the child's screen-by-screen answers and the run logs stay out because git already ignores them. The working tree is clean.
+
+Nothing is merged, pushed or tagged. It's documentation and a study-script fix only, so players won't see anything and no release is needed.
+
+Shall I fast-forward `main` to it and delete the branch?
+
+## 🧑 Prompt
+
+> Yes, merge it
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Fast-forward main and delete the branch
+
+  ```bash
+  git checkout -q main && git merge --ff-only chore/persona-walkthrough 2>&1 | tail -1 && git branch -d chore/persona-walkthrough && git log --oneline -1 && git branch && git status -sb | head -1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've fast-forwarded `main` to `007efc9`, the persona walkthrough commit, and deleted `chore/persona-walkthrough`. The only other local branch left is `feat/book-animations`, your parked work.
+
+Your local `main` is now 1 commit ahead of GitHub. Nothing is pushed.
+
+Shall I push `main`?
+
+## 🧑 Prompt
+
+> Yes, push it
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Push main to GitHub
+
+  ```bash
+  git push origin main 2>&1 | tail -1 && git status -sb | head -1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've pushed `main` to GitHub (`efd8dd7..007efc9`), and it's now level with `origin/main`.
+
+The push will likely trigger the site's deploy workflow again. That's harmless: the commit only adds the study write-up and the study-script fix, so the game players get is unchanged.
+
+## 🧑 Prompt
+
+> what's next
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Bring the study memory up to date
+
+  ```bash
+  cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory && sed -i '' 's/merged to main 2026-12-05 with 12 fixes (2.50.1 untagged); compare new runs with 2026-12-05-pace-spill/released in 2.50.1 (12 fixes); persona walkthrough done; compare new runs with 2026-12-05-pace-spill/' MEMORY.md && python3 - <<'EOF'
+  p='beginner-study-paused.md'; s=open(p).read()
+  s=s.replace('description: "Beginner-study harness and all 12 fixes merged to main 2026-12-05 (2.50.1, untagged); Layer 2 persona walkthrough never run"','description: "Beginner-study harness and 12 fixes released in 
+  … (1066 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Everything from this session is shipped and pushed, and my notes on the study are up to date. Here's what I'd do next, in order:
+
+1. **Rewrite the tips in plain words.** This is the walkthrough's strongest finding and the smallest job: mostly changes to the English text, plus the French and Spanish versions.
+   - Boss tips become one line saying what to type first, and the fight teaches the rest.
+   - Replace "margin" with "the red line", and "violet" or "crimson" with colours a child knows.
+   - Drop "home row", "index finger" and "Tab lets go" from the early tips, or show the thing instead.
+   
+   This also matches your preference for short, one-line player text.
+
+2. **A beginner-first Learn to Type, planned as one piece.** This is your hidden-difficulty idea together with walkthrough findings 2 and 3, which touch the same screens:
+   - No difficulty choice: everyone starts as a beginner and the game adjusts on its own, using the slowdowns and offers it already has.
+   - A simpler page card in early chapters, with one plain result instead of WPM, accuracy and the wrong-key count.
+   - Powers spaced out much further, or given a one-key way in for beginners, and shown in use once.
+   
+   This one deserves a plan first, because it changes the Contents screen, the saved difficulty Free Play also uses, and the "Tricky chapter?" and "Ready for more?" offers.
+
+3. **Scope the short reading pages.** These are your typing-test pages made from the keys learned so far. Scoping means finding the first chapter with enough keys for phrases and how often the pages come.
+
+**Smaller things, when it suits:**
+- Show unlocked prizes as soon as you pick "Use it now".
+- Let a child skip typing their name in setup.
+- Have a native speaker check the new French and Spanish text.
+- Watch one real session with your kids, to tune the simulated learners and to check the "most pages are on Relaxed" finding.
+
+Should I start with the tip rewrite?
+
+## 🧑 Prompt
+
+> Yes, rewrite the tips
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Branch and list the tip strings in English
+
+  ```bash
+  git checkout -q -b feat/plain-tips && cat /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory/terse-player-text.md | sed -n 5,30p; grep -n "'mechanic\.\|'tip\.\|'briefing\.\|'boss\.\(squid\|carbon\|vanish\|spill\|doubler\|lamp\)\|'overlay.lost\|'intro\.\|home row\|index finger\|margin\|Tab lets" src/i18n/en.ts | head -120
+  ```
+- **Shell:** Read the tutorial strings and chapter intro
+
+  ```bash
+  sed -n 110,200p src/i18n/en.ts; sed -n 995,1020p src/i18n/en.ts
+  ```
+- **Shell:** Read the current French and Spanish for those keys
+
+  ```bash
+  grep -n "Tab" src/i18n/en.ts | grep -v release | head; for k in tutorial.basics.body tutorial.blotling.body tutorial.margin.title tutorial.crimson.title tutorial.violet.title tutorial.spill.body tutorial.squid.body tutorial.doubler.body tutorial.carbon.body tutorial.vanish.body tutorial.lamp.body tutorial.combo.body tutorial.recovery.body tutorial.eraser.body tutorial.blottingPaper.body tutorial.runon.body tutorial.runon.hint overlay.lost.speed overlay.lost.mistakes note.leaks overlay.tile.leaks overlay.intro.first finger.index nudge.steadyBody; do echo "== $k"; grep -h "  '$k':" src/i18n/fr.t
+  … (22 more characters)
+  ```
+- **Shell:** List the How to play strings
+
+  ```bash
+  grep -n "  'how\." src/i18n/en.ts | head -50
+  ```
+- **Shell:** See how French writes the space before ? and !
+
+  ```bash
+  grep -c $' ' src/i18n/fr.ts; grep -c '\\u202f' src/i18n/fr.ts; grep -n "'stuck.title'\|'tutorial.vanish.body'" src/i18n/fr.ts | cat -A 2>/dev/null | head -3 || grep -n "'stuck.title'" src/i18n/fr.ts | od -c | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Writing the plain-word versions now. First a check of what the squid is called in French and Spanish:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Read the boss names in French and Spanish
+
+  ```bash
+  grep -h "'tutorial.squid.title'\|'tutorial.carbon.title'\|'tutorial.lamp.title'" src/i18n/fr.ts src/i18n/es.ts
+  ```
+- **Shell:** Rewrite the tips in en, fr and es, and run the i18n tests
+
+  ```bash
+  python3 - <<'EOF'
+  import re
+  N=' '
+  T={
+  'en':{
+  'tutorial.basics.body':'Type the letter on each drip before it reaches the red line.',
+  'tutorial.blotling.body':'Type all the letters of the word.',
+  'tutorial.margin.title':'The red line',
+  'tutorial.crimson.title':'Red ink',
+  'tutorial.violet.title':'Purple ink',
+  'tutorial.combo.body':'No mistakes keeps it going, up to ×4.',
+  'tutorial.recovery.body':'Type with no mistakes to get ink back.',
+  'tutorial.eraser.body':'It rubbed out that mistake. Type with no mistakes to get it back.',
+  'tutorial.blottingPaper.body':'It soaked that one up. Keep a page clea
+  … (4706 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The English, French and Spanish text is rewritten, and the translation tests pass. Running the full checks:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Run check and build
+
+  ```bash
+  npm run check 2>&1 | grep -E "Tests |error|✖|FAIL|expected" | head; npm run build 2>&1 | grep -iE "error|built in" | head -3
+  ```
+
+</details>
+
+### 🤖 Claude
+
+All 826 tests and the build pass. Checking the new text in the browser, starting with chapter 1's intro card:
+
+<details><summary>2 tool calls</summary>
+
+- **navigate** `{"url":"http://localhost:5173/"}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"wait","duration":2}},{"name":"computer","input":{"action":"left_click","coordinate":[300,394],"action_summary":"Opens Learn to Type"}},{"name":"computer","input":{"action":"wait","duration":1}},{"name":"computer","input":{"action":"left_click","coord
+… (179 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The dev server stopped overnight. Restarting it:
+
+<details><summary>2 tool calls</summary>
+
+- **preview_start** `{"name":"inky-keys-dev"}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"wait","duration":3}},{"name":"computer","input":{"action":"screenshot","scale":0.5}}]}`
+
+</details>
+
+### 🤖 Claude
+
+This tab has a fresh profile, which is ideal: I'll go through setup as a new player would.
+
+<details><summary>7 tool calls</summary>
+
+- **find** `{"query":"Next"}`
+- **computer** `{"action":"left_click","ref":"ref_70","action_summary":"Goes to setup step 2"}`
+- **find** `{"query":"Next"}`
+- **computer** `{"action":"left_click","ref":"ref_103","action_summary":"Goes to setup step 3"}`
+- **find** `{"query":"new to typing"}`
+- **computer** `{"action":"left_click","ref":"ref_107","action_summary":"Picks I'm new to typing"}`
+- **computer** `{"action":"screenshot"}`
+
+</details>
+
+### 🤖 Claude
+
+Chapter 1's intro now says "pointer finger" and "Feel the little bumps?". Next, the first tip:
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"key","text":"Return","action_summary":"Begins chapter 1"}},{"name":"computer","input":{"action":"wait","duration":1}},{"name":"computer","input":{"action":"screenshot","scale":0.7}}]}`
+
+</details>
+
+### 🤖 Claude
+
+Now a boss card, through the dev-only boss link:
+
+<details><summary>6 tool calls</summary>
+
+- **navigate** `{"url":"http://localhost:5173/?boss=carbon"}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"wait","duration":2}},{"name":"computer","input":{"action":"screenshot","scale":0.7}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"wait","duration":3}},{"name":"computer","input":{"action":"screenshot","scale":0.7}}]}`
+- **Shell:** Read the latest release entry's format
+
+  ```bash
+  grep -n "RELEASES" -A14 src/core/releases.ts | head -24; grep -n "release.2.50.1" src/i18n/en.ts
+  ```
+- **Shell:** Add the 2.50.2 release entry and bump the version
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/releases.ts'; s=open(p).read()
+  a="""export const RELEASES: readonly Release[] = [
+    {
+      version: '2.50.1',"""
+  assert a in s
+  s=s.replace(a,"""export const RELEASES: readonly Release[] = [
+    {
+      version: '2.50.2',
+      date: '2026-12-06',
+      notes: ['release.2.50.2.plainTips'],
+    },
+    {
+      version: '2.50.1',""",1)
+  open(p,'w').write(s)
+  p='src/i18n/en.ts'; s=open(p).read()
+  a="  'release.2.50.1.bossEase':"
+  s=s.replace(a,"  'release.2.50.2.plainTips': 'Tips are shorter and use plainer words, like “the red line” for the margin.',\n"+a,1)
+  open(p,'w').write(s)
+  EOF
+  npm
+  … (132 more characters)
+  ```
+- **Shell:** Note the change in the requirements and rerun the checks
+
+  ```bash
+  python3 - <<'EOF'
+  p='docs/REQUIREMENTS.md'; s=open(p).read()
+  a="\n## 14. Open Questions / TODO"
+  assert a in s
+  s=s.replace(a,"""- **Plain tips (2.50.2).** The persona walkthrough (`docs/beginner-study/2026-12-05-persona/findings.md`) found a seven-year-old skipped the boss tips and didn't know words like margin, index finger, violet, crimson, lure or "Tab lets go". Tips now say what to type first in a child's words: "the red line" for the margin (How to play still explains the margin), "pointer finger", red and purple ink. Tab is left to How to play.
+  """+a,1)
+  open(p,'w').write(s)
+  EOF
+  npm run ch
+  … (128 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've rewritten the tips in plain words, and they're ready on `feat/plain-tips`. Nothing is committed yet.
+
+**What changed:** the tips the simulated child skipped or didn't understand now use words a seven-year-old knows, in English, French and Spanish.
+
+| Before | After |
+|---|---|
+| …before it crosses the red margin | …before it reaches the red line |
+| Type the whole word. Tab lets go of it. | Type all the letters of the word. |
+| Rest your fingers on the home row (f and j have little bumps)… | Put your pointer fingers on f and j. Feel the little bumps? |
+| f: left index finger | f: left pointer finger |
+| Two words, five copies each, faster every time. The last two copies are blank: type them from memory. | Its words come again and again. Remember them: the last ones have no letters! |
+| Its lure lights up the page round it as it swims… | It's dark! Type the words you can see. |
+| It drips as it goes, in its own ink: violet drips, then crimson… | Type its three words. Pop its drips as they come. |
+| Type the tentacles to pop its bubble, then type the body. | Type the arms first. Then type the squid. |
+| Crimson ink / Violet ink | Red ink / Purple ink |
+| Too much got past the margin. | Too many got past the red line. |
+
+The Doubler and Vanishing Ink tips, and the bits that said "slip" or "clean run", were shortened the same way. Tab is still explained in How to play, along with what the margin is.
+
+**Release:** I added a 2.50.2 entry: "Tips are shorter and use plainer words, like 'the red line' for the margin." I also set the version to 2.50.2 and added a note to `REQUIREMENTS.md`.
+
+**Checks:**
+- `npm run check` (826 tests) and the build pass.
+- In the browser, on a fresh profile, I saw the new chapter 1 intro, the Drips tip and the Carbon Copy boss tip.
+- I didn't rerun the beginner study, which the project's rules ask for after tip changes. Its simulated learners don't read the text, so it can't measure wording.
+- The way to test wording is another walkthrough with the simulated child. That costs about 120k Sonnet tokens.
+- The French and Spanish still need a native speaker's review.
+
+Shall I commit it?
+
+## 🧑 Prompt
+
+> Yes, commit it
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Export, redact and scan the transcript
+
+  ```bash
+  npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's/[removed]/[removed]/g; s/[removed]/[removed]/gi; s/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -noiE ".{30}([removed]|[removed]|@gmail|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]).{10}" $F | grep -v "gmail|"; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}" $F | sort -u; git status --short
   ```
 
 </details>
