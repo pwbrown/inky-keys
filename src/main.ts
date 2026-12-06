@@ -114,7 +114,7 @@ import { openWelcomeDialog, type WelcomeChoices } from './ui/welcomeDialog';
 import { hideWordsNote, showWordsNote } from './ui/wordsNote';
 import { openChoiceDialog, type Choice } from './ui/choiceDialog';
 import { startTogether } from './ui/partyStart';
-import { afterChapter, answered, harderThan, nudgesFor, stuckOffer, type NudgeKind } from './core/nudges';
+import { afterChapter, answered, harderThan, nudgesFor, steadyOffer, stuckOffer, type NudgeKind } from './core/nudges';
 import { markKeyboardNoticeSeen, needsKeyboardNotice } from './ui/mobileNotice';
 import { STICKERS, type StickerFacts, type StickerGroup } from './core/stickers';
 import { RELEASES, compareVersions, releasesToAnnounce, MAX_NEW_RELEASES_SHOWN, type Release } from './core/releases';
@@ -222,9 +222,12 @@ async function main(): Promise<void> {
   let reward: { ink: number; levelUp: number | null; unlocked: string[]; items: UnlockedItem[] } = { ink: 0, levelUp: null, unlocked: [], items: [] };
   /** Grades of the Free Write chapter being played, and a suggestion waiting to show (M29). */
   let chapterGrades: { chapter: number; grades: Grade[] } = { chapter: -1, grades: [] };
-  let pendingNudge: { chapter: number; offers: NudgeKind[] } | null = null;
+  /** `steady`: offered because Learn to Type chapters went smoothly (core/nudges.ts steadyOffer), not for top grades. */
+  let pendingNudge: { chapter: number; offers: NudgeKind[]; steady?: boolean } | null = null;
   /** Learn to Type game overs in a row in one chapter, and the chapters already offered an easier difficulty (this session). */
   const stuck = { chapter: -1, losses: 0, offered: new Set<number>() };
+  /** Learn to Type chapters in a row with no game over and nothing past the margin, and whether this one has slipped yet. */
+  const steady = { chapters: 0, slipped: false };
   /** Every key of the Everything preset on the player's layout. */
   const everythingKeys = (): string[] => [...(presets().find((p) => p.id === 'everything')?.chars ?? [])];
 
@@ -2050,11 +2053,12 @@ async function main(): Promise<void> {
 
   /**
    * "Tricky chapter?" (core/nudges.ts stuckOffer): after a few game overs in a
-   * row in one Learn to Type chapter, offer the next easier difficulty, once per
-   * chapter. Picking it changes the retry and every page after it.
+   * row on one Learn to Type chapter's ordinary pages, offer the next easier
+   * difficulty, once per chapter. Boss pages don't count: they ease off after
+   * losses already. Picking it changes the retry and every page after it.
    */
   const offerEasier = () => {
-    if (game.mode !== 'apprentice' || game.coop) return;
+    if (game.mode !== 'apprentice' || game.coop || game.page.hasBoss) return;
     const chapter = game.page.chapter;
     stuck.losses = stuck.chapter === chapter ? stuck.losses + 1 : 1;
     stuck.chapter = chapter;
@@ -2073,6 +2077,7 @@ async function main(): Promise<void> {
           label: t('stuck.easier', { difficulty: label }),
           primary: true,
           onPick: () => {
+            steady.chapters = 0;
             game.difficulty = easier;
             game.selectedDifficulty = easier;
             store.update((save) => {
@@ -2144,7 +2149,7 @@ async function main(): Promise<void> {
     openChoiceDialog(document.body, {
       emoji: '🚀',
       title: t('nudge.title'),
-      lines: [t('nudge.body', { chapter: nudge.chapter }), t(nudge.offers.length > 1 ? 'nudge.bothHelp' : nudge.offers[0] === 'everything' ? 'nudge.everythingHelp' : 'nudge.harderHelp')],
+      lines: [nudge.steady ? t('nudge.steadyBody', { chapters: GAME_CONFIG.nudges.steady.chapters }) : t('nudge.body', { chapter: nudge.chapter }), t(nudge.offers.length > 1 ? 'nudge.bothHelp' : nudge.offers[0] === 'everything' ? 'nudge.everythingHelp' : 'nudge.harderHelp')],
       choices,
       footer: { id: 'nudge-never', label: t('nudge.never'), onPick: () => answer(true) },
       escapeId: 'nudge-later',
@@ -2292,6 +2297,17 @@ async function main(): Promise<void> {
             const earned = pageStars(game.mode, game.page.chapter, pageGrade(game.pageStats, pageTotal(game.page)));
             stars = earned;
             recordApprenticePage(save, game.page.chapter, game.page.index, earned, isLastPageOfChapter(game.page));
+            // "Ready for more?" in Learn to Type: smooth chapters in a row on an easier difficulty.
+            if (game.pageStats.leaks > 0) steady.slipped = true;
+            if (isLastPageOfChapter(game.page)) {
+              steady.chapters = steady.slipped ? 0 : steady.chapters + 1;
+              steady.slipped = false;
+              save.nudges = afterChapter(save.nudges);
+              if (steadyOffer(game.mode, steady.chapters, game.difficulty, save.nudges)) {
+                steady.chapters = 0;
+                pendingNudge = { chapter: game.page.chapter + 1, offers: ['harder'], steady: true };
+              }
+            }
           }
           // "Ready for more?": every Free Write page's grade, for the check when its chapter ends.
           if (game.mode === 'practice') {
@@ -2360,6 +2376,7 @@ async function main(): Promise<void> {
           newBest = recordResult(save, game.difficulty, game.stats.score, game.page.chapter + 1);
           save.notebook = null;
         });
+        if (game.mode === 'apprentice') steady.slipped = true;
         offerEasier();
         break;
       default:

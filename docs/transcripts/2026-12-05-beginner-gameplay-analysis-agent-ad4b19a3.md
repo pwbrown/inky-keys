@@ -1,6 +1,6 @@
 # Beginner gameplay analysis agent
 
-Claude Code session started 2026-12-05. 24 prompts.
+Claude Code session started 2026-12-05. 27 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -4062,12 +4062,573 @@ Shall I commit fixes 5–8 together with the study write-up?
 
 > Commit the working tree changes with a sensible message.
 
-<details><summary>1 tool call</summary>
+<details><summary>2 tool calls</summary>
 
 - **Shell:** Check the study folder and export the transcript
 
   ```bash
   du -sh docs/beginner-study/2026-12-05-fixes && ls docs/beginner-study/2026-12-05-fixes && npm run transcript 2>&1 | tail -3 && git status --short
+  ```
+- **Shell:** See how the baseline study was committed
+
+  ```bash
+  git ls-files docs/beginner-study/2026-12-05 | head; du -sh docs/beginner-study/2026-12-05; cat .gitignore | grep -i beginner; grep -n -i "runs" docs/beginner-study/README.md | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Runs are git-ignored, good. Now scanning the transcript diff with generic patterns.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Scan the new transcript lines for private details
+
+  ```bash
+  f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; git diff -U0 $f | grep '^+' > <temp file> wc -l < <temp file> grep -nEo '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|/Users/[a-z]+|sk-[A-Za-z0-9]{8,}|gh[pousr]_[A-Za-z0-9]{10,}|AKIA[0-9A-Z]{12,}|[Pp]assword[:=]\S+|\b[0-9]{6}\b code' <temp file> | sort | uniq -c | sort -rn | head -20; grep -c "/Users/" $f; grep -Eo "/Users/[A-Za-z]+" $f | sort | uniq -c
+  ```
+- **Shell:** See which personal paths the transcript contains
+
+  ```bash
+  f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; grep -on "/Users/[^ \`\"')]\{0,40\}" $f | sort -t: -k2 | uniq -c -f0 | awk '{print $2}' | cut -d: -f2- | sort | uniq -c; git log -p -1 --format= -- $f | grep -c [removed]; git log --format=%s -3 -- $f
+  ```
+- **Shell:** See how earlier commits redacted the transcript
+
+  ```bash
+  f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; git show HEAD:$f | grep -oE "\[removed[^]]*\]|\[redacted[^]]*\]" | sort | uniq -c; grep -oE "\bad[0-9a-f]{12,}\b|agent-[0-9a-f]{8,}" $f | sort | uniq -c | head
+  ```
+- **Shell:** Redact the personal path from the transcript
+
+  ```bash
+  f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; perl -pi -e 's/[removed]/[removed]/g; s/[removed]/[removed]/gi' $f; grep -ciE "[removed]|[removed]|gmail" $f; git show HEAD:$f | grep -c "agent-ad4b19a3"
+  ```
+- **Shell:** Show the remaining matches
+
+  ```bash
+  f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; grep -noiE ".{30}([removed]|[removed]|gmail).{30}" $f
+  ```
+- **Shell:** Read the previous redaction command
+
+  ```bash
+  f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; sed -n 3287p $f | cut -c1-400
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Redacting the transcript the same way as earlier commits (uppercase UUIDs and some IDs), then committing.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Apply the earlier ID redactions and rescan for secrets
+
+  ```bash
+  F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -cE 'sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]' $F; git diff --stat -- docs/transcripts | tail -1
+  ```
+- **Shell:** Commit fixes 5–8, the study rerun and the transcript
+
+  ```bash
+  git add -A docs src scripts && git status --short | grep -v "^[AM] " ; git commit -q -F - <<'EOF'
+  Help stuck beginners, ease the first chapters, and rerun the study
+
+  - Offer "Tricky chapter?" (try Relaxed) after 3 game overs in a row in one Learn to Type chapter
+  - Unlock the Blotter at chapter 5 / level 4, after the Eraser
+  - Don't grade Learn to Type's first chapter: pages show "Page done!" and earn full stars
+  - Close the unlock dialog once the last "Use it now" is pressed; earlier ones move focus to the next
+  - Beginner study: don't count repeated game overs as a stuck screen
+  - Beginner study 
+  … (187 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've committed fixes 5–8 on `feat/boss-easing` as `fe8e7ea` ("Help stuck beginners, ease the first chapters, and rerun the study"). The working tree is clean.
+
+The commit includes:
+- **Fixes 5–8:**
+  - The "Tricky chapter?" offer.
+  - The Blotter moved to chapter 5.
+  - No grades in chapter 1.
+  - The unlock dialog closing after the last "Use it now".
+- **The study harness fix:** repeated game overs no longer count as a stuck screen.
+- **The rerun write-up:** findings, summary.md and summary.json. The 27 MB of run logs and screenshots stay out, as git already ignores them.
+- **The updated transcript:** the export brought back your home folder path and some IDs. I removed them the same way as in earlier commits, and a scan found no secrets.
+
+These changes go into the unreleased 2.50.1, which already has its four release notes, so this commit only marks it as including bug fixes. Nothing is merged to `main`, pushed or tagged.
+
+Should I rerun the beginner study with fixes 5–8 to see whether the Relaxed offer catches the game overs from chapter 6 on?
+
+## 🧑 Prompt
+
+> Yes, rerun it
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Check the options used for the last run
+
+  ```bash
+  head -c 600 docs/beginner-study/2026-12-05-fixes/summary.json; echo; grep -n '"beginner"' package.json; head -12 docs/beginner-study/2026-12-05-fixes/summary.md
+  ```
+- **Shell:** Look up the study's default options
+
+  ```bash
+  grep -nE "seeds|hours|personas|parallel|wall|out" scripts/beginner/career.ts | grep -iE "default|\?\?|=" | head -15
+  ```
+- **Shell:** Rerun the beginner study with fixes 5–8
+
+  ```bash
+  npm run beginner -- --personas average,kid,quick,slow --seeds 2 --hours 4 --speed 15 --parallel 4 --out docs/beginner-study/2026-12-05-fixes-5-8 2>&1 | grep --line-buffered -vE "^\s*$" | tail -40
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The rerun has started with the same setup as last time: 4 personas, 2 seeds each, 4 simulated hours at 15× speed, running 4 at a time. Results will go in `docs/beginner-study/2026-12-05-fixes-5-8/`.
+
+It should take about 40 minutes. I won't edit the game code while it runs, since the study plays the code in this checkout. When it finishes, I'll compare it with the baseline and the fixes 1–4 run.
+
+The main question is whether the "Tricky chapter?" offer catches the game overs on ordinary pages from chapter 6 on, and the slow learner at the Spill.
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Read the run's output and summary table
+
+  ```bash
+  tail -15 <temp file> sed -n 5,20p docs/beginner-study/2026-12-05-fixes-5-8/summary.md
+  ```
+- **Shell:** Compare chapters reached, game overs and boss walls across runs
+
+  ```bash
+  cat > <temp file> <<'EOF'
+  import fs from 'fs';
+  for (const dir of process.argv.slice(2)) {
+    console.log('==', dir);
+    for (const r of JSON.parse(fs.readFileSync(dir + '/summary.json'))) {
+      const at = (m) => Math.max(0, ...r.chapters.filter(c => c.startedAt <= m).map(c => c.chapter));
+      let pages = 0, overs = 0, bossOvers = 0;
+      for (const c of r.chapters) { pages += c.pages; overs += c.gameOvers; }
+      for (const c of r.chapters) if (c.boss) bossOvers += Math.max(0, c.bossTries - (c.bossBeaten ? 1 : 0));
+      const ord = overs - bossOvers;
+    
+  … (451 more characters)
+  ```
+- **Shell:** Check the slow run's log for the Relaxed offer
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/beginner-study/2026-12-05-fixes-5-8/runs && ls | head; f=$(ls slow-s1*.jsonl | head -1); grep -o '"type":"[a-zA-Z]*"' $f | sort | uniq -c | sort -rn | head -20; grep -i "tricky\|relaxed" $f | head -5 | cut -c1-300
+  ```
+- **Shell:** Count Relaxed offers and inspect the slow run's Lamp tries
+
+  ```bash
+  for f in *.jsonl; do echo "$f: $(grep -c 'Tricky chapter' $f) offers, first at ch $(grep -m1 'Tricky chapter' $f | grep -o '"chapter":[0-9]*' | head -1)"; done; node -e '
+  const L=require("fs").readFileSync("slow-s1.jsonl","utf8").trim().split("\n").map(JSON.parse);
+  const lamp=L.filter(e=>e.type==="pageEnd"&&e.chapter===8&&e.boss==="lamp"||e.type==="pageEnd"&&e.chapter===8&&e.page===e.pages);
+  const s=lamp.slice(0,3).concat(lamp.slice(-3));
+  for(const e of s) console.log(JSON.stringify({r:e.result,acc:e.accuracy,leaks:e.leaks,inkLeft:e.inkLeft,sec:e.seconds,wpm:e.wpm,tw:e.typistWpm,diff:e.difficu
+  … (62 more characters)
+  ```
+- **Shell:** Look up how the Lamp boss works
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && grep -n "lamp" src/core/config.ts | head -20; grep -n "lamp" -i src/core/bosses.ts | head -20
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The rerun finished. I'm comparing it with the earlier runs; one more check is whether players ever move back off Relaxed.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Check difficulty over time and the share of pages graded C or better
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/beginner-study/2026-12-05-fixes-5-8/runs && for f in *.jsonl; do echo "$f $(grep '"type":"pageStart"' $f | grep -o '"difficulty":"[a-z]*"' | uniq -c | tr '\n' ' ')"; done; cd ../ && grep -A3 "Grades\b" summary.md | head -0; node -e '
+  for (const d of ["2026-12-05-fixes","2026-12-05-fixes-5-8"]) { const S=require("/Users/[removed]/projects/inky-keys/docs/beginner-study/"+d+"/summary.json"); 
+   console.log(d, S.map(r=>{let g={};for(const c of r.chapters)for(const[k,v]of Object.entries(c.grades||{}))g[k]=(g[k]||0)+v; const t=Object.values(g).reduce((a
+  … (193 more characters)
+  ```
+- **Wrote** `docs/beginner-study/2026-12-05-fixes-5-8/findings.md`
+- **Edited** `docs/beginner-study/2026-12-05-fixes-5-8/findings.md`
+
+</details>
+
+### 🤖 Claude
+
+Fixes 5–8 helped a lot. They also showed two new problems: everyone ends up on Relaxed for good, and the Lamp is now the big wall. Full write-up is in [findings.md](docs/beginner-study/2026-12-05-fixes-5-8/findings.md), not committed yet.
+
+**What improved, compared with the fixes 1–4 run:**
+- **Fewer game overs on ordinary pages:** they fell from 25–37% to 6–15%.
+- **Everyone gets further in the 4 hours:**
+  - Average player: chapter 14 → 17.
+  - Kid: 8–11 → 14.
+  - Quick player: 17 → 25.
+  - Slow learner: 6 → 12, getting past the chapter 6 Spill for the first time.
+- **Grades are about the same.** Relaxed slows the creatures but grades accuracy the same way, so pages graded C or better are still rare for the slow, kid and average players.
+
+**New problems:**
+1. **Everyone ends up on Relaxed for good, even the quick player.**
+   - All 8 careers took the offer, by chapter 4–6, and none ever went back. About 90% of all pages were played on Relaxed.
+   - The offer comes too easily. For the slow learner it was triggered by losses to the chapter 4 boss, which boss easing already covers.
+   - Nothing in Learn to Type ever suggests going back up, because "Ready for more?" only runs in Free Write.
+   - The study always accepts the offer, so real players who press "Keep going" would do better than this.
+2. **The Lamp is the new wall.**
+   - The slow learner needs about 100 tries, nearly 2 hours, at chapter 8.
+   - The average player and the kid need 30–90 tries at chapter 14.
+   - Easing slows the Lamp's creatures, but it keeps sending 13–22 per try, so the amount to type doesn't shrink. Tries are lost to creatures getting past the margin.
+
+**Suggested next fixes:**
+- **Relaxed offer:** count only ordinary pages toward it. Then offer Normal again after a run of good pages on Relaxed.
+- **Lamp:** have boss easing also space out the creatures it sends, or move it later in Learn to Type, as we did with the Spill.
+
+Should I start on those two fixes?
+
+## 🧑 Prompt
+
+> Yes, start them
+
+<details><summary>9 tool calls</summary>
+
+- **Shell:** Read the Lamp's config, behaviour and boss easing
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && sed -n 440,475p src/core/config.ts; sed -n 330,400p src/core/bosses.ts; grep -n "ease:" -A3 src/core/config.ts | head; grep -n "export function bossEase" -A12 src/core/world.ts
+  ```
+- **Shell:** Read difficulty profiles and nudges.ts
+
+  ```bash
+  grep -n "spawnInterval" src/core/config.ts | head; grep -n "DIFFICULTY_PROFILES" -A8 src/core/config.ts | grep -n "relaxed\|normal\|hard\|expert" | head; cat src/core/nudges.ts | sed -n 1,200p | grep -n "" | sed -n 1,140p
+  ```
+- **Shell:** Per chapter on Relaxed: game overs, leaks and ink left
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/beginner-study/2026-12-05-fixes-5-8/runs && node -e '
+  const fs=require("fs");
+  for (const f of fs.readdirSync(".").filter(f=>f.endsWith(".jsonl"))) {
+    const L=fs.readFileSync(f,"utf8").trim().split("\n").map(JSON.parse).filter(e=>e.type==="pageEnd"&&e.mode==="apprentice"&&e.difficulty==="relaxed");
+    const by={};
+    for (const e of L){ const c=(by[e.chapter]??={go:0,n:0,leaks:0,minInk:100,acc:[],cleanCleared:0}); c.n++; if(e.result==="gameOver")c.go++; else { c.leaks+=e.leaks; c.minInk=Math.min(c.minInk,e.inkLeft); if(e.leaks===0) c.cleanCleared++; 
+  … (167 more characters)
+  ```
+- **Shell:** Find the stuck-offer code in main.ts
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && grep -n "stuck\|offerEasier" src/main.ts | head -30
+  ```
+- **Shell:** Read the stuck offer and the page-cleared handler
+
+  ```bash
+  sed -n 2045,2095p src/main.ts; sed -n 2240,2300p src/main.ts; sed -n 2350,2368p src/main.ts
+  ```
+- **Shell:** Find how the nudge card is timed
+
+  ```bash
+  grep -n "pendingNudge\|showNudge\|chapterGrades" src/main.ts | head -30; grep -n "nudges: {" -A22 src/core/config.ts
+  ```
+- **Shell:** Read showNudge and where it's called
+
+  ```bash
+  sed -n 2096,2160p src/main.ts; sed -n 2300,2330p src/main.ts; sed -n 2375,2390p src/main.ts
+  ```
+- **Shell:** Read the nudge strings
+
+  ```bash
+  grep -n "'nudge\.\|'stuck\." src/i18n/en.ts
+  ```
+- **Shell:** Check imports and the translated nudge strings
+
+  ```bash
+  grep -n "^export type Difficulty\|^export const DIFFICULTIES" src/core/config.ts; grep -n "^import" src/core/bosses.ts; grep -n "'nudge.body'" src/i18n/fr.ts src/i18n/es.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the edits. Config and the pure rule first:
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Add the steady offer, stuck rule note and Lamp spacing
+
+  ```bash
+  python3 - <<'EOF'
+  import re
+  p='src/core/config.ts'; s=open(p).read()
+  s=s.replace("""     * a row in it, offer the next easier difficulty (core/nudges.ts stuckOffer).
+       */
+      stuck: { afterLosses: 3 },""","""     * a row on its ordinary pages, offer the next easier difficulty
+       * (core/nudges.ts stuckOffer). Boss pages don't count: bosses slow down
+       * after losses already (`boss.ease`).
+       */
+      stuck: { afterLosses: 3 },
+      /**
+       * The other way: a Learn to Type player below `upTo` who clears `chapters`
+       * chapters in a row with no game over and nothing past the margin is
+  … (3145 more characters)
+  ```
+- **Shell:** Use the new wait at spawn and read the Lamp test
+
+  ```bash
+  sed -n 50,58p src/core/bosses.ts && sed -i '' "s/bossTimerMs: lampEveryMs(b.lives), dripped/bossTimerMs: lampWaitMs(world, b.lives), dripped/" src/core/bosses.ts && sed -n 250,275p src/core/bosses.test.ts
+  ```
+- **Shell:** Read the boss test helpers
+
+  ```bash
+  grep -n "const bossWorld\|function bossWorld" -A10 src/core/bosses.test.ts; sed -n 300,315p src/core/bosses.test.ts
+  ```
+- **Shell:** Add a Lamp spacing test and read the nudge tests
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/bosses.test.ts'; s=open(p).read()
+  s=s.replace("import { aboutToSquirt, bossToCome, bossWordCount, bossWordsFor, lampEveryMs,","import { aboutToSquirt, bossToCome, bossWordCount, bossWordsFor, lampEveryMs, lampWaitMs,")
+  s=s.replace("""    expect(lampEveryMs(2)).toBeGreaterThan(lampEveryMs(1));
+    });
+  ""","""    expect(lampEveryMs(2)).toBeGreaterThan(lampEveryMs(1));
+    });
+
+    it('spits less often on easier difficulties, and when it has been eased after losses', () => {
+      const { world } = bossWorld('lamp');
+      world.difficulty = 'normal';
+      expect(lampWaitMs(wor
+  … (469 more characters)
+  ```
+- **Shell:** Add tests for the steady offer
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/nudges.test.ts'; s=open(p).read()
+  s=s.replace("nudgesFor, stuckOffer, type ChapterResult","nudgesFor, steadyOffer, stuckOffer, type ChapterResult")
+  s+="""
+  describe('a Learn to Type player doing well on an easier difficulty', () => {
+    const { chapters, upTo } = GAME_CONFIG.nudges.steady;
+
+    it('is offered the next difficulty up after a few smooth chapters in a row', () => {
+      expect(steadyOffer('apprentice', chapters - 1, 'relaxed', DEFAULT_NUDGES)).toBeNull();
+      expect(steadyOffer('apprentice', chapters, 'relaxed', DEFAULT_NUDGES)).toBe('normal');
+    });
+
+    it
+  … (684 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now main.ts: count only ordinary pages for "Tricky chapter?", and track smooth chapters for the way back up.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Wire the steady offer and ordinary-page counting into main.ts
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/main.ts'; s=open(p).read()
+  def rep(a,b,count=1):
+      global s
+      assert s.count(a)==count, (a, s.count(a))
+      s=s.replace(a,b)
+  rep("import { afterChapter, answered, harderThan, nudgesFor, stuckOffer, type NudgeKind } from './core/nudges';",
+      "import { afterChapter, answered, harderThan, nudgesFor, steadyOffer, stuckOffer, type NudgeKind } from './core/nudges';")
+  rep("  let pendingNudge: { chapter: number; offers: NudgeKind[] } | null = null;",
+      "  /** `steady`: offered because Learn to Type chapters went smoothly (core/nudges.ts steadyOffer), not for top grades
+  … (3224 more characters)
+  ```
+- **Shell:** Use the configured chapter count in the text, and check the study's decider
+
+  ```bash
+  sed -i '' "s/'nudge.steadyBody': 'Nothing got past the margin for two whole chapters.'/'nudge.steadyBody': 'Nothing got past the margin for {chapters} chapters in a row.'/; " src/i18n/en.ts && sed -i '' "s/'nudge.steadyBody': 'Rien n’a passé la marge pendant deux chapitres entiers.'/'nudge.steadyBody': 'Rien n’a passé la marge pendant {chapters} chapitres de suite.'/" src/i18n/fr.ts && sed -i '' "s/'nudge.steadyBody': 'Nada pasó del margen en dos capítulos enteros.'/'nudge.steadyBody': 'Nada pasó del margen en {chapters} capítulos seguidos.'/" src/i18n/es.ts && sed -i '' "s/t('nudge.steadyBody
+  … (212 more characters)
+  ```
+- **Shell:** Check the personas' choices, typecheck, and run core tests
+
+  ```bash
+  grep -n "acceptsSuggestions" scripts/beginner/*.ts | head; sed -n 66,76p scripts/beginner/career.ts; npx tsc --noEmit -p . 2>&1 | head; npx vitest run src/core 2>&1 | grep -E "Tests|FAIL|✗|×" | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Typecheck is clean and all 501 core tests pass. Now the docs.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Read the beginner fixes section of the requirements
+
+  ```bash
+  grep -n "Beginner study fixes" -A30 docs/REQUIREMENTS.md | head -40
+  ```
+- **Shell:** Update the docs, then run check and build
+
+  ```bash
+  python3 - <<'EOF'
+  p='docs/REQUIREMENTS.md'; s=open(p).read()
+  a="- **Tricky chapter?** After three game overs in a row in one Learn to Type chapter, a card offers the next easier difficulty, once per chapter (`stuckOffer` in `nudges.ts`, `GAME_CONFIG.nudges.stuck`).\n"
+  assert a in s
+  s=s.replace(a,"- **Tricky chapter?** After three game overs in a row on one Learn to Type chapter's ordinary pages, a card offers the next easier difficulty, once per chapter (`stuckOffer` in `nudges.ts`, `GAME_CONFIG.nudges.stuck`). Boss pages don't count, since bosses ease off already.\n- **And back up.** On a dif
+  … (1323 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+`npm run check` passes (820 tests) and so does the build. Now a browser check of "Back to Normal?". Your dev save is already on Relaxed at chapter 1, so I'll auto-type two clean chapters.
+
+<details><summary>7 tool calls</summary>
+
+- **navigate** `{"url":"http://localhost:5173/"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r=>setTimeout(r,2000));\nconst w=window.inkling.world; const st=window.inkling.store;\nconst key=(k)=>document.dispatchEvent(new KeyboardEvent('keydown',{key:k,code:'',bubbles:true}));\n[...document.querySelectorAll('button')].find(b=>/Continue/.
+… (1265 more characters)`
+- **preview_start** `{"name":"inky-keys-dev"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r=>setTimeout(r,2500));\nconst w=window.inkling.world;\nconst key=(k)=>document.dispatchEvent(new KeyboardEvent('keydown',{key:k,code:'',bubbles:true}));\n[...document.querySelectorAll('button')].find(b=>/Continue/.test(b.innerText))?.click();\na
+… (1234 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r=>setTimeout(r,30000)); const w=window.inkling.world; JSON.stringify({phase:w.phase, ch:w.page.chapter+1, p:w.page.index+1, diff:w.difficulty, dlg:[...document.querySelectorAll('.dialog')].filter(d=>d.offsetParent).map(d=>d.innerText.replace(/\\
+… (27 more characters)`
+- **computer** `{"action":"screenshot","scale":0.5}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"left_click","coordinate":[300,394],"action_summary":"Opens Learn to Type"}},{"name":"computer","input":{"action":"wait","duration":1}},{"name":"computer","input":{"action":"screenshot","scale":0.5}}]}`
+
+</details>
+
+### 🤖 Claude
+
+Starting chapter 1 on Relaxed and letting the auto-typer run in the background.
+
+<details><summary>3 tool calls</summary>
+
+- **computer** `{"action":"left_click","coordinate":[284,246],"action_summary":"Starts chapter 1"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"window.__log=[]; window.__stop=false;\n(async()=>{\nconst w=window.inkling.world; const log=window.__log;\nconst key=(k)=>document.dispatchEvent(new KeyboardEvent('keydown',{key:k,code:'',bubbles:true}));\nlet last='';\nfor (let i=0;i<4000 && !window.__stop;i++){\
+… (1139 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r=>setTimeout(r,40000)); window.__log.join('\\n')"}`
+
+</details>
+
+### 🤖 Claude
+
+The pane is hidden, so the page's timers are throttled. I'll bring it on screen.
+
+<details><summary>4 tool calls</summary>
+
+- **show_pane** `{"pane":"preview"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r=>setTimeout(r,40000)); window.__log.join('\\n')"}`
+- **computer** `{"action":"screenshot","scale":0.5}`
+- **javascript_tool** `{"action":"javascript_exec","text":"window.__stop=true; await new Promise(r=>setTimeout(r,1500)); window.__log=[]; window.__stop=false;\n(async()=>{\nconst w=window.inkling.world; const log=window.__log;\nconst key=(k)=>document.dispatchEvent(new KeyboardEvent('keydown',{key:k,code:'',bubbles:true})
+… (1344 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The offer came up after chapter 2's last page:
+
+<details><summary>5 tool calls</summary>
+
+- **computer** `{"action":"screenshot","scale":0.6}`
+- **find** `{"query":"Try Normal"}`
+- **computer** `{"action":"left_click","ref":"ref_2131","action_summary":"Picks Try Normal"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"const st=window.inkling.store.current; JSON.stringify({world: window.inkling.world.difficulty, saved: st.difficulty, nb: st.notebook && {ch: st.notebook.chapter, page: st.notebook.page}, nudges: st.nudges})"}`
+- **Shell:** Rerun the beginner study with the new fixes
+
+  ```bash
+  npm run beginner -- --personas average,kid,quick,slow --seeds 2 --hours 4 --speed 15 --parallel 4 --out docs/beginner-study/2026-12-05-steady-lamp 2>&1 | grep --line-buffered -vE "^\s*$" | tail -40
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've made both fixes. Nothing is committed, and the beginner study is rerunning now; it took about 35 minutes last time.
+
+**Relaxed offer:**
+- **Ordinary pages only:** "Tricky chapter?" now counts only losses on ordinary pages. Boss pages already slow down after losses.
+- **New way back up:** on a difficulty below Normal, after 2 Learn to Type chapters in a row with no game over and nothing past the margin, "Ready for more?" offers the next difficulty up.
+  - It never goes past Normal.
+  - It shares "Not now" and "Don't suggest this again" with Free Write's version.
+- **Why 2 chapters:** in the last study, only the quick player had two such chapters in a row. A rule of one chapter would also have caught an average player who was still losing pages two chapters later.
+
+**Lamp:** the Night Writer now sends its creatures less often on easier difficulties, and the gap grows further while it's eased after losses. On Relaxed at full easing, a creature comes about 5× less often than on Normal before any easing.
+
+**Checks:**
+- `npm run check` and `npm run build` pass, with 820 tests.
+- In the browser, two clean chapters on Relaxed brought up "Ready for more? Nothing got past the margin for 2 chapters in a row." "Try Normal" switched the game and the save to Normal, and the notebook carried on at chapter 3. That also put your dev save back on Normal.
+- I didn't check in the browser that a boss loss no longer triggers "Tricky chapter?". It's a one-line guard, and the study will show it.
+
+The new study goes to `docs/beginner-study/2026-12-05-steady-lamp/`. The main things to look at are whether the slow learner still takes about 100 tries at the Lamp, and whether only the quick player goes back to Normal. I won't touch the code until it finishes.
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Compare the new run and see when offers came
+
+  ```bash
+  tail -3 <temp file> sed -n 5,14p docs/beginner-study/2026-12-05-steady-lamp/summary.md; node <temp file> docs/beginner-study/2026-12-05-fixes-5-8 docs/beginner-study/2026-12-05-steady-lamp; cd docs/beginner-study/2026-12-05-steady-lamp/runs && for f in *.jsonl; do echo "$f tricky@$(grep 'Tricky chapter' $f | grep -o '"chapter":[0-9]*' | cut -d: -f2 | tr '\n' ,) ready@$(grep 'Ready for more' $f | grep -o '"chapter":[0-9]*' | cut -d: -f2 | t
+  … (141 more characters)
+  ```
+- **Shell:** Per chapter on Relaxed: game overs and leaks
+
+  ```bash
+  node -e '
+  const fs=require("fs");
+  for (const f of fs.readdirSync(".").filter(f=>f.endsWith(".jsonl"))) {
+    const L=fs.readFileSync(f,"utf8").trim().split("\n").map(JSON.parse).filter(e=>e.type==="pageEnd"&&e.mode==="apprentice"&&e.difficulty==="relaxed");
+    const by={};
+    for (const e of L){ const c=(by[e.chapter]??={go:0,n:0,leaks:0}); c.n++; if(e.result==="gameOver")c.go++; c.leaks+=e.leaks; }
+    console.log(f, Object.entries(by).map(([k,c])=>`${k}:${c.go}go/L${c.leaks}`).join(" "));
+  }'
+  ```
+- **Wrote** `docs/beginner-study/2026-12-05-steady-lamp/findings.md`
+- **Shell:** Correct two figures in the findings
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && f=docs/beginner-study/2026-12-05-steady-lamp/findings.md && sed -i '' 's/So about 75–85% of pages are on Relaxed, down from about 90%./Still, 76% (quick) to 92% (slow) of pages are on Relaxed, against about 90% before./; s/ The quick persona types about 25 wpm by then and still loses pages./ The quick persona still loses pages there./' $f && grep -c "25 wpm\|75–85" $f
+  ```
+- **Shell:** Fix a cross-reference and show the working tree
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && sed -i '' 's/which is the remaining issue (finding 2 in the fixes 1–4 run)/the problem first seen in the [fixes 1–4 run](..\/2026-12-05-fixes\/findings.md)/' docs/beginner-study/2026-12-05-steady-lamp/findings.md && grep -c "fixes 1–4 run\](" docs/beginner-study/2026-12-05-steady-lamp/findings.md; git status --short
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The Lamp fix worked: the slow learner's worst Lamp went from about 100 tries to 17. "Ready for more?" never came up, and the run data says that's correct. Full write-up is in [findings.md](docs/beginner-study/2026-12-05-steady-lamp/findings.md).
+
+**Lamp:**
+- The worst Lamp fight in any career dropped from 39–101 tries to 7–17.
+- Leaving out one seed of the slow learner, no boss now takes more than 18 tries.
+- That one exception is the slow learner's chapter 6 Spill: 42 tries in one seed but 16 in the other, so I'd watch it in the next run before changing it.
+- The kid and the slow learner each get 2 chapters further in the 4 hours, to chapters 16 and 13.
+
+**The two offers:**
+- **"Tricky chapter?" now comes later, because boss losses no longer count.** It comes at chapter 5–6 for the slow learner and the kid, 8 for the average player, and 11 for the quick player. Before, it came at chapters 4–6 for everyone.
+- **The trade-off is more game overs before it comes.** Game overs on ordinary pages rose from 6–15% to 13–30%.
+- **"Ready for more?" never fired.** No persona had 2 chapters in a row on Relaxed with nothing past the margin. Even the quick player lets creatures past in almost every chapter from 12 on. So last run's "everyone stays on Relaxed" wasn't the offer being too eager.
+
+**The main problem left:** Learn to Type past chapter 8 outpaces every persona, even on Relaxed. Creature speed keeps rising about 10% a chapter. That would be the next fix, for example letting `apprentice.easeChapters` keep matching the player's speed for longer, or capping speed growth on Relaxed.
+
+Nothing is committed yet. The working tree has the two fixes plus the write-ups for this run and the fixes 5–8 run; their run logs are git-ignored.
+
+Shall I commit them?
+
+## 🧑 Prompt
+
+> Commit the working tree changes with a sensible message.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Export the transcript, redact, and scan it
+
+  ```bash
+  npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's/[removed]/[removed]/g; s/[removed]/[removed]/gi; s/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -ciE '[removed]|[removed]|[a-z0-9._%+-]+@gmail|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]' $F; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}" $F | sort -u | head; git status --short docs/transcripts
   ```
 
 </details>

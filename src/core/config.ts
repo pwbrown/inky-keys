@@ -447,6 +447,7 @@ export const GAME_CONFIG = {
      * is how dark the rest of the page is.
      */
     lamp: {
+      /** On Normal. Spaced by the difficulty's `spawnInterval` and further apart while it's eased (`boss.ease`). */
       everyMs: { 3: 2600, 2: 1700, 1: 1100 } as Record<number, number>,
       laneReach: 3,
       speedFactor: 0.45,
@@ -649,9 +650,17 @@ export const GAME_CONFIG = {
     waitChapters: 3,
     /**
      * A Learn to Type player stuck on a chapter: after this many game overs in
-     * a row in it, offer the next easier difficulty (core/nudges.ts stuckOffer).
+     * a row on its ordinary pages, offer the next easier difficulty
+     * (core/nudges.ts stuckOffer). Boss pages don't count: bosses slow down
+     * after losses already (`boss.ease`).
      */
     stuck: { afterLosses: 3 },
+    /**
+     * The other way: a Learn to Type player below `upTo` who clears `chapters`
+     * chapters in a row with no game over and nothing past the margin is
+     * offered the next difficulty up (core/nudges.ts steadyOffer).
+     */
+    steady: { chapters: 2, upTo: 'normal' as Difficulty },
   },
 
   /**

@@ -681,6 +681,7 @@ export const fr: Messages = {
   'stuck.keep': 'Continuer',
   'nudge.title': 'Prêt pour la suite ?',
   'nudge.body': 'Chaque page du chapitre {chapter} a eu un A ou mieux. Tu voles !',
+  'nudge.steadyBody': 'Rien n’a passé la marge pendant {chapters} chapitres de suite.',
   'nudge.everythingHelp': 'Ajoute les chiffres et les symboles à tes touches, dès la page suivante.',
   'nudge.harderHelp': 'Monte la difficulté dès la page suivante. Ton cahier continue.',
   'nudge.bothHelp': 'Ajoute les chiffres et les symboles à tes touches, ou monte la difficulté. Les deux commencent à la page suivante, et ton cahier continue.',

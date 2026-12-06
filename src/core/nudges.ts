@@ -5,7 +5,8 @@
  * 5, and not again for a few chapters after an answer. Pure, so the rules are
  * easy to test; main.ts shows the card and saves the answer.
  * Tuning is in GAME_CONFIG.nudges. The other way round, `stuckOffer` suggests
- * an easier difficulty to a Learn to Type player who keeps losing a chapter.
+ * an easier difficulty to a Learn to Type player who keeps losing a chapter,
+ * and `steadyOffer` the way back up once the chapters go smoothly.
  */
 import { DIFFICULTIES, GAME_CONFIG, type Difficulty } from './config';
 import type { Grade } from './grade';
@@ -53,6 +54,20 @@ export function stuckOffer(mode: string, lossesInARow: number, difficulty: Diffi
   return easierThan(difficulty);
 }
 
+/**
+ * "Ready for more?" in Learn to Type: after `nudges.steady.chapters` chapters
+ * in a row with no game over and nothing past the margin, a player below
+ * `nudges.steady.upTo` is offered the next difficulty up. Null: nothing to
+ * offer. Shares "Not now" and "Don't suggest this again" with Free Write's.
+ * main.ts counts the chapters.
+ */
+export function steadyOffer(mode: string, steadyChapters: number, difficulty: Difficulty, state: NudgeState): Difficulty | null {
+  const cfg = GAME_CONFIG.nudges.steady;
+  if (mode !== 'apprentice' || state.off || state.wait > 0 || steadyChapters < cfg.chapters) return null;
+  if (DIFFICULTIES.indexOf(difficulty) >= DIFFICULTIES.indexOf(cfg.upTo)) return null;
+  return harderThan(difficulty);
+}
+
 /** The next difficulty up, or null on Expert. */
 export function harderThan(difficulty: Difficulty): Difficulty | null {
   return DIFFICULTIES[DIFFICULTIES.indexOf(difficulty) + 1] ?? null;
@@ -71,7 +86,7 @@ export function nudgesFor(result: ChapterResult, state: NudgeState): NudgeKind[]
   return out;
 }
 
-/** A Free Write chapter ended: count down the wait. */
+/** A Free Write or Learn to Type chapter ended: count down the wait. */
 export function afterChapter(state: NudgeState): NudgeState {
   return { ...state, wait: Math.max(0, state.wait - 1) };
 }

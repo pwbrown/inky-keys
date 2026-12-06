@@ -9,8 +9,8 @@
  * here: how it arrives, what it does each step, which of its parts can be
  * started, and what happens when a part is beaten.
  */
-import { GAME_CONFIG, type BossKind } from './config';
-import { MARGIN_X, WORLD_WIDTH, estimateWidth, laneCount, laneY, rngFor, spawnTarget, type Target, type World } from './world';
+import { DIFFICULTY_PROFILES, GAME_CONFIG, type BossKind } from './config';
+import { MARGIN_X, WORLD_WIDTH, bossEase, estimateWidth, laneCount, laneY, rngFor, spawnTarget, type Target, type World } from './world';
 
 /** The word complexity bosses use: a notch above the page. */
 function bossComplexity(world: World): number {
@@ -64,7 +64,7 @@ export function spawnBoss(world: World, kind: BossKind): Target {
           speed: params.speed * (kind === 'lamp' ? b.lamp.speedFactor : b.speedFactor),
           ...(kind === 'spill' ? { bossTimerMs: b.spill.dripMs, dripped: 0 } : {}),
           ...(kind === 'vanish' ? { seepTo: 0, slips: 0 } : {}),
-          ...(kind === 'lamp' ? { bossTimerMs: lampEveryMs(b.lives), dripped: 0, lureMs: 0 } : {}),
+          ...(kind === 'lamp' ? { bossTimerMs: lampWaitMs(world, b.lives), dripped: 0, lureMs: 0 } : {}),
         })!;
   world.page.bossSpawned = true;
   // The Finale counts every boss's words from the start.
@@ -339,6 +339,16 @@ export function lampEveryMs(lives: number): number {
   return every[Math.min(3, Math.max(1, lives))]!;
 }
 
+/**
+ * How long the Night Writer waits before its next Scrawler, in eased page time:
+ * `lampEveryMs`, spaced by the difficulty, and further apart while the boss is
+ * eased. The wait is in eased time already, so easing slows it twice over: a
+ * struggling player gets fewer Scrawlers, not just slower ones.
+ */
+export function lampWaitMs(world: World, lives: number): number {
+  return (lampEveryMs(lives) * DIFFICULTY_PROFILES[world.difficulty].spawnInterval) / bossEase(world);
+}
+
 /** Where the Night Writer's lure is on the page, kept on it. */
 export function lureAt(world: World, lamp: Target): { x: number; y: number } {
   const { dx, dy } = lureOffset(lamp);
@@ -356,7 +366,7 @@ export function lureAt(world: World, lamp: Target): { x: number; y: number } {
 function stepLamp(world: World, lamp: Target, stepMs: number): void {
   const l = GAME_CONFIG.boss.lamp;
   lamp.lureMs = (lamp.lureMs ?? 0) + stepMs;
-  lamp.bossTimerMs = (lamp.bossTimerMs ?? lampEveryMs(lamp.lives)) - stepMs;
+  lamp.bossTimerMs = (lamp.bossTimerMs ?? lampWaitMs(world, lamp.lives)) - stepMs;
   if (lamp.bossTimerMs > 0) return;
   const lanes = laneCount(world.laneStep);
   // Out of its mouth, on a lane clear of its big body.
@@ -380,7 +390,7 @@ function stepLamp(world: World, lamp: Target, stepMs: number): void {
     { kind: 'blotling', lane, x, prevX: x, y: laneY(lane, world.laneStep), lives: lamp.lives, ghost: false },
     `lamp${count}`,
   );
-  lamp.bossTimerMs = lampEveryMs(lamp.lives);
+  lamp.bossTimerMs = lampWaitMs(world, lamp.lives);
   if (!spawned) return;
   lamp.dripped = count;
   world.events.push({ type: 'bossSpawn', target: lamp, drip: spawned });

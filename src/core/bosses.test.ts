@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createContentSource } from '../content/contentSource';
-import { aboutToSquirt, bossToCome, bossWordCount, bossWordsFor, lampEveryMs, lureAt, vanishShown, vanished, canStart, squidGuards } from './bosses';
+import { aboutToSquirt, bossToCome, bossWordCount, bossWordsFor, lampEveryMs, lampWaitMs, lureAt, vanishShown, vanished, canStart, squidGuards } from './bosses';
 import { ALL_BOSS_KINDS, GAME_CONFIG, bossEaseScale, type BossKind } from './config';
 import { retryChapter, typeChar, useBlotter } from './input';
 import { MARGIN_X, WORLD_WIDTH, bossEase, createPage, createWorld, estimateWidth, laneY, pageDone, pageTotal, spawnBoss, spawnTarget, stepWorld, type Target, type World } from './world';
@@ -308,6 +308,18 @@ describe('the Night Writer (on trial)', () => {
   it('spits slowly while violet, and quicker as it weakens', () => {
     expect(lampEveryMs(3)).toBeGreaterThan(lampEveryMs(2));
     expect(lampEveryMs(2)).toBeGreaterThan(lampEveryMs(1));
+  });
+
+  it('spits less often on easier difficulties, and when it has been eased after losses', () => {
+    const { world } = bossWorld('lamp');
+    world.difficulty = 'normal';
+    expect(lampWaitMs(world, 3)).toBe(lampEveryMs(3));
+    world.difficulty = 'relaxed';
+    const relaxed = lampWaitMs(world, 3);
+    expect(relaxed).toBeGreaterThan(lampEveryMs(3));
+    world.bossLosses = 99;
+    // Eased page time already runs slower, so in real time the wait grows by 1 / minScale².
+    expect(lampWaitMs(world, 3)).toBeCloseTo(relaxed / GAME_CONFIG.boss.ease.minScale);
   });
 
   it('can be typed any time, and is beaten after its own words', () => {

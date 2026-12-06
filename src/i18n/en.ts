@@ -675,6 +675,7 @@ export const en = {
   'stuck.keep': 'Keep going',
   'nudge.title': 'Ready for more?',
   'nudge.body': 'Every page of chapter {chapter} got an A or better. You’re flying!',
+  'nudge.steadyBody': 'Nothing got past the margin for {chapters} chapters in a row.',
   'nudge.everythingHelp': 'Add numbers and symbols to your keys, from the next page on.',
   'nudge.harderHelp': 'Turn up the difficulty from the next page on. Your notebook keeps going.',
   'nudge.bothHelp': 'Add numbers and symbols to your keys, or turn up the difficulty. Either starts on the next page, and your notebook keeps going.',
