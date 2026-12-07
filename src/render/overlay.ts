@@ -4,7 +4,7 @@
  */
 import { Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 import { GAME_CONFIG, type Difficulty } from '../core/config';
-import { APPRENTICE_CHAPTERS, isGraded, newKeysFor, showsStats, starsForGrade } from '../core/campaign';
+import { APPRENTICE_CHAPTERS, isGraded, newKeysFor, pageStars, showsGrade, showsStats } from '../core/campaign';
 import { lossReason, pageGrade, teacherNote, type Grade } from '../core/grade';
 import { retriesPage } from '../core/input';
 import { findKey, layoutById } from '../content/layouts';
@@ -206,6 +206,7 @@ function phaseContent(world: World, context: OverlayContext): OverlayContent | n
       const grade = pageGrade(stats, pageTotal(world.page));
       const note = teacherNote(stats, grade);
       // A beginner's first chapter isn't graded (campaign.ts isGraded): no letter, no stars, just "Page done!".
+      // Later Learn to Type pages show stars on a beginner scale, never a red letter (showsGrade).
       const graded = isGraded(world.mode, world.page.chapter);
       const lastPage = isLastPageOfChapter(world.page);
       const chips: string[] = [];
@@ -223,8 +224,8 @@ function phaseContent(world: World, context: OverlayContext): OverlayContent | n
           : lastPage
             ? t('overlay.chapterCleared.title', { chapter })
             : t('overlay.pageCleared.title', { page }),
-        ...(graded ? { grade } : {}),
-        ...(world.mode === 'apprentice' && graded ? { stars: starsForGrade(grade) } : {}),
+        ...(graded && showsGrade(world.mode) ? { grade } : {}),
+        ...(world.mode === 'apprentice' && graded ? { stars: pageStars(world.mode, world.page.chapter, stats, pageTotal(world.page)) } : {}),
         lines: [],
         tiles,
         ...(team ? { team } : {}),

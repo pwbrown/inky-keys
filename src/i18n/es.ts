@@ -897,7 +897,7 @@ export const es: Messages = {
   'finger.thumb': 'pulgar',
   'overlay.newlyMastered': 'Teclas que ya dominas: {keys}',
   'overlay.grade': 'Nota {grade}',
-  'note.ungraded': '¡Página hecha! Las notas empiezan en el capítulo {chapter}.',
+  'note.ungraded': '¡Página hecha! Las estrellas empiezan en el capítulo {chapter}.',
   'note.perfect': '¡Página perfecta!',
   'note.watchKey': '¡Ojo con la {key}!',
   'note.leaks': '¡Que no pasen de la línea roja!',

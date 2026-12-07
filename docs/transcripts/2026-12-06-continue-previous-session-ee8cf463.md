@@ -1,6 +1,6 @@
 # Continue previous session
 
-Claude Code session started 2026-12-06. 47 prompts.
+Claude Code session started 2026-12-06. 53 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -3672,13 +3672,611 @@ Nothing is committed yet. Should I commit 2.52.5 and the two walkthrough folders
 
 > Yes, commit
 
-<details><summary>1 tool call</summary>
+<details><summary>3 tool calls</summary>
 
 - **Shell:** Export transcripts, redact paths and scan for private details
 
   ```bash
   npm run transcript 2>&1 | tail -3; git checkout -- docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; u=$(basename "$HOME"); for f in $(git status --porcelain docs/transcripts | awk '{print $2}'); do [ -f "$f" ] && sed -i '' "s#/Users/$u#/Users/<user>#g; s#<tmp>#<tmp>#g" "$f"; done; e=$(git config user.email); git status --porcelain docs/transcripts; c=$(git status --porcelain docs/transcripts | awk '{print $2}'); echo "email: $(cat $c | grep -ci "$e")"; echo "home: $(cat $c | grep -c "/Users/$u")"; echo "name: $(cat $c | grep -ci "$u")"; cat $c | grep 
   … (152 more characters)
+  ```
+- **Shell:** Check the transcript for the first name
+
+  ```bash
+  n=$(git config user.name | awk '{print $1}'); grep -ci "$n" docs/transcripts/2026-12-06-continue-previous-session-ee8cf463.md; git diff docs/transcripts | grep '^+' | grep -ci "$n"
+  ```
+- **Shell:** Commit 2.52.5 with the walkthroughs and transcript
+
+  ```bash
+  git ls-files --others --exclude-standard docs/beginner-study | head -20 && git add -A docs/REQUIREMENTS.md package-lock.json package.json src docs/beginner-study/2026-12-07-persona docs/beginner-study/2026-12-07-persona-cards docs/transcripts && git commit -q -F - <<'EOF'
+  Plainer cards for a child (2.52.5)
+
+  - Unlock buttons say what they do ("Write with this pen", "Splat in this color", "Write on this paper", "Wear this hat")
+  - The unlock card's backdrop is nearly opaque and blurred, so the page's grade behind it doesn't show
+  - The Run-ons card shows a small keyboard with Backspace lit (backsp
+  … (388 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I committed everything on `feat/persona-3` as `d9ff6cc` "Plainer cards for a child (2.52.5)". The working tree is clean.
+
+The commit holds:
+- the 2.52.5 changes and the new `briefingDialog.test.ts`;
+- the findings and summaries from both walkthroughs (the child's answers stay out of git, as before);
+- the updated transcript.
+
+Before committing, I scanned the transcript for your email, name, home path and token patterns, and found none.
+
+Should I merge `feat/persona-3` into `main` and tag 2.52.5?
+
+## 🧑 Prompt
+
+> Yes, merge and tag
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Fast-forward main, delete the branch and tag the release
+
+  ```bash
+  git checkout -q main && git merge --ff-only feat/persona-3 2>&1 | tail -2 && git branch -d feat/persona-3 && npm run release:tag 2>&1 | tail -4 && git tag --points-at HEAD && git log --oneline -1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+`feat/persona-3` is merged into `main` and deleted, and `main` is tagged `v2.52.5`. Neither `main` nor the tag is pushed yet.
+
+Should I push `main` and the `v2.52.5` tag?
+
+## 🧑 Prompt
+
+> Yes, push both
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Push main and the release tag
+
+  ```bash
+  git push origin main 2>&1 | tail -1 && git push origin v2.52.5 2>&1 | tail -1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I pushed `main` (now at `d9ff6cc`) and the new `v2.52.5` tag to GitHub, so 2.52.5 is published.
+
+## 🧑 Prompt
+
+> Update the memory with the persona results
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Read the beginner study memory
+
+  ```bash
+  cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory && cat beginner-study-paused.md; grep -n "Beginner study" MEMORY.md
+  ```
+- **Shell:** Update the beginner study memory and index
+
+  ```bash
+  cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory && python3 - <<'EOF'
+  p='beginner-study-paused.md'; s=open(p).read()
+  s=s.replace('\n\nPersona rerun on 2.52.5 cards (2026-12-07-persona-cards, uncommitted on feat/persona-3): the unlock buttons now get pressed and the Backspace keyboard is understood. Carbon Copy is still partly understood ("blank" unclear). New: a red D/F grade behind the unlock card worries the child ("Did I fail?").\n','\n')
+  old=[l for l in s.split('\n') if l.startswith('- Persona rerun on 2.52.4')][0]
+  s=s.replace(old, old+'\n  → fixed in 2.5
+  … (1683 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've updated the beginner study memory and its line in the index with the persona results:
+
+- **What 2.52.4 led to:** the three card fixes in 2.52.5, merged, tagged and pushed today.
+- **The rerun on the 2.52.5 cards:** 13 understood, 14 partly, none lost, chapter 12 with 9 game overs. The child now presses the unlock buttons and finds Backspace. Carbon Copy was still only partly understood, and the red grade behind the unlock card worried the child.
+- **What came after the rerun:** the new Carbon Copy wording and the blurred backdrop behind the unlock card. No persona has seen either yet.
+- **Still open:**
+  - whether beginners should see red D and F grades in early Learn to Type, with stars as one option;
+  - a preview of what an unlocked item does;
+  - "Run-ons is a hard word";
+  - the busy main menu.
+
+I also replaced the note I'd added earlier, which said the run wasn't committed, so the memory now matches what's on `main`.
+
+## 🧑 Prompt
+
+> Look at the D and F grades for beginners next
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Read grading rules and where they apply
+
+  ```bash
+  cat src/core/grade.ts | head -80; grep -n "isGraded\|showsStats\|starsForGrade\|pageStars" -A8 src/core/campaign.ts | head -60; grep -n "grade" src/core/config.ts | head -20
+  ```
+- **Shell:** See how the page card draws grades and stars
+
+  ```bash
+  sed -n 530,545p src/core/config.ts; grep -n "grade\|isGraded\|stars" src/render/overlay.ts | head -40; grep -rn "grade" src/main.ts | grep -v "^.*//" | head -30
+  ```
+- **Shell:** See what the study summary holds
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/beginner-study/2026-12-07-ease-sooner && ls; python3 -c "
+  import json;d=json.load(open('summary.json'));print(type(d)); r=d[0] if isinstance(d,list) else d; print(list(r.keys())[:30] if isinstance(r,dict) else r)" ; ls runs | head
+  ```
+- **Shell:** Grade shares by chapter band for each persona
+
+  ```bash
+  python3 -c "
+  import json;d=json.load(open('summary.json'))
+  print(json.dumps(d[0]['chapters'][0])[:600])
+  for r in d:
+    bands=[(0,5),(5,10),(10,15),(15,20),(20,28)]
+    out=[]
+    for a,b in bands:
+      g={}
+      for c in r['chapters'][a:b]:
+        for k,v in (c.get('grades') or {}).items(): g[k]=g.get(k,0)+v
+      n=sum(g.values())
+      out.append(f\"ch{a+1}-{b}: \"+(f\"DF {round(100*(g.get('D',0)+g.get('F',0))/n)}% C+ {round(100*(n-g.get('D',0)-g.get('F',0))/n)}% (n={n})\" if n else '-'))
+    print(r['id'],r['poorPageShare'],' | '.join(out))
+  "
+  ```
+- **Shell:** Look at a page record and accuracy by chapter
+
+  ```bash
+  grep -m1 '"page' runs/kid-s1.jsonl | head -c 1200; echo; python3 -c "
+  import json
+  for f in ['average-s1','kid-s1','quick-s1','slow-s1']:
+    print(f, [c['accuracy'] for c in json.load(open('summary.json')) if 0] or '', [ (c['chapter'],c['accuracy']) for r in json.load(open('summary.json')) if r['id']==f for c in r['chapters']][::3])
+  "
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've pulled the page grades from the latest 4-hour study. Now I'm writing up a recommendation.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Check the teacher's notes and what else reads grades
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && grep -n "note\.\(good\|leaks\|watchKey\|perfect\|ungraded\)'" src/i18n/en.ts; grep -rn "starsForGrade\|pageStars\|grade ===\|grades\b" src/core/stickers.ts src/core/nudges.ts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Red D and F grades aren't a rare bad moment for beginners. They're what nearly every page gets, for the whole of Learn to Type:
+
+| Persona | D or F, chapters 1–5 | Chapters 11–15 | Chapters 16–20 | Accuracy, early → late |
+|---|---|---|---|---|
+| kid | 100% | 93–97% | 82–90% | 51% → 70% |
+| slow | 100% | 100% | 97–98% | 47% → 64% |
+| average | 83–92% | 92–96% | 82–97% | 57% → 82% |
+| quick | 58–67% | 61–67% | 52–77% | 66% → 91% |
+
+**Why:**
+- **The scale is a school scale.** A page needs 95% accuracy for an A, 80% for a C, and anything under 70% is an F. Learn to Type's whole job is getting a child from about 50% accuracy up to 80%. So they get F or D the whole way, even while they're improving.
+- **Any creature that reaches the red line also costs a letter.** A second letter goes if more than a quarter of the page gets through.
+- **Only chapter 1 is ungraded.** From chapter 2, the red letter is stamped on every page card, and stars follow from the letter. A D or F is 1 star, so most beginner pages also show 1 of 3 stars.
+
+Seven-year-olds read this as "Did I fail?". The persona said so as soon as it looked at the grade.
+
+**What I'd do:** in Learn to Type, drop the red letter and keep only the stars, measured on a beginner scale:
+- **1 star:** you finished the page. This is unchanged and always earned.
+- **2 stars:** about 70% accuracy or better.
+- **3 stars:** about 85% accuracy or better, with nothing reaching the red line.
+
+The exact cut-offs would go in `config.ts`. I'd set them from the study's page results so a typical beginner page earns 2 stars, then rerun the study to check. The teacher's note ("Watch your F!") stays, so the card still says what to work on.
+
+**What wouldn't change:**
+- Free Play, the Daily Page and the Speed Test keep letter grades.
+- The grade is still worked out behind the scenes, so the gold-star sticker and the "Ready for more?" nudge work as before.
+- Stars already saved keep their values. Only pages finished from now on would use the new scale.
+
+The other way is to keep the letters but loosen the scale for Learn to Type, for example C from 60%. But a letter still reads as a school grade, and the slow learner would still get many Ds. Stars avoid that and already exist on the card.
+
+Should I switch Learn to Type's page cards to stars on a beginner scale?
+
+## 🧑 Prompt
+
+> Yes, switch to stars
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Branch and find grade and star uses
+
+  ```bash
+  git checkout -q -b feat/beginner-stars && grep -rn "pageStars\|starsForGrade\|chapterStars\|isGraded\|note.ungraded\|ungradedChapters" src scripts --include=*.ts | grep -v "\.test\.ts"
+  ```
+- **Shell:** Find grade and star uses
+
+  ```bash
+  git branch --show-current; grep -rn "pageStars\|starsForGrade\|chapterStars\|isGraded\|note\.ungraded\|ungradedChapters" src scripts | grep -v "\.test\.ts"
+  ```
+- **Shell:** Read how stars are earned and drawn
+
+  ```bash
+  sed -n 2270,2330p src/main.ts; sed -n 195,245p src/render/overlay.ts
+  ```
+- **Shell:** Check other screens and the study report for grades
+
+  ```bash
+  grep -rln "grade" src/ui src/render | grep -v test; grep -rn "grade" src/ui/*.ts | grep -v test | grep -iv "upgrade" | head -20; ls scripts/beginner; grep -n "grade\|poor" scripts/beginner/report.ts | head -20
+  ```
+- **Shell:** See where the study reads page grades
+
+  ```bash
+  grep -n "grade\|stars\|leaks" scripts/beginner/driver.ts scripts/beginner/career.ts | head -20; grep -rn "__inky\|window\.\(inky\|__\)" src/main.ts | head -5
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Still mapping where grades are read, including the study harness. Then I'll set the cut-offs from the study data.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Find where the study logs a page's grade
+
+  ```bash
+  grep -rln "grade" scripts/beginner; grep -rn "grade" scripts/beginner/bot.ts | head; grep -m3 '"pageEnd\|"result"' docs/beginner-study/2026-12-07-ease-sooner/runs/kid-s1.jsonl | head -c 900
+  ```
+- **Shell:** Try star cut-offs on the study's page results
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/beginner-study/2026-12-07-ease-sooner/runs && python3 - <<'EOF'
+  import json,glob,statistics as st
+  rows={}
+  for f in sorted(glob.glob('*.jsonl')):
+    p=f.split('-')[0]
+    for l in open(f):
+      e=json.loads(l)
+      if e.get('type')=='pageEnd' and e['mode']=='apprentice' and e['result']=='cleared' and e['chapter']>=2:
+        rows.setdefault(p,[]).append((e['accuracy'],e['leaks'],e['chapter']))
+  for p,r in rows.items():
+    a=sorted(x[0] for x in r); n=len(a)
+    q=lambda k:a[int(k*(n-1))]
+    print(p,n,'acc p25/50/75',q(.25),q(.5),q(.75),'noleak',round(100*sum(1 
+  … (443 more characters)
+  ```
+- **Shell:** Compare flat and chapter-ramped star cut-offs
+
+  ```bash
+  python3 - <<'EOF'
+  import json,glob
+  rows={}
+  for f in sorted(glob.glob('*.jsonl')):
+    p=f.split('-')[0]
+    for l in open(f):
+      e=json.loads(l)
+      if e.get('type')=='pageEnd' and e['mode']=='apprentice' and e['result']=='cleared' and e['chapter']>=2:
+        rows.setdefault(p,[]).append((e['accuracy'],e['leaks'],e['chapter']))
+  def ramp(lo,hi,ch,over=20): return lo+(hi-lo)*min(1,(ch-2)/(over-2))
+  for name,f in [('flat 60/80',lambda c:(60,80)),('ramp 50-70 / 75-90',lambda c:(ramp(50,70,c),ramp(75,90,c))),('ramp 55-70 / 75-88',lambda c:(ramp(55,70,c),ramp(75,88,c)))]:
+    print(name)
+    for p,r in rows.
+  … (354 more characters)
+  ```
+- **Shell:** Read the star code, config and tests
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && sed -n 1,20p src/core/campaign.ts; sed -n 170,200p src/core/campaign.ts; sed -n 534,550p src/core/config.ts; grep -n "pageStars\|isGraded\|starsForGrade" src/core/*.test.ts src/render/*.test.ts | head; grep -n "inkForPage" -A8 src/core/rewards.ts | head -14
+  ```
+- **Shell:** Read the existing star tests and accuracy helper
+
+  ```bash
+  sed -n 50,85p src/core/campaign.test.ts; grep -n "import.*stats\|from './stats'" src/core/campaign.ts src/core/stats.ts | head -3; grep -n "export function accuracy" -A4 src/core/stats.ts
+  ```
+- **Shell:** Check imports for a cycle
+
+  ```bash
+  grep -n "^import" src/core/stats.ts src/core/grade.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the core rule, config and tests:
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Add the beginner stars rule, config and tests
+
+  ```bash
+  python3 - <<'EOF'
+  def rep(p,a,b):
+      s=open(p).read(); assert s.count(a)==1,(p,a[:50]); open(p,'w').write(s.replace(a,b))
+  p='src/core/config.ts'
+  rep(p,"""    ungradedChapters: 1,
+  ""","""    ungradedChapters: 1,
+      /**
+       * Learn to Type's page cards show stars, not a red letter grade, on a
+       * beginner scale (campaign.ts beginnerStars): finishing earns one, this
+       * accuracy two, and `threeAt` with nothing reaching the red line three.
+       * On the school scale (`grades`) nine in ten beginner pages were a D or F,
+       * and a child asked "Did I fail?". Set from the 2026-12-07-ease-so
+  … (3753 more characters)
+  ```
+- **Shell:** Use the new stars on the card and when saving
+
+  ```bash
+  sed -i '' "s#^import { BOSS_KINDS, BOSS_RANK, GAME_CONFIG } from './config';#import { BOSS_KINDS, BOSS_RANK, GAME_CONFIG } from './config';\nimport { pageGrade } from './grade';#" src/core/campaign.test.ts && python3 - <<'EOF'
+  def rep(p,a,b):
+      s=open(p).read(); assert s.count(a)==1,(p,a[:60]); open(p,'w').write(s.replace(a,b))
+  p='src/main.ts'
+  rep(p,"const earned = pageStars(game.mode, game.page.chapter, pageGrade(game.pageStats, pageTotal(game.page)));","const earned = pageStars(game.mode, game.page.chapter, game.pageStats, pageTotal(game.page));")
+  p='src/render/overlay.ts'
+  rep(p,"import { 
+  … (1130 more characters)
+  ```
+- **Shell:** Reword the first-chapter note and run tests
+
+  ```bash
+  python3 - <<'EOF'
+  import re
+  for p,v in [('src/i18n/en.ts',"'Page done! Stars start in chapter {chapter}.'"),('src/i18n/fr.ts',"'Page finie ! Les étoiles commencent au chapitre {chapter}.'"),('src/i18n/es.ts',"'¡Página hecha! Las estrellas empiezan en el capítulo {chapter}.'")]:
+      s=open(p).read(); s2,n=re.subn(r"(  'note\.ungraded': )'.*?',\n",lambda m:m.group(1)+v+",\n",s,count=1); assert n==1; open(p,'w').write(s2)
+  EOF
+  npx vitest run 2>&1 | grep -E "FAIL|✗|×|Tests " | head -20
+  ```
+- **Shell:** Look for overlay tests on grades
+
+  ```bash
+  ls src/render/*.test.ts; grep -n "grade\|stars" src/render/overlay.test.ts | head -20
+  ```
+- **Shell:** Find tests that use overlayContent
+
+  ```bash
+  grep -rln "overlayContent" src --include=*.test.ts 2>/dev/null; grep -rl "overlayContent" src | grep test
+  ```
+- **Shell:** Read the bot's page log and the report's chapter rows
+
+  ```bash
+  sed -n 1,20p scripts/beginner/bot.ts; sed -n 95,115p scripts/beginner/bot.ts; sed -n 15,30p scripts/beginner/report.ts; sed -n 60,90p scripts/beginner/report.ts; sed -n 214,224p scripts/beginner/report.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The game side is done and the tests pass. Now I'm adding stars to the study's page log and report, so the beginner study can measure them.
+
+<details><summary>7 tool calls</summary>
+
+- **Shell:** Log and report stars in the beginner study
+
+  ```bash
+  python3 - <<'EOF'
+  def rep(p,a,b):
+      s=open(p).read(); assert s.count(a)==1,(p,a[:60]); open(p,'w').write(s.replace(a,b))
+  p='scripts/beginner/bot.ts'
+  rep(p,"import { pageGrade } from '../../src/core/grade.ts';\n","import { pageGrade } from '../../src/core/grade.ts';\nimport { pageStars } from '../../src/core/campaign.ts';\n")
+  rep(p,"""        grade: pageGrade(stats, pageTotal(page)),
+  ""","""        grade: pageGrade(stats, pageTotal(page)),
+          // What a cleared Learn to Type page shows instead of the grade.
+          ...(phase === 'pageCleared' && world.mode === 'apprentice' ? { stars: page
+  … (1668 more characters)
+  ```
+- **Shell:** List dev URL parameters
+
+  ```bash
+  grep -n "params.get('" src/main.ts | head -30
+  ```
+- **Shell:** Find the dev hook that exposes the game
+
+  ```bash
+  grep -n "import.meta.env.DEV" src/main.ts | head; grep -n "window as\|globalThis" src/main.ts | head
+  ```
+- **preview_start** `{"name":"inky-keys-dev"}`
+- **computer** `{"action":"screenshot","scale":0.5}`
+- **computer** `{"action":"left_click","coordinate":[300,395],"action_summary":"Opens Learn to Type"}`
+- **computer** `{"action":"screenshot","scale":0.5}`
+
+</details>
+
+### 🤖 Claude
+
+Checking the new page card in the browser. I'm opening chapter 3 and forcing a cleared page.
+
+<details><summary>4 tool calls</summary>
+
+- **computer** `{"action":"left_click","coordinate":[285,286],"action_summary":"Opens chapter 3"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r=>setTimeout(r,800)); const w=window.inkling.world; [w.mode, w.page.chapter, w.phase, !!document.querySelector('.dialog')]"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"document.querySelectorAll('.dialog').forEach(d=>d.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))); await new Promise(r=>setTimeout(r,300)); const w=window.inkling.world; Object.assign(w.pageStats,{correct:72,errors:28,leaks:0}); w.targets.
+… (131 more characters)`
+- **computer** `{"action":"screenshot"}`
+
+</details>
+
+### 🤖 Claude
+
+The card shows 2 stars and no letter for a 72% page, which the school scale would grade a D. Now I'm starting the beginner study.
+
+<details><summary>3 tool calls</summary>
+
+- **preview_stop** `{"serverId":"a10513c3-96cd-473a-9297-a7153a9df2cd"}`
+- **Shell:** Find how the study names its output folder
+
+  ```bash
+  grep -n "\"beginner" package.json; grep -n "'--out'\|--out\|--name\|outDir" scripts/beginner/career.ts | head
+  ```
+- **Shell:** Run the 4-hour beginner study on the new stars
+
+  ```bash
+  npm run beginner -- --personas average,kid,quick,slow --seeds 2 --hours 4 --speed 15 --parallel 4 --out docs/beginner-study/2026-12-07-beginner-stars > <temp file> 2>&1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+While the study runs, I'll do the release notes and docs.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Find release entries and docs that mention grades
+
+  ```bash
+  sed -n 20,35p src/core/releases.ts; grep -n "2.52.5" src/i18n/en.ts; grep -n "red.pen\|letter grade\|isGraded\|ungraded" docs/DESIGN.md docs/ARCHITECTURE.md docs/REQUIREMENTS.md | head -20
+  ```
+- **Shell:** Add the 2.53.0 release, requirements and code map notes
+
+  ```bash
+  python3 - <<'EOF'
+  def rep(p,a,b):
+      s=open(p).read(); assert s.count(a)==1,(p,a[:60]); open(p,'w').write(s.replace(a,b))
+  rep('src/core/releases.ts',"""  {
+      version: '2.52.5',""","""  {
+      version: '2.53.0',
+      date: '2026-12-07',
+      notes: ['release.2.53.0.stars'],
+    },
+    {
+      version: '2.52.5',""")
+  rep('src/i18n/en.ts',"""  'release.2.52.5.unlockButtons':""","""  'release.2.53.0.stars': 'Learn to Type pages earn stars instead of a letter grade: two for steady typing, three for a tidy page.',
+    'release.2.52.5.unlockButtons':""")
+  rep('docs/REQUIREMENTS.md','shows "Page done! Grades st
+  … (1908 more characters)
+  ```
+- **Shell:** Note the change in DESIGN and check help text for grades
+
+  ```bash
+  sed -i '' 's/^- \*\*Graded page (summary):\*\* a red-pen grade, WPM/- **Graded page (summary):** a red-pen grade (in Learn to Type, stars on a beginner scale instead), WPM/' docs/DESIGN.md && grep -c "beginner scale instead" docs/DESIGN.md; grep -n "grade" src/i18n/en.ts | grep -v "release\.\|daily\." | head
+  ```
+- **Shell:** Run typecheck, lint, tests and build
+
+  ```bash
+  npm run check 2>&1 | grep -E "error|warning|Tests " | head && npm run build 2>&1 | grep -E "error|built in"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've switched Learn to Type's page cards to stars, and `npm run check` and `npm run build` pass. The 4-hour beginner study is running in the background so I can measure the change before calling it done.
+
+**What changed** (version 2.53.0, on the `feat/beginner-stars` branch):
+- **No red letter in Learn to Type.** The page card shows only stars. Free Play, the Daily Page, accent chapters and the Speed Test keep their letter grades.
+- **Stars use a beginner scale** (`apprentice.stars` in `config.ts`):
+  - 1 star: you finished the page.
+  - 2 stars: 60% accuracy or better.
+  - 3 stars: 80% or better, with nothing reaching the red line.
+- **Why these cut-offs:** I tried them against the last study's page results. About three in four of the kid persona's pages earn 2 stars. The stars also rise as a player improves: the slow learner gets 1 star on 83% of pages in chapters 2–8, falling to 43% later. A scale that got stricter each chapter would have hidden that.
+- **Checked in the browser:** I forced a cleared chapter 3 page at 72% accuracy, which the school scale would grade a D. The card showed 2 of 3 stars, no letter, and "Nice, tidy work."
+- **Unchanged:** chapter 1 still gives all three stars for finishing. Its note now says "Stars start in chapter 2" (also in French and Spanish). The hidden grade still drives the gold-star sticker, and stars already saved keep their values.
+- **One side effect:** stars add ink, so most beginners will level up and unlock things a bit sooner. The study will show how much.
+- **Study and docs:** the study now logs each page's stars and shows a Stars column in its report. The release note, `REQUIREMENTS.md`, `DESIGN.md` and `src/core/CLAUDE.md` are updated.
+
+When the study finishes, I'll write up the star counts and the unlock pacing compared with the last study.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Compare the new study with the last one
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/beginner-study && tail -3 <temp file> python3 - <<'EOF'
+  import json
+  new={r['id']:r for r in json.load(open('2026-12-07-beginner-stars/summary.json'))}
+  old={r['id']:r for r in json.load(open('2026-12-07-ease-sooner/summary.json'))}
+  for k in sorted(new):
+    n,o=new[k],old[k]
+    st={}
+    for c in n['chapters']:
+      for s,v in (c.get('stars') or {}).items(): st[s]=st.get(s,0)+v
+    tot=sum(st.values())
+    early={}
+    for c in n['chapters'][1:8]:
+      for s,v in (c.get('stars') or {}).items(): early[s]=earl
+  … (433 more characters)
+  ```
+- **Shell:** Compare game overs and unlock cards between studies
+
+  ```bash
+  python3 - <<'EOF'
+  import json,glob
+  for d in ['2026-12-07-ease-sooner','2026-12-07-beginner-stars']:
+    out=[]
+    for f in sorted(glob.glob(d+'/runs/*.jsonl')):
+      go=0; lvl=0; unl=0
+      for l in open(f):
+        e=json.loads(l)
+        if e.get('type')=='pageEnd' and e['result']=='gameOver': go+=1
+        if e.get('type')=='screen' and 'unlocked something' in str((e.get('dialog') or {}).get('text','')) and e.get('new'): unl+=1
+      out.append(f"{f.split('/')[-1][:-6]} GO{go} unlockCards{unl}")
+    print(d,' | '.join(out))
+  EOF
+  ```
+- **Wrote** `docs/beginner-study/2026-12-07-beginner-stars/findings.md`
+- **Shell:** Check the 55% two-star estimate for the slow learner
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/beginner-study/2026-12-07-beginner-stars/runs && python3 -c "
+  import json,glob
+  for f in sorted(glob.glob('slow-*.jsonl')):
+    a=[e['accuracy'] for e in map(json.loads,open(f)) if e.get('type')=='pageEnd' and e['mode']=='apprentice' and e['result']=='cleared' and 2<=e['chapter']<=8 and 'stars' in e]
+    print(f,len(a),round(100*sum(x>=55 for x in a)/len(a)))
+  "
+  ```
+- **Shell:** Fix the estimate and update memory
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && sed -i '' 's/would give it two stars on about half its early pages/would give it two stars on a third to a half of its early pages (46% and 32%, up from 39% and 25%)/' docs/beginner-study/2026-12-07-beginner-stars/findings.md && grep -c "46% and 32%" docs/beginner-study/2026-12-07-beginner-stars/findings.md; cd ~/.claude/projects/-Users-[removed]-projects-inky-keys/memory && python3 - <<'EOF'
+  p='beginner-study-paused.md'; s=open(p).read()
+  s=s.replace("Still open: should beginners see red D/F grades at all in early Learn to Type (stars instead?);","
+  … (948 more characters)
+  ```
+- **Shell:** Correct a share in the findings and list changes
+
+  ```bash
+  sed -i '' 's/earn two stars on about four pages in five, the quick one/earn two stars on two pages in three to four in five, the quick one/' docs/beginner-study/2026-12-07-beginner-stars/findings.md && grep -c "two pages in three" docs/beginner-study/2026-12-07-beginner-stars/findings.md; git status --short
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The study is done, and the switch to stars works: beginners now get 2 stars on most pages, and no Learn to Type page gets a red F. Before, the average, kid and slow personas got a D or F on 82–100% of pages.
+
+| Persona | 1 / 2 / 3 stars, all pages | 1 star in chapters 2–8 |
+|---|---|---|
+| average | 2–3% / 81–83% / 14–16% | 12–19% |
+| kid | 14–19% / 68–78% / 8–13% | 35–57% |
+| quick | 0% / 59–64% / 36–41% | 0% |
+| slow | 39–42% / 52–55% / 6% | 61–75% |
+
+- **Stars rise as a player improves.** Each persona gets 1 star on fewer pages over the run than in its early chapters. The slow learner goes from 61–75% in chapters 2–8 to about 40% overall.
+- **The slow learner still gets 1 star on most early pages.** Its simulated accuracy starts near 47%, below the 60% line for 2 stars. One star still means "you finished", not "you failed". If a real slow learner looks discouraged, lowering the 2-star line to 55% would give it 2 stars on a third to a half of its early pages (46% and 32%).
+- **Nothing else changed beyond seed noise.** Chapters reached, game overs and losing runs are about the same. One run, kid-s1, reached chapter 17 instead of 19, with fewer game overs. Slower players see up to four more unlock cards in 4 hours, because stars add ink.
+
+I've written this up in [findings.md](docs/beginner-study/2026-12-07-beginner-stars/findings.md) and updated the memory. The 2.53.0 changes are on `feat/beginner-stars` and not committed yet.
+
+Should I commit 2.53.0 with the study?
+
+## 🧑 Prompt
+
+> Commit the working tree changes with a sensible message.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Export transcripts, redact paths and scan for private details
+
+  ```bash
+  npm run transcript 2>&1 | tail -1; git checkout -- docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; u=$(basename "$HOME"); for f in $(git status --porcelain docs/transcripts | awk '{print $2}'); do [ -f "$f" ] && sed -i '' "s#/Users/$u#/Users/<user>#g; s#<tmp>#<tmp>#g" "$f"; done; c=$(git status --porcelain docs/transcripts | awk '{print $2}'); echo "$c"; e=$(git config user.email); n=$(git config user.name | awk '{print $1}'); echo "email $(cat $c | grep -ci "$e") home $(cat $c | grep -c "/Users/$u") user $(cat $c | grep -ci "$u") first $(cat $c | gr
+  … (183 more characters)
   ```
 
 </details>

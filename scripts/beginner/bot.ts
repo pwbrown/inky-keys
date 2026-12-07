@@ -9,6 +9,7 @@
  */
 import type { KeyboardLayout } from '../../src/content/layouts/types.ts';
 import { pageGrade } from '../../src/core/grade.ts';
+import { pageStars } from '../../src/core/campaign.ts';
 import type { GameEvent, Target, World } from '../../src/core/world.ts';
 import { isRevealed, pageTotal } from '../../src/core/world.ts';
 import { canStart } from '../../src/core/bosses.ts';
@@ -104,6 +105,8 @@ export function startBot(persona: Persona, seed: number, saved?: TypistState, pl
         ...where,
         result: phase === 'pageCleared' ? 'cleared' : 'gameOver',
         grade: pageGrade(stats, pageTotal(page)),
+        // What a cleared Learn to Type page shows instead of the grade.
+        ...(phase === 'pageCleared' && world.mode === 'apprentice' ? { stars: pageStars(world.mode, page.chapter, stats, pageTotal(page)) } : {}),
         accuracy: stats.correct + stats.errors ? Math.round((stats.correct / (stats.correct + stats.errors)) * 1000) / 10 : 0,
         correct: stats.correct,
         errors: stats.errors,

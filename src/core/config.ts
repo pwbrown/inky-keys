@@ -539,6 +539,16 @@ export const GAME_CONFIG = {
      */
     ungradedChapters: 1,
     /**
+     * Learn to Type's page cards show stars, not a red letter grade, on a
+     * beginner scale (campaign.ts beginnerStars): finishing earns one, this
+     * accuracy two, and `threeAt` with nothing reaching the red line three.
+     * On the school scale (`grades`) nine in ten beginner pages were a D or F,
+     * and a child asked "Did I fail?". Set from the 2026-12-07-ease-sooner page
+     * results: about three in four of the kid persona's pages earn two stars,
+     * and stars rise as a player gets more accurate.
+     */
+    stars: { twoAt: 0.6, threeAt: 0.8 },
+    /**
      * Before this chapter (0-based), Learn to Type's page cards show only how
      * many letters were typed (no score, speed or accuracy), and play shows
      * no score, combo or points popups (campaign.ts showsStats). The persona walkthrough found a beginner couldn't tell

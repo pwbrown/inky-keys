@@ -14,6 +14,8 @@ import {
   starKey,
   starText,
   starsForGrade,
+  beginnerStars,
+  showsGrade,
   isGraded,
   showsStats,
   pageStars,
@@ -21,6 +23,7 @@ import {
 } from './campaign';
 import { confirm, finishedNotebook, quitToMenu, retryChapter, startApprentice, startPractice } from './input';
 import { BOSS_KINDS, BOSS_RANK, GAME_CONFIG } from './config';
+import { pageGrade } from './grade';
 import { createPage, createWorld, spawnTarget, type World } from './world';
 
 describe('lessons', () => {
@@ -67,9 +70,26 @@ describe('stars', () => {
     expect(isGraded('apprentice', 0)).toBe(false);
     expect(isGraded('apprentice', first)).toBe(true);
     expect(isGraded('practice', 0)).toBe(true);
-    expect(pageStars('apprentice', 0, 'F')).toBe(3);
-    expect(pageStars('apprentice', first, 'F')).toBe(1);
-    expect(pageStars('practice', 0, 'F')).toBe(1);
+    const poor = { correct: 5, errors: 5, leaks: 3 };
+    expect(pageStars('apprentice', 0, poor, 10)).toBe(3);
+    expect(pageStars('apprentice', first, poor, 10)).toBe(1);
+    expect(pageStars('practice', 0, poor, 10)).toBe(1);
+  });
+
+  it('use a beginner scale in Learn to Type, with no letter grade', () => {
+    const { twoAt, threeAt } = GAME_CONFIG.apprentice.stars;
+    const at = (acc: number, leaks = 0) => ({ correct: Math.round(acc * 1000), errors: 1000 - Math.round(acc * 1000), leaks });
+    expect(beginnerStars(at(twoAt - 0.01))).toBe(1);
+    expect(beginnerStars(at(twoAt))).toBe(2);
+    expect(beginnerStars(at(threeAt))).toBe(3);
+    // Something reached the red line: tidy typing still earns two, not three.
+    expect(beginnerStars(at(threeAt, 1))).toBe(2);
+    // A page a school grade calls a D (70%) earns two stars here.
+    const d = at(0.72);
+    expect(starsForGrade(pageGrade(d, 10))).toBe(1);
+    expect(pageStars('apprentice', GAME_CONFIG.apprentice.ungradedChapters, d, 10)).toBe(2);
+    expect(showsGrade('apprentice')).toBe(false);
+    for (const mode of ['practice', 'daily', 'accents'] as const) expect(showsGrade(mode)).toBe(true);
   });
 
   it('come with the numbers only after the first chapters of Learn to Type', () => {

@@ -21,6 +21,8 @@ interface ChapterRow {
   bossTries: number;
   bossBeaten: boolean;
   grades: Record<string, number>;
+  /** Stars on cleared ordinary pages (what the page card shows in Learn to Type), by count. */
+  stars: Record<string, number>;
   accuracy: number;
   wpm: number;
   typistWpm: number;
@@ -65,7 +67,7 @@ export function summarise(id: string, entries: Entry[]): RunSummary {
     if (chapters.has(n) && bossName) chapters.get(n)!.boss = bossName;
     if (!chapters.has(n)) {
       chapters.set(n, {
-        chapter: n, startedAt: start.minutes, minutes: 0, pages: 0, gameOvers: 0, boss: null, bossTries: 0, bossBeaten: false, grades: {}, accuracy: 0, wpm: 0,
+        chapter: n, startedAt: start.minutes, minutes: 0, pages: 0, gameOvers: 0, boss: null, bossTries: 0, bossBeaten: false, grades: {}, stars: {}, accuracy: 0, wpm: 0,
         typistWpm: Number(start.typistWpm), speed: Number((start.params as Record<string, unknown>)?.speed ?? 0),
       });
       chapters.get(n)!.boss = bossName;
@@ -80,7 +82,10 @@ export function summarise(id: string, entries: Entry[]): RunSummary {
       row.bossTries++;
       if (end.result === 'cleared') row.bossBeaten = true;
     }
-    else row.grades[String(end.grade)] = (row.grades[String(end.grade)] ?? 0) + 1;
+    else {
+      row.grades[String(end.grade)] = (row.grades[String(end.grade)] ?? 0) + 1;
+      if (end.stars !== undefined) row.stars[String(end.stars)] = (row.stars[String(end.stars)] ?? 0) + 1;
+    }
     row.accuracy += Number(end.accuracy);
     row.wpm += Number(end.wpm);
   }
@@ -213,12 +218,13 @@ export function writeReport(dir: string): string {
   }
   for (const s of summaries) {
     md.push('', `## ${s.id}`, '');
-    md.push('**Difficulty by chapter** (Q3): minutes spent, pages, game overs, grades, page accuracy and speed, against how fast the simulated player could type at the start of the chapter.', '');
-    md.push('| Ch | Start (min) | Minutes | Pages | Game overs | Boss (tries) | Grades | Accuracy | Page wpm | Player wpm | Creature speed |');
-    md.push('|---|---|---|---|---|---|---|---|---|---|---|');
+    md.push('**Difficulty by chapter** (Q3): minutes spent, pages, game overs, grades, stars (what a cleared page shows), page accuracy and speed, against how fast the simulated player could type at the start of the chapter.', '');
+    md.push('| Ch | Start (min) | Minutes | Pages | Game overs | Boss (tries) | Grades | Stars | Accuracy | Page wpm | Player wpm | Creature speed |');
+    md.push('|---|---|---|---|---|---|---|---|---|---|---|---|');
     for (const r of s.chapters) {
       const grades = Object.entries(r.grades).sort().map(([g, n]) => `${g}×${n}`).join(' ');
-      md.push(`| ${r.chapter} | ${round(r.startedAt)} | ${r.minutes} | ${r.pages} | ${r.gameOvers} | ${r.boss ? `${r.boss} (${r.bossTries}${r.bossBeaten ? '' : ', not beaten'})` : ''} | ${grades} | ${r.accuracy}% | ${r.wpm} | ${r.typistWpm} | ${round(r.speed)} |`);
+      const stars = Object.entries(r.stars ?? {}).sort().map(([s, n]) => `${'★'.repeat(Number(s))}×${n}`).join(' ');
+      md.push(`| ${r.chapter} | ${round(r.startedAt)} | ${r.minutes} | ${r.pages} | ${r.gameOvers} | ${r.boss ? `${r.boss} (${r.bossTries}${r.bossBeaten ? '' : ', not beaten'})` : ''} | ${grades} | ${stars} | ${r.accuracy}% | ${r.wpm} | ${r.typistWpm} | ${round(r.speed)} |`);
     }
     md.push('', `**Pacing** (Q4): ${Object.entries(s.newThingsBy).map(([k, v]) => `${v} new things in the ${k}`).join(', ')}. Busiest ten minutes: ${s.busiestTenMinutes.count} new things from minute ${s.busiestTenMinutes.from}.`, '');
     md.push('<details><summary>Every first, in order</summary>', '');

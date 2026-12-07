@@ -2290,7 +2290,7 @@ async function main(): Promise<void> {
           pageBest = { ...recordPageBest(save, key, score), score };
           let stars = 0;
           if (game.mode === 'apprentice') {
-            const earned = pageStars(game.mode, game.page.chapter, pageGrade(game.pageStats, pageTotal(game.page)));
+            const earned = pageStars(game.mode, game.page.chapter, game.pageStats, pageTotal(game.page));
             stars = earned;
             recordApprenticePage(save, game.page.chapter, game.page.index, earned, isLastPageOfChapter(game.page));
             // The hidden level steps up after smooth chapters in a row (core/nudges.ts courseStep),

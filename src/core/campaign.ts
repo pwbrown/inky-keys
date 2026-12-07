@@ -6,7 +6,8 @@
  */
 import type { KeyboardLayout } from '../content/layouts/types';
 import { US_QWERTY } from '../content/layouts/us-qwerty';
-import type { Grade } from './grade';
+import { pageGrade, type Grade } from './grade';
+import { accuracy, type Stats } from './stats';
 import { GAME_CONFIG, type BossKind, type PageParams, type TargetKind } from './config';
 
 /**
@@ -173,8 +174,9 @@ export function finaleBosses(mode: GameMode): readonly BossKind[] {
 export const NEW_KEY_WEIGHT = 3;
 
 /**
- * Is this page graded? Not in Learn to Type's first `apprentice.ungradedChapters`
- * chapters, where a beginner is still finding the keys: those pages say "Page done!".
+ * Is this page graded (are its stars earned by how it was typed)? Not in Learn
+ * to Type's first `apprentice.ungradedChapters` chapters, where a beginner is
+ * still finding the keys: those pages say "Page done!" and earn all three.
  */
 export function isGraded(mode: GameMode, chapter: number): boolean {
   return mode !== 'apprentice' || chapter >= GAME_CONFIG.apprentice.ungradedChapters;
@@ -189,9 +191,33 @@ export function showsStats(mode: GameMode, chapter: number): boolean {
   return mode !== 'apprentice' || chapter >= GAME_CONFIG.apprentice.statsFromChapter;
 }
 
-/** Stars a cleared page earns: from its grade, or all three for finishing an ungraded page. */
-export function pageStars(mode: GameMode, chapter: number, grade: Grade): 1 | 2 | 3 {
-  return isGraded(mode, chapter) ? starsForGrade(grade) : 3;
+/**
+ * Does the page card stamp a red letter grade? Not in Learn to Type, which
+ * shows only stars, on a beginner scale (`beginnerStars`).
+ */
+export function showsGrade(mode: GameMode): boolean {
+  return mode !== 'apprentice';
+}
+
+/**
+ * Stars for a Learn to Type page, on a beginner scale (`apprentice.stars`):
+ * one for finishing it, two from `twoAt` accuracy, three from `threeAt` with
+ * nothing reaching the red line.
+ */
+export function beginnerStars(stats: Pick<Stats, 'correct' | 'errors' | 'leaks'>): 1 | 2 | 3 {
+  const { twoAt, threeAt } = GAME_CONFIG.apprentice.stars;
+  const acc = accuracy(stats);
+  if (acc >= threeAt && stats.leaks === 0) return 3;
+  return acc >= twoAt ? 2 : 1;
+}
+
+/**
+ * Stars a cleared page earns: all three for finishing an ungraded page, the
+ * beginner scale in Learn to Type, and from the page grade elsewhere.
+ */
+export function pageStars(mode: GameMode, chapter: number, stats: Pick<Stats, 'correct' | 'errors' | 'leaks'>, pageSize: number): 1 | 2 | 3 {
+  if (!isGraded(mode, chapter)) return 3;
+  return mode === 'apprentice' ? beginnerStars(stats) : starsForGrade(pageGrade(stats, pageSize));
 }
 
 /** Stars for a page grade: A+ or A earn 3, B or C earn 2, anything else 1. */
