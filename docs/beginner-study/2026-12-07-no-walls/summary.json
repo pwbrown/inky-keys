@@ -1,0 +1,6298 @@
+[
+  {
+    "id": "average-s1",
+    "end": "hours played",
+    "minutes": 240.1,
+    "chapterReached": 22,
+    "chapters": [
+      {
+        "chapter": 1,
+        "startedAt": 1.31,
+        "minutes": 3.3,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": null,
+        "bossTries": 0,
+        "bossBeaten": false,
+        "grades": {
+          "F": 2,
+          "D": 1
+        },
+        "accuracy": 57.9,
+        "wpm": 3.9,
+        "typistWpm": 7.7,
+        "speed": 41.4375
+      },
+      {
+        "chapter": 2,
+        "startedAt": 4.57,
+        "minutes": 2.2,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": null,
+        "bossTries": 0,
+        "bossBeaten": false,
+        "grades": {
+          "F": 1,
+          "D": 1,
+          "C": 1
+        },
+        "accuracy": 75.3,
+        "wpm": 5.3,
+        "typistWpm": 8.3,
+        "speed": 44.22656250000001
+      },
+      {
+        "chapter": 3,
+        "startedAt": 6.79,
+        "minutes": 2.6,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "D": 1,
+          "F": 1
+        },
+        "accuracy": 64.9,
+        "wpm": 4.6,
+        "typistWpm": 8.5,
+        "speed": 47.015625
+      },
+      {
+        "chapter": 4,
+        "startedAt": 9.39,
+        "minutes": 3.6,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 1,
+          "D": 1
+        },
+        "accuracy": 64.9,
+        "wpm": 4.8,
+        "typistWpm": 8.7,
+        "speed": 49.8046875
+      },
+      {
+        "chapter": 5,
+        "startedAt": 13.02,
+        "minutes": 2.6,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 2
+        },
+        "accuracy": 60.6,
+        "wpm": 4.7,
+        "typistWpm": 9.1,
+        "speed": 58.905
+      },
+      {
+        "chapter": 6,
+        "startedAt": 15.65,
+        "minutes": 3,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "doubler",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 1,
+          "D": 1
+        },
+        "accuracy": 62.5,
+        "wpm": 4.5,
+        "typistWpm": 9.2,
+        "speed": 62.02875000000001
+      },
+      {
+        "chapter": 7,
+        "startedAt": 18.65,
+        "minutes": 2.7,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "D": 1,
+          "F": 1
+        },
+        "accuracy": 65.7,
+        "wpm": 5,
+        "typistWpm": 9.3,
+        "speed": 65.1525
+      },
+      {
+        "chapter": 8,
+        "startedAt": 21.38,
+        "minutes": 10.7,
+        "pages": 7,
+        "gameOvers": 0,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 4,
+          "D": 1,
+          "C": 1
+        },
+        "accuracy": 69.8,
+        "wpm": 5.8,
+        "typistWpm": 9.4,
+        "speed": 68.27625
+      },
+      {
+        "chapter": 9,
+        "startedAt": 32.05,
+        "minutes": 4.1,
+        "pages": 4,
+        "gameOvers": 0,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "D": 1,
+          "F": 2
+        },
+        "accuracy": 72.9,
+        "wpm": 5.7,
+        "typistWpm": 10.1,
+        "speed": 79.05
+      },
+      {
+        "chapter": 10,
+        "startedAt": 36.18,
+        "minutes": 6.6,
+        "pages": 7,
+        "gameOvers": 2,
+        "boss": "doubler",
+        "bossTries": 2,
+        "bossBeaten": true,
+        "grades": {
+          "F": 5
+        },
+        "accuracy": 71,
+        "wpm": 6,
+        "typistWpm": 10.2,
+        "speed": 79.05
+      },
+      {
+        "chapter": 11,
+        "startedAt": 42.75,
+        "minutes": 10.6,
+        "pages": 7,
+        "gameOvers": 2,
+        "boss": "squid",
+        "bossTries": 2,
+        "bossBeaten": true,
+        "grades": {
+          "F": 5
+        },
+        "accuracy": 67.1,
+        "wpm": 5.9,
+        "typistWpm": 10.5,
+        "speed": 79.05
+      },
+      {
+        "chapter": 12,
+        "startedAt": 53.34,
+        "minutes": 4.9,
+        "pages": 4,
+        "gameOvers": 0,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 3
+        },
+        "accuracy": 72.1,
+        "wpm": 6.5,
+        "typistWpm": 11,
+        "speed": 79.05
+      },
+      {
+        "chapter": 13,
+        "startedAt": 58.25,
+        "minutes": 16.7,
+        "pages": 14,
+        "gameOvers": 5,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 11,
+          "D": 2
+        },
+        "accuracy": 72,
+        "wpm": 6.7,
+        "typistWpm": 11.1,
+        "speed": 86.69999999999999
+      },
+      {
+        "chapter": 14,
+        "startedAt": 74.96,
+        "minutes": 7.7,
+        "pages": 6,
+        "gameOvers": 1,
+        "boss": "doubler",
+        "bossTries": 2,
+        "bossBeaten": true,
+        "grades": {
+          "D": 2,
+          "F": 1,
+          "C": 1
+        },
+        "accuracy": 74,
+        "wpm": 7.3,
+        "typistWpm": 12.2,
+        "speed": 86.69999999999999
+      },
+      {
+        "chapter": 15,
+        "startedAt": 82.68,
+        "minutes": 4.4,
+        "pages": 4,
+        "gameOvers": 0,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 2,
+          "B": 1
+        },
+        "accuracy": 76.8,
+        "wpm": 7.6,
+        "typistWpm": 12.3,
+        "speed": 86.69999999999999
+      },
+      {
+        "chapter": 16,
+        "startedAt": 87.1,
+        "minutes": 27.2,
+        "pages": 16,
+        "gameOvers": 4,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "C": 1,
+          "F": 9,
+          "D": 5
+        },
+        "accuracy": 77.1,
+        "wpm": 8.5,
+        "typistWpm": 12.3,
+        "speed": 86.69999999999999
+      },
+      {
+        "chapter": 17,
+        "startedAt": 114.26,
+        "minutes": 26.9,
+        "pages": 15,
+        "gameOvers": 3,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "D": 6,
+          "F": 8
+        },
+        "accuracy": 75.6,
+        "wpm": 9.2,
+        "typistWpm": 13.6,
+        "speed": 94.35
+      },
+      {
+        "chapter": 18,
+        "startedAt": 141.19,
+        "minutes": 9.4,
+        "pages": 5,
+        "gameOvers": 0,
+        "boss": "doubler",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "D": 4
+        },
+        "accuracy": 78,
+        "wpm": 10.5,
+        "typistWpm": 14.7,
+        "speed": 94.35
+      },
+      {
+        "chapter": 19,
+        "startedAt": 150.56,
+        "minutes": 16.4,
+        "pages": 9,
+        "gameOvers": 1,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "D": 5,
+          "F": 2,
+          "C": 1
+        },
+        "accuracy": 80.5,
+        "wpm": 10,
+        "typistWpm": 14.8,
+        "speed": 94.35
+      },
+      {
+        "chapter": 20,
+        "startedAt": 166.94,
+        "minutes": 14.8,
+        "pages": 8,
+        "gameOvers": 1,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "C": 1,
+          "D": 3,
+          "F": 3
+        },
+        "accuracy": 78.7,
+        "wpm": 10.5,
+        "typistWpm": 15.3,
+        "speed": 94.35
+      },
+      {
+        "chapter": 21,
+        "startedAt": 181.75,
+        "minutes": 43.8,
+        "pages": 24,
+        "gameOvers": 5,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "D": 8,
+          "C": 6,
+          "F": 9
+        },
+        "accuracy": 81.3,
+        "wpm": 11.3,
+        "typistWpm": 15.7,
+        "speed": 102
+      },
+      {
+        "chapter": 22,
+        "startedAt": 225.5,
+        "minutes": 14.6,
+        "pages": 7,
+        "gameOvers": 1,
+        "boss": null,
+        "bossTries": 0,
+        "bossBeaten": false,
+        "grades": {
+          "C": 4,
+          "D": 3
+        },
+        "accuracy": 84,
+        "wpm": 11.7,
+        "typistWpm": 17.3,
+        "speed": 102
+      }
+    ],
+    "newThings": [
+      {
+        "minutes": 0,
+        "what": "dialog: STEP 1 OF 3 Welcome to Inky Keys! What’s your name? You can skip this."
+      },
+      {
+        "minutes": 0.27,
+        "what": "dialog: STEP 2 OF 3 Your keyboard We guessed these from your browser. Keyboard"
+      },
+      {
+        "minutes": 0.47,
+        "what": "dialog: STEP 3 OF 3 New to typing? I’m new to typing Start with F and J in Lea"
+      },
+      {
+        "minutes": 0.83,
+        "what": "chapter 1 keys: fj"
+      },
+      {
+        "minutes": 1.13,
+        "what": "tip: basics"
+      },
+      {
+        "minutes": 2.1,
+        "what": "toast: New sticker! 📄 First Page"
+      },
+      {
+        "minutes": 2.63,
+        "what": "first marginNote"
+      },
+      {
+        "minutes": 3.35,
+        "what": "tip: blotling"
+      },
+      {
+        "minutes": 3.49,
+        "what": "first guide"
+      },
+      {
+        "minutes": 4.2,
+        "what": "toast: New sticker! 🌟 Star Pupil"
+      },
+      {
+        "minutes": 4.2,
+        "what": "dialog: ★ You unlocked something! Level 2: Scribbler SPLATTER INK Crimson Use "
+      },
+      {
+        "minutes": 4.5,
+        "what": "chapter 2 keys: fjd"
+      },
+      {
+        "minutes": 6.48,
+        "what": "toast: Score ×2! No mistakes keeps it going, up to ×4."
+      },
+      {
+        "minutes": 6.72,
+        "what": "chapter 3 keys: fjdk"
+      },
+      {
+        "minutes": 8.26,
+        "what": "tip: squid"
+      },
+      {
+        "minutes": 9.27,
+        "what": "toast: New sticker! 🐙 Boss Beater"
+      },
+      {
+        "minutes": 9.32,
+        "what": "chapter 4 keys: fjdks"
+      },
+      {
+        "minutes": 10.98,
+        "what": "tip: carbon"
+      },
+      {
+        "minutes": 12.95,
+        "what": "chapter 5 keys: fjdksl"
+      },
+      {
+        "minutes": 15.02,
+        "what": "tip: vanish"
+      },
+      {
+        "minutes": 15.57,
+        "what": "chapter 6 keys: fjdksla"
+      },
+      {
+        "minutes": 17.36,
+        "what": "tip: doubler"
+      },
+      {
+        "minutes": 17.62,
+        "what": "first bossSpawn"
+      },
+      {
+        "minutes": 18.42,
+        "what": "chapter 7 keys: fjdksla;"
+      },
+      {
+        "minutes": 18.5,
+        "what": "tip: paperweight"
+      },
+      {
+        "minutes": 18.73,
+        "what": "first ability"
+      },
+      {
+        "minutes": 20.56,
+        "what": "dialog: ★ You unlocked something! Level 4: Doodler PEN Quill Use it now Keep g"
+      },
+      {
+        "minutes": 21.3,
+        "what": "chapter 8 keys: fjdksla;g"
+      },
+      {
+        "minutes": 25.05,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 26.09,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 31.97,
+        "what": "chapter 9 keys: fjdksla;gh"
+      },
+      {
+        "minutes": 34.61,
+        "what": "first bottleSpawned"
+      },
+      {
+        "minutes": 34.67,
+        "what": "toast: Ink bottle Type it to refill your ink."
+      },
+      {
+        "minutes": 35.28,
+        "what": "toast: New sticker! 🖋️ Scribe"
+      },
+      {
+        "minutes": 35.28,
+        "what": "dialog: ★ You unlocked something! Level 5: Scribe SPLATTER INK Violet Use it n"
+      },
+      {
+        "minutes": 35.94,
+        "what": "chapter 10 keys: fjdksla;gh "
+      },
+      {
+        "minutes": 36.02,
+        "what": "tip: space"
+      },
+      {
+        "minutes": 42.67,
+        "what": "chapter 11 keys: fjdksla;gh e"
+      },
+      {
+        "minutes": 43.86,
+        "what": "tip: runon"
+      },
+      {
+        "minutes": 50.58,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 51.62,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 53.1,
+        "what": "chapter 12 keys: fjdksla;gh ei"
+      },
+      {
+        "minutes": 53.18,
+        "what": "tip: blotter"
+      },
+      {
+        "minutes": 57.89,
+        "what": "dialog: ★ You unlocked something! Level 6: Scribe PAPER Graph Use it now Keep "
+      },
+      {
+        "minutes": 58.18,
+        "what": "chapter 13 keys: fjdksla;gh eir"
+      },
+      {
+        "minutes": 65.47,
+        "what": "toast: Slower for now Pages slow down after a few lost ones, and speed up as you clear chapters."
+      },
+      {
+        "minutes": 74.89,
+        "what": "chapter 14 keys: fjdksla;gh eiru"
+      },
+      {
+        "minutes": 76.05,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 82.56,
+        "what": "toast: New sticker! 🧭 Halfway There"
+      },
+      {
+        "minutes": 82.61,
+        "what": "chapter 15 keys: fjdksla;gh eirut"
+      },
+      {
+        "minutes": 86.21,
+        "what": "first passiveReady"
+      },
+      {
+        "minutes": 87.03,
+        "what": "chapter 16 keys: fjdksla;gh eiruty"
+      },
+      {
+        "minutes": 88.25,
+        "what": "first shieldUsed"
+      },
+      {
+        "minutes": 88.3,
+        "what": "toast: Blotting paper It soaked that one up. Keep a page clear to earn more."
+      },
+      {
+        "minutes": 102.63,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 105.13,
+        "what": "dialog: ★ You unlocked something! Level 8: Penman PEN Brush Use it now Keep go"
+      },
+      {
+        "minutes": 114.19,
+        "what": "chapter 17 keys: fjdksla;gh eirutyo"
+      },
+      {
+        "minutes": 129.93,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 130.97,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 140.97,
+        "what": "chapter 18 keys: fjdksla;gh eirutyow"
+      },
+      {
+        "minutes": 141.04,
+        "what": "tip: highlighter"
+      },
+      {
+        "minutes": 146.85,
+        "what": "toast: New sticker! 💯 Five Figures"
+      },
+      {
+        "minutes": 150.48,
+        "what": "chapter 19 keys: fjdksla;gh eirutyown"
+      },
+      {
+        "minutes": 161.18,
+        "what": "dialog: ★ You unlocked something! Level 10: Penman SPLATTER INK Teal Use it no"
+      },
+      {
+        "minutes": 166.87,
+        "what": "chapter 20 keys: fjdksla;gh eirutyownm"
+      },
+      {
+        "minutes": 181.67,
+        "what": "chapter 21 keys: fjdksla;gh eirutyownmc"
+      },
+      {
+        "minutes": 219.51,
+        "what": "toast: New sticker! 📜 Calligrapher"
+      },
+      {
+        "minutes": 219.51,
+        "what": "dialog: ★ You unlocked something! Level 12: Calligrapher PAPER Parchment Use i"
+      },
+      {
+        "minutes": 225.43,
+        "what": "chapter 22 keys: fjdksla;gh eirutyownmcv"
+      },
+      {
+        "minutes": 233.95,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      }
+    ],
+    "newThingsBy": {
+      "first 15 min": 19,
+      "first 30 min": 30,
+      "first 60 min": 45,
+      "first 120 min": 57
+    },
+    "busiestTenMinutes": {
+      "from": 0,
+      "count": 17
+    },
+    "worstWall": {
+      "chapter": 11,
+      "boss": "squid",
+      "tries": 2,
+      "beaten": true,
+      "minutes": 10.6
+    },
+    "helpMoments": [
+      {
+        "minutes": 67.5,
+        "why": "4 game overs in a row"
+      },
+      {
+        "minutes": 70.51,
+        "why": "5 game overs in a row"
+      },
+      {
+        "minutes": 101.47,
+        "why": "4 game overs in a row"
+      },
+      {
+        "minutes": 205.01,
+        "why": "4 game overs in a row"
+      },
+      {
+        "minutes": 216.29,
+        "why": "5 game overs in a row"
+      }
+    ],
+    "coasting": [],
+    "suggestions": [],
+    "menuVisits": [
+      {
+        "minutes": 25.05,
+        "primary": [
+          "ContinueLearn to Type · chapter 8, page 4C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 50.58,
+        "primary": [
+          "ContinueLearn to Type · chapter 12, page 1C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 75.78,
+        "primary": [
+          "ContinueLearn to Type · chapter 14, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 102.37,
+        "primary": [
+          "ContinueLearn to Type · chapter 16, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 129.93,
+        "primary": [
+          "ContinueLearn to Type · chapter 17, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 156.87,
+        "primary": [
+          "ContinueLearn to Type · chapter 19, page 3C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 182.67,
+        "primary": [
+          "ContinueLearn to Type · chapter 21, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 208.23,
+        "primary": [
+          "ContinueLearn to Type · chapter 21, page 3C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 233.95,
+        "primary": [
+          "ContinueLearn to Type · chapter 22, page 2C"
+        ],
+        "focused": "continue"
+      }
+    ],
+    "readings": [],
+    "poorPageShare": 0.9,
+    "firstPage": {
+      "grade": "F",
+      "accuracy": 60.9
+    }
+  },
+  {
+    "id": "average-s2",
+    "end": "hours played",
+    "minutes": 240.1,
+    "chapterReached": 21,
+    "chapters": [
+      {
+        "chapter": 1,
+        "startedAt": 1.31,
+        "minutes": 2.8,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": null,
+        "bossTries": 0,
+        "bossBeaten": false,
+        "grades": {
+          "F": 2,
+          "D": 1
+        },
+        "accuracy": 66,
+        "wpm": 4.4,
+        "typistWpm": 7.7,
+        "speed": 41.4375
+      },
+      {
+        "chapter": 2,
+        "startedAt": 4.15,
+        "minutes": 2.6,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": null,
+        "bossTries": 0,
+        "bossBeaten": false,
+        "grades": {
+          "F": 3
+        },
+        "accuracy": 64.5,
+        "wpm": 4.5,
+        "typistWpm": 8.2,
+        "speed": 44.22656250000001
+      },
+      {
+        "chapter": 3,
+        "startedAt": 6.79,
+        "minutes": 2.4,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 2
+        },
+        "accuracy": 68.6,
+        "wpm": 4.9,
+        "typistWpm": 8.6,
+        "speed": 47.015625
+      },
+      {
+        "chapter": 4,
+        "startedAt": 9.19,
+        "minutes": 3.9,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 2
+        },
+        "accuracy": 60.3,
+        "wpm": 4.4,
+        "typistWpm": 8.7,
+        "speed": 49.8046875
+      },
+      {
+        "chapter": 5,
+        "startedAt": 13.04,
+        "minutes": 2.3,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "B": 1,
+          "F": 1
+        },
+        "accuracy": 77,
+        "wpm": 5.7,
+        "typistWpm": 9.1,
+        "speed": 58.905
+      },
+      {
+        "chapter": 6,
+        "startedAt": 15.33,
+        "minutes": 3,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "doubler",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 1,
+          "D": 1
+        },
+        "accuracy": 62.9,
+        "wpm": 4.8,
+        "typistWpm": 9.1,
+        "speed": 62.02875000000001
+      },
+      {
+        "chapter": 7,
+        "startedAt": 18.32,
+        "minutes": 2.7,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 1,
+          "D": 1
+        },
+        "accuracy": 71.7,
+        "wpm": 5.7,
+        "typistWpm": 9.3,
+        "speed": 65.1525
+      },
+      {
+        "chapter": 8,
+        "startedAt": 21.06,
+        "minutes": 7.7,
+        "pages": 4,
+        "gameOvers": 0,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 3
+        },
+        "accuracy": 60.5,
+        "wpm": 4.8,
+        "typistWpm": 9.4,
+        "speed": 68.27625
+      },
+      {
+        "chapter": 9,
+        "startedAt": 28.77,
+        "minutes": 4,
+        "pages": 4,
+        "gameOvers": 0,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 3
+        },
+        "accuracy": 69.7,
+        "wpm": 5.4,
+        "typistWpm": 9.8,
+        "speed": 79.05
+      },
+      {
+        "chapter": 10,
+        "startedAt": 32.78,
+        "minutes": 12.1,
+        "pages": 11,
+        "gameOvers": 3,
+        "boss": "doubler",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 10
+        },
+        "accuracy": 67,
+        "wpm": 5.6,
+        "typistWpm": 10,
+        "speed": 79.05
+      },
+      {
+        "chapter": 11,
+        "startedAt": 44.93,
+        "minutes": 9.5,
+        "pages": 6,
+        "gameOvers": 1,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 5
+        },
+        "accuracy": 71.3,
+        "wpm": 6.3,
+        "typistWpm": 10.8,
+        "speed": 79.05
+      },
+      {
+        "chapter": 12,
+        "startedAt": 54.39,
+        "minutes": 6,
+        "pages": 5,
+        "gameOvers": 1,
+        "boss": "carbon",
+        "bossTries": 2,
+        "bossBeaten": true,
+        "grades": {
+          "F": 2,
+          "D": 1
+        },
+        "accuracy": 71.5,
+        "wpm": 6.5,
+        "typistWpm": 11.1,
+        "speed": 79.05
+      },
+      {
+        "chapter": 13,
+        "startedAt": 60.38,
+        "minutes": 3.9,
+        "pages": 4,
+        "gameOvers": 0,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "D": 1,
+          "F": 2
+        },
+        "accuracy": 79.9,
+        "wpm": 7.8,
+        "typistWpm": 11.3,
+        "speed": 86.69999999999999
+      },
+      {
+        "chapter": 14,
+        "startedAt": 64.31,
+        "minutes": 14.6,
+        "pages": 13,
+        "gameOvers": 5,
+        "boss": "doubler",
+        "bossTries": 2,
+        "bossBeaten": true,
+        "grades": {
+          "F": 7,
+          "C": 3,
+          "D": 1
+        },
+        "accuracy": 75,
+        "wpm": 6.9,
+        "typistWpm": 11.4,
+        "speed": 86.69999999999999
+      },
+      {
+        "chapter": 15,
+        "startedAt": 78.89,
+        "minutes": 8.2,
+        "pages": 7,
+        "gameOvers": 1,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "C": 1,
+          "F": 3,
+          "D": 2
+        },
+        "accuracy": 75.5,
+        "wpm": 7.4,
+        "typistWpm": 12.1,
+        "speed": 86.69999999999999
+      },
+      {
+        "chapter": 16,
+        "startedAt": 87.05,
+        "minutes": 27.1,
+        "pages": 15,
+        "gameOvers": 3,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 8,
+          "C": 5,
+          "D": 1
+        },
+        "accuracy": 76.6,
+        "wpm": 8.3,
+        "typistWpm": 12.4,
+        "speed": 86.69999999999999
+      },
+      {
+        "chapter": 17,
+        "startedAt": 114.15,
+        "minutes": 24.8,
+        "pages": 14,
+        "gameOvers": 2,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "D": 7,
+          "F": 4,
+          "C": 2
+        },
+        "accuracy": 79.3,
+        "wpm": 9.7,
+        "typistWpm": 13.6,
+        "speed": 94.35
+      },
+      {
+        "chapter": 18,
+        "startedAt": 138.96,
+        "minutes": 24.8,
+        "pages": 13,
+        "gameOvers": 1,
+        "boss": "doubler",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "D": 5,
+          "F": 5,
+          "B": 1,
+          "C": 1
+        },
+        "accuracy": 80.4,
+        "wpm": 10.6,
+        "typistWpm": 14.6,
+        "speed": 94.35
+      },
+      {
+        "chapter": 19,
+        "startedAt": 163.75,
+        "minutes": 25,
+        "pages": 14,
+        "gameOvers": 2,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "C": 4,
+          "D": 4,
+          "F": 5
+        },
+        "accuracy": 78.7,
+        "wpm": 10.9,
+        "typistWpm": 15.5,
+        "speed": 94.35
+      },
+      {
+        "chapter": 20,
+        "startedAt": 188.72,
+        "minutes": 9.6,
+        "pages": 5,
+        "gameOvers": 0,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "D": 2,
+          "C": 2
+        },
+        "accuracy": 82.4,
+        "wpm": 12.5,
+        "typistWpm": 16.3,
+        "speed": 94.35
+      },
+      {
+        "chapter": 21,
+        "startedAt": 198.32,
+        "minutes": 41.8,
+        "pages": 23,
+        "gameOvers": 6,
+        "boss": null,
+        "bossTries": 0,
+        "bossBeaten": false,
+        "grades": {
+          "D": 8,
+          "C": 5,
+          "F": 9,
+          "B": 1
+        },
+        "accuracy": 81.5,
+        "wpm": 11.4,
+        "typistWpm": 16.3,
+        "speed": 136
+      }
+    ],
+    "newThings": [
+      {
+        "minutes": 0,
+        "what": "dialog: STEP 1 OF 3 Welcome to Inky Keys! What’s your name? You can skip this."
+      },
+      {
+        "minutes": 0.27,
+        "what": "dialog: STEP 2 OF 3 Your keyboard We guessed these from your browser. Keyboard"
+      },
+      {
+        "minutes": 0.47,
+        "what": "dialog: STEP 3 OF 3 New to typing? I’m new to typing Start with F and J in Lea"
+      },
+      {
+        "minutes": 0.83,
+        "what": "chapter 1 keys: fj"
+      },
+      {
+        "minutes": 1.13,
+        "what": "tip: basics"
+      },
+      {
+        "minutes": 2.13,
+        "what": "toast: New sticker! 📄 First Page"
+      },
+      {
+        "minutes": 2.94,
+        "what": "tip: blotling"
+      },
+      {
+        "minutes": 3.08,
+        "what": "first guide"
+      },
+      {
+        "minutes": 3.78,
+        "what": "toast: New sticker! 🌟 Star Pupil"
+      },
+      {
+        "minutes": 3.78,
+        "what": "dialog: ★ You unlocked something! Level 2: Scribbler SPLATTER INK Crimson Use "
+      },
+      {
+        "minutes": 4.08,
+        "what": "chapter 2 keys: fjd"
+      },
+      {
+        "minutes": 6.72,
+        "what": "chapter 3 keys: fjdk"
+      },
+      {
+        "minutes": 8.31,
+        "what": "tip: squid"
+      },
+      {
+        "minutes": 9.06,
+        "what": "toast: New sticker! 🐙 Boss Beater"
+      },
+      {
+        "minutes": 9.11,
+        "what": "chapter 4 keys: fjdks"
+      },
+      {
+        "minutes": 10.79,
+        "what": "tip: carbon"
+      },
+      {
+        "minutes": 11.49,
+        "what": "first marginNote"
+      },
+      {
+        "minutes": 12.97,
+        "what": "chapter 5 keys: fjdksl"
+      },
+      {
+        "minutes": 13.71,
+        "what": "toast: Score ×2! No mistakes keeps it going, up to ×4."
+      },
+      {
+        "minutes": 14.6,
+        "what": "tip: vanish"
+      },
+      {
+        "minutes": 15.25,
+        "what": "chapter 6 keys: fjdksla"
+      },
+      {
+        "minutes": 17.04,
+        "what": "tip: doubler"
+      },
+      {
+        "minutes": 17.4,
+        "what": "first bossSpawn"
+      },
+      {
+        "minutes": 18.1,
+        "what": "chapter 7 keys: fjdksla;"
+      },
+      {
+        "minutes": 18.17,
+        "what": "tip: paperweight"
+      },
+      {
+        "minutes": 18.4,
+        "what": "first ability"
+      },
+      {
+        "minutes": 20.05,
+        "what": "dialog: ★ You unlocked something! Level 4: Doodler PEN Quill Use it now Keep g"
+      },
+      {
+        "minutes": 20.99,
+        "what": "chapter 8 keys: fjdksla;g"
+      },
+      {
+        "minutes": 26.21,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 27.25,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 28.69,
+        "what": "chapter 9 keys: fjdksla;gh"
+      },
+      {
+        "minutes": 31.45,
+        "what": "first bottleSpawned"
+      },
+      {
+        "minutes": 31.47,
+        "what": "toast: Ink bottle Type it to refill your ink."
+      },
+      {
+        "minutes": 32.54,
+        "what": "chapter 10 keys: fjdksla;gh "
+      },
+      {
+        "minutes": 32.62,
+        "what": "tip: space"
+      },
+      {
+        "minutes": 39.47,
+        "what": "toast: New sticker! 🖋️ Scribe"
+      },
+      {
+        "minutes": 39.47,
+        "what": "dialog: ★ You unlocked something! Level 5: Scribe SPLATTER INK Violet Use it n"
+      },
+      {
+        "minutes": 40.78,
+        "what": "toast: Slower for now Pages slow down after a few lost ones, and speed up as you clear chapters."
+      },
+      {
+        "minutes": 44.85,
+        "what": "chapter 11 keys: fjdksla;gh e"
+      },
+      {
+        "minutes": 45.83,
+        "what": "tip: runon"
+      },
+      {
+        "minutes": 51.63,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 52.67,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 54.16,
+        "what": "chapter 12 keys: fjdksla;gh ei"
+      },
+      {
+        "minutes": 54.23,
+        "what": "tip: blotter"
+      },
+      {
+        "minutes": 57.47,
+        "what": "dialog: ★ You unlocked something! Level 6: Scribe PAPER Graph Use it now Keep "
+      },
+      {
+        "minutes": 60.31,
+        "what": "chapter 13 keys: fjdksla;gh eir"
+      },
+      {
+        "minutes": 64.24,
+        "what": "chapter 14 keys: fjdksla;gh eiru"
+      },
+      {
+        "minutes": 77.03,
+        "what": "toast: New sticker! 🧭 Halfway There"
+      },
+      {
+        "minutes": 77.29,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 78.82,
+        "what": "chapter 15 keys: fjdksla;gh eirut"
+      },
+      {
+        "minutes": 79.62,
+        "what": "first passiveReady"
+      },
+      {
+        "minutes": 80.21,
+        "what": "first shieldUsed"
+      },
+      {
+        "minutes": 80.22,
+        "what": "toast: Blotting paper It soaked that one up. Keep a page clear to earn more."
+      },
+      {
+        "minutes": 86.97,
+        "what": "chapter 16 keys: fjdksla;gh eiruty"
+      },
+      {
+        "minutes": 101.91,
+        "what": "dialog: ★ You unlocked something! Level 8: Penman PEN Brush Use it now Keep go"
+      },
+      {
+        "minutes": 102.14,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 103.18,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 114.08,
+        "what": "chapter 17 keys: fjdksla;gh eirutyo"
+      },
+      {
+        "minutes": 128.58,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 138.74,
+        "what": "chapter 18 keys: fjdksla;gh eirutyow"
+      },
+      {
+        "minutes": 138.81,
+        "what": "tip: highlighter"
+      },
+      {
+        "minutes": 152.09,
+        "what": "toast: New sticker! 💯 Five Figures"
+      },
+      {
+        "minutes": 163.68,
+        "what": "chapter 19 keys: fjdksla;gh eirutyown"
+      },
+      {
+        "minutes": 188.65,
+        "what": "chapter 20 keys: fjdksla;gh eirutyownm"
+      },
+      {
+        "minutes": 198.2,
+        "what": "toast: Speeding up a little You’re getting quicker!"
+      },
+      {
+        "minutes": 198.25,
+        "what": "chapter 21 keys: fjdksla;gh eirutyownmc"
+      },
+      {
+        "minutes": 198.42,
+        "what": "toast: Mistakes cost ink Wrong keys now spill a little ink."
+      },
+      {
+        "minutes": 204.24,
+        "what": "toast: Slowing down a little Take your time."
+      },
+      {
+        "minutes": 205.18,
+        "what": "toast: New sticker! 📜 Calligrapher"
+      },
+      {
+        "minutes": 205.18,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      }
+    ],
+    "newThingsBy": {
+      "first 15 min": 20,
+      "first 30 min": 31,
+      "first 60 min": 45,
+      "first 120 min": 58
+    },
+    "busiestTenMinutes": {
+      "from": 0,
+      "count": 15
+    },
+    "worstWall": {
+      "chapter": 14,
+      "boss": "doubler",
+      "tries": 2,
+      "beaten": true,
+      "minutes": 14.6
+    },
+    "helpMoments": [
+      {
+        "minutes": 71.75,
+        "why": "4 game overs in a row"
+      },
+      {
+        "minutes": 76.23,
+        "why": "5 game overs in a row"
+      },
+      {
+        "minutes": 212.27,
+        "why": "4 game overs in a row"
+      },
+      {
+        "minutes": 220.77,
+        "why": "5 game overs in a row"
+      },
+      {
+        "minutes": 228.43,
+        "why": "6 game overs in a row"
+      }
+    ],
+    "coasting": [],
+    "suggestions": [],
+    "menuVisits": [
+      {
+        "minutes": 26.21,
+        "primary": [
+          "ContinueLearn to Type · chapter 9, page 1C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 51.63,
+        "primary": [
+          "ContinueLearn to Type · chapter 12, page 1C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 77.03,
+        "primary": [
+          "ContinueLearn to Type · chapter 15, page 1C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 102.14,
+        "primary": [
+          "ContinueLearn to Type · chapter 16, page 4C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 128.32,
+        "primary": [
+          "ContinueLearn to Type · chapter 17, page 3C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 154.43,
+        "primary": [
+          "ContinueLearn to Type · chapter 18, page 5C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 179.73,
+        "primary": [
+          "ContinueLearn to Type · chapter 19, page 3C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 205.18,
+        "primary": [
+          "ContinueLearn to Type · chapter 21, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 231.65,
+        "primary": [
+          "ContinueLearn to Type · chapter 21, page 3C"
+        ],
+        "focused": "continue"
+      }
+    ],
+    "readings": [],
+    "poorPageShare": 0.8,
+    "firstPage": {
+      "grade": "F",
+      "accuracy": 60.9
+    }
+  },
+  {
+    "id": "kid-s1",
+    "end": "hours played",
+    "minutes": 240.1,
+    "chapterReached": 17,
+    "chapters": [
+      {
+        "chapter": 1,
+        "startedAt": 2.62,
+        "minutes": 5.2,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": null,
+        "bossTries": 0,
+        "bossBeaten": false,
+        "grades": {
+          "F": 3
+        },
+        "accuracy": 51.3,
+        "wpm": 2.7,
+        "typistWpm": 5.6,
+        "speed": 41.4375
+      },
+      {
+        "chapter": 2,
+        "startedAt": 7.85,
+        "minutes": 3.9,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": null,
+        "bossTries": 0,
+        "bossBeaten": false,
+        "grades": {
+          "F": 3
+        },
+        "accuracy": 55.7,
+        "wpm": 3.1,
+        "typistWpm": 6.1,
+        "speed": 44.22656250000001
+      },
+      {
+        "chapter": 3,
+        "startedAt": 11.75,
+        "minutes": 8.8,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 2
+        },
+        "accuracy": 49.4,
+        "wpm": 2.8,
+        "typistWpm": 6.4,
+        "speed": 47.015625
+      },
+      {
+        "chapter": 4,
+        "startedAt": 20.55,
+        "minutes": 4.6,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 2
+        },
+        "accuracy": 62.5,
+        "wpm": 3.6,
+        "typistWpm": 6.5,
+        "speed": 49.8046875
+      },
+      {
+        "chapter": 5,
+        "startedAt": 25.17,
+        "minutes": 3.8,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 2
+        },
+        "accuracy": 56.8,
+        "wpm": 3.2,
+        "typistWpm": 6.8,
+        "speed": 58.905
+      },
+      {
+        "chapter": 6,
+        "startedAt": 29.01,
+        "minutes": 11.8,
+        "pages": 5,
+        "gameOvers": 0,
+        "boss": "doubler",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 3,
+          "C": 1
+        },
+        "accuracy": 58.6,
+        "wpm": 3.1,
+        "typistWpm": 6.8,
+        "speed": 62.02875000000001
+      },
+      {
+        "chapter": 7,
+        "startedAt": 40.8,
+        "minutes": 3.9,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "C": 1,
+          "F": 1
+        },
+        "accuracy": 63.5,
+        "wpm": 3.6,
+        "typistWpm": 7.1,
+        "speed": 65.1525
+      },
+      {
+        "chapter": 8,
+        "startedAt": 44.72,
+        "minutes": 13,
+        "pages": 7,
+        "gameOvers": 1,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 5,
+          "D": 1
+        },
+        "accuracy": 67.5,
+        "wpm": 4,
+        "typistWpm": 7.1,
+        "speed": 68.27625
+      },
+      {
+        "chapter": 9,
+        "startedAt": 57.69,
+        "minutes": 19.7,
+        "pages": 13,
+        "gameOvers": 4,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 11,
+          "D": 1
+        },
+        "accuracy": 64.1,
+        "wpm": 3.8,
+        "typistWpm": 7.5,
+        "speed": 79.05
+      },
+      {
+        "chapter": 10,
+        "startedAt": 77.43,
+        "minutes": 14.1,
+        "pages": 7,
+        "gameOvers": 1,
+        "boss": "doubler",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 6
+        },
+        "accuracy": 72,
+        "wpm": 4.9,
+        "typistWpm": 8.1,
+        "speed": 79.05
+      },
+      {
+        "chapter": 11,
+        "startedAt": 91.49,
+        "minutes": 16.6,
+        "pages": 9,
+        "gameOvers": 2,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 7,
+          "D": 1
+        },
+        "accuracy": 65.6,
+        "wpm": 4.3,
+        "typistWpm": 8.4,
+        "speed": 79.05
+      },
+      {
+        "chapter": 12,
+        "startedAt": 108.1,
+        "minutes": 17.4,
+        "pages": 9,
+        "gameOvers": 2,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "D": 3,
+          "F": 4,
+          "C": 1
+        },
+        "accuracy": 69.1,
+        "wpm": 5.1,
+        "typistWpm": 8.7,
+        "speed": 79.05
+      },
+      {
+        "chapter": 13,
+        "startedAt": 125.49,
+        "minutes": 17.6,
+        "pages": 9,
+        "gameOvers": 2,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 6,
+          "D": 2
+        },
+        "accuracy": 68.7,
+        "wpm": 5.1,
+        "typistWpm": 9.1,
+        "speed": 86.69999999999999
+      },
+      {
+        "chapter": 14,
+        "startedAt": 143.1,
+        "minutes": 9.4,
+        "pages": 4,
+        "gameOvers": 0,
+        "boss": "doubler",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "D": 1,
+          "F": 2
+        },
+        "accuracy": 71.1,
+        "wpm": 5.9,
+        "typistWpm": 9.5,
+        "speed": 86.69999999999999
+      },
+      {
+        "chapter": 15,
+        "startedAt": 152.49,
+        "minutes": 9.9,
+        "pages": 6,
+        "gameOvers": 1,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 4,
+          "D": 1
+        },
+        "accuracy": 73.3,
+        "wpm": 5.7,
+        "typistWpm": 9.4,
+        "speed": 86.69999999999999
+      },
+      {
+        "chapter": 16,
+        "startedAt": 162.38,
+        "minutes": 48.3,
+        "pages": 20,
+        "gameOvers": 3,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 12,
+          "D": 6,
+          "C": 1
+        },
+        "accuracy": 75.1,
+        "wpm": 6.7,
+        "typistWpm": 9.6,
+        "speed": 86.69999999999999
+      },
+      {
+        "chapter": 17,
+        "startedAt": 210.72,
+        "minutes": 29.4,
+        "pages": 13,
+        "gameOvers": 3,
+        "boss": null,
+        "bossTries": 0,
+        "bossBeaten": false,
+        "grades": {
+          "D": 4,
+          "F": 7,
+          "C": 2
+        },
+        "accuracy": 75.9,
+        "wpm": 6.9,
+        "typistWpm": 10.9,
+        "speed": 94.35
+      }
+    ],
+    "newThings": [
+      {
+        "minutes": 0,
+        "what": "dialog: STEP 1 OF 3 Welcome to Inky Keys! What’s your name? You can skip this."
+      },
+      {
+        "minutes": 0.53,
+        "what": "dialog: STEP 2 OF 3 Your keyboard We guessed these from your browser. Keyboard"
+      },
+      {
+        "minutes": 0.93,
+        "what": "dialog: STEP 3 OF 3 New to typing? I’m new to typing Start with F and J in Lea"
+      },
+      {
+        "minutes": 1.67,
+        "what": "chapter 1 keys: fj"
+      },
+      {
+        "minutes": 2.25,
+        "what": "tip: basics"
+      },
+      {
+        "minutes": 3.9,
+        "what": "first marginNote"
+      },
+      {
+        "minutes": 4.13,
+        "what": "toast: New sticker! 📄 First Page"
+      },
+      {
+        "minutes": 5.66,
+        "what": "tip: blotling"
+      },
+      {
+        "minutes": 5.94,
+        "what": "first guide"
+      },
+      {
+        "minutes": 7.1,
+        "what": "toast: New sticker! 🌟 Star Pupil"
+      },
+      {
+        "minutes": 7.1,
+        "what": "dialog: ★ You unlocked something! Level 2: Scribbler SPLATTER INK Crimson Use "
+      },
+      {
+        "minutes": 7.71,
+        "what": "chapter 2 keys: fjd"
+      },
+      {
+        "minutes": 11.61,
+        "what": "chapter 3 keys: fjdk"
+      },
+      {
+        "minutes": 14.25,
+        "what": "tip: squid"
+      },
+      {
+        "minutes": 15.79,
+        "what": "toast: New sticker! 🐙 Boss Beater"
+      },
+      {
+        "minutes": 15.79,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 17.87,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 20.4,
+        "what": "chapter 4 keys: fjdks"
+      },
+      {
+        "minutes": 22.59,
+        "what": "tip: carbon"
+      },
+      {
+        "minutes": 25.02,
+        "what": "chapter 5 keys: fjdksl"
+      },
+      {
+        "minutes": 26.77,
+        "what": "toast: Score ×2! No mistakes keeps it going, up to ×4."
+      },
+      {
+        "minutes": 27.87,
+        "what": "tip: vanish"
+      },
+      {
+        "minutes": 28.86,
+        "what": "chapter 6 keys: fjdksla"
+      },
+      {
+        "minutes": 31.31,
+        "what": "toast: Ink bottle Type it to refill your ink."
+      },
+      {
+        "minutes": 31.31,
+        "what": "first bottleSpawned"
+      },
+      {
+        "minutes": 31.61,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 33.69,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 39,
+        "what": "tip: doubler"
+      },
+      {
+        "minutes": 39.59,
+        "what": "first bossSpawn"
+      },
+      {
+        "minutes": 40.35,
+        "what": "chapter 7 keys: fjdksla;"
+      },
+      {
+        "minutes": 40.5,
+        "what": "tip: paperweight"
+      },
+      {
+        "minutes": 40.93,
+        "what": "first ability"
+      },
+      {
+        "minutes": 44.01,
+        "what": "dialog: ★ You unlocked something! Level 4: Doodler PEN Quill Use it now Keep g"
+      },
+      {
+        "minutes": 44.58,
+        "what": "chapter 8 keys: fjdksla;g"
+      },
+      {
+        "minutes": 48.92,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 57.54,
+        "what": "chapter 9 keys: fjdksla;gh"
+      },
+      {
+        "minutes": 63.44,
+        "what": "toast: Slower for now Pages slow down after a few lost ones, and speed up as you clear chapters."
+      },
+      {
+        "minutes": 65.03,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 72.82,
+        "what": "toast: New sticker! 🖋️ Scribe"
+      },
+      {
+        "minutes": 72.82,
+        "what": "dialog: ★ You unlocked something! Level 5: Scribe SPLATTER INK Violet Use it n"
+      },
+      {
+        "minutes": 76.95,
+        "what": "chapter 10 keys: fjdksla;gh "
+      },
+      {
+        "minutes": 77.1,
+        "what": "tip: space"
+      },
+      {
+        "minutes": 81.29,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 83.38,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 91.34,
+        "what": "chapter 11 keys: fjdksla;gh e"
+      },
+      {
+        "minutes": 92.59,
+        "what": "tip: runon"
+      },
+      {
+        "minutes": 98.59,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 106.39,
+        "what": "dialog: ★ You unlocked something! Level 6: Scribe PAPER Graph Use it now Keep "
+      },
+      {
+        "minutes": 107.64,
+        "what": "chapter 12 keys: fjdksla;gh ei"
+      },
+      {
+        "minutes": 107.78,
+        "what": "tip: blotter"
+      },
+      {
+        "minutes": 115.69,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 125.35,
+        "what": "chapter 13 keys: fjdksla;gh eir"
+      },
+      {
+        "minutes": 134.09,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 142.96,
+        "what": "chapter 14 keys: fjdksla;gh eiru"
+      },
+      {
+        "minutes": 148.76,
+        "what": "toast: New sticker! 🧭 Halfway There"
+      },
+      {
+        "minutes": 149.28,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 152.35,
+        "what": "chapter 15 keys: fjdksla;gh eirut"
+      },
+      {
+        "minutes": 157.09,
+        "what": "first passiveReady"
+      },
+      {
+        "minutes": 157.94,
+        "what": "first shieldUsed"
+      },
+      {
+        "minutes": 157.98,
+        "what": "toast: Blotting paper It soaked that one up. Keep a page clear to earn more."
+      },
+      {
+        "minutes": 162.23,
+        "what": "chapter 16 keys: fjdksla;gh eiruty"
+      },
+      {
+        "minutes": 166.74,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 175.72,
+        "what": "dialog: ★ You unlocked something! Level 8: Penman PEN Brush Use it now Keep go"
+      },
+      {
+        "minutes": 181.9,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 210.58,
+        "what": "chapter 17 keys: fjdksla;gh eirutyo"
+      },
+      {
+        "minutes": 215,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      }
+    ],
+    "newThingsBy": {
+      "first 15 min": 14,
+      "first 30 min": 23,
+      "first 60 min": 36,
+      "first 120 min": 51
+    },
+    "busiestTenMinutes": {
+      "from": 0,
+      "count": 12
+    },
+    "worstWall": {
+      "chapter": 16,
+      "boss": "carbon",
+      "tries": 1,
+      "beaten": true,
+      "minutes": 48.3
+    },
+    "helpMoments": [
+      {
+        "minutes": 63.27,
+        "why": "3 game overs in a row"
+      },
+      {
+        "minutes": 71.71,
+        "why": "4 game overs in a row"
+      },
+      {
+        "minutes": 194.6,
+        "why": "3 game overs in a row"
+      },
+      {
+        "minutes": 236.8,
+        "why": "3 game overs in a row"
+      }
+    ],
+    "coasting": [],
+    "suggestions": [],
+    "menuVisits": [
+      {
+        "minutes": 15.79,
+        "primary": [
+          "ContinueLearn to Type · chapter 4, page 1C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 31.61,
+        "primary": [
+          "ContinueLearn to Type · chapter 6, page 3C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 48.39,
+        "primary": [
+          "ContinueLearn to Type · chapter 8, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 64.51,
+        "primary": [
+          "ContinueLearn to Type · chapter 9, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 81.29,
+        "primary": [
+          "ContinueLearn to Type · chapter 10, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 98.06,
+        "primary": [
+          "ContinueLearn to Type · chapter 11, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 115.17,
+        "primary": [
+          "ContinueLearn to Type · chapter 12, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 133.57,
+        "primary": [
+          "ContinueLearn to Type · chapter 13, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 148.76,
+        "primary": [
+          "ContinueLearn to Type · chapter 15, page 1C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 166.22,
+        "primary": [
+          "ContinueLearn to Type · chapter 16, page 3C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 181.9,
+        "primary": [
+          "ContinueLearn to Type · chapter 16, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 198.42,
+        "primary": [
+          "ContinueLearn to Type · chapter 16, page 3C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 214.48,
+        "primary": [
+          "ContinueLearn to Type · chapter 17, page 3C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 230.92,
+        "primary": [
+          "ContinueLearn to Type · chapter 17, page 3C"
+        ],
+        "focused": "continue"
+      }
+    ],
+    "readings": [],
+    "poorPageShare": 0.9,
+    "firstPage": {
+      "grade": "F",
+      "accuracy": 41.2
+    }
+  },
+  {
+    "id": "kid-s2",
+    "end": "hours played",
+    "minutes": 240.2,
+    "chapterReached": 17,
+    "chapters": [
+      {
+        "chapter": 1,
+        "startedAt": 2.62,
+        "minutes": 4.5,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": null,
+        "bossTries": 0,
+        "bossBeaten": false,
+        "grades": {
+          "F": 3
+        },
+        "accuracy": 62.1,
+        "wpm": 3.2,
+        "typistWpm": 5.6,
+        "speed": 41.4375
+      },
+      {
+        "chapter": 2,
+        "startedAt": 7.14,
+        "minutes": 3.5,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": null,
+        "bossTries": 0,
+        "bossBeaten": false,
+        "grades": {
+          "F": 3
+        },
+        "accuracy": 60.8,
+        "wpm": 3.3,
+        "typistWpm": 6,
+        "speed": 44.22656250000001
+      },
+      {
+        "chapter": 3,
+        "startedAt": 10.62,
+        "minutes": 3.7,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 2
+        },
+        "accuracy": 61.3,
+        "wpm": 3.4,
+        "typistWpm": 6.3,
+        "speed": 47.015625
+      },
+      {
+        "chapter": 4,
+        "startedAt": 14.28,
+        "minutes": 10.1,
+        "pages": 4,
+        "gameOvers": 0,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 3
+        },
+        "accuracy": 60.3,
+        "wpm": 3.3,
+        "typistWpm": 6.4,
+        "speed": 49.8046875
+      },
+      {
+        "chapter": 5,
+        "startedAt": 24.41,
+        "minutes": 3.5,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "D": 1,
+          "F": 1
+        },
+        "accuracy": 62.5,
+        "wpm": 3.5,
+        "typistWpm": 6.7,
+        "speed": 58.905
+      },
+      {
+        "chapter": 6,
+        "startedAt": 27.92,
+        "minutes": 11.8,
+        "pages": 5,
+        "gameOvers": 0,
+        "boss": "doubler",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 3,
+          "D": 1
+        },
+        "accuracy": 62.4,
+        "wpm": 3.4,
+        "typistWpm": 6.7,
+        "speed": 62.02875000000001
+      },
+      {
+        "chapter": 7,
+        "startedAt": 39.67,
+        "minutes": 4.3,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 2
+        },
+        "accuracy": 54.9,
+        "wpm": 3,
+        "typistWpm": 7,
+        "speed": 65.1525
+      },
+      {
+        "chapter": 8,
+        "startedAt": 43.96,
+        "minutes": 12.5,
+        "pages": 7,
+        "gameOvers": 1,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 6
+        },
+        "accuracy": 59.5,
+        "wpm": 3.4,
+        "typistWpm": 7.1,
+        "speed": 68.27625
+      },
+      {
+        "chapter": 9,
+        "startedAt": 56.46,
+        "minutes": 19.2,
+        "pages": 14,
+        "gameOvers": 5,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 12,
+          "C": 1
+        },
+        "accuracy": 61.3,
+        "wpm": 3.8,
+        "typistWpm": 7.4,
+        "speed": 79.05
+      },
+      {
+        "chapter": 10,
+        "startedAt": 75.61,
+        "minutes": 13.9,
+        "pages": 7,
+        "gameOvers": 1,
+        "boss": "doubler",
+        "bossTries": 2,
+        "bossBeaten": true,
+        "grades": {
+          "F": 5
+        },
+        "accuracy": 68,
+        "wpm": 4.8,
+        "typistWpm": 8,
+        "speed": 79.05
+      },
+      {
+        "chapter": 11,
+        "startedAt": 89.48,
+        "minutes": 15,
+        "pages": 8,
+        "gameOvers": 1,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 6,
+          "D": 1
+        },
+        "accuracy": 69.4,
+        "wpm": 4.7,
+        "typistWpm": 8.2,
+        "speed": 79.05
+      },
+      {
+        "chapter": 12,
+        "startedAt": 104.53,
+        "minutes": 15.6,
+        "pages": 9,
+        "gameOvers": 2,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "D": 3,
+          "F": 4,
+          "C": 1
+        },
+        "accuracy": 70.6,
+        "wpm": 5.2,
+        "typistWpm": 8.5,
+        "speed": 79.05
+      },
+      {
+        "chapter": 13,
+        "startedAt": 120.15,
+        "minutes": 16.5,
+        "pages": 9,
+        "gameOvers": 2,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 7,
+          "C": 1
+        },
+        "accuracy": 65.4,
+        "wpm": 4.7,
+        "typistWpm": 8.9,
+        "speed": 86.69999999999999
+      },
+      {
+        "chapter": 14,
+        "startedAt": 136.68,
+        "minutes": 17.4,
+        "pages": 9,
+        "gameOvers": 2,
+        "boss": "doubler",
+        "bossTries": 2,
+        "bossBeaten": true,
+        "grades": {
+          "D": 1,
+          "F": 5,
+          "C": 1
+        },
+        "accuracy": 74.7,
+        "wpm": 6.1,
+        "typistWpm": 9.2,
+        "speed": 86.69999999999999
+      },
+      {
+        "chapter": 15,
+        "startedAt": 154.09,
+        "minutes": 16.3,
+        "pages": 8,
+        "gameOvers": 1,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 3,
+          "C": 1,
+          "D": 3
+        },
+        "accuracy": 74.2,
+        "wpm": 5.8,
+        "typistWpm": 9.5,
+        "speed": 86.69999999999999
+      },
+      {
+        "chapter": 16,
+        "startedAt": 170.42,
+        "minutes": 37.4,
+        "pages": 15,
+        "gameOvers": 2,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 7,
+          "D": 3,
+          "C": 4
+        },
+        "accuracy": 75.1,
+        "wpm": 6.8,
+        "typistWpm": 9.8,
+        "speed": 86.69999999999999
+      },
+      {
+        "chapter": 17,
+        "startedAt": 207.8,
+        "minutes": 32.3,
+        "pages": 15,
+        "gameOvers": 4,
+        "boss": null,
+        "bossTries": 0,
+        "bossBeaten": false,
+        "grades": {
+          "D": 6,
+          "F": 8,
+          "C": 1
+        },
+        "accuracy": 75.4,
+        "wpm": 6.9,
+        "typistWpm": 10.7,
+        "speed": 94.35
+      }
+    ],
+    "newThings": [
+      {
+        "minutes": 0,
+        "what": "dialog: STEP 1 OF 3 Welcome to Inky Keys! What’s your name? You can skip this."
+      },
+      {
+        "minutes": 0.53,
+        "what": "dialog: STEP 2 OF 3 Your keyboard We guessed these from your browser. Keyboard"
+      },
+      {
+        "minutes": 0.93,
+        "what": "dialog: STEP 3 OF 3 New to typing? I’m new to typing Start with F and J in Lea"
+      },
+      {
+        "minutes": 1.67,
+        "what": "chapter 1 keys: fj"
+      },
+      {
+        "minutes": 2.25,
+        "what": "tip: basics"
+      },
+      {
+        "minutes": 3.16,
+        "what": "first marginNote"
+      },
+      {
+        "minutes": 3.7,
+        "what": "toast: New sticker! 📄 First Page"
+      },
+      {
+        "minutes": 5.08,
+        "what": "tip: blotling"
+      },
+      {
+        "minutes": 5.36,
+        "what": "first guide"
+      },
+      {
+        "minutes": 6.39,
+        "what": "toast: New sticker! 🌟 Star Pupil"
+      },
+      {
+        "minutes": 6.39,
+        "what": "dialog: ★ You unlocked something! Level 2: Scribbler SPLATTER INK Crimson Use "
+      },
+      {
+        "minutes": 7,
+        "what": "chapter 2 keys: fjd"
+      },
+      {
+        "minutes": 10.47,
+        "what": "chapter 3 keys: fjdk"
+      },
+      {
+        "minutes": 12.67,
+        "what": "tip: squid"
+      },
+      {
+        "minutes": 14.03,
+        "what": "toast: New sticker! 🐙 Boss Beater"
+      },
+      {
+        "minutes": 14.14,
+        "what": "chapter 4 keys: fjdks"
+      },
+      {
+        "minutes": 15.45,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 17.53,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 22.36,
+        "what": "tip: carbon"
+      },
+      {
+        "minutes": 24.27,
+        "what": "chapter 5 keys: fjdksl"
+      },
+      {
+        "minutes": 25.02,
+        "what": "toast: Score ×2! No mistakes keeps it going, up to ×4."
+      },
+      {
+        "minutes": 26.87,
+        "what": "tip: vanish"
+      },
+      {
+        "minutes": 27.78,
+        "what": "chapter 6 keys: fjdksla"
+      },
+      {
+        "minutes": 29.84,
+        "what": "first bottleSpawned"
+      },
+      {
+        "minutes": 29.87,
+        "what": "toast: Ink bottle Type it to refill your ink."
+      },
+      {
+        "minutes": 30.71,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 32.8,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 37.95,
+        "what": "tip: doubler"
+      },
+      {
+        "minutes": 38.45,
+        "what": "first bossSpawn"
+      },
+      {
+        "minutes": 39.23,
+        "what": "chapter 7 keys: fjdksla;"
+      },
+      {
+        "minutes": 39.37,
+        "what": "tip: paperweight"
+      },
+      {
+        "minutes": 39.75,
+        "what": "first ability"
+      },
+      {
+        "minutes": 40.99,
+        "what": "dialog: ★ You unlocked something! Level 4: Doodler PEN Quill Use it now Keep g"
+      },
+      {
+        "minutes": 43.82,
+        "what": "chapter 8 keys: fjdksla;g"
+      },
+      {
+        "minutes": 47.74,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 56.32,
+        "what": "chapter 9 keys: fjdksla;gh"
+      },
+      {
+        "minutes": 61.17,
+        "what": "toast: Slower for now Pages slow down after a few lost ones, and speed up as you clear chapters."
+      },
+      {
+        "minutes": 63.36,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 67.31,
+        "what": "toast: New sticker! 🖋️ Scribe"
+      },
+      {
+        "minutes": 67.31,
+        "what": "dialog: ★ You unlocked something! Level 5: Scribe SPLATTER INK Violet Use it n"
+      },
+      {
+        "minutes": 75.13,
+        "what": "chapter 10 keys: fjdksla;gh "
+      },
+      {
+        "minutes": 75.27,
+        "what": "tip: space"
+      },
+      {
+        "minutes": 78.29,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 80.37,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 89.33,
+        "what": "chapter 11 keys: fjdksla;gh e"
+      },
+      {
+        "minutes": 90.69,
+        "what": "tip: runon"
+      },
+      {
+        "minutes": 95.66,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 99.78,
+        "what": "dialog: ★ You unlocked something! Level 6: Scribe PAPER Graph Use it now Keep "
+      },
+      {
+        "minutes": 104.07,
+        "what": "chapter 12 keys: fjdksla;gh ei"
+      },
+      {
+        "minutes": 104.21,
+        "what": "tip: blotter"
+      },
+      {
+        "minutes": 110.91,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 120.01,
+        "what": "chapter 13 keys: fjdksla;gh eir"
+      },
+      {
+        "minutes": 127.26,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 136.53,
+        "what": "chapter 14 keys: fjdksla;gh eiru"
+      },
+      {
+        "minutes": 143.9,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 153.84,
+        "what": "toast: New sticker! 🧭 Halfway There"
+      },
+      {
+        "minutes": 153.95,
+        "what": "chapter 15 keys: fjdksla;gh eirut"
+      },
+      {
+        "minutes": 157.67,
+        "what": "first passiveReady"
+      },
+      {
+        "minutes": 158.63,
+        "what": "first shieldUsed"
+      },
+      {
+        "minutes": 158.64,
+        "what": "toast: Blotting paper It soaked that one up. Keep a page clear to earn more."
+      },
+      {
+        "minutes": 160.79,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 168.8,
+        "what": "dialog: ★ You unlocked something! Level 8: Penman PEN Brush Use it now Keep go"
+      },
+      {
+        "minutes": 170.27,
+        "what": "chapter 16 keys: fjdksla;gh eiruty"
+      },
+      {
+        "minutes": 177.42,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 179.5,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 207.65,
+        "what": "chapter 17 keys: fjdksla;gh eirutyo"
+      },
+      {
+        "minutes": 212.93,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      }
+    ],
+    "newThingsBy": {
+      "first 15 min": 16,
+      "first 30 min": 25,
+      "first 60 min": 36,
+      "first 120 min": 51
+    },
+    "busiestTenMinutes": {
+      "from": 0,
+      "count": 12
+    },
+    "worstWall": {
+      "chapter": 14,
+      "boss": "doubler",
+      "tries": 2,
+      "beaten": true,
+      "minutes": 17.4
+    },
+    "helpMoments": [
+      {
+        "minutes": 61.01,
+        "why": "3 game overs in a row"
+      },
+      {
+        "minutes": 61.75,
+        "why": "4 game overs in a row"
+      },
+      {
+        "minutes": 70.05,
+        "why": "5 game overs in a row"
+      },
+      {
+        "minutes": 228.61,
+        "why": "3 game overs in a row"
+      },
+      {
+        "minutes": 238.72,
+        "why": "4 game overs in a row"
+      }
+    ],
+    "coasting": [],
+    "suggestions": [],
+    "menuVisits": [
+      {
+        "minutes": 15.45,
+        "primary": [
+          "ContinueLearn to Type · chapter 4, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 30.71,
+        "primary": [
+          "ContinueLearn to Type · chapter 6, page 3C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 47.22,
+        "primary": [
+          "ContinueLearn to Type · chapter 8, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 62.84,
+        "primary": [
+          "ContinueLearn to Type · chapter 9, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 78.29,
+        "primary": [
+          "ContinueLearn to Type · chapter 10, page 3C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 95.14,
+        "primary": [
+          "ContinueLearn to Type · chapter 11, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 110.38,
+        "primary": [
+          "ContinueLearn to Type · chapter 12, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 126.74,
+        "primary": [
+          "ContinueLearn to Type · chapter 13, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 143.38,
+        "primary": [
+          "ContinueLearn to Type · chapter 14, page 3C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 160.27,
+        "primary": [
+          "ContinueLearn to Type · chapter 15, page 3C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 177.42,
+        "primary": [
+          "ContinueLearn to Type · chapter 16, page 3C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 194.89,
+        "primary": [
+          "ContinueLearn to Type · chapter 16, page 4C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 212.41,
+        "primary": [
+          "ContinueLearn to Type · chapter 17, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 229.83,
+        "primary": [
+          "ContinueLearn to Type · chapter 17, page 2C"
+        ],
+        "focused": "continue"
+      }
+    ],
+    "readings": [],
+    "poorPageShare": 0.9,
+    "firstPage": {
+      "grade": "F",
+      "accuracy": 60.9
+    }
+  },
+  {
+    "id": "quick-s1",
+    "end": "finished the course",
+    "minutes": 220,
+    "chapterReached": 27,
+    "chapters": [
+      {
+        "chapter": 1,
+        "startedAt": 1.31,
+        "minutes": 2.7,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": null,
+        "bossTries": 0,
+        "bossBeaten": false,
+        "grades": {
+          "D": 1,
+          "F": 2
+        },
+        "accuracy": 66.4,
+        "wpm": 5,
+        "typistWpm": 8.8,
+        "speed": 41.4375
+      },
+      {
+        "chapter": 2,
+        "startedAt": 4.02,
+        "minutes": 2,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": null,
+        "bossTries": 0,
+        "bossBeaten": false,
+        "grades": {
+          "C": 1,
+          "D": 1,
+          "F": 1
+        },
+        "accuracy": 75,
+        "wpm": 5.7,
+        "typistWpm": 10.1,
+        "speed": 44.22656250000001
+      },
+      {
+        "chapter": 3,
+        "startedAt": 6.06,
+        "minutes": 1.9,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "C": 1,
+          "D": 1
+        },
+        "accuracy": 75.9,
+        "wpm": 6.4,
+        "typistWpm": 10.7,
+        "speed": 47.015625
+      },
+      {
+        "chapter": 4,
+        "startedAt": 7.96,
+        "minutes": 2.3,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "C": 2
+        },
+        "accuracy": 82,
+        "wpm": 6.8,
+        "typistWpm": 11,
+        "speed": 49.8046875
+      },
+      {
+        "chapter": 5,
+        "startedAt": 10.3,
+        "minutes": 1.9,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "C": 2
+        },
+        "accuracy": 76.7,
+        "wpm": 6.9,
+        "typistWpm": 11.5,
+        "speed": 58.905
+      },
+      {
+        "chapter": 6,
+        "startedAt": 12.2,
+        "minutes": 3.1,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "doubler",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "D": 1,
+          "F": 1
+        },
+        "accuracy": 72.1,
+        "wpm": 7,
+        "typistWpm": 11.7,
+        "speed": 62.02875000000001
+      },
+      {
+        "chapter": 7,
+        "startedAt": 15.31,
+        "minutes": 2,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 1,
+          "C": 1
+        },
+        "accuracy": 71.6,
+        "wpm": 7.1,
+        "typistWpm": 12.2,
+        "speed": 65.1525
+      },
+      {
+        "chapter": 8,
+        "startedAt": 17.34,
+        "minutes": 3.7,
+        "pages": 4,
+        "gameOvers": 0,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "C": 1,
+          "D": 2
+        },
+        "accuracy": 73.6,
+        "wpm": 7.8,
+        "typistWpm": 12.4,
+        "speed": 68.27625
+      },
+      {
+        "chapter": 9,
+        "startedAt": 21.03,
+        "minutes": 10.7,
+        "pages": 11,
+        "gameOvers": 3,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "C": 4,
+          "F": 3,
+          "D": 3
+        },
+        "accuracy": 83.8,
+        "wpm": 9.2,
+        "typistWpm": 13.2,
+        "speed": 105.4
+      },
+      {
+        "chapter": 10,
+        "startedAt": 31.7,
+        "minutes": 5.4,
+        "pages": 8,
+        "gameOvers": 4,
+        "boss": "doubler",
+        "bossTries": 5,
+        "bossBeaten": true,
+        "grades": {
+          "C": 2,
+          "D": 1
+        },
+        "accuracy": 84.7,
+        "wpm": 11.4,
+        "typistWpm": 14.9,
+        "speed": 105.4
+      },
+      {
+        "chapter": 11,
+        "startedAt": 37.1,
+        "minutes": 6.4,
+        "pages": 8,
+        "gameOvers": 2,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 2,
+          "D": 3,
+          "C": 2
+        },
+        "accuracy": 80.1,
+        "wpm": 10.3,
+        "typistWpm": 15.6,
+        "speed": 105.4
+      },
+      {
+        "chapter": 12,
+        "startedAt": 43.48,
+        "minutes": 12.1,
+        "pages": 13,
+        "gameOvers": 3,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "C": 6,
+          "D": 2,
+          "F": 2,
+          "B": 2
+        },
+        "accuracy": 84.2,
+        "wpm": 10.8,
+        "typistWpm": 16.5,
+        "speed": 105.4
+      },
+      {
+        "chapter": 13,
+        "startedAt": 55.54,
+        "minutes": 3.3,
+        "pages": 4,
+        "gameOvers": 0,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "B": 2,
+          "C": 1
+        },
+        "accuracy": 92.2,
+        "wpm": 12.2,
+        "typistWpm": 18.1,
+        "speed": 86.69999999999999
+      },
+      {
+        "chapter": 14,
+        "startedAt": 58.87,
+        "minutes": 7.3,
+        "pages": 9,
+        "gameOvers": 3,
+        "boss": "doubler",
+        "bossTries": 2,
+        "bossBeaten": true,
+        "grades": {
+          "B": 1,
+          "D": 3,
+          "C": 2,
+          "F": 1
+        },
+        "accuracy": 86.7,
+        "wpm": 12.6,
+        "typistWpm": 17.9,
+        "speed": 115.6
+      },
+      {
+        "chapter": 15,
+        "startedAt": 66.15,
+        "minutes": 5.1,
+        "pages": 6,
+        "gameOvers": 1,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "B": 2,
+          "D": 1,
+          "C": 2
+        },
+        "accuracy": 87.4,
+        "wpm": 13.2,
+        "typistWpm": 18.8,
+        "speed": 115.6
+      },
+      {
+        "chapter": 16,
+        "startedAt": 71.24,
+        "minutes": 13.5,
+        "pages": 10,
+        "gameOvers": 2,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "B": 3,
+          "D": 2,
+          "C": 4
+        },
+        "accuracy": 87.9,
+        "wpm": 14.3,
+        "typistWpm": 19.2,
+        "speed": 115.6
+      },
+      {
+        "chapter": 17,
+        "startedAt": 84.77,
+        "minutes": 13.6,
+        "pages": 12,
+        "gameOvers": 3,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "C": 7,
+          "D": 3,
+          "B": 1
+        },
+        "accuracy": 86,
+        "wpm": 15.9,
+        "typistWpm": 20.6,
+        "speed": 125.8
+      },
+      {
+        "chapter": 18,
+        "startedAt": 98.38,
+        "minutes": 10.5,
+        "pages": 7,
+        "gameOvers": 0,
+        "boss": "doubler",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "B": 3,
+          "C": 3
+        },
+        "accuracy": 89.5,
+        "wpm": 16.5,
+        "typistWpm": 22.1,
+        "speed": 94.35
+      },
+      {
+        "chapter": 19,
+        "startedAt": 108.83,
+        "minutes": 6.1,
+        "pages": 5,
+        "gameOvers": 0,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "C": 1,
+          "B": 3
+        },
+        "accuracy": 88.3,
+        "wpm": 18,
+        "typistWpm": 22.4,
+        "speed": 94.35
+      },
+      {
+        "chapter": 20,
+        "startedAt": 114.92,
+        "minutes": 18.9,
+        "pages": 15,
+        "gameOvers": 3,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "B": 6,
+          "F": 1,
+          "C": 4,
+          "D": 3
+        },
+        "accuracy": 89.3,
+        "wpm": 17.4,
+        "typistWpm": 22.6,
+        "speed": 125.8
+      },
+      {
+        "chapter": 21,
+        "startedAt": 133.81,
+        "minutes": 6.7,
+        "pages": 5,
+        "gameOvers": 0,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "B": 3,
+          "D": 1
+        },
+        "accuracy": 91.3,
+        "wpm": 19.2,
+        "typistWpm": 24.3,
+        "speed": 102
+      },
+      {
+        "chapter": 22,
+        "startedAt": 140.48,
+        "minutes": 19.2,
+        "pages": 15,
+        "gameOvers": 3,
+        "boss": "doubler",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "C": 7,
+          "D": 3,
+          "B": 3,
+          "A": 1
+        },
+        "accuracy": 89.2,
+        "wpm": 18.8,
+        "typistWpm": 24.2,
+        "speed": 136
+      },
+      {
+        "chapter": 23,
+        "startedAt": 159.65,
+        "minutes": 6.4,
+        "pages": 5,
+        "gameOvers": 0,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "B": 1,
+          "C": 3
+        },
+        "accuracy": 89.3,
+        "wpm": 20.9,
+        "typistWpm": 25.6,
+        "speed": 102
+      },
+      {
+        "chapter": 24,
+        "startedAt": 166.04,
+        "minutes": 20,
+        "pages": 15,
+        "gameOvers": 3,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "B": 3,
+          "C": 9,
+          "D": 2
+        },
+        "accuracy": 89,
+        "wpm": 20.1,
+        "typistWpm": 25.3,
+        "speed": 136
+      },
+      {
+        "chapter": 25,
+        "startedAt": 186.04,
+        "minutes": 6.8,
+        "pages": 5,
+        "gameOvers": 0,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "A": 2,
+          "B": 2
+        },
+        "accuracy": 95.4,
+        "wpm": 23.9,
+        "typistWpm": 26.4,
+        "speed": 109.64999999999999
+      },
+      {
+        "chapter": 26,
+        "startedAt": 192.89,
+        "minutes": 20.4,
+        "pages": 14,
+        "gameOvers": 3,
+        "boss": "doubler",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "A": 2,
+          "D": 1,
+          "C": 7,
+          "B": 3
+        },
+        "accuracy": 91.5,
+        "wpm": 22,
+        "typistWpm": 26.2,
+        "speed": 146.2
+      },
+      {
+        "chapter": 27,
+        "startedAt": 213.28,
+        "minutes": 6.8,
+        "pages": 5,
+        "gameOvers": 0,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "A": 2,
+          "C": 1,
+          "B": 1
+        },
+        "accuracy": 92,
+        "wpm": 24.5,
+        "typistWpm": 27,
+        "speed": 109.64999999999999
+      }
+    ],
+    "newThings": [
+      {
+        "minutes": 0,
+        "what": "dialog: STEP 1 OF 3 Welcome to Inky Keys! What’s your name? You can skip this."
+      },
+      {
+        "minutes": 0.27,
+        "what": "dialog: STEP 2 OF 3 Your keyboard We guessed these from your browser. Keyboard"
+      },
+      {
+        "minutes": 0.47,
+        "what": "dialog: STEP 3 OF 3 New to typing? I’m new to typing Start with F and J in Lea"
+      },
+      {
+        "minutes": 0.83,
+        "what": "chapter 1 keys: fj"
+      },
+      {
+        "minutes": 1.13,
+        "what": "tip: basics"
+      },
+      {
+        "minutes": 1.95,
+        "what": "toast: New sticker! 📄 First Page"
+      },
+      {
+        "minutes": 2.79,
+        "what": "tip: blotling"
+      },
+      {
+        "minutes": 2.94,
+        "what": "first guide"
+      },
+      {
+        "minutes": 3.65,
+        "what": "toast: New sticker! 🌟 Star Pupil"
+      },
+      {
+        "minutes": 3.65,
+        "what": "dialog: ★ You unlocked something! Level 2: Scribbler SPLATTER INK Crimson Use "
+      },
+      {
+        "minutes": 3.95,
+        "what": "chapter 2 keys: fjd"
+      },
+      {
+        "minutes": 4.12,
+        "what": "toast: Score ×2! No mistakes keeps it going, up to ×4."
+      },
+      {
+        "minutes": 5.99,
+        "what": "chapter 3 keys: fjdk"
+      },
+      {
+        "minutes": 7.26,
+        "what": "tip: squid"
+      },
+      {
+        "minutes": 7.83,
+        "what": "toast: New sticker! 🐙 Boss Beater"
+      },
+      {
+        "minutes": 7.88,
+        "what": "chapter 4 keys: fjdks"
+      },
+      {
+        "minutes": 9.06,
+        "what": "tip: carbon"
+      },
+      {
+        "minutes": 9.93,
+        "what": "first marginNote"
+      },
+      {
+        "minutes": 10.23,
+        "what": "chapter 5 keys: fjdksl"
+      },
+      {
+        "minutes": 11.64,
+        "what": "tip: vanish"
+      },
+      {
+        "minutes": 12.12,
+        "what": "chapter 6 keys: fjdksla"
+      },
+      {
+        "minutes": 13.68,
+        "what": "tip: doubler"
+      },
+      {
+        "minutes": 13.94,
+        "what": "first bossSpawn"
+      },
+      {
+        "minutes": 14.8,
+        "what": "dialog: ★ You unlocked something! Level 4: Doodler PEN Quill Use it now Keep g"
+      },
+      {
+        "minutes": 15.08,
+        "what": "chapter 7 keys: fjdksla;"
+      },
+      {
+        "minutes": 15.16,
+        "what": "tip: paperweight"
+      },
+      {
+        "minutes": 15.39,
+        "what": "first ability"
+      },
+      {
+        "minutes": 17.27,
+        "what": "chapter 8 keys: fjdksla;g"
+      },
+      {
+        "minutes": 17.91,
+        "what": "toast: New sticker! 💯 Five Figures"
+      },
+      {
+        "minutes": 20.9,
+        "what": "toast: Speeding up a little You’re getting quicker!"
+      },
+      {
+        "minutes": 20.96,
+        "what": "chapter 9 keys: fjdksla;gh"
+      },
+      {
+        "minutes": 21.38,
+        "what": "toast: Mistakes cost ink Wrong keys now spill a little ink."
+      },
+      {
+        "minutes": 22.36,
+        "what": "first bottleSpawned"
+      },
+      {
+        "minutes": 22.39,
+        "what": "toast: Ink bottle Type it to refill your ink."
+      },
+      {
+        "minutes": 23.32,
+        "what": "toast: New sticker! 🖋️ Scribe"
+      },
+      {
+        "minutes": 23.32,
+        "what": "dialog: ★ You unlocked something! Level 5: Scribe SPLATTER INK Violet Use it n"
+      },
+      {
+        "minutes": 25.13,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 26.24,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 29.1,
+        "what": "toast: Slower for now Pages slow down after a few lost ones, and speed up as you clear chapters."
+      },
+      {
+        "minutes": 31.46,
+        "what": "chapter 10 keys: fjdksla;gh "
+      },
+      {
+        "minutes": 31.53,
+        "what": "tip: space"
+      },
+      {
+        "minutes": 33.89,
+        "what": "dialog: ★ You unlocked something! Level 6: Scribe PAPER Graph Use it now Keep "
+      },
+      {
+        "minutes": 35.83,
+        "what": "toast: Slower this time Bosses slow down after a few tries."
+      },
+      {
+        "minutes": 37.03,
+        "what": "chapter 11 keys: fjdksla;gh e"
+      },
+      {
+        "minutes": 37.7,
+        "what": "tip: runon"
+      },
+      {
+        "minutes": 43.25,
+        "what": "chapter 12 keys: fjdksla;gh ei"
+      },
+      {
+        "minutes": 43.32,
+        "what": "tip: blotter"
+      },
+      {
+        "minutes": 48,
+        "what": "toast: Slowing down a little Take your time."
+      },
+      {
+        "minutes": 50.81,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 55.47,
+        "what": "chapter 13 keys: fjdksla;gh eir"
+      },
+      {
+        "minutes": 58.51,
+        "what": "dialog: ★ You unlocked something! Level 8: Penman PEN Brush Use it now Keep go"
+      },
+      {
+        "minutes": 58.8,
+        "what": "chapter 14 keys: fjdksla;gh eiru"
+      },
+      {
+        "minutes": 66.03,
+        "what": "toast: New sticker! 🧭 Halfway There"
+      },
+      {
+        "minutes": 66.08,
+        "what": "chapter 15 keys: fjdksla;gh eirut"
+      },
+      {
+        "minutes": 66.69,
+        "what": "first passiveReady"
+      },
+      {
+        "minutes": 67.3,
+        "what": "first shieldUsed"
+      },
+      {
+        "minutes": 67.35,
+        "what": "toast: Blotting paper It soaked that one up. Keep a page clear to earn more."
+      },
+      {
+        "minutes": 71.17,
+        "what": "chapter 16 keys: fjdksla;gh eiruty"
+      },
+      {
+        "minutes": 75.63,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 76.74,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 84.4,
+        "what": "dialog: ★ You unlocked something! Level 10: Penman SPLATTER INK Teal Use it no"
+      },
+      {
+        "minutes": 84.7,
+        "what": "chapter 17 keys: fjdksla;gh eirutyo"
+      },
+      {
+        "minutes": 98.16,
+        "what": "chapter 18 keys: fjdksla;gh eirutyow"
+      },
+      {
+        "minutes": 98.23,
+        "what": "tip: highlighter"
+      },
+      {
+        "minutes": 100.95,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 106.66,
+        "what": "first charged"
+      },
+      {
+        "minutes": 108.75,
+        "what": "chapter 19 keys: fjdksla;gh eirutyown"
+      },
+      {
+        "minutes": 112.01,
+        "what": "toast: You used the Highlighter (2) Each number key uses a power when it’s ready."
+      },
+      {
+        "minutes": 112.73,
+        "what": "toast: New sticker! 📜 Calligrapher"
+      },
+      {
+        "minutes": 112.73,
+        "what": "dialog: ★ You unlocked something! Level 12: Calligrapher PAPER Parchment Use i"
+      },
+      {
+        "minutes": 114.85,
+        "what": "chapter 20 keys: fjdksla;gh eirutyownm"
+      },
+      {
+        "minutes": 124.43,
+        "what": "toast: New sticker! 🎳 On a Roll"
+      },
+      {
+        "minutes": 126,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 128.79,
+        "what": "first eraserUsed"
+      },
+      {
+        "minutes": 128.81,
+        "what": "toast: The Eraser It rubbed out that mistake. Type with no mistakes to get it back."
+      },
+      {
+        "minutes": 133.74,
+        "what": "chapter 21 keys: fjdksla;gh eirutyownmc"
+      },
+      {
+        "minutes": 140.41,
+        "what": "chapter 22 keys: fjdksla;gh eirutyownmcv"
+      },
+      {
+        "minutes": 141.27,
+        "what": "dialog: ★ You unlocked something! Level 14: Calligrapher PEN Gold nib Use it n"
+      },
+      {
+        "minutes": 159.58,
+        "what": "chapter 23 keys: fjdksla;gh eirutyownmcvb"
+      },
+      {
+        "minutes": 165.97,
+        "what": "chapter 24 keys: fjdksla;gh eirutyownmcvbx"
+      },
+      {
+        "minutes": 169.66,
+        "what": "toast: Ink back Type with no mistakes to get ink back."
+      },
+      {
+        "minutes": 172.27,
+        "what": "dialog: ★ You unlocked something! Level 16: Calligrapher SPLATTER INK Gold lea"
+      },
+      {
+        "minutes": 185.81,
+        "what": "chapter 25 keys: fjdksla;gh eirutyownmcvbxp"
+      },
+      {
+        "minutes": 185.89,
+        "what": "tip: penPals"
+      },
+      {
+        "minutes": 190.81,
+        "what": "toast: New sticker! 🌊 Ink River"
+      },
+      {
+        "minutes": 192.81,
+        "what": "chapter 26 keys: fjdksla;gh eirutyownmcvbxpq"
+      },
+      {
+        "minutes": 204.52,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 210.75,
+        "what": "toast: New sticker! ✏️ Quick Pen"
+      },
+      {
+        "minutes": 213.21,
+        "what": "chapter 27 keys: fjdksla;gh eirutyownmcvbxpqz"
+      },
+      {
+        "minutes": 218.48,
+        "what": "tip: finale"
+      },
+      {
+        "minutes": 219.83,
+        "what": "toast: New sticker! 🎓 Graduate"
+      }
+    ],
+    "newThingsBy": {
+      "first 15 min": 24,
+      "first 30 min": 39,
+      "first 60 min": 52,
+      "first 120 min": 71
+    },
+    "busiestTenMinutes": {
+      "from": 0,
+      "count": 18
+    },
+    "worstWall": {
+      "chapter": 10,
+      "boss": "doubler",
+      "tries": 5,
+      "beaten": true,
+      "minutes": 5.4
+    },
+    "helpMoments": [],
+    "coasting": [],
+    "suggestions": [],
+    "menuVisits": [
+      {
+        "minutes": 25.13,
+        "primary": [
+          "ContinueLearn to Type · chapter 9, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 50.53,
+        "primary": [
+          "ContinueLearn to Type · chapter 12, page 4C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 75.63,
+        "primary": [
+          "ContinueLearn to Type · chapter 16, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 100.67,
+        "primary": [
+          "ContinueLearn to Type · chapter 18, page 3C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 126,
+        "primary": [
+          "ContinueLearn to Type · chapter 20, page 4C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 151.92,
+        "primary": [
+          "ContinueLearn to Type · chapter 22, page 3C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 178.04,
+        "primary": [
+          "ContinueLearn to Type · chapter 24, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 204.52,
+        "primary": [
+          "ContinueLearn to Type · chapter 26, page 3C"
+        ],
+        "focused": "continue"
+      }
+    ],
+    "readings": [],
+    "poorPageShare": 0.3,
+    "firstPage": {
+      "grade": "D",
+      "accuracy": 70
+    }
+  },
+  {
+    "id": "quick-s2",
+    "end": "finished the course",
+    "minutes": 212.8,
+    "chapterReached": 27,
+    "chapters": [
+      {
+        "chapter": 1,
+        "startedAt": 1.31,
+        "minutes": 2.4,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": null,
+        "bossTries": 0,
+        "bossBeaten": false,
+        "grades": {
+          "F": 1,
+          "D": 1,
+          "B": 1
+        },
+        "accuracy": 76.4,
+        "wpm": 5.9,
+        "typistWpm": 8.8,
+        "speed": 41.4375
+      },
+      {
+        "chapter": 2,
+        "startedAt": 3.75,
+        "minutes": 2.1,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": null,
+        "bossTries": 0,
+        "bossBeaten": false,
+        "grades": {
+          "F": 2,
+          "D": 1
+        },
+        "accuracy": 69.9,
+        "wpm": 5.7,
+        "typistWpm": 9.9,
+        "speed": 44.22656250000001
+      },
+      {
+        "chapter": 3,
+        "startedAt": 5.81,
+        "minutes": 1.9,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "C": 1,
+          "B": 1
+        },
+        "accuracy": 82.3,
+        "wpm": 6.5,
+        "typistWpm": 10.6,
+        "speed": 47.015625
+      },
+      {
+        "chapter": 4,
+        "startedAt": 7.69,
+        "minutes": 2.2,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "D": 2
+        },
+        "accuracy": 77.1,
+        "wpm": 6.7,
+        "typistWpm": 10.9,
+        "speed": 49.8046875
+      },
+      {
+        "chapter": 5,
+        "startedAt": 9.93,
+        "minutes": 2.1,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "C": 1,
+          "F": 1
+        },
+        "accuracy": 72.6,
+        "wpm": 6.5,
+        "typistWpm": 11.4,
+        "speed": 58.905
+      },
+      {
+        "chapter": 6,
+        "startedAt": 12.06,
+        "minutes": 3.1,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "doubler",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "C": 1,
+          "D": 1
+        },
+        "accuracy": 78.8,
+        "wpm": 6.7,
+        "typistWpm": 11.7,
+        "speed": 62.02875000000001
+      },
+      {
+        "chapter": 7,
+        "startedAt": 15.19,
+        "minutes": 2,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "D": 2
+        },
+        "accuracy": 70.1,
+        "wpm": 6.9,
+        "typistWpm": 12.2,
+        "speed": 65.1525
+      },
+      {
+        "chapter": 8,
+        "startedAt": 17.16,
+        "minutes": 3,
+        "pages": 4,
+        "gameOvers": 0,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "B": 1,
+          "C": 1,
+          "D": 1
+        },
+        "accuracy": 77.3,
+        "wpm": 8.5,
+        "typistWpm": 12.4,
+        "speed": 68.27625
+      },
+      {
+        "chapter": 9,
+        "startedAt": 20.16,
+        "minutes": 10.5,
+        "pages": 11,
+        "gameOvers": 3,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "D": 3,
+          "F": 3,
+          "C": 4
+        },
+        "accuracy": 80.4,
+        "wpm": 8.7,
+        "typistWpm": 12.9,
+        "speed": 105.4
+      },
+      {
+        "chapter": 10,
+        "startedAt": 30.65,
+        "minutes": 3.6,
+        "pages": 4,
+        "gameOvers": 0,
+        "boss": "doubler",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "C": 2,
+          "F": 1
+        },
+        "accuracy": 79.8,
+        "wpm": 9.7,
+        "typistWpm": 14.5,
+        "speed": 79.05
+      },
+      {
+        "chapter": 11,
+        "startedAt": 34.21,
+        "minutes": 3.7,
+        "pages": 4,
+        "gameOvers": 0,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "D": 2,
+          "C": 1
+        },
+        "accuracy": 81.4,
+        "wpm": 9.6,
+        "typistWpm": 14.9,
+        "speed": 79.05
+      },
+      {
+        "chapter": 12,
+        "startedAt": 37.87,
+        "minutes": 3.6,
+        "pages": 4,
+        "gameOvers": 0,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "C": 2,
+          "B": 1
+        },
+        "accuracy": 87.9,
+        "wpm": 10.5,
+        "typistWpm": 15.2,
+        "speed": 79.05
+      },
+      {
+        "chapter": 13,
+        "startedAt": 41.42,
+        "minutes": 7,
+        "pages": 10,
+        "gameOvers": 3,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 3,
+          "D": 3,
+          "C": 3
+        },
+        "accuracy": 81.9,
+        "wpm": 10.4,
+        "typistWpm": 15.5,
+        "speed": 115.6
+      },
+      {
+        "chapter": 14,
+        "startedAt": 48.47,
+        "minutes": 7.4,
+        "pages": 6,
+        "gameOvers": 0,
+        "boss": "doubler",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "D": 3,
+          "C": 2
+        },
+        "accuracy": 83.8,
+        "wpm": 12,
+        "typistWpm": 16.6,
+        "speed": 86.69999999999999
+      },
+      {
+        "chapter": 15,
+        "startedAt": 55.88,
+        "minutes": 3.3,
+        "pages": 4,
+        "gameOvers": 0,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "C": 1,
+          "D": 1,
+          "B": 1
+        },
+        "accuracy": 88.3,
+        "wpm": 12.5,
+        "typistWpm": 17.2,
+        "speed": 86.69999999999999
+      },
+      {
+        "chapter": 16,
+        "startedAt": 59.16,
+        "minutes": 5.8,
+        "pages": 5,
+        "gameOvers": 0,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "C": 2,
+          "D": 2
+        },
+        "accuracy": 85.3,
+        "wpm": 14.1,
+        "typistWpm": 17.4,
+        "speed": 86.69999999999999
+      },
+      {
+        "chapter": 17,
+        "startedAt": 64.94,
+        "minutes": 20.2,
+        "pages": 17,
+        "gameOvers": 4,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "D": 10,
+          "F": 2,
+          "C": 3,
+          "B": 1
+        },
+        "accuracy": 85.7,
+        "wpm": 14.4,
+        "typistWpm": 17.9,
+        "speed": 94.35
+      },
+      {
+        "chapter": 18,
+        "startedAt": 85.18,
+        "minutes": 10.4,
+        "pages": 9,
+        "gameOvers": 1,
+        "boss": "doubler",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "B": 1,
+          "D": 3,
+          "C": 3,
+          "A": 1
+        },
+        "accuracy": 90,
+        "wpm": 16.9,
+        "typistWpm": 20.5,
+        "speed": 94.35
+      },
+      {
+        "chapter": 19,
+        "startedAt": 95.56,
+        "minutes": 12.4,
+        "pages": 11,
+        "gameOvers": 1,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "B": 2,
+          "D": 2,
+          "C": 5,
+          "F": 1
+        },
+        "accuracy": 88.8,
+        "wpm": 17.3,
+        "typistWpm": 21.4,
+        "speed": 94.35
+      },
+      {
+        "chapter": 20,
+        "startedAt": 107.96,
+        "minutes": 6.7,
+        "pages": 5,
+        "gameOvers": 0,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "C": 1,
+          "F": 2,
+          "D": 1
+        },
+        "accuracy": 89.2,
+        "wpm": 18.6,
+        "typistWpm": 22.6,
+        "speed": 94.35
+      },
+      {
+        "chapter": 21,
+        "startedAt": 114.62,
+        "minutes": 20.2,
+        "pages": 16,
+        "gameOvers": 3,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "A": 1,
+          "F": 1,
+          "D": 9,
+          "C": 3,
+          "B": 1
+        },
+        "accuracy": 88.3,
+        "wpm": 18.5,
+        "typistWpm": 22.7,
+        "speed": 102
+      },
+      {
+        "chapter": 22,
+        "startedAt": 134.77,
+        "minutes": 6.2,
+        "pages": 5,
+        "gameOvers": 0,
+        "boss": "doubler",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "B": 1,
+          "C": 1,
+          "D": 2
+        },
+        "accuracy": 91.1,
+        "wpm": 21.8,
+        "typistWpm": 24.7,
+        "speed": 102
+      },
+      {
+        "chapter": 23,
+        "startedAt": 140.95,
+        "minutes": 18.8,
+        "pages": 15,
+        "gameOvers": 2,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "A": 1,
+          "F": 3,
+          "D": 3,
+          "C": 4,
+          "B": 3
+        },
+        "accuracy": 89.5,
+        "wpm": 20.5,
+        "typistWpm": 24.3,
+        "speed": 102
+      },
+      {
+        "chapter": 24,
+        "startedAt": 159.78,
+        "minutes": 10.6,
+        "pages": 9,
+        "gameOvers": 1,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "B": 2,
+          "C": 4,
+          "D": 2
+        },
+        "accuracy": 90.8,
+        "wpm": 23.5,
+        "typistWpm": 25.8,
+        "speed": 102
+      },
+      {
+        "chapter": 25,
+        "startedAt": 170.34,
+        "minutes": 14.4,
+        "pages": 11,
+        "gameOvers": 1,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "C": 6,
+          "D": 3,
+          "A": 1
+        },
+        "accuracy": 89.9,
+        "wpm": 22.3,
+        "typistWpm": 25.6,
+        "speed": 109.64999999999999
+      },
+      {
+        "chapter": 26,
+        "startedAt": 184.73,
+        "minutes": 9.4,
+        "pages": 8,
+        "gameOvers": 1,
+        "boss": "doubler",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "A": 1,
+          "C": 2,
+          "F": 1,
+          "B": 2,
+          "D": 1
+        },
+        "accuracy": 91.8,
+        "wpm": 23.9,
+        "typistWpm": 26.3,
+        "speed": 109.64999999999999
+      },
+      {
+        "chapter": 27,
+        "startedAt": 194.17,
+        "minutes": 18.6,
+        "pages": 14,
+        "gameOvers": 2,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "C": 5,
+          "D": 2,
+          "B": 4,
+          "A": 2
+        },
+        "accuracy": 92.7,
+        "wpm": 24.3,
+        "typistWpm": 26.2,
+        "speed": 109.64999999999999
+      }
+    ],
+    "newThings": [
+      {
+        "minutes": 0,
+        "what": "dialog: STEP 1 OF 3 Welcome to Inky Keys! What’s your name? You can skip this."
+      },
+      {
+        "minutes": 0.27,
+        "what": "dialog: STEP 2 OF 3 Your keyboard We guessed these from your browser. Keyboard"
+      },
+      {
+        "minutes": 0.47,
+        "what": "dialog: STEP 3 OF 3 New to typing? I’m new to typing Start with F and J in Lea"
+      },
+      {
+        "minutes": 0.83,
+        "what": "chapter 1 keys: fj"
+      },
+      {
+        "minutes": 1.13,
+        "what": "tip: basics"
+      },
+      {
+        "minutes": 2.02,
+        "what": "toast: New sticker! 📄 First Page"
+      },
+      {
+        "minutes": 2.76,
+        "what": "tip: blotling"
+      },
+      {
+        "minutes": 2.91,
+        "what": "first guide"
+      },
+      {
+        "minutes": 3.07,
+        "what": "toast: Score ×2! No mistakes keeps it going, up to ×4."
+      },
+      {
+        "minutes": 3.37,
+        "what": "toast: New sticker! 🌟 Star Pupil"
+      },
+      {
+        "minutes": 3.37,
+        "what": "dialog: ★ You unlocked something! Level 2: Scribbler SPLATTER INK Crimson Use "
+      },
+      {
+        "minutes": 3.67,
+        "what": "chapter 2 keys: fjd"
+      },
+      {
+        "minutes": 5.73,
+        "what": "chapter 3 keys: fjdk"
+      },
+      {
+        "minutes": 6.93,
+        "what": "tip: squid"
+      },
+      {
+        "minutes": 7.56,
+        "what": "toast: New sticker! 🐙 Boss Beater"
+      },
+      {
+        "minutes": 7.61,
+        "what": "chapter 4 keys: fjdks"
+      },
+      {
+        "minutes": 8.84,
+        "what": "tip: carbon"
+      },
+      {
+        "minutes": 9.85,
+        "what": "chapter 5 keys: fjdksl"
+      },
+      {
+        "minutes": 11.36,
+        "what": "tip: vanish"
+      },
+      {
+        "minutes": 11.98,
+        "what": "chapter 6 keys: fjdksla"
+      },
+      {
+        "minutes": 13.49,
+        "what": "dialog: ★ You unlocked something! Level 4: Doodler PEN Quill Use it now Keep g"
+      },
+      {
+        "minutes": 13.78,
+        "what": "tip: doubler"
+      },
+      {
+        "minutes": 14.06,
+        "what": "first bossSpawn"
+      },
+      {
+        "minutes": 14.46,
+        "what": "first marginNote"
+      },
+      {
+        "minutes": 14.96,
+        "what": "chapter 7 keys: fjdksla;"
+      },
+      {
+        "minutes": 15.04,
+        "what": "tip: paperweight"
+      },
+      {
+        "minutes": 15.32,
+        "what": "first ability"
+      },
+      {
+        "minutes": 16.55,
+        "what": "toast: New sticker! 💯 Five Figures"
+      },
+      {
+        "minutes": 17.09,
+        "what": "chapter 8 keys: fjdksla;g"
+      },
+      {
+        "minutes": 20.04,
+        "what": "toast: Speeding up a little You’re getting quicker!"
+      },
+      {
+        "minutes": 20.09,
+        "what": "chapter 9 keys: fjdksla;gh"
+      },
+      {
+        "minutes": 20.71,
+        "what": "toast: Mistakes cost ink Wrong keys now spill a little ink."
+      },
+      {
+        "minutes": 21.79,
+        "what": "first bottleSpawned"
+      },
+      {
+        "minutes": 21.85,
+        "what": "toast: Ink bottle Type it to refill your ink."
+      },
+      {
+        "minutes": 22.15,
+        "what": "toast: New sticker! 🖋️ Scribe"
+      },
+      {
+        "minutes": 22.15,
+        "what": "dialog: ★ You unlocked something! Level 5: Scribe SPLATTER INK Violet Use it n"
+      },
+      {
+        "minutes": 24.57,
+        "what": "toast: Slowing down a little Take your time."
+      },
+      {
+        "minutes": 24.7,
+        "what": "toast: Slower for now Pages slow down after a few lost ones, and speed up as you clear chapters."
+      },
+      {
+        "minutes": 25.24,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 26.35,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 30.41,
+        "what": "chapter 10 keys: fjdksla;gh "
+      },
+      {
+        "minutes": 30.48,
+        "what": "tip: space"
+      },
+      {
+        "minutes": 33.85,
+        "what": "dialog: ★ You unlocked something! Level 6: Scribe PAPER Graph Use it now Keep "
+      },
+      {
+        "minutes": 34.14,
+        "what": "chapter 11 keys: fjdksla;gh e"
+      },
+      {
+        "minutes": 34.91,
+        "what": "tip: runon"
+      },
+      {
+        "minutes": 37.64,
+        "what": "chapter 12 keys: fjdksla;gh ei"
+      },
+      {
+        "minutes": 37.71,
+        "what": "tip: blotter"
+      },
+      {
+        "minutes": 41.35,
+        "what": "chapter 13 keys: fjdksla;gh eir"
+      },
+      {
+        "minutes": 48.39,
+        "what": "chapter 14 keys: fjdksla;gh eiru"
+      },
+      {
+        "minutes": 50.73,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 55.52,
+        "what": "toast: New sticker! 🧭 Halfway There"
+      },
+      {
+        "minutes": 55.52,
+        "what": "dialog: ★ You unlocked something! Level 8: Penman PEN Brush Use it now Keep go"
+      },
+      {
+        "minutes": 55.8,
+        "what": "chapter 15 keys: fjdksla;gh eirut"
+      },
+      {
+        "minutes": 56.5,
+        "what": "first passiveReady"
+      },
+      {
+        "minutes": 57.24,
+        "what": "first shieldUsed"
+      },
+      {
+        "minutes": 57.29,
+        "what": "toast: Blotting paper It soaked that one up. Keep a page clear to earn more."
+      },
+      {
+        "minutes": 59.08,
+        "what": "chapter 16 keys: fjdksla;gh eiruty"
+      },
+      {
+        "minutes": 64.86,
+        "what": "chapter 17 keys: fjdksla;gh eirutyo"
+      },
+      {
+        "minutes": 76.81,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 77.92,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 84.91,
+        "what": "toast: 2 new stickers! ⭐ Gold Star 🧽 Spotless"
+      },
+      {
+        "minutes": 84.96,
+        "what": "chapter 18 keys: fjdksla;gh eirutyow"
+      },
+      {
+        "minutes": 85.03,
+        "what": "tip: highlighter"
+      },
+      {
+        "minutes": 85.89,
+        "what": "dialog: ★ You unlocked something! Level 10: Penman SPLATTER INK Teal Use it no"
+      },
+      {
+        "minutes": 95.48,
+        "what": "chapter 19 keys: fjdksla;gh eirutyown"
+      },
+      {
+        "minutes": 107.89,
+        "what": "chapter 20 keys: fjdksla;gh eirutyownm"
+      },
+      {
+        "minutes": 111.69,
+        "what": "toast: New sticker! 📜 Calligrapher"
+      },
+      {
+        "minutes": 111.69,
+        "what": "dialog: ★ You unlocked something! Level 12: Calligrapher PAPER Parchment Use i"
+      },
+      {
+        "minutes": 114.55,
+        "what": "chapter 21 keys: fjdksla;gh eirutyownmc"
+      },
+      {
+        "minutes": 115.1,
+        "what": "first charged"
+      },
+      {
+        "minutes": 115.23,
+        "what": "toast: Ink back Type with no mistakes to get ink back."
+      },
+      {
+        "minutes": 115.32,
+        "what": "toast: You used the Paperweight (1) Each number key uses a power when it’s ready."
+      },
+      {
+        "minutes": 127.48,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 134.7,
+        "what": "chapter 22 keys: fjdksla;gh eirutyownmcv"
+      },
+      {
+        "minutes": 135.82,
+        "what": "first eraserUsed"
+      },
+      {
+        "minutes": 135.87,
+        "what": "toast: The Eraser It rubbed out that mistake. Type with no mistakes to get it back."
+      },
+      {
+        "minutes": 140.57,
+        "what": "dialog: ★ You unlocked something! Level 14: Calligrapher PEN Gold nib Use it n"
+      },
+      {
+        "minutes": 140.88,
+        "what": "chapter 23 keys: fjdksla;gh eirutyownmcvb"
+      },
+      {
+        "minutes": 159.71,
+        "what": "chapter 24 keys: fjdksla;gh eirutyownmcvbx"
+      },
+      {
+        "minutes": 167.72,
+        "what": "toast: New sticker! 🎳 On a Roll"
+      },
+      {
+        "minutes": 169.2,
+        "what": "dialog: ★ You unlocked something! Level 16: Calligrapher SPLATTER INK Gold lea"
+      },
+      {
+        "minutes": 170.06,
+        "what": "toast: New sticker! ✏️ Quick Pen"
+      },
+      {
+        "minutes": 170.11,
+        "what": "chapter 25 keys: fjdksla;gh eirutyownmcvbxp"
+      },
+      {
+        "minutes": 170.19,
+        "what": "tip: penPals"
+      },
+      {
+        "minutes": 184.66,
+        "what": "chapter 26 keys: fjdksla;gh eirutyownmcvbxpq"
+      },
+      {
+        "minutes": 194.1,
+        "what": "chapter 27 keys: fjdksla;gh eirutyownmcvbxpqz"
+      },
+      {
+        "minutes": 204.04,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 211.22,
+        "what": "tip: finale"
+      },
+      {
+        "minutes": 212.53,
+        "what": "toast: New sticker! 🎓 Graduate"
+      }
+    ],
+    "newThingsBy": {
+      "first 15 min": 25,
+      "first 30 min": 40,
+      "first 60 min": 57,
+      "first 120 min": 72
+    },
+    "busiestTenMinutes": {
+      "from": 0,
+      "count": 18
+    },
+    "worstWall": {
+      "chapter": 17,
+      "boss": "vanish",
+      "tries": 1,
+      "beaten": true,
+      "minutes": 20.2
+    },
+    "helpMoments": [],
+    "coasting": [],
+    "suggestions": [],
+    "menuVisits": [
+      {
+        "minutes": 25.24,
+        "primary": [
+          "ContinueLearn to Type · chapter 9, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 50.46,
+        "primary": [
+          "ContinueLearn to Type · chapter 14, page 3C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 76.81,
+        "primary": [
+          "ContinueLearn to Type · chapter 17, page 3C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 101.96,
+        "primary": [
+          "ContinueLearn to Type · chapter 19, page 4C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 127.48,
+        "primary": [
+          "ContinueLearn to Type · chapter 21, page 4C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 152.99,
+        "primary": [
+          "ContinueLearn to Type · chapter 23, page 4C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 178.2,
+        "primary": [
+          "ContinueLearn to Type · chapter 25, page 4C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 204.04,
+        "primary": [
+          "ContinueLearn to Type · chapter 27, page 2C"
+        ],
+        "focused": "continue"
+      }
+    ],
+    "readings": [],
+    "poorPageShare": 0.5,
+    "firstPage": {
+      "grade": "F",
+      "accuracy": 60.9
+    }
+  },
+  {
+    "id": "slow-s1",
+    "end": "hours played",
+    "minutes": 240.1,
+    "chapterReached": 16,
+    "chapters": [
+      {
+        "chapter": 1,
+        "startedAt": 1.31,
+        "minutes": 4.4,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": null,
+        "bossTries": 0,
+        "bossBeaten": false,
+        "grades": {
+          "F": 3
+        },
+        "accuracy": 47.7,
+        "wpm": 2.6,
+        "typistWpm": 6.1,
+        "speed": 41.4375
+      },
+      {
+        "chapter": 2,
+        "startedAt": 5.67,
+        "minutes": 4,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": null,
+        "bossTries": 0,
+        "bossBeaten": false,
+        "grades": {
+          "F": 3
+        },
+        "accuracy": 56.7,
+        "wpm": 3.3,
+        "typistWpm": 6.4,
+        "speed": 44.22656250000001
+      },
+      {
+        "chapter": 3,
+        "startedAt": 9.65,
+        "minutes": 3.8,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 2
+        },
+        "accuracy": 47.9,
+        "wpm": 2.7,
+        "typistWpm": 6.5,
+        "speed": 47.015625
+      },
+      {
+        "chapter": 4,
+        "startedAt": 13.49,
+        "minutes": 4.3,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 2
+        },
+        "accuracy": 54.3,
+        "wpm": 3.2,
+        "typistWpm": 6.6,
+        "speed": 49.8046875
+      },
+      {
+        "chapter": 5,
+        "startedAt": 17.75,
+        "minutes": 4,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 2
+        },
+        "accuracy": 48.1,
+        "wpm": 2.6,
+        "typistWpm": 6.7,
+        "speed": 58.905
+      },
+      {
+        "chapter": 6,
+        "startedAt": 21.76,
+        "minutes": 7.5,
+        "pages": 4,
+        "gameOvers": 1,
+        "boss": "doubler",
+        "bossTries": 2,
+        "bossBeaten": true,
+        "grades": {
+          "F": 2
+        },
+        "accuracy": 47.6,
+        "wpm": 2.4,
+        "typistWpm": 6.8,
+        "speed": 62.02875000000001
+      },
+      {
+        "chapter": 7,
+        "startedAt": 29.26,
+        "minutes": 3.5,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 2
+        },
+        "accuracy": 51.7,
+        "wpm": 2.8,
+        "typistWpm": 6.8,
+        "speed": 65.1525
+      },
+      {
+        "chapter": 8,
+        "startedAt": 32.79,
+        "minutes": 18.6,
+        "pages": 13,
+        "gameOvers": 5,
+        "boss": "carbon",
+        "bossTries": 2,
+        "bossBeaten": true,
+        "grades": {
+          "F": 11
+        },
+        "accuracy": 53.9,
+        "wpm": 3,
+        "typistWpm": 6.9,
+        "speed": 68.27625
+      },
+      {
+        "chapter": 9,
+        "startedAt": 51.42,
+        "minutes": 15.2,
+        "pages": 10,
+        "gameOvers": 2,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 9
+        },
+        "accuracy": 63.2,
+        "wpm": 3.6,
+        "typistWpm": 7.3,
+        "speed": 79.05
+      },
+      {
+        "chapter": 10,
+        "startedAt": 66.63,
+        "minutes": 21.5,
+        "pages": 12,
+        "gameOvers": 3,
+        "boss": "doubler",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 11
+        },
+        "accuracy": 57.7,
+        "wpm": 3.6,
+        "typistWpm": 7.5,
+        "speed": 79.05
+      },
+      {
+        "chapter": 11,
+        "startedAt": 88.11,
+        "minutes": 10.2,
+        "pages": 6,
+        "gameOvers": 1,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 4,
+          "D": 1
+        },
+        "accuracy": 60.3,
+        "wpm": 3.9,
+        "typistWpm": 7.8,
+        "speed": 79.05
+      },
+      {
+        "chapter": 12,
+        "startedAt": 98.28,
+        "minutes": 11.7,
+        "pages": 5,
+        "gameOvers": 1,
+        "boss": "carbon",
+        "bossTries": 2,
+        "bossBeaten": true,
+        "grades": {
+          "F": 2,
+          "D": 1
+        },
+        "accuracy": 58.7,
+        "wpm": 4,
+        "typistWpm": 7.9,
+        "speed": 79.05
+      },
+      {
+        "chapter": 13,
+        "startedAt": 109.95,
+        "minutes": 15.3,
+        "pages": 8,
+        "gameOvers": 2,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "D": 1,
+          "F": 6
+        },
+        "accuracy": 62.1,
+        "wpm": 4.1,
+        "typistWpm": 8,
+        "speed": 86.69999999999999
+      },
+      {
+        "chapter": 14,
+        "startedAt": 125.28,
+        "minutes": 20.8,
+        "pages": 10,
+        "gameOvers": 3,
+        "boss": "doubler",
+        "bossTries": 2,
+        "bossBeaten": true,
+        "grades": {
+          "F": 6,
+          "D": 2
+        },
+        "accuracy": 63.4,
+        "wpm": 4.3,
+        "typistWpm": 8.2,
+        "speed": 86.69999999999999
+      },
+      {
+        "chapter": 15,
+        "startedAt": 146.1,
+        "minutes": 23.5,
+        "pages": 11,
+        "gameOvers": 2,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "D": 2,
+          "F": 8
+        },
+        "accuracy": 66.6,
+        "wpm": 4.6,
+        "typistWpm": 8.4,
+        "speed": 86.69999999999999
+      },
+      {
+        "chapter": 16,
+        "startedAt": 169.58,
+        "minutes": 70.5,
+        "pages": 31,
+        "gameOvers": 10,
+        "boss": null,
+        "bossTries": 0,
+        "bossBeaten": false,
+        "grades": {
+          "D": 2,
+          "F": 29
+        },
+        "accuracy": 63.6,
+        "wpm": 4.9,
+        "typistWpm": 8.7,
+        "speed": 86.69999999999999
+      }
+    ],
+    "newThings": [
+      {
+        "minutes": 0,
+        "what": "dialog: STEP 1 OF 3 Welcome to Inky Keys! What’s your name? You can skip this."
+      },
+      {
+        "minutes": 0.27,
+        "what": "dialog: STEP 2 OF 3 Your keyboard We guessed these from your browser. Keyboard"
+      },
+      {
+        "minutes": 0.47,
+        "what": "dialog: STEP 3 OF 3 New to typing? I’m new to typing Start with F and J in Lea"
+      },
+      {
+        "minutes": 0.83,
+        "what": "chapter 1 keys: fj"
+      },
+      {
+        "minutes": 1.13,
+        "what": "tip: basics"
+      },
+      {
+        "minutes": 2.48,
+        "what": "first marginNote"
+      },
+      {
+        "minutes": 2.74,
+        "what": "toast: New sticker! 📄 First Page"
+      },
+      {
+        "minutes": 3.97,
+        "what": "tip: blotling"
+      },
+      {
+        "minutes": 4.11,
+        "what": "first guide"
+      },
+      {
+        "minutes": 5.54,
+        "what": "toast: New sticker! 🌟 Star Pupil"
+      },
+      {
+        "minutes": 5.6,
+        "what": "chapter 2 keys: fjd"
+      },
+      {
+        "minutes": 6.79,
+        "what": "dialog: ★ You unlocked something! Level 2: Scribbler SPLATTER INK Crimson Use "
+      },
+      {
+        "minutes": 7.25,
+        "what": "toast: Score ×2! No mistakes keeps it going, up to ×4."
+      },
+      {
+        "minutes": 9.57,
+        "what": "chapter 3 keys: fjdk"
+      },
+      {
+        "minutes": 12.29,
+        "what": "tip: squid"
+      },
+      {
+        "minutes": 13.36,
+        "what": "toast: New sticker! 🐙 Boss Beater"
+      },
+      {
+        "minutes": 13.42,
+        "what": "chapter 4 keys: fjdks"
+      },
+      {
+        "minutes": 15.61,
+        "what": "tip: carbon"
+      },
+      {
+        "minutes": 17.68,
+        "what": "chapter 5 keys: fjdksl"
+      },
+      {
+        "minutes": 20.78,
+        "what": "tip: vanish"
+      },
+      {
+        "minutes": 21.69,
+        "what": "chapter 6 keys: fjdksla"
+      },
+      {
+        "minutes": 23.75,
+        "what": "first bottleSpawned"
+      },
+      {
+        "minutes": 23.76,
+        "what": "toast: Ink bottle Type it to refill your ink."
+      },
+      {
+        "minutes": 24.72,
+        "what": "tip: doubler"
+      },
+      {
+        "minutes": 25.07,
+        "what": "first bossSpawn"
+      },
+      {
+        "minutes": 26.58,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 27.62,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 29.03,
+        "what": "chapter 7 keys: fjdksla;"
+      },
+      {
+        "minutes": 29.11,
+        "what": "tip: paperweight"
+      },
+      {
+        "minutes": 29.34,
+        "what": "first ability"
+      },
+      {
+        "minutes": 32.71,
+        "what": "chapter 8 keys: fjdksla;g"
+      },
+      {
+        "minutes": 40.41,
+        "what": "toast: Slower for now Pages slow down after a few lost ones, and speed up as you clear chapters."
+      },
+      {
+        "minutes": 44.54,
+        "what": "dialog: ★ You unlocked something! Level 4: Doodler PEN Quill Use it now Keep g"
+      },
+      {
+        "minutes": 51.35,
+        "what": "chapter 9 keys: fjdksla;gh"
+      },
+      {
+        "minutes": 52.98,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 66.39,
+        "what": "chapter 10 keys: fjdksla;gh "
+      },
+      {
+        "minutes": 66.46,
+        "what": "tip: space"
+      },
+      {
+        "minutes": 73.37,
+        "what": "toast: New sticker! 🖋️ Scribe"
+      },
+      {
+        "minutes": 73.37,
+        "what": "dialog: ★ You unlocked something! Level 5: Scribe SPLATTER INK Violet Use it n"
+      },
+      {
+        "minutes": 79.05,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 80.09,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 88.03,
+        "what": "chapter 11 keys: fjdksla;gh e"
+      },
+      {
+        "minutes": 89.61,
+        "what": "tip: runon"
+      },
+      {
+        "minutes": 98.05,
+        "what": "chapter 12 keys: fjdksla;gh ei"
+      },
+      {
+        "minutes": 98.13,
+        "what": "tip: blotter"
+      },
+      {
+        "minutes": 108.37,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 109.88,
+        "what": "chapter 13 keys: fjdksla;gh eir"
+      },
+      {
+        "minutes": 111.1,
+        "what": "dialog: ★ You unlocked something! Level 6: Scribe PAPER Graph Use it now Keep "
+      },
+      {
+        "minutes": 125.21,
+        "what": "chapter 14 keys: fjdksla;gh eiru"
+      },
+      {
+        "minutes": 135.54,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 145.97,
+        "what": "toast: New sticker! 🧭 Halfway There"
+      },
+      {
+        "minutes": 146.02,
+        "what": "chapter 15 keys: fjdksla;gh eirut"
+      },
+      {
+        "minutes": 147.27,
+        "what": "first passiveReady"
+      },
+      {
+        "minutes": 148.01,
+        "what": "first shieldUsed"
+      },
+      {
+        "minutes": 148.06,
+        "what": "toast: Blotting paper It soaked that one up. Keep a page clear to earn more."
+      },
+      {
+        "minutes": 160.97,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 169.51,
+        "what": "chapter 16 keys: fjdksla;gh eiruty"
+      },
+      {
+        "minutes": 187.91,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 204.17,
+        "what": "dialog: ★ You unlocked something! Level 8: Penman PEN Brush Use it now Keep go"
+      },
+      {
+        "minutes": 215.31,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      }
+    ],
+    "newThingsBy": {
+      "first 15 min": 17,
+      "first 30 min": 30,
+      "first 60 min": 35,
+      "first 120 min": 48
+    },
+    "busiestTenMinutes": {
+      "from": 0,
+      "count": 14
+    },
+    "worstWall": {
+      "chapter": 14,
+      "boss": "doubler",
+      "tries": 2,
+      "beaten": true,
+      "minutes": 20.8
+    },
+    "helpMoments": [
+      {
+        "minutes": 40.28,
+        "why": "3 game overs in a row"
+      },
+      {
+        "minutes": 43.15,
+        "why": "4 game overs in a row"
+      },
+      {
+        "minutes": 49.09,
+        "why": "5 game overs in a row"
+      },
+      {
+        "minutes": 75.33,
+        "why": "3 game overs in a row"
+      },
+      {
+        "minutes": 144.69,
+        "why": "3 game overs in a row"
+      },
+      {
+        "minutes": 183.37,
+        "why": "3 game overs in a row"
+      },
+      {
+        "minutes": 196.24,
+        "why": "4 game overs in a row"
+      },
+      {
+        "minutes": 202.78,
+        "why": "5 game overs in a row"
+      },
+      {
+        "minutes": 207.66,
+        "why": "6 game overs in a row"
+      },
+      {
+        "minutes": 213.99,
+        "why": "7 game overs in a row"
+      },
+      {
+        "minutes": 222.47,
+        "why": "8 game overs in a row"
+      },
+      {
+        "minutes": 229.33,
+        "why": "9 game overs in a row"
+      },
+      {
+        "minutes": 237.07,
+        "why": "10 game overs in a row"
+      }
+    ],
+    "coasting": [],
+    "suggestions": [],
+    "menuVisits": [
+      {
+        "minutes": 26.58,
+        "primary": [
+          "ContinueLearn to Type · chapter 7, page 1C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 52.72,
+        "primary": [
+          "ContinueLearn to Type · chapter 9, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 79.05,
+        "primary": [
+          "ContinueLearn to Type · chapter 10, page 3C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 108.1,
+        "primary": [
+          "ContinueLearn to Type · chapter 13, page 1C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 135.28,
+        "primary": [
+          "ContinueLearn to Type · chapter 14, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 160.71,
+        "primary": [
+          "ContinueLearn to Type · chapter 15, page 4C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 187.65,
+        "primary": [
+          "ContinueLearn to Type · chapter 16, page 3C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 215.31,
+        "primary": [
+          "ContinueLearn to Type · chapter 16, page 2C"
+        ],
+        "focused": "continue"
+      }
+    ],
+    "readings": [],
+    "poorPageShare": 1,
+    "firstPage": {
+      "grade": "F",
+      "accuracy": 39.4
+    }
+  },
+  {
+    "id": "slow-s2",
+    "end": "hours played",
+    "minutes": 240.1,
+    "chapterReached": 16,
+    "chapters": [
+      {
+        "chapter": 1,
+        "startedAt": 1.31,
+        "minutes": 4.3,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": null,
+        "bossTries": 0,
+        "bossBeaten": false,
+        "grades": {
+          "F": 3
+        },
+        "accuracy": 50.9,
+        "wpm": 2.8,
+        "typistWpm": 6.1,
+        "speed": 41.4375
+      },
+      {
+        "chapter": 2,
+        "startedAt": 5.62,
+        "minutes": 3.5,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": null,
+        "bossTries": 0,
+        "bossBeaten": false,
+        "grades": {
+          "F": 3
+        },
+        "accuracy": 58.5,
+        "wpm": 3.2,
+        "typistWpm": 6.4,
+        "speed": 44.22656250000001
+      },
+      {
+        "chapter": 3,
+        "startedAt": 9.15,
+        "minutes": 3.4,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 2
+        },
+        "accuracy": 56.5,
+        "wpm": 3.2,
+        "typistWpm": 6.5,
+        "speed": 47.015625
+      },
+      {
+        "chapter": 4,
+        "startedAt": 12.52,
+        "minutes": 4.2,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 2
+        },
+        "accuracy": 52.4,
+        "wpm": 2.8,
+        "typistWpm": 6.6,
+        "speed": 49.8046875
+      },
+      {
+        "chapter": 5,
+        "startedAt": 16.73,
+        "minutes": 4.6,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 2
+        },
+        "accuracy": 40.5,
+        "wpm": 2.2,
+        "typistWpm": 6.7,
+        "speed": 58.905
+      },
+      {
+        "chapter": 6,
+        "startedAt": 21.37,
+        "minutes": 7.4,
+        "pages": 4,
+        "gameOvers": 1,
+        "boss": "doubler",
+        "bossTries": 2,
+        "bossBeaten": true,
+        "grades": {
+          "F": 2
+        },
+        "accuracy": 44.4,
+        "wpm": 2.3,
+        "typistWpm": 6.7,
+        "speed": 62.02875000000001
+      },
+      {
+        "chapter": 7,
+        "startedAt": 28.73,
+        "minutes": 3.5,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 2
+        },
+        "accuracy": 55.5,
+        "wpm": 2.9,
+        "typistWpm": 6.8,
+        "speed": 65.1525
+      },
+      {
+        "chapter": 8,
+        "startedAt": 32.22,
+        "minutes": 16.8,
+        "pages": 13,
+        "gameOvers": 4,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 11,
+          "D": 1
+        },
+        "accuracy": 54.8,
+        "wpm": 3.1,
+        "typistWpm": 6.8,
+        "speed": 68.27625
+      },
+      {
+        "chapter": 9,
+        "startedAt": 49.06,
+        "minutes": 13.4,
+        "pages": 9,
+        "gameOvers": 2,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 8
+        },
+        "accuracy": 59.7,
+        "wpm": 3.3,
+        "typistWpm": 7.2,
+        "speed": 79.05
+      },
+      {
+        "chapter": 10,
+        "startedAt": 62.5,
+        "minutes": 22.7,
+        "pages": 13,
+        "gameOvers": 6,
+        "boss": "doubler",
+        "bossTries": 4,
+        "bossBeaten": true,
+        "grades": {
+          "F": 9
+        },
+        "accuracy": 56.6,
+        "wpm": 3.6,
+        "typistWpm": 7.4,
+        "speed": 79.05
+      },
+      {
+        "chapter": 11,
+        "startedAt": 85.23,
+        "minutes": 6.3,
+        "pages": 4,
+        "gameOvers": 0,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 2,
+          "D": 1
+        },
+        "accuracy": 69.7,
+        "wpm": 4.6,
+        "typistWpm": 7.7,
+        "speed": 79.05
+      },
+      {
+        "chapter": 12,
+        "startedAt": 91.53,
+        "minutes": 8.1,
+        "pages": 5,
+        "gameOvers": 1,
+        "boss": "carbon",
+        "bossTries": 2,
+        "bossBeaten": true,
+        "grades": {
+          "F": 3
+        },
+        "accuracy": 59.8,
+        "wpm": 3.8,
+        "typistWpm": 7.8,
+        "speed": 79.05
+      },
+      {
+        "chapter": 13,
+        "startedAt": 99.61,
+        "minutes": 18.1,
+        "pages": 11,
+        "gameOvers": 3,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 10
+        },
+        "accuracy": 59,
+        "wpm": 3.5,
+        "typistWpm": 7.8,
+        "speed": 86.69999999999999
+      },
+      {
+        "chapter": 14,
+        "startedAt": 117.74,
+        "minutes": 11.8,
+        "pages": 7,
+        "gameOvers": 2,
+        "boss": "doubler",
+        "bossTries": 2,
+        "bossBeaten": true,
+        "grades": {
+          "F": 5
+        },
+        "accuracy": 65.6,
+        "wpm": 4.4,
+        "typistWpm": 8,
+        "speed": 86.69999999999999
+      },
+      {
+        "chapter": 15,
+        "startedAt": 129.55,
+        "minutes": 16.6,
+        "pages": 9,
+        "gameOvers": 2,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 6,
+          "D": 2
+        },
+        "accuracy": 59.1,
+        "wpm": 3.7,
+        "typistWpm": 8.2,
+        "speed": 86.69999999999999
+      },
+      {
+        "chapter": 16,
+        "startedAt": 146.15,
+        "minutes": 93.9,
+        "pages": 45,
+        "gameOvers": 14,
+        "boss": null,
+        "bossTries": 0,
+        "bossBeaten": false,
+        "grades": {
+          "D": 4,
+          "F": 40,
+          "C": 1
+        },
+        "accuracy": 65.3,
+        "wpm": 4.9,
+        "typistWpm": 8.3,
+        "speed": 86.69999999999999
+      }
+    ],
+    "newThings": [
+      {
+        "minutes": 0,
+        "what": "dialog: STEP 1 OF 3 Welcome to Inky Keys! What’s your name? You can skip this."
+      },
+      {
+        "minutes": 0.27,
+        "what": "dialog: STEP 2 OF 3 Your keyboard We guessed these from your browser. Keyboard"
+      },
+      {
+        "minutes": 0.47,
+        "what": "dialog: STEP 3 OF 3 New to typing? I’m new to typing Start with F and J in Lea"
+      },
+      {
+        "minutes": 0.83,
+        "what": "chapter 1 keys: fj"
+      },
+      {
+        "minutes": 1.13,
+        "what": "tip: basics"
+      },
+      {
+        "minutes": 1.88,
+        "what": "first marginNote"
+      },
+      {
+        "minutes": 2.6,
+        "what": "toast: New sticker! 📄 First Page"
+      },
+      {
+        "minutes": 3.75,
+        "what": "tip: blotling"
+      },
+      {
+        "minutes": 3.89,
+        "what": "first guide"
+      },
+      {
+        "minutes": 5.24,
+        "what": "toast: New sticker! 🌟 Star Pupil"
+      },
+      {
+        "minutes": 5.24,
+        "what": "dialog: ★ You unlocked something! Level 2: Scribbler SPLATTER INK Crimson Use "
+      },
+      {
+        "minutes": 5.55,
+        "what": "chapter 2 keys: fjd"
+      },
+      {
+        "minutes": 9.08,
+        "what": "chapter 3 keys: fjdk"
+      },
+      {
+        "minutes": 11.39,
+        "what": "tip: squid"
+      },
+      {
+        "minutes": 12.4,
+        "what": "toast: New sticker! 🐙 Boss Beater"
+      },
+      {
+        "minutes": 12.45,
+        "what": "chapter 4 keys: fjdks"
+      },
+      {
+        "minutes": 14.69,
+        "what": "tip: carbon"
+      },
+      {
+        "minutes": 16.65,
+        "what": "chapter 5 keys: fjdksl"
+      },
+      {
+        "minutes": 19.74,
+        "what": "first bottleSpawned"
+      },
+      {
+        "minutes": 19.77,
+        "what": "toast: Ink bottle Type it to refill your ink."
+      },
+      {
+        "minutes": 20.36,
+        "what": "tip: vanish"
+      },
+      {
+        "minutes": 21.3,
+        "what": "chapter 6 keys: fjdksla"
+      },
+      {
+        "minutes": 24.16,
+        "what": "tip: doubler"
+      },
+      {
+        "minutes": 24.66,
+        "what": "first bossSpawn"
+      },
+      {
+        "minutes": 26.05,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 27.09,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 28.51,
+        "what": "chapter 7 keys: fjdksla;"
+      },
+      {
+        "minutes": 28.58,
+        "what": "tip: paperweight"
+      },
+      {
+        "minutes": 28.84,
+        "what": "first ability"
+      },
+      {
+        "minutes": 32.14,
+        "what": "chapter 8 keys: fjdksla;g"
+      },
+      {
+        "minutes": 37.3,
+        "what": "toast: Score ×2! No mistakes keeps it going, up to ×4."
+      },
+      {
+        "minutes": 38.21,
+        "what": "toast: Slower for now Pages slow down after a few lost ones, and speed up as you clear chapters."
+      },
+      {
+        "minutes": 43.47,
+        "what": "dialog: ★ You unlocked something! Level 4: Doodler PEN Quill Use it now Keep g"
+      },
+      {
+        "minutes": 48.99,
+        "what": "chapter 9 keys: fjdksla;gh"
+      },
+      {
+        "minutes": 52.31,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 62.26,
+        "what": "chapter 10 keys: fjdksla;gh "
+      },
+      {
+        "minutes": 62.33,
+        "what": "tip: space"
+      },
+      {
+        "minutes": 69.01,
+        "what": "toast: New sticker! 🖋️ Scribe"
+      },
+      {
+        "minutes": 69.01,
+        "what": "dialog: ★ You unlocked something! Level 5: Scribe SPLATTER INK Violet Use it n"
+      },
+      {
+        "minutes": 82.63,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 83.67,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 85.15,
+        "what": "chapter 11 keys: fjdksla;gh e"
+      },
+      {
+        "minutes": 86.46,
+        "what": "tip: runon"
+      },
+      {
+        "minutes": 91.3,
+        "what": "chapter 12 keys: fjdksla;gh ei"
+      },
+      {
+        "minutes": 91.37,
+        "what": "tip: blotter"
+      },
+      {
+        "minutes": 99.53,
+        "what": "chapter 13 keys: fjdksla;gh eir"
+      },
+      {
+        "minutes": 108.88,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 117.67,
+        "what": "chapter 14 keys: fjdksla;gh eiru"
+      },
+      {
+        "minutes": 129.42,
+        "what": "toast: New sticker! 🧭 Halfway There"
+      },
+      {
+        "minutes": 129.48,
+        "what": "chapter 15 keys: fjdksla;gh eirut"
+      },
+      {
+        "minutes": 137.25,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 140.24,
+        "what": "first passiveReady"
+      },
+      {
+        "minutes": 141.11,
+        "what": "first shieldUsed"
+      },
+      {
+        "minutes": 141.15,
+        "what": "toast: Blotting paper It soaked that one up. Keep a page clear to earn more."
+      },
+      {
+        "minutes": 146.08,
+        "what": "chapter 16 keys: fjdksla;gh eiruty"
+      },
+      {
+        "minutes": 164.23,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 198.12,
+        "what": "dialog: ★ You unlocked something! Level 8: Penman PEN Brush Use it now Keep go"
+      },
+      {
+        "minutes": 217.42,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      }
+    ],
+    "newThingsBy": {
+      "first 15 min": 17,
+      "first 30 min": 29,
+      "first 60 min": 35,
+      "first 120 min": 48
+    },
+    "busiestTenMinutes": {
+      "from": 0,
+      "count": 13
+    },
+    "worstWall": {
+      "chapter": 10,
+      "boss": "doubler",
+      "tries": 4,
+      "beaten": true,
+      "minutes": 22.7
+    },
+    "helpMoments": [
+      {
+        "minutes": 38.08,
+        "why": "3 game overs in a row"
+      },
+      {
+        "minutes": 42.29,
+        "why": "4 game overs in a row"
+      },
+      {
+        "minutes": 71.34,
+        "why": "3 game overs in a row"
+      },
+      {
+        "minutes": 78.32,
+        "why": "4 game overs in a row"
+      },
+      {
+        "minutes": 79.79,
+        "why": "5 game overs in a row"
+      },
+      {
+        "minutes": 81.28,
+        "why": "6 game overs in a row"
+      },
+      {
+        "minutes": 107.06,
+        "why": "3 game overs in a row"
+      },
+      {
+        "minutes": 159.08,
+        "why": "3 game overs in a row"
+      },
+      {
+        "minutes": 162.45,
+        "why": "4 game overs in a row"
+      },
+      {
+        "minutes": 171.21,
+        "why": "5 game overs in a row"
+      },
+      {
+        "minutes": 176.26,
+        "why": "6 game overs in a row"
+      },
+      {
+        "minutes": 181.78,
+        "why": "7 game overs in a row"
+      },
+      {
+        "minutes": 188.48,
+        "why": "8 game overs in a row"
+      },
+      {
+        "minutes": 196.48,
+        "why": "9 game overs in a row"
+      },
+      {
+        "minutes": 203.05,
+        "why": "10 game overs in a row"
+      },
+      {
+        "minutes": 209.83,
+        "why": "11 game overs in a row"
+      },
+      {
+        "minutes": 216.29,
+        "why": "12 game overs in a row"
+      },
+      {
+        "minutes": 225.97,
+        "why": "13 game overs in a row"
+      },
+      {
+        "minutes": 234.46,
+        "why": "14 game overs in a row"
+      }
+    ],
+    "coasting": [],
+    "suggestions": [],
+    "menuVisits": [
+      {
+        "minutes": 26.05,
+        "primary": [
+          "ContinueLearn to Type · chapter 7, page 1C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 52.05,
+        "primary": [
+          "ContinueLearn to Type · chapter 9, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 82.63,
+        "primary": [
+          "ContinueLearn to Type · chapter 11, page 1C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 108.62,
+        "primary": [
+          "ContinueLearn to Type · chapter 13, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 136.99,
+        "primary": [
+          "ContinueLearn to Type · chapter 15, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 163.97,
+        "primary": [
+          "ContinueLearn to Type · chapter 16, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 189.78,
+        "primary": [
+          "ContinueLearn to Type · chapter 16, page 2C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 217.42,
+        "primary": [
+          "ContinueLearn to Type · chapter 16, page 2C"
+        ],
+        "focused": "continue"
+      }
+    ],
+    "readings": [],
+    "poorPageShare": 1,
+    "firstPage": {
+      "grade": "F",
+      "accuracy": 46.7
+    }
+  }
+]

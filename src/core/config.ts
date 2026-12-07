@@ -483,6 +483,8 @@ export const GAME_CONFIG = {
      */
     finale: {
       bosses: ['spill', 'squid', 'doubler'] as readonly BossKind[],
+      /** Learn to Type's Finale, without the Spill (see `apprenticeLeavesOut`). */
+      apprenticeBosses: ['vanish', 'squid', 'doubler'] as readonly BossKind[],
       gapMs: 1500,
       everyFreePlayChapters: 10,
       onTrial: false,
@@ -496,6 +498,13 @@ export const GAME_CONFIG = {
     scale: { main: 1.5, half: 1.2, part: 1 },
     /** Bosses take turns in this order (easiest first, BOSS_RANK), one per chapter, starting with the first. */
     order: BOSS_KINDS,
+    /**
+     * Bosses Learn to Type leaves out (they stay in Free Play). In every beginner
+     * study these were the only walls: the Night Writer took a median of 8 tries
+     * (up to 17) and the Spill 5 (up to 8), against 1 for the others. Both test
+     * speed in the dark or under drips, not the keys a chapter teaches.
+     */
+    apprenticeLeavesOut: ['spill', 'lamp'] as readonly BossKind[],
     /**
      * Tentacles guard the body. One left alone for `squirtMs` squirts ink
      * that hides a lane's words for `smudgeMs`, after `warnMs` of warning. They sit in lanes

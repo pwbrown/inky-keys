@@ -56,6 +56,27 @@
   line-height: 1.45;
 }
 
+.bf-key {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--tc-ink-light);
+}
+
+/* A keycap, as in keySteps.css. */
+.bf-cap {
+  display: inline-grid;
+  place-items: center;
+  height: 34px;
+  padding: 0 10px;
+  border: 1.5px solid var(--tc-ink);
+  border-radius: 6px;
+  background: #fffdf6;
+  box-shadow: 0 2px 0 var(--tc-ink);
+  font: 700 15px/1 'Atkinson Hyperlegible Mono', ui-monospace, Menlo, monospace;
+  color: var(--tc-ink);
+}
+
 .bf-actions {
   justify-content: space-between;
   align-items: center;

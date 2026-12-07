@@ -142,11 +142,20 @@ const NO_CONTEXT: OverlayContext = {
  * The numbers for a run of play, as boxes: always score, speed and accuracy;
  * then combo and highlighter points, the best run, wrong keys and creatures
  * that reached the margin, when there are any. `plain`: only the letters typed.
+ * `lost`: what explains a lost page (letters typed, got past, wrong keys).
+ * `penalty: false` shows how many wrong keys without the points they cost.
  */
-function statTiles(stats: Stats, opts: { leaks?: boolean; plain?: boolean } = {}): StatTile[] {
+function statTiles(stats: Stats, opts: { leaks?: boolean; plain?: boolean; lost?: boolean; penalty?: boolean } = {}): StatTile[] {
   const tile = (key: string, value: string): StatTile => ({ label: t(`overlay.tile.${key}` as MessageKey), value });
   // Learn to Type's first chapters: one number a beginner can read (campaign.ts showsStats).
   if (opts.plain) return [tile('letters', formatNumber(stats.correct))];
+  // Learn to Type's lost pages: the persona walkthrough found score, WPM and a negative "wrong keys" meant nothing to a beginner.
+  if (opts.lost) {
+    const tiles = [tile('letters', formatNumber(stats.correct))];
+    if (stats.leaks > 0) tiles.push(tile('leaks', formatNumber(stats.leaks)));
+    if (stats.errors > 0) tiles.push(tile('mistakes', formatNumber(stats.errors)));
+    return tiles;
+  }
   const tiles = [
     tile('score', formatNumber(stats.score)),
     tile('wpm', formatNumber(Math.round(wpm(stats)))),
@@ -155,7 +164,9 @@ function statTiles(stats: Stats, opts: { leaks?: boolean; plain?: boolean } = {}
   if (stats.comboPoints > 0) tiles.push(tile('combo', `+${formatNumber(Math.round(stats.comboPoints))}`));
   if (stats.bonusPoints > 0) tiles.push(tile('bonus', `+${formatNumber(Math.round(stats.bonusPoints))}`));
   if (stats.bestCombo >= 10) tiles.push(tile('bestRun', formatNumber(stats.bestCombo)));
-  if (stats.errors > 0) tiles.push(tile('mistakes', `${formatNumber(stats.errors)} · −${formatNumber(Math.round(stats.penalty))}`));
+  if (stats.errors > 0) {
+    tiles.push(tile('mistakes', opts.penalty === false ? formatNumber(stats.errors) : `${formatNumber(stats.errors)} · −${formatNumber(Math.round(stats.penalty))}`));
+  }
   if (opts.leaks && stats.leaks > 0) tiles.push(tile('leaks', formatNumber(stats.leaks)));
   return tiles;
 }
@@ -203,7 +214,7 @@ function phaseContent(world: World, context: OverlayContext): OverlayContent | n
       const daily = world.mode === 'daily' && world.daily;
       // Co-op: the first box is the team's score; the rest are this player's, and everyone gets a row.
       const team = teamRows(world, true);
-      const tiles = statTiles(stats, { leaks: true, plain: !showsStats(world.mode, world.page.chapter) });
+      const tiles = statTiles(stats, { leaks: true, plain: !showsStats(world.mode, world.page.chapter), penalty: world.mode !== 'apprentice' });
       if (team) tiles[0] = { label: t('overlay.tile.teamScore'), value: formatNumber(teamScore(world, (s) => s.score, true)) };
       return {
         title: daily
@@ -244,7 +255,9 @@ function phaseContent(world: World, context: OverlayContext): OverlayContent | n
       }
       // Co-op: the team's score for the whole notebook first, then a row per player.
       const team = teamRows(world, false);
-      const tiles = statTiles(world.stats, { plain: !showsStats(world.mode, world.page.chapter) });
+      // Learn to Type: the lost page's own numbers, the ones that say what went wrong.
+      const course = world.mode === 'apprentice';
+      const tiles = course ? statTiles(world.pageStats, { lost: true }) : statTiles(world.stats, { plain: !showsStats(world.mode, world.page.chapter) });
       if (team) tiles[0] = { label: t('overlay.tile.teamScore'), value: formatNumber(teamScore(world)) };
       return {
         title: t('overlay.gameOver.title'),

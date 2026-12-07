@@ -5,7 +5,7 @@
 import { createContentSource, type ContentSource } from '../content/contentSource';
 import type { KeyboardLayout } from '../content/layouts/types';
 import { US_QWERTY } from '../content/layouts/us-qwerty';
-import { apprenticeKeys, apprenticePlan, easeDifficulty, easeForBeginners, bossFor, effectiveChapter, type GameMode, isFinale, newKeysFor } from './campaign';
+import { apprenticeKeys, apprenticePlan, easeDifficulty, easeForBeginners, bossFor, effectiveChapter, finaleBosses, type GameMode, isFinale, newKeysFor } from './campaign';
 import {
   DEFAULT_DIFFICULTY,
   DEFAULT_KEYS,
@@ -495,7 +495,7 @@ export function createPage(
     pageCount: plan.length,
     hasBoss: boss !== null,
     bossKind: boss,
-    ...(boss !== null && isFinale(mode, chapter) ? { finale: { next: GAME_CONFIG.boss.finale.bosses.slice(1), gapMs: 0 } } : {}),
+    ...(boss !== null && isFinale(mode, chapter) ? { finale: { next: finaleBosses(mode).slice(1), gapMs: 0 } } : {}),
     bossSpawned: false,
     params,
     spawned: 0,

@@ -472,6 +472,14 @@ The persona walkthrough's child met three powers in its first 90 minutes ("hold 
 - **Further apart.** The powers to press now come 5, 6 and 7 chapters apart, the gentlest first: the Paperweight at chapter 7 (or level 5), the Blotter at chapter 12 (level 9), the Highlighter at chapter 18 (level 14) and Pen Pals at chapter 25 (level 19). The passive ones sit between: the Eraser at chapter 4 (level 3), Blotting paper at chapter 15 (level 11). `ABILITIES` is in this new order; the number keys stay as they were (1 Paperweight, 2 Highlighter, 3 Blotter, 4 Pen Pals). A power whose card a player has already seen is kept (`unlockedAbilities`' `seen`), so nobody loses one.
 - **A first try.** A power's card still hands over a charge, and now the page after it asks for the power once (`World.powerTry`, `stepPowerTry` in `world.ts`): when two creatures are on the page, the game slows to 15% and a red-pen note on the creature nearest the red line says "Press 1 now!" ("Hold Enter, press 1 now!" outside Learn to Type). Using the power ends the try and its effect shows straight away. Unanswered for 12 seconds, the page goes on as usual (`GAME_CONFIG.abilities.try`). The "You used the …" toast isn't shown for a power the page just asked for.
 
+## Beginner cards and bosses (2.52.1)
+
+The persona walkthrough rerun on 2.52.0 (`docs/beginner-study/2026-12-06-persona`) and the Layer 1 studies before it.
+
+- **Learn to Type leaves out the Spill and the Night Writer.** In every beginner study they were the only walls: the Night Writer took a median of 8 tries (up to 17) and the Spill 5 (up to 8), against 1 for the other four bosses. Both test speed rather than the chapter's keys, and the simulated player can read through the Night Writer's dark, so a real child has it harder still. Learn to Type's bosses take turns as the Squid, Carbon Copy, Vanishing Ink and the Doubler (`bossOrder` in `campaign.ts`, `GAME_CONFIG.boss.apprenticeLeavesOut`), and its Finale is Vanishing Ink, the Squid and the Doubler (`finale.apprenticeBosses`, `finaleBosses`). Free Play and the Daily Page keep all six, and How to play marks the two "Free Play only". Which Learn to Type chapter gets which boss changes.
+- **A lost Learn to Type page says what went wrong, and nothing else.** The game-over card's boxes are that page's letters typed, how many got past and how many wrong keys (`statTiles`' `lost` in `render/overlay.ts`). Score, WPM and the "−285" for wrong keys meant nothing to the child. Learn to Type's page cards show wrong keys as a count only.
+- **The Run-ons card shows the key.** A "⌫ Backspace" keycap and "Top right of the letters" under the tip (`briefingDialog.ts`): the child asked "Which key is Backspace?".
+
 ## 14. Open Questions / TODO
 
 - [x] **Theme, art direction and audio.** See [DESIGN.md](DESIGN.md) (Inkwell direction). Name: **Inky Keys**.

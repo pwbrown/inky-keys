@@ -3,7 +3,7 @@ import { createContentSource } from '../content/contentSource';
 import { abilityCost, chargeKeys } from './abilities';
 import { bossFor } from './campaign';
 import { GAME_CONFIG } from './config';
-import { confirm, startApprentice, typeChar, useBlotter } from './input';
+import { confirm, startApprentice, startPractice, typeChar, useBlotter } from './input';
 import { MARGIN_X, createPage, createWorld, spawnBoss, spawnTarget, stepWorld, type World, estimateWidth, type Target } from './world';
 
 /** Put a target just short of having crossed the margin: one more step takes all of it past (M39). */
@@ -79,12 +79,17 @@ describe('the Spill', () => {
     return world;
   }
 
-  it('appears on the last page of its Apprentice chapter only', () => {
-    const world = apprenticeWorld();
+  it('appears on the last page of its Free Play chapter only, never in Learn to Type', () => {
+    const world = createWorld({ random: () => 0.5, makeContent: (keys) => createContentSource({ keys }) });
+    startPractice(world);
+    confirm(world);
     expect(world.page.hasBoss).toBe(false);
-    const ch = GAME_CONFIG.boss.fromApprenticeChapter + GAME_CONFIG.boss.order.indexOf('spill');
-    expect(bossFor('apprentice', ch)).toBe('spill');
-    world.page = createPage(world.difficulty, ch, world.page.pageCount - 1, world.content, 'apprentice');
+    // Learn to Type leaves the Spill out (GAME_CONFIG.boss.apprenticeLeavesOut).
+    for (let c = 0; c < 27; c++) expect(bossFor('apprentice', c)).not.toBe('spill');
+    const ch = GAME_CONFIG.boss.fromChapter + GAME_CONFIG.boss.order.indexOf('spill');
+    expect(bossFor('practice', ch)).toBe('spill');
+    const pages = createPage(world.difficulty, ch, 0, world.content, 'practice').pageCount;
+    world.page = createPage(world.difficulty, ch, pages - 1, world.content, 'practice');
     expect(world.page.hasBoss).toBe(true);
     // Not for beginners.
     expect(createPage('normal', 0, 2, undefined, 'apprentice').hasBoss).toBe(false);

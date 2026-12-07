@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { US_QWERTY } from '../content/layouts/us-qwerty';
-import { apprenticeKeys } from './campaign';
+import { apprenticeKeys, bossOrder } from './campaign';
 import { abilityCost } from './abilities';
 import { GAME_CONFIG } from './config';
 import { confirm, startApprentice, startPractice } from './input';
@@ -39,7 +39,10 @@ describe('mechanicsForPage', () => {
     };
     // The first boss comes once the basics are learned; each boss is taught the first time it comes.
     expect(firstWith(GAME_CONFIG.boss.order[0]!)).toBe(GAME_CONFIG.boss.fromApprenticeChapter);
-    expect(firstWith('spill')).toBe(GAME_CONFIG.boss.fromApprenticeChapter + GAME_CONFIG.boss.order.indexOf('spill'));
+    expect(firstWith('doubler')).toBe(GAME_CONFIG.boss.fromApprenticeChapter + bossOrder('apprentice').indexOf('doubler'));
+    // Learn to Type leaves out the Spill and the Night Writer, so their tips never come there.
+    expect(firstWith('spill')).toBe(-1);
+    expect(firstWith('lamp')).toBe(-1);
     expect(firstWith('mistakes')).toBe(GAME_CONFIG.mistakes.fromApprenticeChapter);
     expect(firstWith('runon')).toBe(GAME_CONFIG.sprinkles.runon.fromApprenticeChapter);
     expect(firstWith('crimson')).toBeGreaterThan(0);

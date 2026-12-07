@@ -22,6 +22,18 @@ export interface BriefingDialogOptions {
   onClose(showTips: boolean): void;
 }
 
+/**
+ * The key a tip names, drawn as a keycap with where to find it. The persona
+ * walkthrough's beginner asked "Which key is Backspace?" on the Run-ons card.
+ */
+function keyFor(id: MechanicId): HTMLElement | null {
+  if (id !== 'runon') return null;
+  return h('p', { className: 'bf-key' }, [
+    h('kbd', { className: 'bf-cap' }, ['⌫ ', t('keycap.backspace')]),
+    h('span', {}, [t('tutorial.runon.where')]),
+  ]);
+}
+
 export function openBriefingDialog(host: HTMLElement, options: BriefingDialogOptions): { close(): void } {
   const previousFocus = document.activeElement as HTMLElement | null;
 
@@ -32,6 +44,7 @@ export function openBriefingDialog(host: HTMLElement, options: BriefingDialogOpt
       h('div', { className: 'bf-text' }, [
         h('strong', { className: 'bf-name' }, [t(`tutorial.${id}.title` as MessageKey)]),
         h('p', {}, [tipBody(id, options.oneKey)]),
+        keyFor(id),
       ]),
     ]);
   };

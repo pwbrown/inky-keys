@@ -6,6 +6,8 @@ import {
   apprenticeKeys,
   apprenticePlan,
   bossFor,
+  bossOrder,
+  finaleBosses,
   chapterStars,
   isFinale,
   newKeysFor,
@@ -238,14 +240,21 @@ describe('Apprentice pacing', () => {
   it('brings a boss once the basics are learned, a different one each chapter', () => {
     const from = GAME_CONFIG.boss.fromApprenticeChapter;
     expect(bossFor('apprentice', from - 1)).toBeNull();
-    const kinds = Array.from({ length: BOSS_KINDS.length }, (_, i) => bossFor('apprentice', from + i));
-    expect(new Set(kinds).size).toBe(BOSS_KINDS.length);
-    expect(bossFor('apprentice', from + BOSS_KINDS.length)).toBe(kinds[0]);
+    const order = bossOrder('apprentice');
+    const kinds = Array.from({ length: order.length }, (_, i) => bossFor('apprentice', from + i));
+    expect(new Set(kinds).size).toBe(order.length);
+    expect(bossFor('apprentice', from + order.length)).toBe(kinds[0]);
     // Easiest first: each boss in turn is at least as hard as the one before.
     expect(kinds.map((k) => BOSS_RANK[k!])).toEqual([...kinds.map((k) => BOSS_RANK[k!])].sort((a, b) => a - b));
-    // The Squid opens; the Spill, a test of speed, waits until chapter 6.
+    // The Squid opens. The Spill and the Night Writer, tests of speed, are Free Play's alone.
     expect(kinds[0]).toBe('squid');
-    expect(bossFor('apprentice', 5)).toBe('spill');
+    expect(kinds).toEqual(['squid', 'carbon', 'vanish', 'doubler']);
+    for (let ch = 0; ch < APPRENTICE_CHAPTERS; ch++) expect(['spill', 'lamp']).not.toContain(bossFor('apprentice', ch));
+    expect(new Set(Array.from({ length: 12 }, (_, i) => bossFor('practice', 1 + i)))).toEqual(new Set(BOSS_KINDS));
+    // Learn to Type's Finale has no Spill either.
+    const finale = createPage('normal', APPRENTICE_CHAPTERS - 1, apprenticePlan(APPRENTICE_CHAPTERS - 1).length - 1, undefined, 'apprentice');
+    expect([finale.bossKind, ...(finale.finale?.next ?? [])]).toEqual(finaleBosses('apprentice'));
+    expect(finaleBosses('apprentice')).not.toContain('spill');
     // Free Write gets them from its second chapter.
     expect(bossFor('practice', 0)).toBeNull();
     expect(bossFor('practice', GAME_CONFIG.boss.fromChapter)).not.toBeNull();

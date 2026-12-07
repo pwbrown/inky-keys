@@ -115,7 +115,7 @@ export function easeForBeginners(params: PageParams, chapter: number): PageParam
 
 /**
  * The boss on a chapter's last page (0-based chapter), or null before
- * bosses start. They take turns, one per chapter (GAME_CONFIG.boss.order).
+ * bosses start. They take turns, one per chapter (`bossOrder`).
  */
 /**
  * Is this chapter's boss page the Finale (GAME_CONFIG.boss.finale)? The
@@ -135,8 +135,21 @@ export function bossFor(mode: GameMode, chapter: number, turn = 0): BossKind | n
   if (mode === 'accents') return null;
   const from = mode === 'apprentice' ? b.fromApprenticeChapter : b.fromChapter;
   if (chapter < from) return null;
-  if (isFinale(mode, chapter)) return b.finale.bosses[0]!;
-  return b.order[(chapter - from + turn) % b.order.length]!;
+  if (isFinale(mode, chapter)) return finaleBosses(mode)[0]!;
+  const order = bossOrder(mode);
+  return order[(chapter - from + turn) % order.length]!;
+}
+
+/** The bosses that take turns in a mode, easiest first: Learn to Type leaves some out (GAME_CONFIG.boss.apprenticeLeavesOut). */
+export function bossOrder(mode: GameMode): readonly BossKind[] {
+  const b = GAME_CONFIG.boss;
+  return mode === 'apprentice' ? b.order.filter((k) => !b.apprenticeLeavesOut.includes(k)) : b.order;
+}
+
+/** The Finale's bosses, in order, for a mode. */
+export function finaleBosses(mode: GameMode): readonly BossKind[] {
+  const f = GAME_CONFIG.boss.finale;
+  return mode === 'apprentice' ? f.apprenticeBosses : f.bosses;
 }
 
 /** How much more often a chapter's new keys appear than the others. */
