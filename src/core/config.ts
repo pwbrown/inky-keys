@@ -574,9 +574,11 @@ export const GAME_CONFIG = {
      * `step` fewer creatures and that much longer between them, down to
      * `minShare` of the page, and one fewer on screen down to `minOnScreen`.
      * Clearing the page resets it. The study `2026-12-07-retry-page` found the
-     * slow learner losing one Scrawler page 29 times in a row at the slowest pace.
+     * slow learner losing one Scrawler page 29 times in a row at the slowest pace;
+     * `2026-12-07-streak-ease` found its patience ran out at three losses in a
+     * row, so the easing starts with the second try.
      */
-    streakEase: { afterLosses: 2, step: 0.15, minShare: 0.4, minOnScreen: 2 },
+    streakEase: { afterLosses: 1, step: 0.15, minShare: 0.4, minOnScreen: 2 },
   },
 
   /**

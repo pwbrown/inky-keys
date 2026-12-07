@@ -1,6 +1,6 @@
 # Continue previous session
 
-Claude Code session started 2026-12-06. 25 prompts.
+Claude Code session started 2026-12-06. 29 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -2230,7 +2230,7 @@ The branch isn't merged into `main` or tagged yet. Do you want to wait for the s
 
 I'll leave the branch unmerged until the study is in. When it finishes, I'll compare it with `2026-12-07-retry-page` and tell you whether 2.52.3 is ready to merge and tag.
 
-<details><summary>4 tool calls</summary>
+<details><summary>5 tool calls</summary>
 
 - **Shell:** Compare the streak-ease study with the retry-page study
 
@@ -2265,6 +2265,161 @@ I'll leave the branch unmerged until the study is in. When it finishes, I'll com
   EOF
   npm run transcript >/dev/null 2>&1; git checkout -- docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md 2>/dev/null; T=docs/transcripts/2026-12-06-continue-previous-session-ee8cf
   … (758 more characters)
+  ```
+- **Shell:** Update the study memory with the streak-ease results
+
+  ```bash
+  cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory && python3 - <<'EOF'
+  import re
+  p='beginner-study-paused.md'; lines=open(p).read().split('\n')
+  i=next(i for i,l in enumerate(lines) if 'The latest is `2026-12-07-retry-page`' in l)
+  start=lines[i].index('The latest is'); end=lines[i].index('Options used every time')
+  lines[i]=lines[i][:start]+"The latest is `2026-12-07-streak-ease` (2.52.3, on branch fix/scrawler-wall until merged: a Learn to Type page lost 2+ times in a row gets gentler; longest losing streak 29→3, slow learner ch 17→19, grown-up moments 109→65).
+  … (914 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The study shows the wall is gone:
+
+| | Before (2.52.2) | Now (2.52.3) |
+|---|---|---|
+| Longest losing streak on one page | 29 | 3 |
+| Slow learner's chapter after 4 hours | 17 | 19 |
+| Moments wanting a grown-up (all 8 runs) | 109 | 65 |
+| Kid's chapter after 4 hours | 18–19 | 18–19 |
+| Average's chapter after 4 hours | 24–25 | 25 |
+| Quick finishes the course in | ~171 min | 163–170 min |
+
+- **Nobody was made too comfortable:** the faster personas barely changed, because they rarely lose the same page twice in a row.
+- **Since 2.52.0:** in the same 4 hours, the slow learner went from chapter 16 to 19. Its worst wall went from 17 tries at the Night Writer to three lost tries in a row.
+- **Still left for the slow learner:** it has 22–24 moments wanting help. Its patience runs out at three game overs in a row, which is exactly when the easing has just begun. Starting the easing one try sooner would cover most of those, at the cost of easing a page after a single unlucky loss.
+
+I wrote the findings and committed them on the branch as `72edb0e`, after `29b8eeb`. The transcript scan found nothing private. I also updated the study memory to name `2026-12-07-streak-ease` as the latest study. Nothing is merged, tagged or pushed yet.
+
+Shall I merge `fix/scrawler-wall` into `main` and tag 2.52.3?
+
+## 🧑 Prompt
+
+> Yes, merge and tag
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Fast-forward main, delete the branch and tag 2.52.3
+
+  ```bash
+  git checkout -q main && git merge --ff-only fix/scrawler-wall | tail -1 && git branch -d fix/scrawler-wall && npm run release:tag 2>&1 | tail -3 && git log --oneline -1 --decorate
+  ```
+- **Shell:** Note in memory that 2.52.3 is merged and tagged
+
+  ```bash
+  cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory && sed -i '' 's/(2.52.3, on branch fix\/scrawler-wall until merged: /(2.52.3, merged and tagged 2026-12-07: /' beginner-study-paused.md && grep -c "merged and tagged 2026-12-07" beginner-study-paused.md
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I fast-forwarded `main` to `72edb0e` and tagged it `v2.52.3`. The tag sits on the study commit, which comes right after the code change, so the release includes both. I deleted the `fix/scrawler-wall` branch and noted in the study memory that 2.52.3 is merged and tagged. Neither `main` nor the tag is pushed yet.
+
+Shall I push `main` and the `v2.52.3` tag?
+
+## 🧑 Prompt
+
+> Yes, push both
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Push main and the v2.52.3 tag
+
+  ```bash
+  git push origin main 2>&1 | tail -1 && git push origin v2.52.3 2>&1 | tail -1 && git status -sb | head -1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Both are pushed: `main` (`fe3b86d..72edb0e`) and the new tag `v2.52.3`, so `main` now matches `origin/main`. The pushes should start the deploy and the Release workflow; I haven't checked that they ran.
+
+Still open from the studies:
+- Normal is too big a step up from Learn to Type's easier levels.
+- The easing could start one try sooner, to cover the slow learner's three-in-a-row losses.
+
+## 🧑 Prompt
+
+> Try starting the easing one try sooner
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Start easing after one loss, add release 2.52.4, run checks and build
+
+  ```bash
+  git checkout -q -b fix/ease-sooner && python3 - <<'EOF'
+  def rep(p,a,b):
+      s=open(p).read(); assert s.count(a)==1,(p,a); open(p,'w').write(s.replace(a,b))
+  rep('src/core/config.ts',"""     * Clearing the page resets it. The study `2026-12-07-retry-page` found the
+       * slow learner losing one Scrawler page 29 times in a row at the slowest pace.
+       */
+      streakEase: { afterLosses: 2, step: 0.15, minShare: 0.4, minOnScreen: 2 },""","""     * Clearing the page resets it. The study `2026-12-07-retry-page` found the
+       * slow learner losing one Scrawler page 29 times in a row at the slowest p
+  … (1360 more characters)
+  ```
+- **Shell:** Fix wording in the core docs and comment
+
+  ```bash
+  sed -i '' 's/A Learn to Type page lost several times in a row also comes back shorter and sparser/A lost Learn to Type page comes back shorter and sparser from its second try/' src/core/CLAUDE.md && sed -i '' 's/(a Learn to Type page lost several times in a row gets gentler)/(a lost Learn to Type page gets gentler with each try)/' src/core/CLAUDE.md && sed -i '' 's|  // A Learn to Type page lost several times in a row comes back gentler.|  // A lost Learn to Type page comes back gentler with each try (GAME_CONFIG.apprentice.streakEase).|' src/core/world.ts && grep -c "second try\|gets gentler 
+  … (264 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I started the study with a trailing `&`, which may not survive the command ending. I'm checking whether it's still running.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Check whether the study process is running
+
+  ```bash
+  pgrep -fl "scripts/beginner/career.ts" | head -3; tail -2 <temp file>
+  ```
+
+</details>
+
+### 🤖 Claude
+
+It's running, but I won't be notified when it ends. I'll add a background watcher that exits when the study finishes.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Wait in the background for the study to finish
+
+  ```bash
+  while pgrep -f "scripts/beginner/career.ts" >/dev/null; do sleep 20; done; tail -1 <temp file>
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The easing now starts one try sooner: a lost Learn to Type page is gentler from the second try instead of the third. It's on a new branch `fix/ease-sooner` as version 2.52.4, with a release note ("In Learn to Type, a lost page is a little gentler from your second try."). The study notes and code comments now say it starts from the second try. `npm run check` (842 tests) and `npm run build` pass. Nothing is committed yet.
+
+The study is running with the same settings and writes to `docs/beginner-study/2026-12-07-ease-sooner`. When it finishes, I'll compare it with `2026-12-07-streak-ease`. The main thing to check is whether the slow learner's 22–24 moments of wanting help drop without the faster players getting it too easy.
+
+## 🧑 Prompt
+
+> Commit the working tree changes with a sensible message.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Export and scan the transcript, then show the working tree
+
+  ```bash
+  npm run transcript >/dev/null 2>&1; git checkout -- docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md 2>/dev/null; T=docs/transcripts/2026-12-06-continue-previous-session-ee8cf463.md; N=$(grep -ohE '/Users/[a-z]+' $T | sort -u | sed 's#/Users/##' | grep -v '^Shared$'); for n in $N; do perl -pi -e "s/\Q$n\E/[removed]/g" $T; done; grep -cE '/Users/[a-z]' $T; E=$(git config user.email); grep -cF "$E" $T; grep -ci [removed] $T; grep -oiE '.{0,20}(@gmail|@icloud|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}).{0,10}' $T | grep -vc grep; git status --short
   ```
 
 </details>

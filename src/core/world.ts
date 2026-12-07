@@ -596,7 +596,7 @@ export function createWorld(options: WorldOptions = {}): World {
 /** A page of the notebook being played, in its mode (and, on the Daily Page, with its boss). */
 export function pageFor(world: World, chapter: number, index: number): PageState {
   const page = createPage(world.difficulty, chapter, index, world.content, world.mode, world.daily?.id ?? 0, coopPlayers(world).length);
-  // A Learn to Type page lost several times in a row comes back gentler.
+  // A lost Learn to Type page comes back gentler with each try (GAME_CONFIG.apprentice.streakEase).
   if (keepsPace(world) && !page.hasBoss && world.streakLosses > 0) page.params = easeAfterLosses(page.params, world.streakLosses);
   return page;
 }
