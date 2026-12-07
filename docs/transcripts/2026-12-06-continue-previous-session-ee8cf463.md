@@ -2414,12 +2414,78 @@ The study is running with the same settings and writes to `docs/beginner-study/2
 
 > Commit the working tree changes with a sensible message.
 
-<details><summary>1 tool call</summary>
+<details><summary>2 tool calls</summary>
 
 - **Shell:** Export and scan the transcript, then show the working tree
 
   ```bash
   npm run transcript >/dev/null 2>&1; git checkout -- docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md 2>/dev/null; T=docs/transcripts/2026-12-06-continue-previous-session-ee8cf463.md; N=$(grep -ohE '/Users/[a-z]+' $T | sort -u | sed 's#/Users/##' | grep -v '^Shared$'); for n in $N; do perl -pi -e "s/\Q$n\E/[removed]/g" $T; done; grep -cE '/Users/[a-z]' $T; E=$(git config user.email); grep -cF "$E" $T; grep -ci [removed] $T; grep -oiE '.{0,20}(@gmail|@icloud|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}).{0,10}' $T | grep -vc grep; git status --short
+  ```
+- **Shell:** Commit the change, leaving out the running study
+
+  ```bash
+  git add -A -- . ':!docs/beginner-study/2026-12-07-ease-sooner' && git commit -q -F - <<'EOF'
+  Ease a lost Learn to Type page from the second try (2.52.4)
+
+  - streakEase starts after one lost try instead of two (afterLosses 1)
+  - Why: study 2026-12-07-streak-ease found the slow learner's patience ran out at three losses in a row, just as the easing began
+  - Release note, version 2.52.4, REQUIREMENTS, src/core map and comments updated; transcript exported
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  EOF
+  git log --oneline -1; git status --short
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I committed the change on `fix/ease-sooner` as `e130fde`, "Ease a lost Learn to Type page from the second try (2.52.4)". The transcript scan found nothing private.
+
+The study is still running, so its folder isn't in the commit. When it finishes I'll compare it with `2026-12-07-streak-ease` and commit the write-up on the same branch. Nothing is merged, tagged or pushed.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Compare the ease-sooner study with streak-ease
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/beginner-study && tail -1 <temp file> sed -n 7,14p 2026-12-07-ease-sooner/summary.md | cut -d'|' -f2,4,5,7; python3 - <<'EOF'
+  import json,glob,collections,re
+  for d in ['2026-12-07-streak-ease','2026-12-07-ease-sooner']:
+      tot=collections.Counter(); print('==',d)
+      for f in sorted(glob.glob(d+'/runs/*.jsonl')):
+          run=f.split('/')[-1][:-6]
+          go=0; streak=0; best=0; grades=collections.Counter(); minutes=None; ch=0
+          for line in open(f):
+              e=json.loads(line)
+              i
+  … (622 more characters)
+  ```
+- **Shell:** Find where average-s2's seven losses in a row happened
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/beginner-study/2026-12-07-ease-sooner && python3 - <<'EOF'
+  import json
+  streak=[]; best=[]
+  for line in open('runs/average-s2.jsonl'):
+      e=json.loads(line)
+      if e.get('type')!='pageEnd' or e.get('mode')!='apprentice': continue
+      if e['result']=='gameOver': streak.append((e['chapter'],e['page'],e['pages']))
+      else:
+          if len(streak)>len(best): best=streak
+          streak=[]
+  print(best)
+  EOF
+  grep -o "boss.ease[^}]*}" /Users/[removed]/projects/inky-keys/src/core/config.ts | head -2; grep -n "    ease:" -A3 /Users/[removed]/projects/inky-k
+  … (32 more characters)
+  ```
+- **Wrote** `docs/beginner-study/2026-12-07-ease-sooner/findings.md`
+- **Shell:** Scan the transcript and commit the study on the branch
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && npm run transcript >/dev/null 2>&1; git checkout -- docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md 2>/dev/null; T=docs/transcripts/2026-12-06-continue-previous-session-ee8cf463.md; N=$(grep -ohE '/Users/[a-z]+' $T | sort -u | sed 's#/Users/##' | grep -v '^Shared$'); for n in $N; do perl -pi -e "s/\Q$n\E/[removed]/g" $T; done; grep -cE '/Users/[a-z]' $T; E=$(git config user.email); grep -cF "$E" $T; grep -ci [removed] $T; git add -A && git commit -q -F - <<'EOF'
+  Beginner study: ease a lost page from the second try (2026-12-07-ea
+  … (331 more characters)
   ```
 
 </details>
