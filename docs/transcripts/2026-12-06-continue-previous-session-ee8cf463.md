@@ -1,6 +1,6 @@
 # Continue previous session
 
-Claude Code session started 2026-12-06. 16 prompts.
+Claude Code session started 2026-12-06. 22 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -1787,12 +1787,184 @@ The study is running with the same settings and writes to `docs/beginner-study/2
 
 The study is still running, so I'll commit the code without its unfinished folder. The study write-up can go in a later commit.
 
-<details><summary>1 tool call</summary>
+<details><summary>2 tool calls</summary>
 
 - **Shell:** Export the transcript, restore the old one and scan the new one
 
   ```bash
   npm run transcript 2>&1 | grep -c Wrote; git checkout -- docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md 2>/dev/null; git status --short; T=docs/transcripts/2026-12-06-continue-previous-session-ee8cf463.md; N=$(grep -ohE '/Users/[a-z]+' $T | sort -u | sed 's#/Users/##' | grep -v '^Shared$'); for n in $N; do perl -pi -e "s/\Q$n\E/[removed]/g" $T; done; grep -cE '/Users/[a-z]' $T; grep -ciE '@gmail|@icloud|@outlook|@yahoo|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|PRIVATE KEY' $T; E=$(git config user.email); grep -cF "$E" $T; grep -ci [removed] $T
+  ```
+- **Shell:** Show the two scan hits in context
+
+  ```bash
+  grep -noiE '.{0,30}(@gmail|@icloud|@outlook|@yahoo|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|PRIVATE KEY).{0,20}' docs/transcripts/2026-12-06-continue-previous-session-ee8cf463.md | cut -c1-120
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Both hits are my own scan commands quoted in the transcript, not private data. I'm committing now.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Commit everything except the running study's folder
+
+  ```bash
+  git add -A -- . ':!docs/beginner-study/2026-12-07-retry-page' && git status --short | grep -v '^M ' ; git commit -q -F - <<'EOF'
+  Try a lost Learn to Type page again, not the whole chapter (2.52.2)
+
+  - A lost Learn to Type page is retried on its own, with the score it began with and at least the chapter's starting ink, as boss pages already were (retriesPage, retryAfterLoss)
+  - The game-over card's button reads "Try the page again (Enter)" there (en, fr, es); Free Play keeps "Retry chapter"
+  - Why: in study 2026-12-07-no-walls, 40% of ordinary pages were replays of pages already cleared, and the s
+  … (287 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I committed the change on `fix/retry-page` as `35811a5`, "Try a lost Learn to Type page again, not the whole chapter (2.52.2)". It includes the retry rule and its test, the new button text in English, French and Spanish, the 2.52.2 release note and version, the docs, and this session's transcript.
+
+- **Transcript scan:** the only hits were my own scan commands quoted in it. The re-export rewrote the 2026-12-05 transcript again, so I put that file back to its committed copy.
+- **Study:** it's still running, so its folder isn't in the commit. When it finishes I'll write up the findings and compare them with the last study; they can go in a second commit.
+
+The branch isn't merged into `main` or tagged.
+
+## 🧑 Prompt
+
+> Yes, merge and tag
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Fast-forward main, delete the branch and tag 2.52.2
+
+  ```bash
+  git checkout -q main && git merge --ff-only fix/retry-page | tail -1 && git branch -d fix/retry-page && npm run release:tag 2>&1 | tail -3 && git log --oneline -1 --decorate
+  ```
+
+</details>
+
+### 🤖 Claude
+
+`main` is fast-forwarded to `35811a5` and tagged `v2.52.2`, and the `fix/retry-page` branch is deleted. Neither `main` nor the tag is pushed yet.
+
+The study is still running. Its write-up will need a commit of its own on top of `main` once it finishes.
+
+Shall I push `main` and the `v2.52.2` tag?
+
+## 🧑 Prompt
+
+> Yes, push both
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Push main and the v2.52.2 tag
+
+  ```bash
+  git push origin main 2>&1 | tail -1 && git push origin v2.52.2 2>&1 | tail -1 && git status -sb | head -1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I pushed `main` (`100fcb1..35811a5`) and the `v2.52.2` tag, and `main` now matches `origin/main`. The deploy and the Release workflow should now start; I haven't checked that they ran.
+
+The beginner study is still running. When it finishes, I'll compare it with the last one and write up the findings.
+
+## 🧑 Prompt
+
+> Check the study results when it finishes
+
+### 🤖 Claude
+
+The study is still running, so there are no results yet. When it finishes, I'll compare it with `2026-12-07-no-walls`: how far the slow learner gets, how many pages are replays, game overs, and moments they'd want a grown-up.
+
+## 🧑 Prompt
+
+> Commit the study write-up when it's done
+
+### 🤖 Claude
+
+Once the study finishes, I'll write up the findings and commit them on `main` with the summary and a fresh transcript. I'll scan the transcript first, as before. I won't push the commit unless you ask.
+
+## 🧑 Prompt
+
+> Push the study commit when it's done
+
+### 🤖 Claude
+
+I'll push that study commit to `origin/main` too, once it's made.
+
+## 🧑 Prompt
+
+> Update the memory with the study results
+
+### 🤖 Claude
+
+I'll also update the beginner-study memory with the results and name the new study as the latest comparison point. All four steps (findings, commit, push, memory) will happen once the study finishes, and it's still running.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Compare the new study with no-walls
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/beginner-study && tail -2 <temp file> sed -n 5,14p 2026-12-07-retry-page/summary.md; python3 - <<'EOF'
+  import json,glob,collections,re
+  for d in ['2026-12-07-no-walls','2026-12-07-retry-page']:
+      tot=collections.Counter(); print('==',d)
+      for f in sorted(glob.glob(d+'/runs/*.jsonl')):
+          run=f.split('/')[-1][:-6]
+          pages=replays=go=goBoss=0; best={}; maxch=0
+          for line in open(f):
+              e=json.loads(line)
+              if e.get('type')!='pageEnd' or e.get('mode')!='apprentice
+  … (660 more characters)
+  ```
+- **Shell:** Read the slow learner's chapters and losing streaks
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/beginner-study/2026-12-07-retry-page && awk '/^## slow-s1/,/^\*\*Pacing/' summary.md | grep "^|" ; grep -o "longest run of game overs[^.;]*\|[0-9]* moments where they'd want a grown-up (first at minute [0-9.]*[^)]*)" summary.md | head -20; python3 - <<'EOF'
+  import json
+  for run in ['slow-s1','slow-s2']:
+      streak=0; best=0; at=None; cur=None
+      for line in open(f'runs/{run}.jsonl'):
+          e=json.loads(line)
+          if e.get('type')!='pageEnd' or e.get('mode')!='apprentice': continue
+          if e['result']=='gameOver':
+              streak+=1
+       
+  … (218 more characters)
+  ```
+- **Wrote** `docs/beginner-study/2026-12-07-retry-page/findings.md`
+- **Shell:** Confirm what page 2 holds in chapters 13 and 14
+
+  ```bash
+  grep -h '"type":"pageStart"' runs/slow-s2.jsonl runs/slow-s1.jsonl | python3 -c "
+  import sys,json
+  seen=set()
+  for l in sys.stdin:
+      e=json.loads(l)
+      k=(e['chapter'],e['page'])
+      if e['mode']=='apprentice' and e['chapter'] in (13,14) and e['page']==2 and k not in seen:
+          seen.add(k); print(k,e['params']['kind'],round(e['params']['speed'],1),e['params']['size'])
+  "
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Both walls are Scrawler pages, as the findings say. Next I'm committing and pushing, with a fresh transcript.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Export and scan the transcript, then show what will be committed
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && npm run transcript >/dev/null 2>&1; git checkout -- docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md 2>/dev/null; T=docs/transcripts/2026-12-06-continue-previous-session-ee8cf463.md; N=$(grep -ohE '/Users/[a-z]+' $T | sort -u | sed 's#/Users/##' | grep -v '^Shared$'); for n in $N; do perl -pi -e "s/\Q$n\E/[removed]/g" $T; done; grep -cE '/Users/[a-z]' $T; E=$(git config user.email); grep -cF "$E" $T; grep -ci [removed] $T; grep -oiE '.{0,20}(@gmail|@icloud|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}).{0,10}' $T | grep -v "grep
+  … (34 more characters)
   ```
 
 </details>
