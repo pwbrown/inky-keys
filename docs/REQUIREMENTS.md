@@ -493,6 +493,14 @@ With pages retried on their own (2.52.2), the study `2026-12-07-retry-page` show
 - **After two lost tries in a row at the same ordinary Learn to Type page, each further try is gentler** (`easeAfterLosses` in `campaign.ts`, `World.streakLosses`, `GAME_CONFIG.apprentice.streakEase`): 15% fewer creatures per try, with that much more time between them, and one fewer on screen, down to 40% of the page and two on screen. Clearing the page resets it. Boss pages keep their own easing (`boss.ease`).
 - **From 2.52.4 it starts one try sooner**, with the second try (`afterLosses: 1`). The study `2026-12-07-streak-ease` found the slow learner's patience ran out at three losses in a row, just as the easing began.
 
+## Plainer cards for a child (2.52.5)
+
+From the persona walkthrough on 2.52.4 (`docs/beginner-study/2026-12-07-persona`):
+- **Carbon Copy's tip** said "Remember them: the last ones have no letters!", and the child asked "how do I type them?". It now reads "The same word comes again and again. When a word has no letters, type it again!" (the rerun's child asked "What does blank mean?" of a first try that said "blank").
+- **Unlock buttons say what they do.** The child took "Keep going" on all three unlock cards and asked "What does Use it now do?". The button is now "Write with this pen", "Splat in this color", "Write on this paper" or "Wear this hat" (`unlock.equip.<slot>`).
+- **The Run-ons card shows where Backspace is**: a small keyboard outline with the key highlighted and ringed in red pen, beside the keycap (`backspaceKeyboardSvg` in `briefingDialog.ts`). The child asked "Where exactly is Backspace?".
+- **The unlock card hides the page behind it.** Once the child stayed on the card to use its button, it saw the page card's red grade through the backdrop and asked "Did I fail?". The unlock card's backdrop is now nearly opaque and blurred (`unlock.css`).
+
 ## 14. Open Questions / TODO
 
 - [x] **Theme, art direction and audio.** See [DESIGN.md](DESIGN.md) (Inkwell direction). Name: **Inky Keys**.

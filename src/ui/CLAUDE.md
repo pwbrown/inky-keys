@@ -12,7 +12,7 @@ Plain DOM for accessibility. The UI holds no game state: the menu calls `MenuHoo
 - `partyStart.ts`: `startTogether`, which starts a party game or waits for busy guests.
 - `joinPrompt.ts`: `showJoinPrompt`, the "Race starting. Join?" prompt.
 - `welcomeDialog.ts`: `openWelcomeDialog`, the three-step first-run welcome. The name is optional (it says so), and the keyboard step shows its guess in one line until "Not right? Change it" opens the lists.
-- `briefingDialog.ts`: `openBriefingDialog`, the "New on this page" card. Copy this file's pattern for new dialogs.
+- `briefingDialog.ts`: `openBriefingDialog`, the "New on this page" card (and `backspaceKeyboardSvg`, the Run-ons card's keyboard). Copy this file's pattern for new dialogs.
 - `accentIntro.ts`: `openAccentIntro`. `accentHelp.ts`: `openAccentHelp`. `keySteps.ts`: `keyStepsView`, the numbered keycap steps.
 - `unlockDialog.ts`: `openUnlockDialog`, the level-up unlocks. "Use it now" shows the change for `menu.equipShowMs` ("Using it ✓", the picture hops), then moves on to the next item, or closes the card after the last (`nextAfterEquip`); `src/main.ts` then calls `Renderer.showOff`.
 - `whatsNewDialog.ts`: `openWhatsNewDialog`, the release notes.

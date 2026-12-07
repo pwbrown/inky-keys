@@ -57,10 +57,36 @@
 }
 
 .bf-key {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--tc-ink-light);
+}
+
+.bf-key p {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--tc-ink-light);
+  margin: 0;
+}
+
+.bf-kb svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.bf-kb-key {
+  fill: var(--tc-paper);
+  stroke: var(--tc-ink-light);
+  stroke-width: 1;
+}
+
+/* The key to press: highlighted and ringed in red pen, as on the chapter cards. */
+.bf-kb-lit {
+  fill: var(--tc-highlight);
+  stroke: var(--tc-margin);
+  stroke-width: 2;
 }
 
 /* A keycap, as in keySteps.css. */

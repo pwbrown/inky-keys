@@ -46,11 +46,14 @@ export function openUnlockDialog(host: HTMLElement, options: UnlockDialogOptions
     const slot = t(`desk.${unlocked.slot}` as MessageKey);
     const button = h('button', { type: 'button', className: 'tc-primary ul-equip' }, []);
     const art = artElement(cosmeticSvg(unlocked.slot, unlocked.item), `ul-art ul-art-${unlocked.slot}`);
+    // The button says what it does for this kind of thing ("Write with this pen"): the persona
+    // walkthrough's child never pressed a plain "Use it now", and asked what it did.
+    const equip = t(`unlock.equip.${unlocked.slot}` as MessageKey);
     const sync = () => {
       const on = options.isEquipped(unlocked);
-      button.textContent = on ? t('unlock.equipped') : t('unlock.equip');
+      button.textContent = on ? t('unlock.equipped') : equip;
       button.setAttribute('aria-pressed', String(on));
-      button.setAttribute('aria-label', `${on ? t('unlock.equipped') : t('unlock.equip')}: ${name}`);
+      button.setAttribute('aria-label', `${on ? t('unlock.equipped') : equip}: ${name}`);
     };
     button.addEventListener('click', () => {
       // A press while the last one is still showing does nothing.

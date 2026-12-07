@@ -1,0 +1,718 @@
+[
+  {
+    "id": "persona-kid-s1",
+    "end": "hours played",
+    "minutes": 90.1,
+    "chapterReached": 12,
+    "chapters": [
+      {
+        "chapter": 1,
+        "startedAt": 2.62,
+        "minutes": 4.9,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": null,
+        "bossTries": 0,
+        "bossBeaten": false,
+        "grades": {
+          "F": 3
+        },
+        "accuracy": 51.5,
+        "wpm": 2.7,
+        "typistWpm": 5.6,
+        "speed": 41.4375
+      },
+      {
+        "chapter": 2,
+        "startedAt": 7.56,
+        "minutes": 3.9,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": null,
+        "bossTries": 0,
+        "bossBeaten": false,
+        "grades": {
+          "F": 3
+        },
+        "accuracy": 57.7,
+        "wpm": 3.2,
+        "typistWpm": 6.1,
+        "speed": 44.22656250000001
+      },
+      {
+        "chapter": 3,
+        "startedAt": 11.47,
+        "minutes": 6.1,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 2
+        },
+        "accuracy": 49.1,
+        "wpm": 2.7,
+        "typistWpm": 6.4,
+        "speed": 47.015625
+      },
+      {
+        "chapter": 4,
+        "startedAt": 17.61,
+        "minutes": 4.1,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 2
+        },
+        "accuracy": 63.9,
+        "wpm": 3.6,
+        "typistWpm": 6.6,
+        "speed": 49.8046875
+      },
+      {
+        "chapter": 5,
+        "startedAt": 21.66,
+        "minutes": 3.5,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "D": 1,
+          "F": 1
+        },
+        "accuracy": 60.1,
+        "wpm": 3.6,
+        "typistWpm": 6.7,
+        "speed": 58.905
+      },
+      {
+        "chapter": 6,
+        "startedAt": 25.2,
+        "minutes": 4.3,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "doubler",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "D": 1,
+          "F": 1
+        },
+        "accuracy": 58.1,
+        "wpm": 3.1,
+        "typistWpm": 6.8,
+        "speed": 62.02875000000001
+      },
+      {
+        "chapter": 7,
+        "startedAt": 29.5,
+        "minutes": 5.8,
+        "pages": 3,
+        "gameOvers": 0,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 2
+        },
+        "accuracy": 63.7,
+        "wpm": 3.5,
+        "typistWpm": 6.9,
+        "speed": 65.1525
+      },
+      {
+        "chapter": 8,
+        "startedAt": 35.25,
+        "minutes": 7,
+        "pages": 5,
+        "gameOvers": 1,
+        "boss": "carbon",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 4
+        },
+        "accuracy": 65.2,
+        "wpm": 3.6,
+        "typistWpm": 6.9,
+        "speed": 68.27625
+      },
+      {
+        "chapter": 9,
+        "startedAt": 42.24,
+        "minutes": 15.2,
+        "pages": 11,
+        "gameOvers": 4,
+        "boss": "vanish",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 9,
+          "D": 1
+        },
+        "accuracy": 63.3,
+        "wpm": 3.3,
+        "typistWpm": 7.2,
+        "speed": 79.05
+      },
+      {
+        "chapter": 10,
+        "startedAt": 57.4,
+        "minutes": 14.9,
+        "pages": 8,
+        "gameOvers": 1,
+        "boss": "doubler",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 6,
+          "D": 1
+        },
+        "accuracy": 66.8,
+        "wpm": 4.5,
+        "typistWpm": 7.6,
+        "speed": 79.05
+      },
+      {
+        "chapter": 11,
+        "startedAt": 72.26,
+        "minutes": 11.4,
+        "pages": 6,
+        "gameOvers": 2,
+        "boss": "squid",
+        "bossTries": 1,
+        "bossBeaten": true,
+        "grades": {
+          "F": 4,
+          "D": 1
+        },
+        "accuracy": 67.3,
+        "wpm": 4.3,
+        "typistWpm": 8,
+        "speed": 79.05
+      },
+      {
+        "chapter": 12,
+        "startedAt": 83.63,
+        "minutes": 6.4,
+        "pages": 3,
+        "gameOvers": 1,
+        "boss": null,
+        "bossTries": 0,
+        "bossBeaten": false,
+        "grades": {
+          "F": 3
+        },
+        "accuracy": 68.7,
+        "wpm": 4.3,
+        "typistWpm": 8.3,
+        "speed": 79.05
+      }
+    ],
+    "newThings": [
+      {
+        "minutes": 0,
+        "what": "dialog: STEP 1 OF 3 Welcome to Inky Keys! What’s your name? You can skip this."
+      },
+      {
+        "minutes": 0.53,
+        "what": "dialog: STEP 2 OF 3 Your keyboard We guessed these from your browser. Keyboard"
+      },
+      {
+        "minutes": 0.93,
+        "what": "dialog: STEP 3 OF 3 New to typing? I’m new to typing Start with F and J in Lea"
+      },
+      {
+        "minutes": 1.67,
+        "what": "chapter 1 keys: fj"
+      },
+      {
+        "minutes": 2.25,
+        "what": "tip: basics"
+      },
+      {
+        "minutes": 3.91,
+        "what": "first marginNote"
+      },
+      {
+        "minutes": 4.13,
+        "what": "toast: New sticker! 📄 First Page"
+      },
+      {
+        "minutes": 5.66,
+        "what": "tip: blotling"
+      },
+      {
+        "minutes": 5.94,
+        "what": "first guide"
+      },
+      {
+        "minutes": 7.06,
+        "what": "toast: New sticker! 🌟 Star Pupil"
+      },
+      {
+        "minutes": 7.06,
+        "what": "dialog: ★ You unlocked something! Level 2: Scribbler SPLATTER INK Crimson Use "
+      },
+      {
+        "minutes": 7.41,
+        "what": "chapter 2 keys: fjd"
+      },
+      {
+        "minutes": 11.32,
+        "what": "chapter 3 keys: fjdk"
+      },
+      {
+        "minutes": 14,
+        "what": "tip: squid"
+      },
+      {
+        "minutes": 15.53,
+        "what": "toast: New sticker! 🐙 Boss Beater"
+      },
+      {
+        "minutes": 15.53,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 19.69,
+        "what": "tip: carbon"
+      },
+      {
+        "minutes": 21.52,
+        "what": "chapter 5 keys: fjdksl"
+      },
+      {
+        "minutes": 22.62,
+        "what": "toast: Score ×2! No mistakes keeps it going, up to ×4."
+      },
+      {
+        "minutes": 23.92,
+        "what": "tip: vanish"
+      },
+      {
+        "minutes": 25.05,
+        "what": "chapter 6 keys: fjdksla"
+      },
+      {
+        "minutes": 27.78,
+        "what": "tip: doubler"
+      },
+      {
+        "minutes": 28.34,
+        "what": "first bossSpawn"
+      },
+      {
+        "minutes": 29.05,
+        "what": "chapter 7 keys: fjdksla;"
+      },
+      {
+        "minutes": 29.2,
+        "what": "tip: paperweight"
+      },
+      {
+        "minutes": 29.58,
+        "what": "first ability"
+      },
+      {
+        "minutes": 30.56,
+        "what": "first bottleSpawned"
+      },
+      {
+        "minutes": 30.62,
+        "what": "toast: Ink bottle Type it to refill your ink."
+      },
+      {
+        "minutes": 31,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 35.11,
+        "what": "chapter 8 keys: fjdksla;g"
+      },
+      {
+        "minutes": 38.32,
+        "what": "dialog: ★ You unlocked something! Level 4: Doodler PEN Quill Use it now Keep g"
+      },
+      {
+        "minutes": 42.09,
+        "what": "chapter 9 keys: fjdksla;gh"
+      },
+      {
+        "minutes": 47.94,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 52.82,
+        "what": "toast: Slower for now Pages slow down after a few lost ones, and speed up as you clear chapters."
+      },
+      {
+        "minutes": 56.92,
+        "what": "chapter 10 keys: fjdksla;gh "
+      },
+      {
+        "minutes": 57.07,
+        "what": "tip: space"
+      },
+      {
+        "minutes": 63.8,
+        "what": "dialog: Contents Each chapter teaches new keys. Clear a chapter to open the ne"
+      },
+      {
+        "minutes": 70.8,
+        "what": "toast: New sticker! 🖋️ Scribe"
+      },
+      {
+        "minutes": 70.8,
+        "what": "dialog: ★ You unlocked something! Level 5: Scribe SPLATTER INK Violet Use it n"
+      },
+      {
+        "minutes": 72.11,
+        "what": "chapter 11 keys: fjdksla;gh e"
+      },
+      {
+        "minutes": 74.77,
+        "what": "tip: runon"
+      },
+      {
+        "minutes": 79.03,
+        "what": "dialog: Inky Keys Inky Keys A typing game that grows with every key you learn."
+      },
+      {
+        "minutes": 83.16,
+        "what": "chapter 12 keys: fjdksla;gh ei"
+      },
+      {
+        "minutes": 83.31,
+        "what": "tip: blotter"
+      }
+    ],
+    "newThingsBy": {
+      "first 15 min": 14,
+      "first 30 min": 26,
+      "first 60 min": 36,
+      "first 120 min": 44
+    },
+    "busiestTenMinutes": {
+      "from": 0,
+      "count": 12
+    },
+    "worstWall": {
+      "chapter": 9,
+      "boss": "vanish",
+      "tries": 1,
+      "beaten": true,
+      "minutes": 15.2
+    },
+    "helpMoments": [
+      {
+        "minutes": 0,
+        "why": "Do I have to write my name?"
+      },
+      {
+        "minutes": 0.53,
+        "why": "What is QWERTY?"
+      },
+      {
+        "minutes": 1.67,
+        "why": "Which finger goes where?"
+      },
+      {
+        "minutes": 7.06,
+        "why": "Is crimson red?"
+      },
+      {
+        "minutes": 14,
+        "why": "What do I type for the arms?"
+      },
+      {
+        "minutes": 15.53,
+        "why": "What are all the other buttons?"
+      },
+      {
+        "minutes": 19.69,
+        "why": "How do I remember them?"
+      },
+      {
+        "minutes": 47.94,
+        "why": "How do I get more stars?"
+      }
+    ],
+    "losingRuns": {
+      "longest": 1,
+      "threeOrMore": 0
+    },
+    "toughChapters": 1,
+    "coasting": [],
+    "suggestions": [],
+    "menuVisits": [
+      {
+        "minutes": 47.42,
+        "primary": [
+          "ContinueLearn to Type · chapter 9, page 4C"
+        ],
+        "focused": "continue"
+      },
+      {
+        "minutes": 63.28,
+        "primary": [
+          "ContinueLearn to Type · chapter 10, page 4C"
+        ],
+        "focused": "continue"
+      }
+    ],
+    "readings": [
+      {
+        "minutes": 0,
+        "screen": "STEP 1 OF 3 Welcome to Inky Keys! What’s your name? You can ",
+        "understood": "partly",
+        "thinks": "A welcome box with a name spot and little ink drops. The big Next button looks like the thing to press.",
+        "confusion": "Don't know what the ink drops are for. Name is optional, I can skip it.",
+        "wantsHelp": "Do I have to write my name?",
+        "mood": "curious",
+        "choice": "{\"kind\":\"click\",\"id\":\"next\",\"label\":\"Next\"}"
+      },
+      {
+        "minutes": 0.53,
+        "screen": "STEP 2 OF 3 Your keyboard We guessed these from your browser",
+        "understood": "partly",
+        "thinks": "It says something about my keyboard and English. I think it's fine so I press Next.",
+        "confusion": "Words like QWERTY are weird.",
+        "wantsHelp": "What is QWERTY?",
+        "mood": "okay",
+        "choice": "{\"kind\":\"click\",\"id\":\"next\",\"label\":\"Next\"}"
+      },
+      {
+        "minutes": 0.93,
+        "screen": "STEP 3 OF 3 New to typing? I’m new to typing Start with F an",
+        "understood": "yes",
+        "thinks": "It asks if I'm new to typing. I am new, so I press the first one.",
+        "confusion": null,
+        "wantsHelp": null,
+        "mood": "confident",
+        "choice": "{\"kind\":\"click\",\"id\":\"answer-new\",\"label\":\"I’m new to typingStart with F and J in Learn to Type.\"}"
+      },
+      {
+        "minutes": 1.67,
+        "screen": "intro",
+        "understood": "partly",
+        "thinks": "There are hands on a keyboard and f and j are yellow. I should put my fingers there. Begin is the big dark button.",
+        "confusion": "Don't know what pointer finger means exactly, and didn't read the top text.",
+        "wantsHelp": "Which finger goes where?",
+        "mood": "excited",
+        "choice": "{\"kind\":\"key\",\"key\":\"Enter\"}"
+      },
+      {
+        "minutes": 2.25,
+        "screen": "New on this page Drips Type the letter on each drip before i",
+        "understood": "yes",
+        "thinks": "Drips fall with letters, I type the letter before the red line.",
+        "confusion": null,
+        "wantsHelp": null,
+        "mood": "excited",
+        "choice": "{\"kind\":\"click\",\"id\":\"start\",\"label\":\"Got it\"}"
+      },
+      {
+        "minutes": 4.13,
+        "screen": "pageCleared",
+        "understood": "yes",
+        "thinks": "I finished page 1! I got a sticker and ink. Next page keeps going.",
+        "confusion": "Don't know what ink is for or what grades are.",
+        "wantsHelp": null,
+        "mood": "proud",
+        "choice": "{\"kind\":\"key\",\"key\":\"Enter\"}"
+      },
+      {
+        "minutes": 5.66,
+        "screen": "New on this page Scrawlers Type all the letters of the word.",
+        "understood": "yes",
+        "thinks": "Scrawlers are words and I type all the letters in them.",
+        "confusion": "What is a scrawler?",
+        "wantsHelp": null,
+        "mood": "curious",
+        "choice": "{\"kind\":\"click\",\"id\":\"start\",\"label\":\"Got it\"}"
+      },
+      {
+        "minutes": 7.06,
+        "screen": "★ You unlocked something! Level 2: Scribbler SPLATTER INK Cr",
+        "understood": "partly",
+        "thinks": "I got a prize, a crimson ink color. I want to keep playing the game.",
+        "confusion": "Not sure what Use it now does.",
+        "wantsHelp": "Is crimson red?",
+        "mood": "happy",
+        "choice": "{\"kind\":\"click\",\"id\":\"later\",\"label\":\"Keep going\"}"
+      },
+      {
+        "minutes": 14,
+        "screen": "New on this page Boss: the Inkwell Squid Type the arms first",
+        "understood": "partly",
+        "thinks": "A squid boss. Type the arms then the squid.",
+        "confusion": "Not sure how I type an arm.",
+        "wantsHelp": "What do I type for the arms?",
+        "mood": "nervous",
+        "choice": "{\"kind\":\"click\",\"id\":\"start\",\"label\":\"Got it\"}"
+      },
+      {
+        "minutes": 15.53,
+        "screen": "Inky Keys Inky Keys A typing game that grows with every key ",
+        "understood": "partly",
+        "thinks": "Lots of buttons. Continue is at the top and says Learn to Type, which I was doing, so I press it.",
+        "confusion": "Too many buttons and words.",
+        "wantsHelp": "What are all the other buttons?",
+        "mood": "overwhelmed",
+        "choice": "{\"kind\":\"click\",\"id\":\"continue\",\"label\":\"ContinueLearn to Type · chapter 4, page 1C\"}"
+      },
+      {
+        "minutes": 19.69,
+        "screen": "New on this page Boss: Carbon Copy Its words come again and ",
+        "understood": "partly",
+        "thinks": "Another boss. Words come back again and again and I have to remember them.",
+        "confusion": "The last ones have no letters, how do I type them?",
+        "wantsHelp": "How do I remember them?",
+        "mood": "nervous",
+        "choice": "{\"kind\":\"click\",\"id\":\"start\",\"label\":\"Got it\"}"
+      },
+      {
+        "minutes": 23.92,
+        "screen": "New on this page Boss: Vanishing Ink Its word disappears whe",
+        "understood": "yes",
+        "thinks": "The word goes away when I start typing so I read it first and remember it.",
+        "confusion": null,
+        "wantsHelp": null,
+        "mood": "determined",
+        "choice": "{\"kind\":\"click\",\"id\":\"start\",\"label\":\"Got it\"}"
+      },
+      {
+        "minutes": 27.78,
+        "screen": "New on this page Boss: the Doubler Each word you type brings",
+        "understood": "yes",
+        "thinks": "When I type a word two more come. I just keep typing.",
+        "confusion": null,
+        "wantsHelp": null,
+        "mood": "determined",
+        "choice": "{\"kind\":\"click\",\"id\":\"start\",\"label\":\"Got it\"}"
+      },
+      {
+        "minutes": 29.2,
+        "screen": "New on this page ✎ New power: the Paperweight Press 1. Every",
+        "understood": "yes",
+        "thinks": "I got a power. If I press 1 everything goes slow. Good for when it's hard.",
+        "confusion": "Don't know when to use it.",
+        "wantsHelp": null,
+        "mood": "excited",
+        "choice": "{\"kind\":\"click\",\"id\":\"start\",\"label\":\"Got it\"}"
+      },
+      {
+        "minutes": 31,
+        "screen": "Inky Keys Inky Keys A typing game that grows with every key ",
+        "understood": "yes",
+        "thinks": "Same menu again. Continue takes me back to where I was.",
+        "confusion": null,
+        "wantsHelp": null,
+        "mood": "happy",
+        "choice": "{\"kind\":\"click\",\"id\":\"continue\",\"label\":\"ContinueLearn to Type · chapter 7, page 2C\"}"
+      },
+      {
+        "minutes": 38.32,
+        "screen": "★ You unlocked something! Level 4: Doodler PEN Quill Use it ",
+        "understood": "partly",
+        "thinks": "A new pen, a quill. Nice prize. I keep playing.",
+        "confusion": "What does Use it now do?",
+        "wantsHelp": null,
+        "mood": "happy",
+        "choice": "{\"kind\":\"click\",\"id\":\"later\",\"label\":\"Keep going\"}"
+      },
+      {
+        "minutes": 39.6,
+        "screen": "gameOver",
+        "understood": "yes",
+        "thinks": "I lost because too many drips got past the red line. I try the page again.",
+        "confusion": "What are the keys to watch? Probably the ones I got wrong.",
+        "wantsHelp": null,
+        "mood": "a bit sad but wants another go",
+        "choice": "{\"kind\":\"key\",\"key\":\"Enter\"}"
+      },
+      {
+        "minutes": 47.94,
+        "screen": "Contents Each chapter teaches new keys. Clear a chapter to o",
+        "understood": "partly",
+        "thinks": "A list of chapters. The locks are ones I can't play yet. The last open one is chapter 9 so I press that to keep going.",
+        "confusion": "Stars are confusing, and how come some have more than others?",
+        "wantsHelp": "How do I get more stars?",
+        "mood": "curious",
+        "choice": "{\"kind\":\"click\",\"id\":\"chapter-8\",\"label\":\"Chapter 9New keys: h · best 850★ 3/12\"}"
+      },
+      {
+        "minutes": 57.07,
+        "screen": "New on this page The spacebar The cup shape means a space. P",
+        "understood": "yes",
+        "thinks": "A cup shape means press the big long spacebar key.",
+        "confusion": null,
+        "wantsHelp": null,
+        "mood": "okay",
+        "choice": "{\"kind\":\"click\",\"id\":\"start\",\"label\":\"Got it\"}"
+      },
+      {
+        "minutes": 63.8,
+        "screen": "Contents Each chapter teaches new keys. Clear a chapter to o",
+        "understood": "partly",
+        "thinks": "Chapter 10 just opened so I press the newest one.",
+        "confusion": "Why am I in this list again instead of playing?",
+        "wantsHelp": null,
+        "mood": "okay",
+        "choice": "{\"kind\":\"click\",\"id\":\"chapter-9\",\"label\":\"Chapter 10New keys: Space · best 1,385★ 3/12\"}"
+      },
+      {
+        "minutes": 70.8,
+        "screen": "★ You unlocked something! Level 5: Scribe SPLATTER INK Viole",
+        "understood": "partly",
+        "thinks": "Another color prize, violet. I keep going.",
+        "confusion": null,
+        "wantsHelp": null,
+        "mood": "happy",
+        "choice": "{\"kind\":\"click\",\"id\":\"later\",\"label\":\"Keep going\"}"
+      },
+      {
+        "minutes": 74.77,
+        "screen": "New on this page Run-ons Type it all, spaces too. A slip? Pr",
+        "understood": "yes",
+        "thinks": "Long words with spaces. If I make a mistake I press Backspace, which is top right of the letters.",
+        "confusion": "Where exactly is Backspace?",
+        "wantsHelp": null,
+        "mood": "okay",
+        "choice": "{\"kind\":\"click\",\"id\":\"start\",\"label\":\"Got it\"}"
+      },
+      {
+        "minutes": 79.03,
+        "screen": "Inky Keys Inky Keys A typing game that grows with every key ",
+        "understood": "yes",
+        "thinks": "Continue picks up where I stopped.",
+        "confusion": null,
+        "wantsHelp": null,
+        "mood": "happy",
+        "choice": "{\"kind\":\"click\",\"id\":\"continue\",\"label\":\"ContinueLearn to Type · chapter 11, page 3C\"}"
+      },
+      {
+        "minutes": 83.31,
+        "screen": "New on this page ✎ New power: the Blotter Press 3. Blots eve",
+        "understood": "yes",
+        "thinks": "New power, press 3 and it blots all the creatures away.",
+        "confusion": null,
+        "wantsHelp": null,
+        "mood": "excited",
+        "choice": "{\"kind\":\"click\",\"id\":\"start\",\"label\":\"Got it\"}"
+      }
+    ],
+    "poorPageShare": 1,
+    "firstPage": {
+      "grade": "F",
+      "accuracy": 41.2
+    }
+  }
+]

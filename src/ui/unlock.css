@@ -2,6 +2,9 @@
 
 .dialog.unlock {
   z-index: 20;
+  /* Nearly opaque and blurred: the page card's grade behind it worried a child ("A big red F… did I fail?"). */
+  background: rgb(43 38 34 / 0.92);
+  backdrop-filter: blur(8px);
 }
 
 .ul-panel {

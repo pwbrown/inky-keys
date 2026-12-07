@@ -9,6 +9,7 @@ import './unlock.css';
 import './briefing.css';
 import type { MechanicId } from '../core/mechanics';
 import { t, type MessageKey } from '../i18n';
+import { artElement } from './art';
 import { h, trapFocus } from './dom';
 import { tipBody } from './tipToast';
 
@@ -23,14 +24,47 @@ export interface BriefingDialogOptions {
 }
 
 /**
- * The key a tip names, drawn as a keycap with where to find it. The persona
- * walkthrough's beginner asked "Which key is Backspace?" on the Run-ons card.
+ * The rows of a keyboard in key widths (1 is a letter key), top row first:
+ * the last key of the top row is Backspace. Rough on purpose: it only has to
+ * say "top right".
+ */
+const KEY_ROWS: readonly (readonly number[])[] = [
+  [...Array<number>(13).fill(1), 2],
+  [1.5, ...Array<number>(12).fill(1), 1.5],
+  [1.75, ...Array<number>(11).fill(1), 2.25],
+  [2.25, ...Array<number>(10).fill(1), 2.75],
+];
+
+/** A small keyboard outline with Backspace lit, as SVG markup (colours from dialog.css). */
+export function backspaceKeyboardSvg(): string {
+  const unit = 14;
+  const gap = 2;
+  const rects: string[] = [];
+  KEY_ROWS.forEach((row, r) => {
+    let x = gap;
+    row.forEach((width, i) => {
+      const w = width * unit + (width - 1) * gap;
+      const lit = r === 0 && i === row.length - 1;
+      rects.push(`<rect class="${lit ? 'bf-kb-lit' : 'bf-kb-key'}" x="${x}" y="${gap + r * (unit + gap)}" width="${w}" height="${unit}" rx="3"/>`);
+      x += w + gap;
+    });
+  });
+  const width = 15 * unit + 16 * gap;
+  const height = KEY_ROWS.length * (unit + gap) + gap;
+  return `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" aria-hidden="true">${rects.join('')}</svg>`;
+}
+
+/**
+ * The key a tip names: a keycap, a small keyboard with the key lit, and where
+ * to find it. The persona walkthrough's beginner asked "Which key is
+ * Backspace?" on the Run-ons card, then "Where exactly is Backspace?" when it
+ * only had the keycap.
  */
 function keyFor(id: MechanicId): HTMLElement | null {
   if (id !== 'runon') return null;
-  return h('p', { className: 'bf-key' }, [
-    h('kbd', { className: 'bf-cap' }, ['⌫ ', t('keycap.backspace')]),
-    h('span', {}, [t('tutorial.runon.where')]),
+  return h('div', { className: 'bf-key' }, [
+    artElement(backspaceKeyboardSvg(), 'bf-kb'),
+    h('p', {}, [h('kbd', { className: 'bf-cap' }, ['⌫ ', t('keycap.backspace')]), ' ', h('span', {}, [t('tutorial.runon.where')])]),
   ]);
 }
 
