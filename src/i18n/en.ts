@@ -722,6 +722,7 @@ export const en = {
   'release.2.44.0.carets': 'See where everyone is: teammates’ carets glide through the passage in their ink colour.',
   'release.2.45.0.coop': 'Free Play together: with a L-Ink party, everyone defends the same page and shares the ink.',
   'release.2.45.0.team': 'Team creatures carry a word for each player. Type yours, and your team’s best score is kept.',
+  'release.2.54.0.fullInk': 'Every Learn to Type page starts with a full ink well.',
   'release.2.53.0.stars': 'Learn to Type pages earn stars instead of a letter grade: two for steady typing, three for a tidy page.',
   'release.2.52.5.unlockButtons': 'New pens, inks, paper and hats say what they do: “Write with this pen”.',
   'release.2.52.5.backspace': 'The Run-ons tip shows a little keyboard with the Backspace key lit.',

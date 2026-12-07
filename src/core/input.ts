@@ -24,6 +24,7 @@ import {
   WORLD_WIDTH,
   beginPage,
   createPage,
+  fillsInkEachPage,
   isBufferKind,
   isLastPageOfChapter,
   isRevealed,
@@ -472,6 +473,7 @@ function turnPage(world: World): void {
   newTeamPage(world);
   world.inkRefilled = 0;
   world.shieldEarned = false;
+  if (fillsInkEachPage(world)) world.ink = world.maxInk;
 }
 
 /** True when the page just cleared was the last page of the last Apprentice chapter. */

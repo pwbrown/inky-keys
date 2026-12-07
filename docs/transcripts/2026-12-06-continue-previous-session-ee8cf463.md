@@ -1,6 +1,6 @@
 # Continue previous session
 
-Claude Code session started 2026-12-06. 53 prompts.
+Claude Code session started 2026-12-06. 59 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -4265,6 +4265,549 @@ The study is done, and the switch to stars works: beginners now get 2 stars on m
 I've written this up in [findings.md](docs/beginner-study/2026-12-07-beginner-stars/findings.md) and updated the memory. The 2.53.0 changes are on `feat/beginner-stars` and not committed yet.
 
 Should I commit 2.53.0 with the study?
+
+## 🧑 Prompt
+
+> Commit the working tree changes with a sensible message.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Export transcripts, redact paths and scan for private details
+
+  ```bash
+  npm run transcript 2>&1 | tail -1; git checkout -- docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; u=$(basename "$HOME"); for f in $(git status --porcelain docs/transcripts | awk '{print $2}'); do [ -f "$f" ] && sed -i '' "s#/Users/$u#/Users/<user>#g; s#<tmp>#<tmp>#g" "$f"; done; c=$(git status --porcelain docs/transcripts | awk '{print $2}'); echo "$c"; e=$(git config user.email); n=$(git config user.name | awk '{print $1}'); echo "email $(cat $c | grep -ci "$e") home $(cat $c | grep -c "/Users/$u") user $(cat $c | grep -ci "$u") first $(cat $c | gr
+  … (183 more characters)
+  ```
+- **Shell:** Commit 2.53.0 with the study and transcript
+
+  ```bash
+  git ls-files --others --exclude-standard docs/beginner-study && git add -A docs src scripts package.json package-lock.json && git commit -q -F - <<'EOF'
+  Stars, not letter grades, in Learn to Type (2.53.0)
+
+  - Learn to Type's page cards show stars only, no red letter grade (showsGrade)
+  - Stars on a beginner scale (beginnerStars, apprentice.stars): one for finishing, two from 60% accuracy, three from 80% with nothing reaching the red line
+  - Free Play, the Daily Page, accent chapters and the Speed Test keep letter grades; the hidden grade still drives stickers
+  - Chapter 1 note: "Page done! Stars s
+  … (410 more characters)
+  ```
+- **Shell:** Correct a figure in the commit message
+
+  ```bash
+  git log -1 --format=%B | sed 's/about four in five average and kid pages earn two stars/two in three to four in five average and kid pages earn two stars/' > <temp file> && git commit -q --amend -F <temp file> && git log --oneline -1 && git status --short
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I committed 2.53.0 on `feat/beginner-stars` as `140f1d2`, "Stars, not letter grades, in Learn to Type (2.53.0)". The working tree is clean.
+
+The commit holds:
+- the star change;
+- the study's star logging and the new Stars column;
+- the findings and summary from the 2026-12-07-beginner-stars study (the raw runs stay out of git, as before);
+- the docs and release note;
+- the updated transcript.
+
+Before committing, I scanned the transcript for your email, name, home path and token patterns, and found none. I also amended the commit message once, to match the findings' figure for how many pages earn two stars.
+
+Should I merge `feat/beginner-stars` into `main` and tag 2.53.0?
+
+## 🧑 Prompt
+
+> Yes, merge and tag
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Fast-forward main, delete the branch and tag 2.53.0
+
+  ```bash
+  git checkout -q main && git merge --ff-only feat/beginner-stars 2>&1 | tail -1 && git branch -d feat/beginner-stars && npm run release:tag 2>&1 | tail -3 && git tag --points-at HEAD
+  ```
+
+</details>
+
+### 🤖 Claude
+
+`feat/beginner-stars` is merged into `main` and deleted, and `main` is tagged `v2.53.0`. Neither `main` nor the tag is pushed yet.
+
+Should I push `main` and the `v2.53.0` tag?
+
+## 🧑 Prompt
+
+> Yes, push both
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Push main and the 2.53.0 tag
+
+  ```bash
+  git push origin main 2>&1 | tail -1 && git push origin v2.53.0 2>&1 | tail -1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I pushed `main` (now at `140f1d2`) and the `v2.53.0` tag to GitHub, so 2.53.0 is published: Learn to Type pages now show stars instead of letter grades.
+
+## 🧑 Prompt
+
+> Update the memory with the study results
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Record the 2.53.0 study results in memory
+
+  ```bash
+  cd ~/.claude/projects/-Users-[removed]-projects-inky-keys/memory && python3 - <<'EOF'
+  p='beginner-study-paused.md'; s=open(p).read()
+  a="D/F grades: 2.53.0 (branch feat/beginner-stars, 2026-12-07) replaces"
+  assert a in s
+  s=s.replace(a,"D/F grades: 2.53.0 (merged, tagged and pushed 2026-12-07) replaces")
+  s=s.replace("study 2026-12-07-beginner-stars: ~4 in 5 average/kid pages earn 2★, slow still 1★ on 61-75% of ch2-8 pages (option: twoAt 0.55).","study 2026-12-07-beginner-stars: average 81-83% 2★, kid 68-78% 2★, quick 36-41% 3★; slow 1★ on 61-75% of ch2-8 pages, ~40% overall (option if real slo
+  … (285 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've updated the memory with the stars study. The index already points to it as the latest study, so that line didn't need changing.
+
+It now records:
+- **The release:** 2.53.0 is merged, tagged and pushed. It shows stars on a beginner scale: 2 from 60% accuracy, 3 from 80% with nothing reaching the red line.
+- **The results:**
+  - The average persona earned 2 stars on 81–83% of pages, and the kid on 68–78%.
+  - The quick persona earned 3 stars on 36–41%.
+  - The slow learner got 1 star on 61–75% of pages in chapters 2–8, and on about 40% overall.
+- **What else changed:** stars rise as players improve. Nothing else moved beyond noise, apart from 1–4 more unlock cards in 4 hours for slower players.
+- **The option kept for later:** a 55% line for 2 stars, if real slow learners look discouraged.
+- **Still open from the persona walkthrough:**
+  - a preview of what an unlocked item does;
+  - "Run-ons is a hard word";
+  - the busy main menu.
+
+## 🧑 Prompt
+
+> Look at the slow learner's first tries next
+
+<details><summary>7 tool calls</summary>
+
+- **Shell:** Look at what the study logs per page
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/beginner-study/2026-12-07-beginner-stars/runs && grep -m2 '"pageStart"' slow-s1.jsonl | head -c 1500; echo; grep '"pageEnd"' slow-s1.jsonl | grep gameOver | head -2
+  ```
+- **Shell:** Read how much ink a mistake costs
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && grep -n "mistakes: {" -A30 src/core/config.ts | head -45; grep -n "export function mistakeInk" -A15 src/core/config.ts
+  ```
+- **Shell:** Read how leaks cost ink
+
+  ```bash
+  grep -n "export function inkLossFor" -A25 src/core/world.ts; grep -n "inkLoss\|leakInk\|ink: {" src/core/config.ts | head -20
+  ```
+- **Shell:** Break down first tries at new pages by persona
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/beginner-study/2026-12-07-beginner-stars/runs && cat > <temp file> <<'EOF'
+  import json,glob,sys,collections as C
+  def runs(pat):
+    for f in sorted(glob.glob(pat)):
+      ev=[json.loads(l) for l in open(f)]
+      seen=set(); cur=None; out=[]
+      for e in ev:
+        if e.get('mode')!='apprentice': continue
+        if e['type']=='pageStart': cur=e
+        if e['type']=='pageEnd' and cur:
+          k=(e['chapter'],e['page'])
+          out.append(dict(first=k not in seen,res=e['result'],ch=e['chapter'],pg=e['page'],pages
+  … (1801 more characters)
+  ```
+- **Shell:** Compare word-page pace with how fast each persona types
+
+  ```bash
+  python3 - <<'EOF'
+  import json,glob
+  exec(open('<temp file>').read().split('for pers in')[0])
+  for pers in ['slow','kid','average','quick']:
+    rows=[]
+    for f,o in runs(pers+'-*.jsonl'): rows+=[x for x in o if x['first'] and not x['boss'] and x['kind']=='blotling']
+    for band in [(1,10),(11,15),(16,30)]:
+      r=[x for x in rows if band[0]<=x['ch']<=band[1]]
+      if not r: continue
+      m=lambda k: round(sum(x['p'][k] for x in r)/len(r),1)
+      lost=sum(x['res']=='gameOver' for x in r)
+      # demand: words per minute arriving vs words typist can do (assume
+  … (416 more characters)
+  ```
+- **Shell:** Check how much ink word pages start with
+
+  ```bash
+  python3 - <<'EOF'
+  import json,glob
+  for pers in ['slow','kid','average','quick']:
+    st={'lost':[], 'won':[]}
+    for f in sorted(glob.glob(pers+'-*.jsonl')):
+      seen=set(); prevInk=None; cur=None
+      for e in map(json.loads,open(f)):
+        if e.get('mode')!='apprentice': continue
+        if e['type']=='pageStart': cur=e; startInk=prevInk if e['page']>1 else 100
+        if e['type']=='pageEnd' and cur:
+          k=(e['chapter'],e['page'])
+          if k not in seen and not cur['boss'] and cur['params']['kind']=='blotling' and startInk is not None:
+            st['lost' if e['result']=='gameOver' else 'won'
+  … (392 more characters)
+  ```
+- **Shell:** Read the chapter refill and retry ink code
+
+  ```bash
+  sed -n 1185,1215p src/core/world.ts; sed -n 130,145p src/core/config.ts; grep -n "export function retriesPage" -A25 src/core/input.ts | grep -n "ink\|Ink" 
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've found what loses the slow learner's first tries. In most cases it isn't the page itself, but the ink left over from the page before.
+
+**What the 4-hour study shows**
+
+1. **First tries are lost on word pages, almost never on letter pages.** First tries at ordinary pages, not bosses:
+
+   | Persona | Letter pages lost | Word (Scrawler) pages lost |
+   |---|---|---|
+   | slow | 6 of 68 | 36 of 43 (84%) |
+   | kid | 4 of 66 | 26 of 37 (70%) |
+   | average | 3 of 82 | 46 of 83 (55%) |
+   | quick | 4 of 84 | 38 of 92 (41%) |
+
+2. **Ink doesn't refill between pages in a chapter.** A chapter opens with letter pages. Every drip that reaches the red line costs ink, so the word page often starts half empty. A Scrawler that gets through costs twice what a drip does.
+
+   | Persona | Ink at the start of a lost first try | Ink at the start of a won first try |
+   |---|---|---|
+   | slow | 44% | 91% |
+   | kid | 48% | 89% |
+   | average | 49% | 81% |
+   | quick | 44% | 81% |
+
+   All 7 of the slow learner's wins at a word page started with more than half the ink. 21 of its 36 losses started with half or less.
+
+3. **This is why the second try usually wins.** A retry starts with at least the ink the chapter began with. So the first try was mostly lost to the letter page before it, not to the word page.
+4. **These losses also slow the course down.** Each one adds to the pace easing (`paceLosses`) and the streak easing. So the slowdowns I've been tuning partly make up for an ink problem.
+
+**What I'd do:** in Learn to Type, start every page with a full ink well. That's easy to explain to a child ("each page is a fresh start"), and the problem goes away. Learn to Type would keep the ink bottles and streak refills; they'd only matter within a page. Free Play would keep carrying ink across a chapter.
+
+A gentler option is to top the well up to a floor, such as 70%, at each new page.
+
+Either way, I'd run the 4-hour study on it. With fewer losses, pages will also ease off less often, so it may move other numbers.
+
+Should I make Learn to Type pages start with a full ink well and run the study?
+
+## 🧑 Prompt
+
+> Yes, full ink
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Branch and read how a page begins
+
+  ```bash
+  git checkout -q -b feat/full-ink-pages && grep -n "export function beginPage\|export function markPageStart\|chapterStart\s*=\|chapterStart:" src/core/world.ts src/core/input.ts | head; grep -n "export function beginPage" -A30 src/core/world.ts
+  ```
+- **Shell:** Read markPageStart and its callers
+
+  ```bash
+  sed -n 625,657p src/core/world.ts; grep -n "markPageStart(" src/core/*.ts src/main.ts | grep -v "export function"
+  ```
+- **Shell:** Read the page-turn code in confirm
+
+  ```bash
+  sed -n 560,615p src/core/input.ts
+  ```
+- **Shell:** Read how Learn to Type starts and turns pages
+
+  ```bash
+  sed -n 485,530p src/core/input.ts; grep -n "function turnPage" -A20 src/core/input.ts src/core/world.ts | head -30
+  ```
+- **Shell:** Find tests around page clears and refills
+
+  ```bash
+  grep -n "chapterInkRefill\|inkRefilled" src/core/*.test.ts | head; grep -n "retriesPage\|'pageCleared'" src/core/input.test.ts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Writing the full-ink rule now: each Learn to Type page starts with a full ink well.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Read the refill tests to follow their setup
+
+  ```bash
+  sed -n 160,185p src/core/world.test.ts; sed -n 195,230p src/core/input.test.ts; sed -n 1,30p src/core/input.test.ts | grep -n "import\|function make\|const make"
+  ```
+- **Shell:** Fill the ink well at each Learn to Type page
+
+  ```bash
+  grep -n "startApprentice" src/core/input.test.ts | head -3; python3 - <<'EOF'
+  def rep(p,a,b):
+      s=open(p).read(); assert s.count(a)==1,(p,a[:60]); open(p,'w').write(s.replace(a,b))
+  rep('src/core/config.ts',"""    stars: { twoAt: 0.6, threeAt: 0.8 },
+  ""","""    stars: { twoAt: 0.6, threeAt: 0.8 },
+      /**
+       * Each Learn to Type page starts with a full ink well (world.ts fillsInkEachPage),
+       * in place of carrying ink across the chapter and the chapter-end refill. The
+       * 2026-12-07-beginner-stars study found first tries at word pages were lost
+       * mostly to ink the letter page bef
+  … (1073 more characters)
+  ```
+- **Shell:** Read the world imports and an apprentice test
+
+  ```bash
+  sed -n 22,40p src/core/input.ts; sed -n 325,345p src/core/input.test.ts
+  ```
+- **Shell:** Add tests and run the core suite
+
+  ```bash
+  python3 - <<'EOF'
+  def rep(p,a,b):
+      s=open(p).read(); assert s.count(a)==1,(p,a[:60]); open(p,'w').write(s.replace(a,b))
+  rep('src/core/input.ts',"  createPage,\n  isBufferKind,","  createPage,\n  fillsInkEachPage,\n  isBufferKind,")
+  rep('src/core/input.test.ts',"""  it('eases a Learn to Type page lost several times in a row, until it is cleared', () => {""","""  it('starts every Learn to Type page with a full ink well, and no chapter refill', () => {
+      const world = createWorld({ random: () => 0.5, makeContent: (keys) => createContentSource({ keys }) });
+      startApprentice(world, 3);
+      
+  … (1453 more characters)
+  ```
+- **Shell:** Leave the boss out of the test page and rerun
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/input.test.ts'; s=open(p).read()
+  a="""    world.page.spawned = world.page.params.size;
+      world.targets = [];
+      world.ink = 40;"""
+  assert s.count(a)==1
+  s=s.replace(a,"""    world.page.spawned = world.page.params.size;
+      world.page.hasBoss = false;
+      world.targets = [];
+      world.ink = 40;""")
+  open(p,'w').write(s)
+  EOF
+  npx vitest run src/core 2>&1 | grep -E "FAIL|×|AssertionError|Expected|Received|Tests " | head -20
+  ```
+- **Shell:** Check other ink writes and refill text
+
+  ```bash
+  grep -n "game.ink\b\|\.ink =" src/main.ts | head; grep -rn "chapterInkRefill\|refill" src/i18n/en.ts | head -5
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The rule works and its tests pass. Next I'm checking the help text, then the release notes and docs.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Find help text and docs about ink between pages
+
+  ```bash
+  grep -n "'how\.[a-z]*': .*ink" src/i18n/en.ts | head; grep -n "chapterInkRefill\|tops up\|topped up\|ink carries\|carried" docs/REQUIREMENTS.md docs/DESIGN.md docs/ARCHITECTURE.md | head
+  ```
+- **Shell:** Add the 2.54.0 release note, requirements and code map
+
+  ```bash
+  python3 - <<'EOF'
+  def rep(p,a,b):
+      s=open(p).read(); assert s.count(a)==1,(p,a[:60]); open(p,'w').write(s.replace(a,b))
+  rep('src/core/releases.ts',"""  {
+      version: '2.53.0',""","""  {
+      version: '2.54.0',
+      date: '2026-12-07',
+      notes: ['release.2.54.0.fullInk'],
+    },
+    {
+      version: '2.53.0',""")
+  rep('src/i18n/en.ts',"""  'release.2.53.0.stars':""","""  'release.2.54.0.fullInk': 'Every Learn to Type page starts with a full ink well.',
+    'release.2.53.0.stars':""")
+  rep('docs/REQUIREMENTS.md',"""
+  ## 14. Open Questions / TODO""","""
+  ## A full ink well on every Learn to Type page (2.
+  … (1257 more characters)
+  ```
+- **Shell:** Run typecheck, lint, tests and build
+
+  ```bash
+  npm run check 2>&1 | grep -E "error|Tests " | head && npm run build 2>&1 | grep -E "error|built in"
+  ```
+- **Shell:** Fix the test's type narrowing and rerun checks
+
+  ```bash
+  sed -n 349p src/core/input.test.ts && sed -i '' '349s/while (world.phase !== '"'"'playing'"'"')/while ((world.phase as string) !== '"'"'playing'"'"')/' src/core/input.test.ts && sed -n 349p src/core/input.test.ts && npm run check 2>&1 | grep -E "error|Tests " | head -3 && npm run build 2>&1 | grep -E "error|built in"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Checks pass. Starting the study now, then a quick browser check.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Run the 4-hour beginner study on full-ink pages
+
+  ```bash
+  npm run beginner -- --personas average,kid,quick,slow --seeds 2 --hours 4 --speed 15 --parallel 4 --out docs/beginner-study/2026-12-07-full-ink > <temp file> 2>&1
+  ```
+- **Shell:** Check which port the study's server uses
+
+  ```bash
+  grep -n "port" scripts/beginner/career.ts | head -5
+  ```
+- **Shell:** Read the study's Vite server options
+
+  ```bash
+  grep -n "createServer(" -A6 scripts/beginner/career.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Separate port, so the browser check won't clash.
+
+<details><summary>4 tool calls</summary>
+
+- **preview_start** `{"name":"inky-keys-dev"}`
+- **computer** `{"action":"left_click","coordinate":[300,395],"action_summary":"Opens Learn to Type"}`
+- **computer** `{"action":"left_click","coordinate":[285,286],"action_summary":"Opens chapter 3"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r=>setTimeout(r,800)); document.querySelectorAll('.dialog').forEach(d=>d.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))); await new Promise(r=>setTimeout(r,300)); const w=window.inkling.world; const before={mode:w.mode,ch
+… (338 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+That run was in Free Play: the click landed before the menu loaded. It does confirm Free Play still carries ink (25 stayed 25). Trying Learn to Type again:
+
+<details><summary>10 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"location.reload()"}`
+- **computer** `{"action":"screenshot","scale":0.5}`
+- **find** `{"query":"Learn to Type"}`
+- **computer** `{"action":"left_click","ref":"ref_2033","action_summary":"Opens Learn to Type"}`
+- **find** `{"query":"Chapter 3"}`
+- **computer** `{"action":"left_click","ref":"ref_2073","action_summary":"Opens chapter 3"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r=>setTimeout(r,800)); document.querySelectorAll('.dialog').forEach(d=>d.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))); await new Promise(r=>setTimeout(r,300)); const w=window.inkling.world; const before={mode:w.mode,ch
+… (338 more characters)`
+- **computer** `{"action":"screenshot","scale":0.5}`
+- **read_console_messages** `{"onlyErrors":true}`
+- **preview_stop** `{"serverId":"2d5894fc-e3c7-411a-8e89-cfb1939545bd"}`
+
+</details>
+
+### 🤖 Claude
+
+Learn to Type pages now start with a full ink well. The code works in the game and its checks pass. The 4-hour beginner study is still running, and I'll write it up when it finishes.
+
+**What changed** (version 2.54.0, on the `feat/full-ink-pages` branch):
+- **Full ink every page:** each Learn to Type page starts with a full well, so a word page can't be lost to the letter page before it. Ink bottles and clean-run refills still work within a page.
+- **No chapter-end refill in Learn to Type:** the next page is full anyway, so the "Your ink well was topped up" line no longer shows there.
+- **Free Play is unchanged:** it, the Daily Page and accent chapters still carry ink across a chapter.
+- **Tests:**
+  - A Learn to Type page left at 30% ink leads to a full next page.
+  - A lost page is retried with a full well.
+  - The chapter end gives no refill, and the next chapter starts full.
+  - Free Play still carries 30% ink onto the next page.
+- **In the browser:** I left a chapter 3 page at 25% ink and turned the page. Page 2 started at 100%, with no console errors. A Free Play page at 25% stayed at 25%.
+- **`npm run check` and `npm run build` pass**, and the release note, `REQUIREMENTS.md` and `src/core/CLAUDE.md` are updated.
+
+The study will show:
+- whether the slow learner's first tries at word pages stop being lost;
+- whether fewer losses mean pages ease off less, which could cause other losses;
+- whether faster players now find the course too easy.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Compare the full-ink study with the last one
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/beginner-study && tail -2 <temp file> cd 2026-12-07-full-ink/runs && python3 <temp file> slow kid average quick 2>&1 | grep -E "==|by kind|lost:"; cd .. && python3 - <<'EOF'
+  import json,glob
+  new={r['id']:r for r in json.load(open('summary.json'))}
+  old={r['id']:r for r in json.load(open('../2026-12-07-beginner-stars/summary.json'))}
+  def go(d,id):
+    return sum(1 for l in open(f'{d}/runs/{id}.jsonl') if '"pageEnd"' in l and '"gameOver"' in l)
+  def l
+  … (739 more characters)
+  ```
+- **Shell:** Break down first-try losses by chapter
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/beginner-study/2026-12-07-full-ink/runs && python3 <temp file> slow kid average quick 2>&1 | grep -E "==|by page no|by chapter"
+  ```
+- **Wrote** `docs/beginner-study/2026-12-07-full-ink/findings.md`
+- **Shell:** Fix an unchecked claim and update memory
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && sed -i '' 's/except one quick run (4, a boss)/except one quick run (4)/' docs/beginner-study/2026-12-07-full-ink/findings.md && grep -c "quick run (4)" docs/beginner-study/2026-12-07-full-ink/findings.md; cd ~/.claude/projects/-Users-[removed]-projects-inky-keys/memory && python3 - <<'EOF'
+  p='beginner-study-paused.md'; s=open(p).read()
+  s=s.replace("Layer 1 latest 2026-12-07-beginner-stars (2.53.0)","Layer 1 latest 2026-12-07-full-ink (2.54.0)")
+  s=s.replace("open: slow learner's first tries and early stars","open: slow learner's word pages too fast"
+  … (1041 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The findings have two errors, which I'm fixing: game overs fell by 2 to 13 (not 6 to 13), and the quick persona's share of three-star pages fell from 36–41% to 25–26%.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Correct two figures in the findings
+
+  ```bash
+  python3 - <<'EOF'
+  p='docs/beginner-study/2026-12-07-full-ink/findings.md'; s=open(p).read()
+  a="(from 6 to 13 fewer in 4 hours)"; assert a in s; s=s.replace(a,"(2 to 13 fewer in 4 hours)")
+  a="The quick persona finishes the course 3–8 minutes sooner, with about the same share of three-star pages, and its hidden level still steps up to Normal."
+  assert a in s
+  s=s.replace(a,"The quick persona finishes the course 3–8 minutes sooner, and its hidden level still steps up to Normal. It earns three stars on fewer pages (25–26%, was 36–41%): with fewer losses its pages are slowed less often, so they stay 
+  … (112 more characters)
+  ```
+- **Shell:** Mark the explanation as a likely cause
+
+  ```bash
+  sed -i '' 's/: with fewer losses its pages are slowed less often, so they stay a little harder\./, probably because with fewer losses its pages are slowed less often./' docs/beginner-study/2026-12-07-full-ink/findings.md && grep -c "probably because" docs/beginner-study/2026-12-07-full-ink/findings.md; git status --short
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Starting every Learn to Type page with a full ink well works, and I'd keep it. Everyone had fewer game overs, and the slower players got further. But the slow learner still loses most first tries at word pages.
+
+| Run | Chapter reached (before) | Game overs (before) | Longest losing run (before) |
+|---|---|---|---|
+| average | 27, 27 (26, 26) | 21, 22 (34, 31) | 2, 2 (2, 2) |
+| kid | 20, 20 (17, 19) | 17, 15 (19, 23) | 2, 2 (2, 2) |
+| quick | 27 in 161 min, both runs (169, 164) | 22, 25 (28, 29) | 2, 4 (5, 4) |
+| slow | 20, 20 (19, 19) | 32, 33 (38, 41) | 2, 2 (3, 3) |
+
+- **First tries lost at word pages fell for everyone except the slow learner.** Kid went from 70% to 49%, average from 55% to 38%, and quick from 41% to 34%. Letter pages are almost never lost.
+- **The quick persona isn't helped along.** It finishes 3–8 minutes sooner, and the course still steps it up to the Normal level. It earns three stars on fewer pages (25–26%, was 36–41%). That's probably because its pages are slowed down less often now that it loses fewer.
+- **The slow learner is barely helped on word pages.** It still loses 81% of first tries at them (was 84%), mostly from chapter 16 on. Even with a full ink well, about 10 Scrawlers reach the red line on each lost page. Those pages send about 25 words a minute, and it types 7–9 words a minute. So the next thing to change is how fast word pages come at a slow typist, not the ink: either pace them to the player's typing speed, or put fewer Scrawlers on screen in Learn to Type.
+
+I've written this up in [findings.md](docs/beginner-study/2026-12-07-full-ink/findings.md) and updated the memory. On my first pass, the findings gave the wrong range for fewer game overs and the wrong three-star share for the quick persona; I've corrected both. Version 2.54.0 is on `feat/full-ink-pages` and not committed.
+
+Should I commit 2.54.0 with the study?
 
 ## 🧑 Prompt
 

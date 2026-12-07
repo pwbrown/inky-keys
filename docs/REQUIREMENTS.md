@@ -509,6 +509,13 @@ On the school scale (A from 95% accuracy, F under 70%, a letter off for anything
 - The first chapter is unchanged: all three stars for finishing.
 - The page grade is still worked out behind the scenes, for stickers (the gold star) and records. Stars already saved keep their values.
 
+## A full ink well on every Learn to Type page (2.54.0)
+
+In study `2026-12-07-beginner-stars`, first tries at Learn to Type's word pages were lost far more often than letter pages (the slow learner lost 36 of 43 word pages, 6 of 68 letter pages), and mostly to ink spent on the page before: ink carried from page to page, a chapter opens with letter pages, and lost first tries started with about 45% ink against about 85% for won ones. The retry started with the chapter's ink, which is why it usually won.
+- **Each Learn to Type page starts with a full ink well** (`fillsInkEachPage` in `world.ts`, `apprentice.fullInkEachPage`). Ink bottles and clean-run refills still work within a page.
+- The chapter-end refill (and its "topped up" line) is skipped in Learn to Type, since the next page is full anyway.
+- Free Play, the Daily Page and accent chapters still carry ink across a chapter.
+
 ## 14. Open Questions / TODO
 
 - [x] **Theme, art direction and audio.** See [DESIGN.md](DESIGN.md) (Inkwell direction). Name: **Inky Keys**.

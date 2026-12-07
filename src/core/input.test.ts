@@ -329,6 +329,46 @@ describe('restart, retry and quit', () => {
     expect(world.ink).toBe(100);
   });
 
+  it('starts every Learn to Type page with a full ink well, and no chapter refill', () => {
+    const world = createWorld({ random: () => 0.5, makeContent: (keys) => createContentSource({ keys }) });
+    startApprentice(world, 3);
+    while (world.phase !== 'playing') confirm(world);
+    // Page to page within the chapter.
+    world.ink = 30;
+    world.phase = 'pageCleared';
+    confirm(world);
+    expect(world.page.index).toBe(1);
+    expect(world.ink).toBe(world.maxInk);
+    // A lost page is retried with the full well it began with.
+    world.ink = 0;
+    stepWorld(world, 16);
+    expect(world.phase).toBe('gameOver');
+    confirm(world);
+    expect(world.ink).toBe(world.maxInk);
+    // The last page of the chapter: no "+ink" refill, the next chapter starts full.
+    while ((world.phase as string) !== 'playing') confirm(world);
+    world.page = createPage(world.difficulty, 3, world.page.pageCount - 1, world.content, 'apprentice');
+    world.page.spawned = world.page.params.size;
+    world.page.hasBoss = false;
+    world.targets = [];
+    world.ink = 40;
+    stepWorld(world, 16);
+    expect(world.phase).toBe('pageCleared');
+    expect(world.inkRefilled).toBe(0);
+    confirm(world);
+    expect(world.page.chapter).toBe(4);
+    expect(world.ink).toBe(world.maxInk);
+  });
+
+  it('carries ink from page to page in Free Play', () => {
+    const world = playingWorld();
+    world.ink = 30;
+    world.phase = 'pageCleared';
+    confirm(world);
+    expect(world.page.index).toBe(1);
+    expect(world.ink).toBe(30);
+  });
+
   it('eases a Learn to Type page lost several times in a row, until it is cleared', () => {
     const world = createWorld({ random: () => 0.5, makeContent: (keys) => createContentSource({ keys }) });
     startApprentice(world, 12);

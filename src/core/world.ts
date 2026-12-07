@@ -628,6 +628,11 @@ export function switchKeys(world: World, content: ContentSource): void {
   world.keys = content.keys;
 }
 
+/** Does every page start with a full ink well? Learn to Type's do (`apprentice.fullInkEachPage`). */
+export function fillsInkEachPage(world: Pick<World, 'mode'>): boolean {
+  return world.mode === 'apprentice' && GAME_CONFIG.apprentice.fullInkEachPage;
+}
+
 /**
  * Remember how things stood as a page begins, so it can be restarted (and,
  * on a chapter's first page, so the chapter can be retried).
@@ -1196,8 +1201,8 @@ export function stepWorld(world: World, realStepMs: number): void {
     world.targets.length === 0 &&
     (!world.page.hasBoss || (world.page.bossSpawned && !bossToCome(world)))
   ) {
-    if (isLastPageOfChapter(world.page)) {
-      // A reward for finishing a chapter.
+    if (isLastPageOfChapter(world.page) && !fillsInkEachPage(world)) {
+      // A reward for finishing a chapter (Learn to Type fills the well every page instead).
       const before = world.ink;
       world.ink = Math.min(world.maxInk, world.ink + Math.round(world.maxInk * GAME_CONFIG.chapterInkRefill));
       world.inkRefilled = world.ink - before;

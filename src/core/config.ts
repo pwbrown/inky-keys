@@ -549,6 +549,14 @@ export const GAME_CONFIG = {
      */
     stars: { twoAt: 0.6, threeAt: 0.8 },
     /**
+     * Each Learn to Type page starts with a full ink well (world.ts fillsInkEachPage),
+     * in place of carrying ink across the chapter and the chapter-end refill. The
+     * 2026-12-07-beginner-stars study found first tries at word pages were lost
+     * mostly to ink the letter page before had spent: lost ones started with
+     * about 45% ink, won ones with about 85%.
+     */
+    fullInkEachPage: true,
+    /**
      * Before this chapter (0-based), Learn to Type's page cards show only how
      * many letters were typed (no score, speed or accuracy), and play shows
      * no score, combo or points popups (campaign.ts showsStats). The persona walkthrough found a beginner couldn't tell
