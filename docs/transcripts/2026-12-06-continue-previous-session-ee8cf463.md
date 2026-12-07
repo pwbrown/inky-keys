@@ -1,6 +1,6 @@
 # Continue previous session
 
-Claude Code session started 2026-12-06. 36 prompts.
+Claude Code session started 2026-12-06. 39 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -2867,12 +2867,234 @@ I'm waiting for the one-hour check run to confirm the new counter in a live care
 
 > Commit the working tree changes with a sensible message.
 
-<details><summary>1 tool call</summary>
+<details><summary>2 tool calls</summary>
 
 - **Shell:** Export and scan the transcript, then show the working tree
 
   ```bash
   npm run transcript >/dev/null 2>&1; git checkout -- docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md 2>/dev/null; T=docs/transcripts/2026-12-06-continue-previous-session-ee8cf463.md; N=$(grep -ohE '/Users/[a-z]+' $T | sort -u | sed 's#/Users/##' | grep -v '^Shared$'); for n in $N; do perl -pi -e "s/\Q$n\E/[removed]/g" $T; done; grep -cE '/Users/[a-z]' $T; E=$(git config user.email); grep -cF "$E" $T; grep -ci [removed] $T; grep -oiE '.{0,20}(@gmail|@icloud|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}).{0,10}' $T | grep -vc grep; git status --short
+  ```
+- **Shell:** Commit the study measure fix
+
+  ```bash
+  git add -A && git commit -q -F - <<'EOF'
+  Beginner study: count game overs in a row, not per chapter
+
+  - The driver's `fails` now counts game overs in a row (any cleared page resets it); `chapterFails` keeps the old count since the last finished chapter
+  - A scripted player wants a grown-up after `patience` losses in a row, and notes the chapter's count too; the persona inbox gets both
+  - The report adds losing runs from the page results (longest, runs of three or more) and chapters with three or more game overs; it works on older logs too
+  - README explains the change; the ease-sooner findings get
+  … (228 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I committed the study fix on `chore/study-measure` as `46aba69`, "Beginner study: count game overs in a row, not per chapter". It covers:
+- **Driver and scripted player:** game overs are now counted in a row, and the per-chapter count is kept as a separate number.
+- **Report:** a new "losing runs" column (the longest run, and how many runs of three or more), plus the number of chapters with three or more game overs. It also works on older logs.
+- **Docs:** the README explains the change, and the `ease-sooner` findings have a correction note.
+- **Transcript:** exported, and the scan found nothing private.
+
+The one-hour slow-learner check run is still going. It writes to a scratch folder, so nothing from it is in the commit. When it finishes I'll confirm the new counter behaves correctly in a live run. The branch isn't merged or pushed.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Check the new counter in the one-hour run
+
+  ```bash
+  cd <temp file> && tail -2 ../check-run.log; sed -n 7p summary.md; python3 - <<'EOF'
+  import json
+  inrow=0; ok=True; n=0
+  for line in open('runs/slow-s1.jsonl'):
+      e=json.loads(line)
+      if e.get('type')=='pageEnd':
+          inrow = inrow+1 if e['result']=='gameOver' else 0
+      if e.get('wantsHelp'):
+          n+=1; print(e['wantsHelp'], 'chapterFails', e.get('chapterFails'), '| actual in a row', inrow)
+  print('moments', n)
+  EOF
+  grep -o "longest losing run[^;]*;[^;]*;" summary.md
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The new counting works in a live run. I ran one simulated hour as the slow learner, and it reached chapter 10. Its longest losing run was 2, so there were no runs of three or more and no "wants a grown-up" moments, which matches its patience of 3.
+
+One chapter had three or more game overs in all, spread across pages it cleared in between. The old way of counting could have flagged that as wanting help; the new count no longer does.
+
+This run never reached three losses in a row, so the case where a moment should fire wasn't exercised live. It's the same comparison against patience as before, and the recount of the last study's logs gave the right runs.
+
+The fix is committed on `chore/study-measure` as `46aba69`. It isn't merged or pushed. It only changes the study scripts and docs, so the game itself doesn't change and it needs no release or version bump.
+
+Shall I merge `chore/study-measure` into `main` and push it?
+
+## 🧑 Prompt
+
+> Yes, merge and push
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Fast-forward main, delete the branch, push and note it in memory
+
+  ```bash
+  git checkout -q main && git merge --ff-only chore/study-measure | tail -1 && git branch -d chore/study-measure && git push origin main 2>&1 | tail -1 && git status -sb | head -1; sed -i '' 's/the study.s grown-up count was wrong until chore\/study-measure/the study'"'"'s grown-up count was wrong until 46aba69 (merged 2026-12-07)/' /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory/beginner-study-paused.md
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The study fix is merged into `main` and pushed (`6408913..46aba69`), and `main` matches `origin/main`. I deleted the `chore/study-measure` branch and updated the study memory to name the commit that fixed the counting.
+
+From here, studies count game overs in a row, which is what "wanting a grown-up" was meant to measure.
+
+One thing is still open for the slow learner: it loses 38–42% of its first tries at a new page, against 20–30% for the other simulated players. The option on the table is letting the slowdown after lost pages wear off more slowly, so a struggling player's new pages stay slower for longer.
+
+## 🧑 Prompt
+
+> Try the slower pace wear-off
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Make a branch and find how paceLosses is saved and tested
+
+  ```bash
+  git checkout -q -b fix/pace-wear-off && grep -rn "paceLosses" src/storage/*.ts src/main.ts | grep -v test | head; grep -rn "recoverPerChapter\|paceLosses" src/core/*.test.ts | head
+  ```
+- **Shell:** Check how the save reads paceLosses
+
+  ```bash
+  grep -n "function count" -A4 src/storage/schema.ts
+  ```
+- **Shell:** Find the save's count reader
+
+  ```bash
+  grep -n "const count\|count =" -A3 src/storage/schema.ts | head -8
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The save floors `paceLosses` to a whole number, so a half step would be lost on reload. I'll let the save keep halves. The save format itself doesn't change.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Halve the wear-off and keep halves in the save
+
+  ```bash
+  python3 - <<'EOF'
+  def rep(p,a,b):
+      s=open(p).read(); assert s.count(a)==1,(p,a); open(p,'w').write(s.replace(a,b))
+  rep('src/storage/schema.ts',"    paceLosses: Math.min(count(v.paceLosses), 1000),","    // Halves too: a chapter cleared takes off `paceEase.recoverPerChapter` (0.5 since 2.52.5).\n    paceLosses: Math.min(typeof v.paceLosses === 'number' && Number.isFinite(v.paceLosses) && v.paceLosses >= 0 ? Math.round(v.paceLosses * 2) / 2 : 0, 1000),")
+  rep('src/core/config.ts',"""     * the course settles at a pace the player can keep up with. The beginner
+       * study found pages past chap
+  … (711 more characters)
+  ```
+- **Shell:** Add tests, docs and release 2.52.5, then run checks and build
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/storage/schema.test.ts'; s=open(p).read()
+  a="    expect(migrate({ ...defaultSave(), paceLosses: 4 }).paceLosses).toBe(4);"
+  assert a in s
+  s=s.replace(a,a+"\n    // Half a loss comes off per chapter cleared, so halves are kept.\n    expect(migrate({ ...defaultSave(), paceLosses: 2.5 }).paceLosses).toBe(2.5);")
+  open(p,'w').write(s)
+  def rep(p,a,b):
+      s=open(p).read(); assert s.count(a)==1,(p,a); open(p,'w').write(s.replace(a,b))
+  rep('docs/REQUIREMENTS.md',"""
+
+  ## 14. Open Questions / TODO""","""
+
+  ## The slowdown wears off more slowly (2.52.5)
+
+  Learn to Type slows its pag
+  … (1297 more characters)
+  ```
+- **Shell:** Run the beginner study with the slower wear-off
+
+  ```bash
+  npm run beginner -- --personas average,kid,quick,slow --seeds 2 --hours 4 --speed 15 --parallel 4 --out docs/beginner-study/2026-12-07-pace-wear-off > <temp file> 2>&1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The slower wear-off is in, on a new branch `fix/pace-wear-off`. Each cleared chapter now takes off half a lost page instead of a whole one, so a player who has been losing keeps the slower pages for about twice as long. Players who rarely lose never build up a slowdown, so nothing changes for them.
+
+The save used to round this number down to a whole number on load, which would have dropped the half. It now keeps halves; the save format is unchanged, so there's no version bump or migration. I added a check for that to the save tests.
+
+`npm run check` and `npm run build` pass. The change is version 2.52.5, with the release note "If Learn to Type has slowed down to help you, it now speeds back up more gently." `docs/REQUIREMENTS.md` and the `src/core` map are updated. Nothing is committed yet.
+
+The study is running and writes to `docs/beginner-study/2026-12-07-pace-wear-off`. When it finishes I'll compare it with the last study's logs, counted the new way. The main numbers are the share of first tries the slow learner loses (38–42% last time) and its losing runs, checked against how far each persona gets.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Compare the pace-wear-off study with ease-sooner
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/beginner-study && tail -1 <temp file> python3 - <<'EOF'
+  import json,glob,collections
+  for d in ['2026-12-07-ease-sooner','2026-12-07-pace-wear-off']:
+      print('==',d)
+      for f in sorted(glob.glob(d+'/runs/*.jsonl')):
+          run=f.split('/')[-1][:-6]; tries=collections.Counter(); firsts=fl=0; inrow=longest=runs3=0; go=0; ch=0; mins=None; spd=[]
+          for line in open(f):
+              e=json.loads(line)
+              if e.get('type')=='end': mins=round(e['minutes'])
+              if e.get('type')!='pag
+  … (552 more characters)
+  ```
+- **Wrote** `docs/beginner-study/2026-12-07-pace-wear-off/findings.md`
+
+</details>
+
+### 🤖 Claude
+
+The slower wear-off didn't work, and I'd drop it.
+
+| | Before | With the slower wear-off |
+|---|---|---|
+| Slow learner: first tries lost | 38–42% | 41–43% |
+| Slow learner: game overs | 40 + 36 | 40 + 36 |
+| Slow learner: chapter reached | 19–20 | 20 |
+| Quick persona finishes the course in | 164–173 min | 178–192 min |
+| Average and kid | — | about the same |
+
+- **The slow learner didn't benefit.** Its pages are probably already slowed as far as the game allows, so a slower wear-off doesn't change anything for it.
+- **The quick persona paid for it.** An early stumble kept its pages slow for longer, and it took 15–20 minutes more to finish.
+- **What's left.** The slow learner's losing runs are now three at most, so this may be as far as this kind of easing needs to go. Anything more would mean lowering the speed floor itself or changing the pages.
+
+I wrote this up in [findings.md](docs/beginner-study/2026-12-07-pace-wear-off/findings.md). The change sits uncommitted on `fix/pace-wear-off`. The 2.52.5 version, release note and docs that went with it would all be thrown away along with it.
+
+My suggestion: discard the change, delete the branch, and commit only the study folder to `main`, so this result is on record.
+
+Shall I do that?
+
+## 🧑 Prompt
+
+> Yes, discard it
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Discard the change, switch to main and delete the branch
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && git status --short && git checkout -- . && git checkout -q main && git branch -d fix/pace-wear-off && grep -n "recoverPerChapter: " src/core/config.ts && grep -c '"version": "2.52.4"' package.json && git status --short
+  ```
+- **Shell:** Commit the study record on main and note the result in memory
+
+  ```bash
+  npm run transcript >/dev/null 2>&1; git checkout -- docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md 2>/dev/null; T=docs/transcripts/2026-12-06-continue-previous-session-ee8cf463.md; N=$(grep -ohE '/Users/[a-z]+' $T | sort -u | sed 's#/Users/##' | grep -v '^Shared$'); for n in $N; do perl -pi -e "s/\Q$n\E/[removed]/g" $T; done; grep -cE '/Users/[a-z]' $T; E=$(git config user.email); grep -cF "$E" $T; grep -ci [removed] $T; git add -A && git commit -q -F - <<'EOF'
+  Beginner study: slower pace wear-off, tried and not kept (2026-12-07-pace-wear-off)
+
+  - Tried paceEase.recoverPe
+  … (831 more characters)
   ```
 
 </details>
