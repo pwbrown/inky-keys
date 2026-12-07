@@ -1,6 +1,6 @@
 # Continue previous session
 
-Claude Code session started 2026-12-06. 24 prompts.
+Claude Code session started 2026-12-06. 25 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -2192,12 +2192,79 @@ The study is running and writes to `docs/beginner-study/2026-12-07-streak-ease`;
 
 > Commit the working tree changes with a sensible message.
 
-<details><summary>1 tool call</summary>
+<details><summary>2 tool calls</summary>
 
 - **Shell:** Export and scan the transcript, then show the working tree
 
   ```bash
   npm run transcript >/dev/null 2>&1; git checkout -- docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md 2>/dev/null; T=docs/transcripts/2026-12-06-continue-previous-session-ee8cf463.md; N=$(grep -ohE '/Users/[a-z]+' $T | sort -u | sed 's#/Users/##' | grep -v '^Shared$'); for n in $N; do perl -pi -e "s/\Q$n\E/[removed]/g" $T; done; grep -cE '/Users/[a-z]' $T; E=$(git config user.email); grep -cF "$E" $T; grep -ci [removed] $T; grep -oiE '.{0,20}(@gmail|@icloud|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}).{0,10}' $T | grep -vc "grep"; git status --short
+  ```
+- **Shell:** Commit the change, leaving out the running study
+
+  ```bash
+  git add -A -- . ':!docs/beginner-study/2026-12-07-streak-ease' && git commit -q -F - <<'EOF'
+  Ease a Learn to Type page lost again and again (2.52.3)
+
+  - After two lost tries in a row at the same ordinary Learn to Type page, each further try brings 15% fewer creatures, further apart, and one fewer on screen, down to 40% of the page and two on screen (easeAfterLosses, World.streakLosses, apprentice.streakEase)
+  - Clearing the page resets it; boss pages keep their own easing
+  - Why: study 2026-12-07-retry-page found the slow learner losing one Scrawler page 29 times in a row at the slowest pace
+  - Te
+  … (209 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I committed the change on `fix/scrawler-wall` as `29b8eeb`, "Ease a Learn to Type page lost again and again (2.52.3)". It includes the easing rule and its test, the release note and version bump, the docs, and the transcript. The transcript scan found nothing private.
+
+The study is still running, so its folder isn't in this commit. I'll write it up and commit it separately when it finishes.
+
+The branch isn't merged into `main` or tagged yet. Do you want to wait for the study results before merging and tagging 2.52.3?
+
+## 🧑 Prompt
+
+> Wait for the study
+
+### 🤖 Claude
+
+I'll leave the branch unmerged until the study is in. When it finishes, I'll compare it with `2026-12-07-retry-page` and tell you whether 2.52.3 is ready to merge and tag.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Compare the streak-ease study with the retry-page study
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/beginner-study && tail -1 <temp file> sed -n 7,14p 2026-12-07-streak-ease/summary.md; python3 - <<'EOF'
+  import json,glob,collections,re
+  for d in ['2026-12-07-retry-page','2026-12-07-streak-ease']:
+      tot=collections.Counter(); print('==',d)
+      for f in sorted(glob.glob(d+'/runs/*.jsonl')):
+          run=f.split('/')[-1][:-6]
+          go=0; streak=0; best=0; at=None; replays=0; bestp={}
+          for line in open(f):
+              e=json.loads(line)
+              if e.get('type')!='pageEnd' or e.get('mode')
+  … (443 more characters)
+  ```
+- **Wrote** `docs/beginner-study/2026-12-07-streak-ease/findings.md`
+- **Shell:** Check the totals quoted in the findings
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && python3 -c "print(sum([6,11,11,6,0,0,35,40]), sum([3,8,6,2,0,0,22,24]))"; grep -h "longest\|Hardest boss now" docs/beginner-study/2026-12-06-power-tries/findings.md | head -3
+  ```
+- **Shell:** Fix one claim, scan the transcript and commit the study on the branch
+
+  ```bash
+  python3 - <<'EOF'
+  p='docs/beginner-study/2026-12-07-streak-ease/findings.md'; s=open(p).read()
+  a="Its longest losing streak went from 33 (a boss) to 3, with no change for the quick persona."
+  assert a in s
+  s=s.replace(a,"Its worst wall went from 17 tries at the Night Writer (`2026-12-06-power-tries`) to three lost tries in a row, and the quick persona was barely affected.")
+  open(p,'w').write(s)
+  EOF
+  npm run transcript >/dev/null 2>&1; git checkout -- docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md 2>/dev/null; T=docs/transcripts/2026-12-06-continue-previous-session-ee8cf
+  … (758 more characters)
   ```
 
 </details>
