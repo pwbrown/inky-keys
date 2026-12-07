@@ -26,6 +26,13 @@ export interface Stats {
   /** Time spent actually playing (not paused or on menus). */
   playMs: number;
   /**
+   * Finish distance (finishDistance.ts): the sum of finish points of the words
+   * that count, and how many there were. Their mean is how far words get
+   * before the player finishes them.
+   */
+  finishSum: number;
+  finishCount: number;
+  /**
    * How often each character was missed. Only ever stored locally
    * (REQUIREMENTS §9). It feeds weak-key focus and the graded page later.
    */
@@ -35,7 +42,7 @@ export interface Stats {
 }
 
 export function createStats(): Stats {
-  return { correct: 0, errors: 0, score: 0, combo: 0, bestCombo: 0, penalty: 0, basePoints: 0, comboPoints: 0, bonusPoints: 0, destroyed: 0, leaks: 0, playMs: 0, missedKeys: {}, hitKeys: {} };
+  return { correct: 0, errors: 0, score: 0, combo: 0, bestCombo: 0, penalty: 0, basePoints: 0, comboPoints: 0, bonusPoints: 0, destroyed: 0, leaks: 0, playMs: 0, finishSum: 0, finishCount: 0, missedKeys: {}, hitKeys: {} };
 }
 
 /** Accuracy from 0 to 1. Returns 1 before any keys are pressed. */

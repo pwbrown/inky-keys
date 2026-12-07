@@ -57,6 +57,27 @@ describe('typeChar', () => {
     expect(world.events[1]).toMatchObject({ points: GAME_CONFIG.points.perChar + GAME_CONFIG.points.perTarget });
   });
 
+  it('notes how far a finished word had come, on the page and the notebook', () => {
+    const world = playingWorld();
+    addTarget(world, 'a', (WORLD_WIDTH + MARGIN_X) / 2, 0);
+
+    typeChar(world, 'a');
+
+    expect(world.pageStats.finishCount).toBe(1);
+    expect(world.pageStats.finishSum).toBeCloseTo(0.5);
+    expect(world.stats.finishCount).toBe(1);
+  });
+
+  it('leaves ink bottles out of the finish distance', () => {
+    const world = playingWorld();
+    const bottle = addTarget(world, 'a', 600, 0);
+    bottle.bottle = true;
+
+    typeChar(world, 'a');
+
+    expect(world.pageStats.finishCount).toBe(0);
+  });
+
   it('targets the matching drip closest to the margin', () => {
     const world = playingWorld();
     const far = addTarget(world, 'a', 900, 0);

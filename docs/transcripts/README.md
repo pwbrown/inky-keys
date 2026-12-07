@@ -41,3 +41,4 @@ Each file is exported from the session log with `npm run transcript` (see `scrip
 - [2026-12-05-nested-context-for-token-efficiency-89de99a0](2026-12-05-nested-context-for-token-efficiency-89de99a0.md)
 - [2026-12-05-start-the-next-milestone-312f582f](2026-12-05-start-the-next-milestone-312f582f.md)
 - [2026-12-06-continue-previous-session-ee8cf463](2026-12-06-continue-previous-session-ee8cf463.md)
+- [2026-12-07-next-milestone-planning-2666b60e](2026-12-07-next-milestone-planning-2666b60e.md)

@@ -45,6 +45,7 @@ import { tipForEvent } from './core/mechanics';
 import { guessSetup, isBrandNew, opensFromLink, startPlan } from './core/onboarding';
 import { FixedStepLoop } from './core/loop';
 import { improvedKeys } from './core/mastery';
+import { meanFinish } from './core/finishDistance';
 import { accuracy, wpm } from './core/stats';
 import { addRun, localDay, type RunEnd, type RunEnding } from './core/runLog';
 import { APPRENTICE_CHAPTERS, NEW_KEY_WEIGHT, lessonsFor, apprenticeKeys, apprenticePlan, chapterStars, newKeysFor, pageStars, starsForGrade, totalStars } from './core/campaign';
@@ -2628,10 +2629,31 @@ async function main(): Promise<void> {
   readLinks();
   window.addEventListener('hashchange', readLinks);
 
+  /**
+   * Finish distance (core/finishDistance.ts) in development builds, for setting
+   * The Snob's unlock (milestone 46): each page's mean goes in `inkling.finishLog`,
+   * and `?finish` shows it in a corner as the page goes.
+   */
+  const finishLog: { mode: string; difficulty: Difficulty; chapter: number; page: number; cleared: boolean; mean: number | null; words: number }[] = [];
+  const finishReadout = ((): HTMLElement | null => {
+    if (!import.meta.env.DEV || !new URLSearchParams(location.search).has('finish')) return null;
+    const el = document.createElement('div');
+    el.setAttribute('aria-hidden', 'true');
+    el.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:9999;padding:4px 8px;font:12px/1.4 monospace;background:#000c;color:#fff;border-radius:4px;pointer-events:none;white-space:pre';
+    document.body.append(el);
+    return el;
+  })();
+  const finishText = (mean: number | null): string => (mean === null ? '–' : mean.toFixed(2));
+
   renderer.app.ticker.add((ticker) => {
     const alpha = loop.advance(ticker.deltaMS * devSpeed);
     // Look at events before the renderer consumes them: saving and sound.
     for (const event of game.events) {
+      if (import.meta.env.DEV && event.type === 'phase' && (event.phase === 'pageCleared' || event.phase === 'gameOver')) {
+        const { chapter, index } = game.page;
+        const mean = meanFinish(game.pageStats);
+        finishLog.push({ mode: game.mode, difficulty: game.difficulty, chapter, page: index, cleared: event.phase === 'pageCleared', mean, words: game.pageStats.finishCount });
+      }
       if (event.type === 'phase') {
         onPhase(event.phase);
         const chime = phaseSound[event.phase];
@@ -2677,6 +2699,11 @@ async function main(): Promise<void> {
     if (hosting) hosting.events.push(...game.events);
     if (wheel.held && game.phase !== 'playing') closeWheel();
     renderer.setCoach(wantsCoach());
+    if (finishReadout) {
+      const recent = finishLog.slice(-5).map((p) => `${p.chapter + 1}.${p.page + 1}${p.cleared ? '' : '✗'} ${finishText(p.mean)}`);
+      const text = `finish ${finishText(meanFinish(game.pageStats))} (${game.pageStats.finishCount} words)\nnotebook ${finishText(meanFinish(game.stats))}\n${recent.join('  ')}`;
+      if (finishReadout.textContent !== text) finishReadout.textContent = text;
+    }
     renderer.sync(game, alpha, ticker.deltaMS);
     fairCopy?.update(ticker.deltaMS);
     race?.update(ticker.deltaMS);
@@ -2903,7 +2930,7 @@ async function main(): Promise<void> {
         }),
       );
     }
-    (window as unknown as { inkling: unknown }).inkling = { world: game, loop, renderer, speed: devSpeed, get pack() { return pack; }, store, menu, openKeys, openSaves, openSettings: openSettingsDialog, openVocab };
+    (window as unknown as { inkling: unknown }).inkling = { world: game, loop, renderer, speed: devSpeed, finishLog, get pack() { return pack; }, store, menu, openKeys, openSaves, openSettings: openSettingsDialog, openVocab };
   }
 }
 

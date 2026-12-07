@@ -18,6 +18,7 @@ import { knockBack, stall } from './pushBack';
 import { createStats, earnPoints, type Stats } from './stats';
 import { charAt, charCount } from './text';
 import { needsKeySteps, plainLetter } from './accents';
+import { countsForFinish, recordFinish } from './finishDistance';
 import { asPlayer, clashForgiven, mayStart, newTeamPage, noteTake } from './coop';
 import {
   REVEALED_X,
@@ -221,6 +222,7 @@ export function useBlotter(world: World): boolean {
  */
 function destroyTarget(world: World, target: Target, scoreBefore: number): void {
   if (target.boss) world.page.bossWords = (world.page.bossWords ?? 0) + 1;
+  if (countsForFinish(target)) bothStats(world, (s) => recordFinish(s, target.x));
   bothStats(world, (s) => {
     earnPoints(s, GAME_CONFIG.points.perTarget, multiplier(s.combo), pointsFactor(world));
   });

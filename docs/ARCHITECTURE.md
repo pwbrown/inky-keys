@@ -129,6 +129,7 @@ Each recipe lists the files that usually change. Every recipe also needs i18n ke
 - `scripts/build-words.ts` (`npm run words:build`): builds the word packs and blocklists.
 - `scripts/export-transcript.ts` (`npm run transcript`): exports redacted session logs to `docs/transcripts/`.
 - `scripts/snapshots.ts` (`npm run snapshots`): takes screenshots into `docs/progression/`.
+- Dev-only `?finish` (development builds): a corner readout of finish distance per page (`src/core/finishDistance.ts`); every page's mean is also in `inkling.finishLog`, for scripts.
 - `scripts/lib/cdp.ts`: headless Chrome over the DevTools Protocol (`launchChrome`: evaluate, press, click, screenshot), shared by the scripts that drive the game.
 - `scripts/beginner/` (`npm run beginner`, `npm run beginner:persona`): the beginner study. A simulated first-time typist plays Learn to Type, using the dev-only `?speed=N` clock in `src/main.ts`. `scripts/beginner/typist.ts` is the learning model, `scripts/beginner/bot.ts` types in the page and logs events, `scripts/beginner/driver.ts` handles the screens in between, `scripts/beginner/career.ts` is the scripted run, `scripts/beginner/persona.ts` hands new screens to a Claude persona, and `scripts/beginner/report.ts` writes the summary. See `docs/beginner-study/README.md`.
 - `scripts/tag-release.ts` (`npm run release:tag`): makes the annotated release tag. It never pushes.

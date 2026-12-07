@@ -516,6 +516,21 @@ In study `2026-12-07-beginner-stars`, first tries at Learn to Type's word pages 
 - The chapter-end refill (and its "topped up" line) is skipped in Learn to Type, since the next page is full anyway.
 - Free Play, the Daily Page and accent chapters still carry ink across a chapter.
 
+## The Snob (milestone 46)
+
+A hidden difficulty above Expert for the best typists. It stays out of the picker until the player does very well on Expert, then stays unlocked. It's a character: a sniffy critic ("No powers. No second tries. Do try to keep up."), one line each.
+
+- **Harder than Expert:** faster and busier (about 1.5× speed, one more creature on screen), more ink per mistake, **no powers** (passive ones too), **no retries** (no Restart page; a lost page ends the notebook), and tougher bosses (no slowdown after losses, shorter timers).
+- **Solo Free Play only.** Not in co-op, the Daily Page or Learn to Type, so the party protocol doesn't change. The picker lists only the difficulties a player can choose; Free Play's "Ready for more?" never suggests The Snob.
+- **Records and grades as usual**, plus a sticker for getting far on The Snob.
+- **Finish distance decides the unlock.** Losses and leaks only show a page is too hard. Finish distance shows it's too easy: for each finished word, how far it had come from where it appeared towards the red margin (0 = just appeared, 1 = at the margin), averaged over a page. Unlock is something like three Expert chapters in a row with no ink lost to the margin and words finished early on average; the thresholds are set from real play.
+
+Built in four parts:
+- **46a (not released):** finish distance in `src/core/finishDistance.ts`, kept per page on the `World`, with a dev-only readout (`?finish` in development builds).
+- **46b:** The Snob's rules, reachable only by a dev link (`?difficulty=snob`), checked with screenshots before polish.
+- **46c:** the unlock rule, a save field (save version 24), the fifth picker button and key 5 once unlocked, a one-line toast and the sticker.
+- **46d:** How to play, site pages, fr/es text, the release entry and m46 snapshots.
+
 ## 14. Open Questions / TODO
 
 - [x] **Theme, art direction and audio.** See [DESIGN.md](DESIGN.md) (Inkwell direction). Name: **Inky Keys**.

@@ -15,7 +15,8 @@ Pure TypeScript: no DOM, no PixiJS, so all of it is unit tested. Tuning numbers 
 - `editing.ts`: string edits for Run-on buffer mode (`applyEdit`, `correctPrefix`).
 - `text.ts`: code-point-safe string helpers (`charAt`, `charCount`, `splitAt`).
 - `grade.ts`: the page grade, the teacher's note and why a page was lost (`pageGrade`, `teacherNote`, `lossReason`, from `World.inkLost`).
-- `stats.ts`: `Stats`, `accuracy`, `wpm`, `topMissedKeys`, `earnPoints`.
+- `stats.ts`: `Stats` (including `finishSum`/`finishCount`), `accuracy`, `wpm`, `topMissedKeys`, `earnPoints`.
+- `finishDistance.ts`: how far a word had come when it was finished, from the right edge (0) to the margin (1), a sign a page is too easy; it will decide The Snob's unlock (milestone 46). `finishPoint`, `countsForFinish` (not bottles or bosses), `recordFinish` (called by `destroyTarget` on the page and notebook stats), `meanFinish`.
 - `mastery.ts`: per-key mastery from hits and misses (`masteryLevel`, `suggestNextKeys`, `catchUpKeys`, `lessonOrder`).
 - `rewards.ts`: ink (XP), levels, ranks and cosmetic `UNLOCKS` (`inkForPage`, `levelForInk`, `rankForLevel`, `newUnlocks`, `stickerUnlocks`).
 - `stickers.ts`: achievements as pure rules over `*Facts` (`STICKERS`, `StickerGroup`, `newStickers`, `STICKER_IDS`).
@@ -57,7 +58,7 @@ Pure TypeScript: no DOM, no PixiJS, so all of it is unit tested. Tuning numbers 
   4. Targets move.
   5. Targets that leak past the margin become a bottle miss, a shield use, or an ink loss.
   6. The phase moves to `gameOver` or `pageCleared`.
-- Typing: `typeChar` locks onto the most urgent target it can start. Each hit calls `registerHit`, `stall` and `onBossKey`. A finished word calls `destroyTarget`, which leads to `nextLife`/`knockBack`, or removal plus `onBossPartDone`.
+- Typing: `typeChar` locks onto the most urgent target it can start. Each hit calls `registerHit`, `stall` and `onBossKey`. A finished word calls `destroyTarget`, which notes its finish distance and leads to `nextLife`/`knockBack`, or removal plus `onBossPartDone`.
 - `confirm()` phases: ready → intro → briefing → playing → pageCleared (turn page) or gameOver (`retryAfterLoss`).
 - `createPage` picks a plan (apprentice, accents, daily or `chapterPlan`), then `pageParams`. On a boss page, `bossFor` sets `bossKind`.
 - Grading, ink, stickers and saving happen in `src/main.ts`, not here.
