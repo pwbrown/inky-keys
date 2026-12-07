@@ -6,6 +6,7 @@ import { Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 import { GAME_CONFIG, type Difficulty } from '../core/config';
 import { APPRENTICE_CHAPTERS, isGraded, newKeysFor, showsStats, starsForGrade } from '../core/campaign';
 import { lossReason, pageGrade, teacherNote, type Grade } from '../core/grade';
+import { retriesPage } from '../core/input';
 import { findKey, layoutById } from '../content/layouts';
 import type { KeyboardLayout, LayoutId } from '../content/layouts/types';
 import { accuracy, topMissedKeys, wpm, type Stats } from '../core/stats';
@@ -273,8 +274,15 @@ function phaseContent(world: World, context: OverlayContext): OverlayContent | n
         ...(team ? { team } : {}),
         chips: extra,
         circled: topMissedKeys(world.stats),
-        // A lost boss page is tried again on its own (input.ts retryAfterLoss).
-        buttons: [{ id: 'confirm', label: t(world.page.hasBoss ? 'overlay.button.retryBoss' : 'overlay.button.retry'), icon: 'retry' }, mainMenu()],
+        // A lost boss page, or any Learn to Type page, is tried again on its own (input.ts retriesPage).
+        buttons: [
+          {
+            id: 'confirm',
+            label: t(world.page.hasBoss ? 'overlay.button.retryBoss' : retriesPage(world) ? 'overlay.button.retryPage' : 'overlay.button.retry'),
+            icon: 'retry',
+          },
+          mainMenu(),
+        ],
       };
     }
     case 'intro': {

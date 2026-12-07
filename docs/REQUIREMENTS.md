@@ -480,6 +480,12 @@ The persona walkthrough rerun on 2.52.0 (`docs/beginner-study/2026-12-06-persona
 - **A lost Learn to Type page says what went wrong, and nothing else.** The game-over card's boxes are that page's letters typed, how many got past and how many wrong keys (`statTiles`' `lost` in `render/overlay.ts`). Score, WPM and the "−285" for wrong keys meant nothing to the child. Learn to Type's page cards show wrong keys as a count only.
 - **The Run-ons card shows the key.** A "⌫ Backspace" keycap and "Top right of the letters" under the tip (`briefingDialog.ts`): the child asked "Which key is Backspace?".
 
+## Try the page again (2.52.2)
+
+In study `2026-12-07-no-walls`, 40% of Learn to Type's ordinary pages were replays of pages already cleared. A lost page sent the player back to the chapter's first page, and ink carries from page to page, so the slow learner looped: page 1, page 2 (ending on 20–40% ink), page 3 lost, page 1 again. It spent 70 minutes and 31 pages on chapter 16, already at the slowest pace `paceEase` allows.
+
+- **A lost Learn to Type page is tried again on its own**, as a boss page already was (`retriesPage` and `retryAfterLoss` in `input.ts`). The page starts with the score it began with and at least the ink the chapter began with. The game-over card's button reads "Try the page again (Enter)". Free Play still sends a lost ordinary page back to the chapter start ("Retry chapter").
+
 ## 14. Open Questions / TODO
 
 - [x] **Theme, art direction and audio.** See [DESIGN.md](DESIGN.md) (Inkwell direction). Name: **Inky Keys**.

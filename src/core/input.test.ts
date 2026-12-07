@@ -10,6 +10,7 @@ import {
   quitToMenu,
   restartPage,
   retryAfterLoss,
+  retriesPage,
   retryChapter,
   selectDifficulty,
   togglePause,
@@ -302,12 +303,28 @@ describe('restart, retry and quit', () => {
     expect(flush.ink).toBe(80);
   });
 
-  it('still sends a lost ordinary page back to the chapter start', () => {
+  it('still sends a lost ordinary Free Play page back to the chapter start', () => {
     const world = midChapter();
+    world.mode = 'practice';
     world.phase = 'gameOver';
+    expect(retriesPage(world)).toBe(false);
     retryAfterLoss(world);
     expect(world.page.index).toBe(0);
     expect(world.stats.score).toBe(0);
+  });
+
+  it('tries a lost Learn to Type page again on its own, with at least the chapter start ink', () => {
+    const world = midChapter();
+    world.mode = 'apprentice';
+    world.pageStart.ink = 25;
+    world.chapterStart.ink = 100;
+    world.phase = 'gameOver';
+    expect(retriesPage(world)).toBe(true);
+    confirm(world);
+    expect(world.phase).toBe('playing');
+    expect(world.page.index).toBe(1);
+    expect(world.stats.score).toBe(100);
+    expect(world.ink).toBe(100);
   });
 
   it('quits to the menu, clearing the page', () => {

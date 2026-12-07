@@ -635,16 +635,26 @@ export function retryChapter(world: World): void {
 }
 
 /**
- * Game over: a lost boss page is tried again on its own, with the score it
- * began with and at least the ink the chapter began with (so a player who
- * reached the boss low on ink isn't stuck there). Any other page sends them
- * back to the chapter's first page (`retryChapter`). The beginner study found
- * replaying the whole chapter before each boss try took most of the time spent
- * stuck on a boss.
+ * Is a lost page tried again on its own (`retryAfterLoss`)? A boss page, and
+ * any page of Learn to Type. The beginner study found replaying the whole
+ * chapter before each boss try took most of the time spent stuck on a boss,
+ * and that 40% of Learn to Type's ordinary pages were replays of pages already
+ * cleared: the slow learner looped page 1, page 2, lost page 3 (begun low on
+ * ink), page 1 again.
+ */
+export function retriesPage(world: World): boolean {
+  return world.page.hasBoss || world.mode === 'apprentice';
+}
+
+/**
+ * Game over: a page `retriesPage` picks is tried again on its own, with the
+ * score it began with and at least the ink the chapter began with (so a
+ * player who reached it low on ink isn't stuck there). Any other page sends
+ * them back to the chapter's first page (`retryChapter`).
  */
 export function retryAfterLoss(world: World): void {
   if (world.phase !== 'gameOver') return;
-  if (!world.page.hasBoss) {
+  if (!retriesPage(world)) {
     retryChapter(world);
     return;
   }

@@ -305,6 +305,7 @@ export const es: Messages = {
   'overlay.lost.speed': 'Demasiados pasaron la línea roja. Escribe primero los más cercanos.',
   'overlay.lost.mistakes': 'Las teclas equivocadas derramaron tu tinta. Ve más despacio y apunta.',
   'overlay.button.retryBoss': 'Otra vez contra el jefe (Intro)',
+  'overlay.button.retryPage': 'Repetir la página (Intro)',
   'overlay.button.practice': 'Jugar otra vez para practicar (Intro)',
   'overlay.button.begin': 'Empezar (Intro)',
   'overlay.button.menuEsc': 'Menú principal (Esc)',

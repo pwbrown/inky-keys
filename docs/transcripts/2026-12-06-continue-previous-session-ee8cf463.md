@@ -1,6 +1,6 @@
 # Continue previous session
 
-Claude Code session started 2026-12-06. 11 prompts.
+Claude Code session started 2026-12-06. 16 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -1415,12 +1415,384 @@ Shall I commit it?
 
 > Commit the working tree changes with a sensible message.
 
-<details><summary>1 tool call</summary>
+<details><summary>2 tool calls</summary>
 
 - **Shell:** Export the build transcript
 
   ```bash
   npm run transcript 2>&1 | tail -3; git status --short docs/transcripts | head
+  ```
+- **Shell:** Scan the transcript changes for private details with generic patterns
+
+  ```bash
+  F=(docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md docs/transcripts/2026-12-06-continue-previous-session-ee8cf463.md); git diff --stat -- "${F[@]}"; git diff -U0 -- "${F[@]}" | grep '^+' | grep -niE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|/Users/[^/ ]+|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|api[_-]?key|token|password|secret|\b[0-9]{6}\b' | cut -c1-200 | head -30
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The re-export brought back the mistyped home-folder name again. I'll redact it with a generic pattern, as last time.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Redact any leftover home-folder names and session ids from the transcripts
+
+  ```bash
+  F=(docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md docs/transcripts/2026-12-06-continue-previous-session-ee8cf463.md); N=$(grep -ohE '/Users/[a-z]+' "${F[@]}" | sort -u | sed 's#/Users/##' | grep -v '^Shared$' | head -5); echo "names found: $(echo "$N" | wc -l)"; for n in $N; do perl -pi -e "s/\Q$n\E/[removed]/g" "${F[@]}"; done; perl -pi -e 's/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/[id]/gi' docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; grep -cE '/Users/[a-z]' "${F[@]}"; git diff --stat -- "${F[@]}"; git diff -U0 --
+  … (112 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The 2026-12-05 transcript was already scanned and committed, and the re-export only adds noise to it. I'll restore it from the last commit and keep only the new session's transcript.
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Restore the old transcript and rescan the new one for emails and keys
+
+  ```bash
+  git checkout -- docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && T=docs/transcripts/2026-12-06-continue-previous-session-ee8cf463.md && grep -nE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.(com|org|net|io|dev)|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|BEGIN [A-Z ]*PRIVATE' $T | cut -c1-160 | head; grep -c "noreply@anthropic" $T; git status --short
+  ```
+- **Shell:** Check the new transcript for personal email addresses and names
+
+  ```bash
+  T=docs/transcripts/2026-12-06-continue-previous-session-ee8cf463.md; grep -ciE '@gmail|@icloud|@outlook|@yahoo' $T; E=$(git config user.email); grep -cF "$E" $T; grep -ciE '[removed]' $T
+  ```
+- **Shell:** Stage everything and commit with a summary message
+
+  ```bash
+  git add -A && git status --short | grep -v "^[AM] " ; git diff --cached --stat | tail -1 && git commit -q -F - <<'EOF'
+  Leave the two wall bosses out of Learn to Type, and plainer beginner cards (2.52.1)
+
+  - Learn to Type's bosses take turns as the Squid, Carbon Copy, Vanishing Ink and the Doubler; the Spill and the Night Writer stay in Free Play (boss.apprenticeLeavesOut, bossOrder, finaleBosses)
+  - Learn to Type's Finale is Vanishing Ink, the Squid and the Doubler
+  - A lost Learn to Type page's card shows only letters typed, got past and wrong keys for that page; page cards show wrong keys as a 
+  … (551 more characters)
+  ```
+- **Shell:** Check which study and transcript files went into the commit
+
+  ```bash
+  git show --stat --format= HEAD | grep -E "beginner-study|transcripts"
+  ```
+- **Shell:** List committed study and transcript files by full path
+
+  ```bash
+  git show --name-only --format= HEAD | grep -E "beginner-study|transcripts"; ls docs/beginner-study/2026-12-07-no-walls; git check-ignore -v docs/beginner-study/2026-12-07-no-walls/summary.json
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I committed everything on `fix/persona-2` as `100fcb1`, "Leave the two wall bosses out of Learn to Type, and plainer beginner cards (2.52.1)". It's 24 files: the code changes, the release notes, the version bump, and the docs and tests.
+
+- **Studies:** both study folders went in with their write-ups and summaries. Their `runs/` and `inbox/` folders stay out, as the git ignore rules intend.
+- **Transcript:** I exported this session's transcript and scanned it for emails, keys and home-folder names; nothing private was left. The re-export also rewrote the 2026-12-05 transcript and brought back a mistyped home-folder name. That file was already scanned and committed, so I put it back to the committed copy rather than include the noise.
+
+The branch isn't merged into `main` or pushed yet, and 2.52.1 isn't tagged.
+
+Shall I merge `fix/persona-2` into `main` and tag 2.52.1?
+
+## 🧑 Prompt
+
+> Yes, merge and tag
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Fast-forward main, delete the branch and tag the release
+
+  ```bash
+  git checkout -q main && git merge --ff-only fix/persona-2 | tail -1 && git branch -d fix/persona-2 && npm run release:tag 2>&1 | tail -3 && git log --oneline -1 --decorate
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I fast-forwarded `main` to `100fcb1`, deleted the `fix/persona-2` branch, and tagged `v2.52.1` on `main`. Neither `main` nor the tag is pushed yet. Pushing `main` starts the deploy, and pushing the tag starts the Release workflow.
+
+Shall I push `main` and the `v2.52.1` tag?
+
+## 🧑 Prompt
+
+> Yes, push both
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Push main and the v2.52.1 tag
+
+  ```bash
+  git push origin main 2>&1 | tail -1 && git push origin v2.52.1 2>&1 | tail -1 && git status -sb | head -1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I pushed both: `main` (`acb8e9b..100fcb1`) and the new tag `v2.52.1`. `main` now matches `origin/main`. Pushing `main` starts the deploy and the tag starts the Release workflow; I haven't checked whether those runs finished.
+
+What's left from the beginner study is the slow learner. It still struggles on ordinary Learn to Type pages from about chapter 8, which is a pacing question, not a boss one.
+
+## 🧑 Prompt
+
+> Look at the slow learner pacing next
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Read the slow learner's chapter table
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/beginner-study/2026-12-07-no-walls && awk '/^## slow-s1/,/^## slow-s2/' summary.md | sed -n 1,45p
+  ```
+- **Shell:** Trace the slow learner's pages in chapters 8 and 16
+
+  ```bash
+  python3 - <<'EOF'
+  import json,collections
+  for run in ['slow-s1','slow-s2','kid-s1']:
+      print('==',run)
+      for line in open(f'runs/{run}.jsonl'):
+          e=json.loads(line)
+          if e.get('type')=='pageEnd' and e.get('mode')=='apprentice' and e['chapter'] in (8,16,17) :
+              c=e.get('counts',{})
+              print(e['chapter'],e['page'],'/',e['pages'],e['difficulty'][:4],e['result'][:4],e['grade'],'acc',e['accuracy'],'leaks',e['leaks'],'err',e['errors'],'ink',e['inkLeft'],'s',e['seconds'],'wpm',e['wpm'],'pl',e['typistWpm'],'spd',e.get('params',{}) if False else '')
+  EOF
+  ```
+- **Shell:** Show page contents in chapters 8 and 16, and the wrong-key ink rules
+
+  ```bash
+  python3 - <<'EOF'
+  import json
+  seen=set()
+  for line in open('runs/slow-s1.jsonl'):
+      e=json.loads(line)
+      if e.get('type')=='pageStart' and e.get('mode')=='apprentice' and e['chapter'] in (8,16) and (e['chapter'],e['page']) not in seen:
+          seen.add((e['chapter'],e['page'])); print(e['chapter'],e['page'],e['keys'],e['params'])
+  EOF
+  grep -n "inkLost\|mistakeInk\|export function mistakeInk" /Users/[removed]/projects/inky-keys/src/core/config.ts | head; grep -n "^  mistakes:" -A25 /Users/[removed]/projects/inky-keys/src/core/config.ts | head -40
+  ```
+- **Shell:** Read the wrong-key ink cost, ink settings and retry-after-loss rule
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && sed -n 1075,1100p src/core/config.ts; grep -n "^  ink:" -A14 src/core/config.ts | head -20; grep -n "export function retryAfterLoss" -A30 src/core/input.ts | head -45
+  ```
+- **Shell:** Read the Learn to Type pace easing settings
+
+  ```bash
+  grep -n "paceEase\|pace:" -B2 -A8 src/core/config.ts | sed -n 1,60p | grep -v "^\-\-$" | head -50
+  ```
+- **Shell:** Count replayed pages and losses that began on low ink
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/beginner-study/2026-12-07-no-walls && python3 - <<'EOF'
+  import json,collections
+  for run in ['slow-s1','slow-s2','kid-s1','kid-s2','average-s1','average-s2']:
+      pages=0; replays=0; go=0; lowstart=0; prevInk=None; lost_after_low=0
+      best={}  # (ch)-> furthest page cleared
+      for line in open(f'runs/{run}.jsonl'):
+          e=json.loads(line)
+          if e.get('type')!='pageEnd' or e.get('mode')!='apprentice' or e['pages']==e['page']: continue
+          pages+=1; ch=e['chapter']; p=e['page']
+          if p <= best.get(ch,0) and e['result']=='cleared': r
+  … (429 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The slow learner isn't held back by page speed so much as by how Learn to Type handles a lost page.
+
+**What happens.** At chapter 16, slow-s1 spent 70 minutes and played 31 pages of a 5-page chapter. It went round the same loop: clear page 1, scrape through page 2 and come out with 20–40% ink left, lose page 3, and start again from page 1.
+
+**Why.** Two rules work together:
+1. **Losing an ordinary page restarts the chapter** (`retryAfterLoss` in `input.ts`). Only boss pages are retried on their own.
+2. **Ink carries over from page to page.** It's only topped up when a chapter is cleared. The slow persona is already on Relaxed, where wrong keys cost no ink, so every drop it loses is a Scrawler reaching the red line, 10 ink each.
+
+**How much it costs.** Across every persona, about 40% of ordinary pages were replays of pages already cleared (35% for average). For slow-s2, 18 of its 29 game overs started with 40% ink or less.
+
+**The pace is already slowed as far as it goes.** Learn to Type's easing (`paceEase`) slows pages after lost pages, down to half speed. At chapter 16 the slow learner is at that floor and still losing.
+
+**My suggestion: in Learn to Type, a lost page is tried again on its own.** It would start with at least the ink the chapter started with, as boss pages already do. The button would read "Try the page again (Enter)". Free Play keeps "Retry chapter". This doesn't make any page easier. It stops a child replaying page 1 ten times and stops page 3 starting nearly empty. I'd then rerun the study to see whether the slow learner gets further.
+
+A second step, if the study still shows a wall, is lowering the slowest pace from 50% to about 40% of normal speed. I'd leave that until after the first change.
+
+Shall I make Learn to Type retry the lost page instead of the whole chapter?
+
+## 🧑 Prompt
+
+> Yes, retry the page
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Make a branch and read retryChapter, restoreTo and paceLosses
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && git checkout -q -b fix/retry-page && grep -n "export function retryChapter" -A25 src/core/input.ts; grep -n "function restoreTo" -A40 src/core/input.ts | head -50; grep -rn "paceLosses" src/core/*.ts src/main.ts | grep -v test | head
+  ```
+- **Shell:** Find every caller of the retry rules and the button strings
+
+  ```bash
+  grep -rn "retryAfterLoss\|retryChapter\|retryBoss\|overlay.button.retry'" src --include=*.ts 2>/dev/null | grep -v "\.test\." ; grep -rn "retryAfterLoss\|retryChapter\|button.retry" src/main.ts src/render/*.ts src/ui/*.ts scripts/beginner/*.ts | head; grep -n "overlay.button.retry" src/i18n/*.ts
+  ```
+- **Shell:** Read how main.ts retries after a game over
+
+  ```bash
+  sed -n 1370,1400p src/main.ts; grep -rn "gameOver.*confirm\|'gameOver'" src/core/input.ts | head -5
+  ```
+- **Shell:** Read confirm's game-over case and the retry tests
+
+  ```bash
+  sed -n 574,586p src/core/input.ts; grep -n "retryAfterLoss\|retryChapter" src/core/*.test.ts | head
+  ```
+- **Shell:** Read the existing retry tests
+
+  ```bash
+  sed -n 260,335p src/core/input.test.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've read the retry code. I'm changing it so Learn to Type tries the lost page again, then updating the button and tests.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Retry the lost page in Learn to Type, with a new button label and tests
+
+  ```bash
+  python3 - <<'EOF'
+  def rep(p,a,b):
+      s=open(p).read(); assert s.count(a)==1,(p,a); open(p,'w').write(s.replace(a,b))
+  rep('src/core/input.ts',"""/**
+   * Game over: a lost boss page is tried again on its own, with the score it
+   * began with and at least the ink the chapter began with (so a player who
+   * reached the boss low on ink isn't stuck there). Any other page sends them
+   * back to the chapter's first page (`retryChapter`). The beginner study found
+   * replaying the whole chapter before each boss try took most of the time spent
+   * stuck on a boss.
+   */
+  export function retryAfterLoss(world: Wo
+  … (3708 more characters)
+  ```
+- **Shell:** Import the retry rule into the overlay and run checks
+
+  ```bash
+  sed -i '' "s#^import { lossReason, pageGrade, teacherNote, type Grade } from '../core/grade';#import { lossReason, pageGrade, teacherNote, type Grade } from '../core/grade';\nimport { retriesPage } from '../core/input';#" src/render/overlay.ts && npm run check 2>&1 | grep -E "FAIL|AssertionError|error|Tests " | head
+  ```
+- **Shell:** Document the change, add the 2.52.2 release, run checks and build
+
+  ```bash
+  python3 - <<'EOF'
+  def rep(p,a,b):
+      s=open(p).read(); assert s.count(a)==1,(p,a); open(p,'w').write(s.replace(a,b))
+  rep('src/core/CLAUDE.md',"`retryAfterLoss` (a lost boss page is retried on its own, any other page from the chapter start)","`retriesPage`/`retryAfterLoss` (a lost boss page, or any Learn to Type page, is retried on its own; other Free Play pages from the chapter start)")
+  rep('docs/REQUIREMENTS.md',"""
+
+  ## 14. Open Questions / TODO""","""
+
+  ## Try the page again (2.52.2)
+
+  In study `2026-12-07-no-walls`, 40% of Learn to Type's ordinary pages were replays of pages already cleared.
+  … (1267 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Checks and the build pass. Next I'm checking the game-over card in the browser, then I'll start the study.
+
+<details><summary>4 tool calls</summary>
+
+- **preview_start** `{"name":"inky-keys-dev"}`
+- **find** `{"query":"Learn to Type ·"}`
+- **find** `{"query":"Learn to Type"}`
+- **computer** `{"action":"screenshot","scale":0.6}`
+
+</details>
+
+### 🤖 Claude
+
+The release notes show correctly. Next I'll set up a lost page 3 in Learn to Type and press Enter.
+
+<details><summary>3 tool calls</summary>
+
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"left_click","coordinate":[565,420],"action_summary":"Closes the What's new card"}},{"name":"find","input":{"query":"Continue"}}]}`
+- **javascript_tool** `{"action":"javascript_exec","text":"const I = await import('/src/core/input.ts'); const W = await import('/src/core/world.ts');\ndocument.querySelector('[data-id]') && null;\nconst btn = [...document.querySelectorAll('button')].find(b => /Learn to Type/.test(b.innerText)); btn?.click();\nawait new P
+… (765 more characters)`
+- **computer** `{"action":"screenshot","scale":0.7}`
+
+</details>
+
+### 🤖 Claude
+
+My scripted setup tangled with the game's own tip flow, and an empty tip card opened. I'll reload and set the state up more directly.
+
+<details><summary>3 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"location.reload()"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r => setTimeout(r, 1500));\nconst I = await import('/src/core/input.ts'); const W = await import('/src/core/world.ts');\ndocument.querySelectorAll('.dialog').forEach(d => d.remove());\nconst btn = [...document.querySelectorAll('button')].find(b =
+… (671 more characters)`
+- **computer** `{"action":"screenshot","scale":0.7}`
+
+</details>
+
+### 🤖 Claude
+
+The card now reads "Try the page again (Enter)". I'll press Enter to check that the page is replayed with full ink.
+
+<details><summary>3 tool calls</summary>
+
+- **computer** `{"action":"key","text":"Return","action_summary":"Presses Enter to try the lost page again"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"const w = window.inkling.world; ({ phase: w.phase, chapter: w.page.chapter + 1, page: w.page.index + 1, ink: w.ink })"}`
+- **read_console_messages** `{"onlyErrors":true}`
+
+</details>
+
+### 🤖 Claude
+
+The retry works: page 3 of chapter 16 starts again with 100% ink, and there are no console errors. I'm starting the study now.
+
+<details><summary>2 tool calls</summary>
+
+- **preview_stop** `{"serverId":"233b53b7-24eb-4220-96be-421e447e7946"}`
+- **Shell:** Run the beginner study with page retries
+
+  ```bash
+  npm run beginner -- --personas average,kid,quick,slow --seeds 2 --hours 4 --speed 15 --parallel 4 --out docs/beginner-study/2026-12-07-retry-page > <temp file> 2>&1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Learn to Type now replays only the lost page, not the whole chapter. The retry starts with at least the ink the chapter began with, and the button reads "Try the page again (Enter)". Free Play still restarts the chapter after a lost ordinary page.
+
+- **Checks:** `npm run check` (841 tests, one of them new) and `npm run build` pass.
+- **In the browser:** I set up a lost page 3 at chapter 16, starting on 25% ink. The card showed the new button, and pressing Enter restarted page 3 at 100% ink, with no console errors.
+- **Where it is:** on a new branch, `fix/retry-page`, as version 2.52.2 with a release note and a "Try the page again (2.52.2)" section in `docs/REQUIREMENTS.md`. Nothing is committed yet.
+
+The study is running with the same settings and writes to `docs/beginner-study/2026-12-07-retry-page`. It should take about an hour. When it finishes I'll check how far the slow learner gets, and how many pages are replays, against `2026-12-07-no-walls`.
+
+## 🧑 Prompt
+
+> Commit the working tree changes with a sensible message.
+
+### 🤖 Claude
+
+The study is still running, so I'll commit the code without its unfinished folder. The study write-up can go in a later commit.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Export the transcript, restore the old one and scan the new one
+
+  ```bash
+  npm run transcript 2>&1 | grep -c Wrote; git checkout -- docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md 2>/dev/null; git status --short; T=docs/transcripts/2026-12-06-continue-previous-session-ee8cf463.md; N=$(grep -ohE '/Users/[a-z]+' $T | sort -u | sed 's#/Users/##' | grep -v '^Shared$'); for n in $N; do perl -pi -e "s/\Q$n\E/[removed]/g" $T; done; grep -cE '/Users/[a-z]' $T; grep -ciE '@gmail|@icloud|@outlook|@yahoo|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|PRIVATE KEY' $T; E=$(git config user.email); grep -cF "$E" $T; grep -ci [removed] $T
   ```
 
 </details>

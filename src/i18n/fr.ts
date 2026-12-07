@@ -305,6 +305,7 @@ export const fr: Messages = {
   'overlay.lost.speed': 'Trop ont passé la ligne rouge. Tape d’abord les plus proches.',
   'overlay.lost.mistakes': 'Les fausses touches ont renversé ton encre. Ralentis et vise bien.',
   'overlay.button.retryBoss': 'Réessayer le boss (Entrée)',
+  'overlay.button.retryPage': 'Réessayer la page (Entrée)',
   'overlay.button.practice': 'Rejouer pour s’entraîner (Entrée)',
   'overlay.button.begin': 'Commencer (Entrée)',
   'overlay.button.menuEsc': 'Menu principal (Échap)',
