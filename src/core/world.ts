@@ -5,7 +5,7 @@
 import { createContentSource, type ContentSource } from '../content/contentSource';
 import type { KeyboardLayout } from '../content/layouts/types';
 import { US_QWERTY } from '../content/layouts/us-qwerty';
-import { apprenticeKeys, apprenticePlan, easeDifficulty, easeForBeginners, bossFor, effectiveChapter, finaleBosses, type GameMode, isFinale, newKeysFor } from './campaign';
+import { apprenticeKeys, apprenticePlan, easeDifficulty, easeForBeginners, bossFor, easeAfterLosses, effectiveChapter, finaleBosses, type GameMode, isFinale, newKeysFor } from './campaign';
 import {
   DEFAULT_DIFFICULTY,
   DEFAULT_KEYS,
@@ -371,6 +371,8 @@ export interface World {
    * each chapter cleared (`paceEase`). src/main.ts keeps it in the save.
    */
   paceLosses: number;
+  /** Learn to Type: lost tries in a row at this ordinary page; it eases after a few (`easeAfterLosses`). Reset when a page is cleared. */
+  streakLosses: number;
   /** Time left on Pen Pals (core/penPals.ts), and the helpers typing meanwhile. */
   palsMs: number;
   pals: Pal[];
@@ -577,6 +579,7 @@ export function createWorld(options: WorldOptions = {}): World {
     timeScale: 1,
     bossLosses: 0,
     paceLosses: 0,
+    streakLosses: 0,
     palsMs: 0,
     pals: [],
     palTurn: null,
@@ -592,7 +595,10 @@ export function createWorld(options: WorldOptions = {}): World {
 
 /** A page of the notebook being played, in its mode (and, on the Daily Page, with its boss). */
 export function pageFor(world: World, chapter: number, index: number): PageState {
-  return createPage(world.difficulty, chapter, index, world.content, world.mode, world.daily?.id ?? 0, coopPlayers(world).length);
+  const page = createPage(world.difficulty, chapter, index, world.content, world.mode, world.daily?.id ?? 0, coopPlayers(world).length);
+  // A Learn to Type page lost several times in a row comes back gentler.
+  if (keepsPace(world) && !page.hasBoss && world.streakLosses > 0) page.params = easeAfterLosses(page.params, world.streakLosses);
+  return page;
 }
 
 /** Load the keys for an Apprentice chapter, its new keys weighted up. */
@@ -1180,7 +1186,10 @@ export function stepWorld(world: World, realStepMs: number): void {
   if (world.ink <= 0) {
     world.lockedId = null;
     if (world.page.hasBoss) world.bossLosses++;
-    else if (keepsPace(world)) world.paceLosses++;
+    else if (keepsPace(world)) {
+      world.paceLosses++;
+      world.streakLosses++;
+    }
     setPhase(world, 'gameOver');
   } else if (
     world.page.spawned >= world.page.params.size &&
@@ -1204,6 +1213,7 @@ export function stepWorld(world: World, realStepMs: number): void {
     world.highlightMs = 0;
     endPals(world);
     if (world.page.hasBoss) world.bossLosses = 0;
+    world.streakLosses = 0;
     if (keepsPace(world) && isLastPageOfChapter(world.page)) {
       world.paceLosses = Math.max(0, world.paceLosses - GAME_CONFIG.apprentice.paceEase.recoverPerChapter);
     }

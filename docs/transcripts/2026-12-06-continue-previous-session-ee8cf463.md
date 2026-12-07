@@ -1,6 +1,6 @@
 # Continue previous session
 
-Claude Code session started 2026-12-06. 22 prompts.
+Claude Code session started 2026-12-06. 24 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -1958,13 +1958,246 @@ I'll also update the beginner-study memory with the results and name the new stu
 
 Both walls are Scrawler pages, as the findings say. Next I'm committing and pushing, with a fresh transcript.
 
-<details><summary>1 tool call</summary>
+<details><summary>3 tool calls</summary>
 
 - **Shell:** Export and scan the transcript, then show what will be committed
 
   ```bash
   cd /Users/[removed]/projects/inky-keys && npm run transcript >/dev/null 2>&1; git checkout -- docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md 2>/dev/null; T=docs/transcripts/2026-12-06-continue-previous-session-ee8cf463.md; N=$(grep -ohE '/Users/[a-z]+' $T | sort -u | sed 's#/Users/##' | grep -v '^Shared$'); for n in $N; do perl -pi -e "s/\Q$n\E/[removed]/g" $T; done; grep -cE '/Users/[a-z]' $T; E=$(git config user.email); grep -cF "$E" $T; grep -ci [removed] $T; grep -oiE '.{0,20}(@gmail|@icloud|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}).{0,10}' $T | grep -v "grep
   … (34 more characters)
+  ```
+- **Shell:** Commit the study write-up and push main
+
+  ```bash
+  git add -A && git commit -q -F - <<'EOF'
+  Beginner study: try the page again (2026-12-07-retry-page)
+
+  - Study on 2.52.2: every persona gets further (average 22 to 24-25, kid 17 to 18-19, slow 16 to 17; quick finishes 45 min sooner) and replays of cleared pages fall from 383 to 120
+  - The slow learner now loses the same Scrawler page many times in a row (up to 29, ch 13 page 2) at the slowest pace; the old chapter loop had hidden it
+  - Next step noted: let paceEase go slower, or ease a page lost several times in a row
+  - Transcript exported
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  E
+  … (103 more characters)
+  ```
+- **Shell:** Update the study memory with the new results
+
+  ```bash
+  cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory && python3 - <<'EOF'
+  p='beginner-study-paused.md'; s=open(p).read()
+  import re
+  s=re.sub(r"The latest is `2026-12-07-no-walls`[^.]*\)", "The latest is `2026-12-07-retry-page` (2.52.2: a lost Learn to Type page is retried on its own; everyone gets 1-3 chapters further, cleared-page replays 383→120, but the slow learner now loses the same Scrawler page up to 29 times in a row at ch 13-14, at the half-speed pace floor). Before it: `2026-12-07-no-walls` (2.52.1, Spill/Night Writer out of Learn to Type)", s, count=1)
+
+  … (782 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The main line of the memory didn't update, so I'm fixing it directly.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Point the memory at the new latest study
+
+  ```bash
+  cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory && python3 - <<'EOF'
+  p='beginner-study-paused.md'; lines=open(p).read().split('\n')
+  i=next(i for i,l in enumerate(lines) if 'The latest is `2026-12-07-no-walls`' in l)
+  start=lines[i].index('The latest is'); end=lines[i].index('Options used every time')
+  lines[i]=lines[i][:start]+"The latest is `2026-12-07-retry-page` (2.52.2: a lost Learn to Type page is retried on its own; everyone gets 1-3 chapters further, cleared-page replays 383→120, but the slow learner now loses the same Scrawler page up to 29 times in a 
+  … (297 more characters)
+  ```
+- **Shell:** Check the open-items line in the study memory
+
+  ```bash
+  cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory && grep -o "slow learner[^;]*;" beginner-study-paused.md
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The page retry helps every persona get further, but the slow learner now loses the same page over and over.
+
+| | Before (2.52.1) | Now (2.52.2) |
+|---|---|---|
+| Chapter reached: average / kid / slow | 22 / 17 / 16 | 24–25 / 18–19 / 17 |
+| Quick persona finishes the course | ~215 min | ~171 min |
+| Replays of pages already cleared | 383 | 120 |
+| Game overs | 210 | 273 |
+| Slow learner's moments wanting a grown-up | 13–19 | 35–40 |
+
+- **What worked:** replaying cleared pages is mostly gone, and the time saved turned into progress.
+- **What it exposed:** the slow learner lost the same page up to 29 times in a row: chapter 13's page 2 for slow-s2, and chapter 14's page 2 (15 times) for slow-s1. Both are Scrawler pages, and it was already at the slowest pace the game allows (half speed). That wall was there before. The old chapter restart hid it, because every restart opened with an easy page it could win.
+- **Next step:** let the pace slow further (`paceEase` `minScale` from 0.5 to about 0.35). Or make a page that's been lost several times in a row shorter or sparser, so a losing streak can't run to 29.
+
+I committed the write-up, summary and transcript as `fe3b86d` and pushed it, so `main` matches `origin/main`. The transcript scan found nothing private. I also updated the study memory to name `2026-12-07-retry-page` as the latest study and record the Scrawler-page wall as the next thing to fix.
+
+Shall I go after the Scrawler-page wall next?
+
+## 🧑 Prompt
+
+> Yes, fix the wall
+
+<details><summary>8 tool calls</summary>
+
+- **Shell:** Make a branch and read the loss counting and easing code
+
+  ```bash
+  git checkout -q -b fix/scrawler-wall && sed -n 1170,1240p src/core/world.ts; grep -n "bossLosses" src/core/world.ts src/core/input.ts src/main.ts | head -20
+  ```
+- **Shell:** Read pageFor, the beginner easing and page params
+
+  ```bash
+  sed -n 588,600p src/core/world.ts; grep -n "export function easeForBeginners" -A25 src/core/campaign.ts; grep -n "maxOnScreen\|spawnIntervalMs" src/core/config.ts | head -8; sed -n 1100,1110p src/core/config.ts
+  ```
+- **Shell:** Add the streak easing rule, World field and page hook
+
+  ```bash
+  python3 - <<'EOF'
+  def rep(p,a,b):
+      s=open(p).read(); assert s.count(a)==1,(p,a); open(p,'w').write(s.replace(a,b))
+  rep('src/core/config.ts',"""    paceEase: { afterLosses: 3, step: 0.1, minScale: 0.5, recoverPerChapter: 1 },
+  ""","""    paceEase: { afterLosses: 3, step: 0.1, minScale: 0.5, recoverPerChapter: 1 },
+      /**
+       * A Learn to Type page lost `afterLosses` times in a row gets gentler with
+       * each further try (campaign.ts `easeAfterLosses`, `World.streakLosses`):
+       * `step` fewer creatures and that much longer between them, down to
+       * `minShare` of the page, and one fewe
+  … (2963 more characters)
+  ```
+- **Shell:** Check what resetWorld clears
+
+  ```bash
+  grep -n "export function resetWorld" -A30 src/core/world.ts | grep -n "Losses\|^.*}$" | head; grep -n "PageParams" src/core/campaign.ts | head -2
+  ```
+- **Shell:** Read resetWorld
+
+  ```bash
+  sed -n 676,696p src/core/world.ts
+  ```
+- **Shell:** Add a test for the streak easing
+
+  ```bash
+  python3 - <<'EOF'
+  def rep(p,a,b):
+      s=open(p).read(); assert s.count(a)==1,(p,a); open(p,'w').write(s.replace(a,b))
+  rep('src/core/input.test.ts',"""  it('quits to the menu, clearing the page', () => {""","""  it('eases a Learn to Type page lost several times in a row, until it is cleared', () => {
+      const world = createWorld({ random: () => 0.5, makeContent: (keys) => createContentSource({ keys }) });
+      startApprentice(world, 12);
+      while (world.phase !== 'playing') confirm(world);
+      const full = { ...world.page.params };
+      const e = GAME_CONFIG.apprentice.streakEase;
+      const los
+  … (1156 more characters)
+  ```
+- **Shell:** Read the test file's imports
+
+  ```bash
+  sed -n 3,18p src/core/input.test.ts; grep -n "createContentSource" src/core/input.test.ts | head -2
+  ```
+- **Shell:** Fix the test imports and run the input tests
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/input.test.ts'; s=open(p).read()
+  s=s.replace("  selectDifficulty,\n  togglePause,","  selectDifficulty,\n  startApprentice,\n  togglePause,",1)
+  s=s.replace("import { MARGIN_X, WORLD_WIDTH, createPage, createWorld, spawnTarget, type World } from './world';","import { MARGIN_X, WORLD_WIDTH, createPage, createWorld, spawnTarget, stepWorld, type World } from './world';\nimport { createContentSource } from '../content/contentSource';",1)
+  open(p,'w').write(s)
+  EOF
+  npx vitest run src/core/input.test.ts 2>&1 | grep -E "✓|×|FAIL|Error|expected|Tests " | tail -15
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The rule is in. My test's forced game over didn't trigger, so I'm checking how other tests force one.
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Find how existing tests force a game over
+
+  ```bash
+  grep -rn "toBe('gameOver')" -B8 src/core/world.test.ts | head -30
+  ```
+- **Shell:** Force game overs by emptying the ink, and rerun the tests
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/input.test.ts'; s=open(p).read()
+  a="""      world.ink = 1;
+        world.targets = [];
+        spawnTarget(world, { text: 'a', x: MARGIN_X - 1, prevX: MARGIN_X - 1, lane: 0 });
+        stepWorld(world, 16);"""
+  b="""      world.ink = 0;
+        stepWorld(world, 16);"""
+  assert a in s; s=s.replace(a,b); open(p,'w').write(s)
+  EOF
+  npx vitest run src/core/input.test.ts 2>&1 | grep -E "×|FAIL|expected|Tests " | tail -8
+  ```
+- **Shell:** Document the change, add release 2.52.3, run checks and build
+
+  ```bash
+  python3 - <<'EOF'
+  def rep(p,a,b):
+      s=open(p).read(); assert s.count(a)==1,(p,a); open(p,'w').write(s.replace(a,b))
+  rep('docs/REQUIREMENTS.md',"""
+
+  ## 14. Open Questions / TODO""","""
+
+  ## A page lost again and again gets gentler (2.52.3)
+
+  With pages retried on their own (2.52.2), the study `2026-12-07-retry-page` showed the slow learner's real wall: it lost one Scrawler page 29 times in a row (chapter 13, page 2), already at the slowest pace `paceEase` allows. It types more slowly than Scrawlers arrive, so they pile up at the red line.
+
+  - **After two lost tries in a row at the same ordinary 
+  … (1312 more characters)
+  ```
+- **Shell:** Note the new easing in the core flow docs
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/CLAUDE.md'; s=open(p).read()
+  a="saved by `src/main.ts` as `SaveData.paceLosses`)."
+  assert s.count(a)==1
+  s=s.replace(a,a+"\n  A Learn to Type page lost several times in a row also comes back shorter and sparser: `pageFor` applies `easeAfterLosses` by `world.streakLosses` (not saved; reset when a page is cleared).")
+  open(p,'w').write(s)
+  EOF
+  sed -n 52,55p src/core/CLAUDE.md | cut -c1-140; npx vitest run src/contextMaps.test.ts 2>&1 | grep "Tests "
+  ```
+- **Shell:** Run the beginner study with the streak easing
+
+  ```bash
+  npm run beginner -- --personas average,kid,quick,slow --seeds 2 --hours 4 --speed 15 --parallel 4 --out docs/beginner-study/2026-12-07-streak-ease > <temp file> 2>&1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The fix for the slow learner's wall is in. A Learn to Type page that's been lost twice in a row now gets gentler with each new try: 15% fewer creatures, more time between them and one fewer on screen. It stops at 40% of the page and two creatures on screen. Clearing the page resets it, and boss pages keep their own easing.
+
+I chose this over slowing every page further, because it only changes a page someone is actually stuck on.
+
+- **Checks:** `npm run check` (842 tests, with a new one for this rule) and `npm run build` pass.
+- **Not checked in the browser:** the only visible change is fewer, sparser creatures after repeated losses. The study is the real check.
+- **Where it is:** on the branch `fix/scrawler-wall` as 2.52.3, with a release note, a requirements section and the `src/core` map updated. Nothing is committed yet.
+
+The study is running and writes to `docs/beginner-study/2026-12-07-streak-ease`; it should take about an hour. When it finishes I'll compare the slow learner's longest losing streak (29 last time), its moments wanting a grown-up and how far it gets against `2026-12-07-retry-page`.
+
+## 🧑 Prompt
+
+> Commit the working tree changes with a sensible message.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Export and scan the transcript, then show the working tree
+
+  ```bash
+  npm run transcript >/dev/null 2>&1; git checkout -- docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md 2>/dev/null; T=docs/transcripts/2026-12-06-continue-previous-session-ee8cf463.md; N=$(grep -ohE '/Users/[a-z]+' $T | sort -u | sed 's#/Users/##' | grep -v '^Shared$'); for n in $N; do perl -pi -e "s/\Q$n\E/[removed]/g" $T; done; grep -cE '/Users/[a-z]' $T; E=$(git config user.email); grep -cF "$E" $T; grep -ci [removed] $T; grep -oiE '.{0,20}(@gmail|@icloud|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}).{0,10}' $T | grep -vc "grep"; git status --short
   ```
 
 </details>

@@ -486,6 +486,12 @@ In study `2026-12-07-no-walls`, 40% of Learn to Type's ordinary pages were repla
 
 - **A lost Learn to Type page is tried again on its own**, as a boss page already was (`retriesPage` and `retryAfterLoss` in `input.ts`). The page starts with the score it began with and at least the ink the chapter began with. The game-over card's button reads "Try the page again (Enter)". Free Play still sends a lost ordinary page back to the chapter start ("Retry chapter").
 
+## A page lost again and again gets gentler (2.52.3)
+
+With pages retried on their own (2.52.2), the study `2026-12-07-retry-page` showed the slow learner's real wall: it lost one Scrawler page 29 times in a row (chapter 13, page 2), already at the slowest pace `paceEase` allows. It types more slowly than Scrawlers arrive, so they pile up at the red line.
+
+- **After two lost tries in a row at the same ordinary Learn to Type page, each further try is gentler** (`easeAfterLosses` in `campaign.ts`, `World.streakLosses`, `GAME_CONFIG.apprentice.streakEase`): 15% fewer creatures per try, with that much more time between them, and one fewer on screen, down to 40% of the page and two on screen. Clearing the page resets it. Boss pages keep their own easing (`boss.ease`).
+
 ## 14. Open Questions / TODO
 
 - [x] **Theme, art direction and audio.** See [DESIGN.md](DESIGN.md) (Inkwell direction). Name: **Inky Keys**.

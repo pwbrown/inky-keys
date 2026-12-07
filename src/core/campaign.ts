@@ -114,6 +114,23 @@ export function easeForBeginners(params: PageParams, chapter: number): PageParam
 }
 
 /**
+ * An ordinary Learn to Type page after `losses` lost tries in a row at it
+ * (GAME_CONFIG.apprentice.streakEase): shorter, sparser and fewer on screen.
+ */
+export function easeAfterLosses(params: PageParams, losses: number): PageParams {
+  const e = GAME_CONFIG.apprentice.streakEase;
+  const steps = losses - e.afterLosses + 1;
+  if (steps <= 0) return params;
+  const share = Math.max(e.minShare, 1 - e.step * steps);
+  return {
+    ...params,
+    size: Math.max(4, Math.round(params.size * share)),
+    spawnIntervalMs: params.spawnIntervalMs / share,
+    maxOnScreen: Math.max(Math.min(e.minOnScreen, params.maxOnScreen), params.maxOnScreen - steps),
+  };
+}
+
+/**
  * The boss on a chapter's last page (0-based chapter), or null before
  * bosses start. They take turns, one per chapter (`bossOrder`).
  */

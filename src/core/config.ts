@@ -568,6 +568,15 @@ export const GAME_CONFIG = {
      * study found pages past chapter 8 outran every persona, even on Relaxed.
      */
     paceEase: { afterLosses: 3, step: 0.1, minScale: 0.5, recoverPerChapter: 1 },
+    /**
+     * A Learn to Type page lost `afterLosses` times in a row gets gentler with
+     * each further try (campaign.ts `easeAfterLosses`, `World.streakLosses`):
+     * `step` fewer creatures and that much longer between them, down to
+     * `minShare` of the page, and one fewer on screen down to `minOnScreen`.
+     * Clearing the page resets it. The study `2026-12-07-retry-page` found the
+     * slow learner losing one Scrawler page 29 times in a row at the slowest pace.
+     */
+    streakEase: { afterLosses: 2, step: 0.15, minShare: 0.4, minOnScreen: 2 },
   },
 
   /**

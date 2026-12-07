@@ -13,10 +13,12 @@ import {
   retriesPage,
   retryChapter,
   selectDifficulty,
+  startApprentice,
   togglePause,
   typeChar,
 } from './input';
-import { MARGIN_X, WORLD_WIDTH, createPage, createWorld, spawnTarget, type World } from './world';
+import { MARGIN_X, WORLD_WIDTH, createPage, createWorld, spawnTarget, stepWorld, type World } from './world';
+import { createContentSource } from '../content/contentSource';
 
 function playingWorld(): World {
   const world = createWorld({ random: () => 0.5, keys: ['a', 'b'] });
@@ -325,6 +327,35 @@ describe('restart, retry and quit', () => {
     expect(world.page.index).toBe(1);
     expect(world.stats.score).toBe(100);
     expect(world.ink).toBe(100);
+  });
+
+  it('eases a Learn to Type page lost several times in a row, until it is cleared', () => {
+    const world = createWorld({ random: () => 0.5, makeContent: (keys) => createContentSource({ keys }) });
+    startApprentice(world, 12);
+    while (world.phase !== 'playing') confirm(world);
+    const full = { ...world.page.params };
+    const e = GAME_CONFIG.apprentice.streakEase;
+    const lose = () => {
+      world.ink = 0;
+      stepWorld(world, 16);
+      expect(world.phase).toBe('gameOver');
+      confirm(world);
+    };
+    for (let i = 1; i < e.afterLosses; i++) lose();
+    expect(world.page.params.size).toBe(full.size);
+    lose();
+    expect(world.streakLosses).toBe(e.afterLosses);
+    expect(world.page.params.size).toBeLessThan(full.size);
+    expect(world.page.params.spawnIntervalMs).toBeGreaterThan(full.spawnIntervalMs);
+    for (let i = 0; i < 20; i++) lose();
+    expect(world.page.params.size).toBeGreaterThanOrEqual(Math.round(full.size * e.minShare));
+    expect(world.page.params.maxOnScreen).toBeGreaterThanOrEqual(Math.min(e.minOnScreen, full.maxOnScreen));
+    // Clearing the page resets the streak.
+    world.targets = [];
+    world.page.spawned = world.page.params.size;
+    stepWorld(world, 16);
+    expect(world.phase).toBe('pageCleared');
+    expect(world.streakLosses).toBe(0);
   });
 
   it('quits to the menu, clearing the page', () => {

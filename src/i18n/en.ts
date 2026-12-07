@@ -722,6 +722,7 @@ export const en = {
   'release.2.44.0.carets': 'See where everyone is: teammates’ carets glide through the passage in their ink colour.',
   'release.2.45.0.coop': 'Free Play together: with a L-Ink party, everyone defends the same page and shares the ink.',
   'release.2.45.0.team': 'Team creatures carry a word for each player. Type yours, and your team’s best score is kept.',
+  'release.2.52.3.streakEase': 'Stuck on a Learn to Type page? Each new try brings fewer creatures, further apart.',
   'release.2.52.2.retryPage': 'Lost a page in Learn to Type? You try that page again, not the whole chapter.',
   'release.2.52.1.bosses': 'Learn to Type leaves out its two hardest bosses, the Spill and the Night Writer. You’ll still meet them in Free Play.',
   'release.2.52.1.lostCard': 'Out of ink in Learn to Type? The card shows only what went wrong: letters typed, what got past, wrong keys.',
