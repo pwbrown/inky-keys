@@ -1,6 +1,6 @@
 # Continue previous session
 
-Claude Code session started 2026-12-06. 29 prompts.
+Claude Code session started 2026-12-06. 36 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -2444,7 +2444,7 @@ I committed the change on `fix/ease-sooner` as `e130fde`, "Ease a lost Learn to 
 
 The study is still running, so its folder isn't in the commit. When it finishes I'll compare it with `2026-12-07-streak-ease` and commit the write-up on the same branch. Nothing is merged, tagged or pushed.
 
-<details><summary>4 tool calls</summary>
+<details><summary>5 tool calls</summary>
 
 - **Shell:** Compare the ease-sooner study with streak-ease
 
@@ -2486,6 +2486,393 @@ The study is still running, so its folder isn't in the commit. When it finishes 
   cd /Users/[removed]/projects/inky-keys && npm run transcript >/dev/null 2>&1; git checkout -- docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md 2>/dev/null; T=docs/transcripts/2026-12-06-continue-previous-session-ee8cf463.md; N=$(grep -ohE '/Users/[a-z]+' $T | sort -u | sed 's#/Users/##' | grep -v '^Shared$'); for n in $N; do perl -pi -e "s/\Q$n\E/[removed]/g" $T; done; grep -cE '/Users/[a-z]' $T; E=$(git config user.email); grep -cF "$E" $T; grep -ci [removed] $T; git add -A && git commit -q -F - <<'EOF'
   Beginner study: ease a lost page from the second try (2026-12-07-ea
   … (331 more characters)
+  ```
+- **Shell:** Update the study memory with the ease-sooner results
+
+  ```bash
+  cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory && python3 - <<'EOF'
+  import re
+  p='beginner-study-paused.md'; lines=open(p).read().split('\n')
+  i=next(i for i,l in enumerate(lines) if 'The latest is `2026-12-07-streak-ease`' in l)
+  start=lines[i].index('The latest is'); end=lines[i].index('Before it:')
+  lines[i]=lines[i][:start]+"The latest is `2026-12-07-ease-sooner` (2.52.4 on branch fix/ease-sooner until merged: streak easing from the 2nd try; slow learner's grown-up moments 46→31, all runs 65→50, quick unchanged). Before it: `2026-12-07-streak-ease` (2.52.3,
+  … (840 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Starting the easing from the second try helps, and it's worth keeping.
+
+| | Easing from the 3rd try | From the 2nd try |
+|---|---|---|
+| Slow learner's moments wanting a grown-up | 22 + 24 | 16 + 15 |
+| Slow learner's game overs | 46 + 46 | 40 + 36 |
+| All runs' moments wanting a grown-up | 65 | 50 |
+| Chapter reached: average / kid / slow | 25 / 18–19 / 19 | 26 / 19 / 19–20 |
+| Quick persona finishes in | 163–170 min | 164–173 min |
+
+The quick persona doesn't get carried along: it finishes in the same time, with more pages graded A or B than before.
+
+The one long losing streak this time was average-s2 losing the Doubler boss page at chapter 14 seven times in a row. Boss pages have their own easing, which this change doesn't touch, and the same boss took 2 tries in other runs. So I read it as chance, not a new problem.
+
+The slow learner still has 15–16 moments of wanting help in 4 hours, about one every 15 minutes. They're mostly the first full-strength tries at new pages. Helping further would mean making first tries gentler, which ties into the open "Normal is too big a step" question rather than this easing.
+
+I committed the study write-up on `fix/ease-sooner` as `6408913`, after the code commit `e130fde`; the transcript scan found nothing private. I also updated the study memory. Nothing is merged, tagged or pushed.
+
+Shall I merge `fix/ease-sooner` into `main` and tag 2.52.4?
+
+## 🧑 Prompt
+
+> Yes, merge and tag
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Fast-forward main, delete the branch, tag 2.52.4 and note it in memory
+
+  ```bash
+  git checkout -q main && git merge --ff-only fix/ease-sooner | tail -1 && git branch -d fix/ease-sooner && npm run release:tag 2>&1 | tail -3 && git log --oneline -1 --decorate && sed -i '' 's/(2.52.4 on branch fix\/ease-sooner until merged: /(2.52.4, merged and tagged 2026-12-07: /' /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory/beginner-study-paused.md
+  ```
+
+</details>
+
+### 🤖 Claude
+
+`main` is fast-forwarded to `6408913` and tagged `v2.52.4`, and the `fix/ease-sooner` branch is deleted. I also updated the study memory to say 2.52.4 is merged and tagged. Neither `main` nor the tag is pushed yet.
+
+Shall I push `main` and the `v2.52.4` tag?
+
+## 🧑 Prompt
+
+> Yes, push both
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Push main and the v2.52.4 tag
+
+  ```bash
+  git push origin main 2>&1 | tail -1 && git push origin v2.52.4 2>&1 | tail -1 && git status -sb | head -1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I pushed both. `main` went from `72edb0e` to `6408913` on GitHub, and the new tag `v2.52.4` is up. That should start the deploy and the Release workflow; I haven't checked that they ran.
+
+The main item still open is that Normal is too big a step up in Learn to Type. That also covers the slow learner's remaining trouble, which is first tries at new pages played at full strength.
+
+## 🧑 Prompt
+
+> Look at the Normal step next
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Read the hidden level rules and their settings
+
+  ```bash
+  grep -n "courseStep\|smoothRun\|easierThan\|harderThan" -A22 src/core/nudges.ts | sed -n 1,90p; grep -n "nudges:" -A30 src/core/config.ts | grep -n -i "course\|smooth\|step" 
+  ```
+- **Shell:** Read level settings and list each run's level changes
+
+  ```bash
+  sed -n 690,715p src/core/config.ts; sed -n 100,110p src/core/config.ts; cd docs/beginner-study/2026-12-07-ease-sooner && python3 - <<'EOF'
+  import json,glob
+  for f in sorted(glob.glob('runs/*.jsonl')):
+      run=f.split('/')[-1][:-6]; last=None; changes=[]
+      for line in open(f):
+          e=json.loads(line)
+          if e.get('type')=='pageStart' and e.get('mode')=='apprentice':
+              d=e['difficulty']
+              if d!=last: changes.append((round(e['playMs']/60000),e['chapter'],d)); last=d
+      print(run,changes)
+  EOF
+  ```
+- **Shell:** Count smooth chapters and coasting in the latest study
+
+  ```bash
+  grep -o "coasting[^|]*\|[0-9]* stretches[^.;]*\|six or more top grades[^.;]*" summary.md | head -12; python3 - <<'EOF'
+  import json,glob,collections
+  for f in sorted(glob.glob('runs/*.jsonl')):
+      run=f.split('/')[-1][:-6]; ch=collections.defaultdict(lambda:[0,0,0])
+      smooth=0
+      per=collections.defaultdict(lambda:{'go':0,'leaks':0})
+      for line in open(f):
+          e=json.loads(line)
+          if e.get('type')=='pageEnd' and e.get('mode')=='apprentice' and e['pages']!=e['page']:
+              p=per[e['chapter']]; p['go']+= e['result']=='gameOver'; p['leaks']+=e['leaks']
+      s=[c for c,p in per.
+  … (262 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+In the latest study (2.52.4), the step up to Normal hardly comes into it. Relaxed isn't too easy for any of the simulated players, so I'd leave the step as it is.
+
+**How the level works.** Learn to Type picks its own level. It starts at Relaxed and steps up to Normal after two "smooth" chapters in a row: no game over and at most one creature past the red line. It steps back down after three lost pages in a row.
+
+**What the study shows:**
+- **The step almost never happens.** Seven of eight runs stayed on Relaxed for the whole 4 hours. The only step up was quick-s2, at chapter 9, and it fell back to Relaxed at chapter 16.
+- **Smooth chapters are rare.** Quick had 3–4 in 22 chapters, average 1–2 in 21, and kid and slow 0–1. Even the quick persona lets about 11 creatures past per chapter.
+- **Nobody coasts.** No run had six top grades in a row. Most pages are graded D or F for everyone except the quick persona.
+- **Normal really is a big jump.** It's 33% faster, creatures come 30% more often, one more is on screen, they cost twice the ink, and wrong keys start costing ink. But nobody in the study is ready for even a smaller step.
+
+**Options:**
+1. **Leave it** (my pick). Drop "Normal is too big a step" from the open list. The study can't show a real fast child getting bored on Relaxed, so that question is better answered by watching a real player. The idea of judging skill by how close to the edge words get finished ([idea-finish-distance](idea-finish-distance-skill-signal.md)) could come back then.
+2. **Add in-between steps** from Relaxed toward Normal, so a step up is smaller and less likely to bounce back. It's real work across page settings, ink and wrong-key costs, and by the study only the quick persona would ever reach it.
+3. **Turn to the slow learner's remaining trouble**, its first tries at new pages, instead. For example, the slowdown after lost pages could wear off more slowly than one step per chapter cleared. That's where the 15–16 moments of wanting help come from.
+
+Which do you want: leave the Normal step as it is, add in-between steps, or work on the slow learner's first tries?
+
+## 🧑 Prompt
+
+> Leave it
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Record the decision to leave the Normal step in memory
+
+  ```bash
+  cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory && python3 - <<'EOF'
+  import re
+  p='beginner-study-paused.md'; s=open(p).read()
+  s=re.sub(r"Normal is too big a step \(only quick steps up[^)]*\)", "Normal step: decided 2026-12-07 to leave it (in ease-sooner nobody coasts on Relaxed, 7 of 8 runs never step up; revisit with a real fast player, see [[idea-finish-distance-skill-signal]])", s, count=1)
+  s=re.sub(r'description: "[^"]*"','description: "Beginner study: latest 2026-12-07-ease-sooner (2.52.4); Normal step left as is; open: slow learner\'s first tries"',s,c
+  … (380 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I left the Normal step unchanged. Nothing in the code or the repo changed. I only recorded in the study memory that we left it on 2026-12-07, and why. In the latest study nobody coasts on Relaxed, and 7 of the 8 runs never step up. A real fast player is the way to check it again, possibly using the finish-distance idea.
+
+The one thing still open from the beginner study is the slow learner's first try at each new page, which accounts for its 15–16 moments of wanting help in 4 hours.
+
+## 🧑 Prompt
+
+> Look at the slow learner's first tries next
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Break down the slow learner's losses by try and losing run
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/beginner-study/2026-12-07-ease-sooner && grep -n "patience" /Users/[removed]/projects/inky-keys/scripts/beginner/typist.ts | head -5; python3 - <<'EOF'
+  import json,collections
+  for run in ['slow-s1','slow-s2','kid-s1','average-s1']:
+      tries=collections.Counter(); kinds=collections.Counter(); first=0; later=0; runs=[]; cur=[]
+      for line in open(f'runs/{run}.jsonl'):
+          e=json.loads(line)
+          if e.get('type')!='pageEnd' or e.get('mode')!='apprentice': continue
+          key=(e['chapter'],e['page'])
+          boss=e['pages']==e['page']
+       
+  … (508 more characters)
+  ```
+- **Shell:** Find how the report counts moments wanting a grown-up
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && grep -n -i "grown-up\|patience\|fails" scripts/beginner/report.ts | head -20; grep -n "fails" scripts/beginner/driver.ts | head -12
+  ```
+- **Shell:** Read the fails counter and help-moment rule
+
+  ```bash
+  sed -n 160,185p scripts/beginner/driver.ts; grep -n "helpMoments" -B2 -A12 scripts/beginner/report.ts | grep -v "md.push" | head -40
+  ```
+- **Shell:** Find where the scripted player asks for help
+
+  ```bash
+  grep -n "wantsHelp\|unsure\|patience\|fails" scripts/beginner/career.ts | head -20
+  ```
+- **Shell:** Compare each help moment's chapter losses with its losses in a row
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/beginner-study/2026-12-07-ease-sooner && python3 - <<'EOF'
+  import json
+  for run in ['slow-s1','slow-s2','kid-s1','average-s2']:
+      moments=[]; fails=0; inrow=0; maxrow=0; per_ch=[]
+      for line in open(f'runs/{run}.jsonl'):
+          e=json.loads(line)
+          if e.get('type')=='pageEnd':
+              if e['result']=='gameOver':
+                  fails+=1; inrow+=1
+              else:
+                  inrow=0
+                  if e['page']==e['pages']: fails=0
+          if e.get('wantsHelp'): moments.append((e.get('minutes'), e.get('chapter'), fails, inrow))
+   
+  … (93 more characters)
+  ```
+- **Shell:** Measure first-try losses and real losing runs per persona
+
+  ```bash
+  python3 - <<'EOF'
+  import json,glob,collections
+  for f in sorted(glob.glob('runs/*.jsonl')):
+      run=f.split('/')[-1][:-6]; tries=collections.Counter(); firsts=0; firstLost=0; inrow=0; real=0; bossrow=0
+      for line in open(f):
+          e=json.loads(line)
+          if e.get('type')!='pageEnd' or e.get('mode')!='apprentice': continue
+          k=(e['chapter'],e['page']); boss=e['pages']==e['page']
+          if not boss and tries[k]==0:
+              firsts+=1; firstLost+= e['result']=='gameOver'
+          tries[k]+=1
+          if e['result']=='gameOver':
+              inrow+=1
+              if inrow==3: real+=1; 
+  … (188 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Most of the slow learner's 15–16 "moments of wanting help" come from how the study counts them, not from long losing runs.
+
+**The counting.** The report labels each moment "N game overs in a row". What the driver actually counts is game overs since the last finished chapter, and clearing an ordinary page doesn't reset that count. Before 2.52.2 that made sense, because a lost page sent the player back to page 1. Now a lost page is retried on its own, so the count runs on across pages the player cleared in between. Of slow-s1's 16 moments, only one came after three losses in a row; most came straight after a single loss.
+
+**The real picture, from study 2026-12-07-ease-sooner:**
+
+| Persona | First tries lost | Runs of 3+ losses in a row |
+|---|---|---|
+| Quick | 20–26% | 0–1 (a boss) |
+| Kid | 27–28% | 0 |
+| Average | 28–30% | 0–2 (all bosses) |
+| Slow | 38–42% | 1 (ch 18 page 2) |
+
+So the slow learner isn't getting stuck any more. It loses about 4 in 10 first tries at a new page, against about 3 in 10 for everyone else, and then gets through on the eased second or third try.
+
+What I'd do:
+1. **Fix the study's measure** (my pick, first). Count real losses in a row, reset by any cleared page, and keep "game overs in this chapter" as a second, separately labelled number. It's a small change to `scripts/beginner/driver.ts` and `career.ts`. Past studies stay as written, but I'd add a one-line note to the latest findings so their help counts aren't misread.
+2. **Then, optionally, ease first tries for the slow learner.** The slowdown after lost pages (`paceEase`) wears off one step per chapter cleared. Letting it wear off at half that rate would keep a struggling player's new pages slower for longer, without touching anyone who rarely loses. I'd run the study before and after with the corrected measure.
+
+Shall I fix the study's measure first, and then try the slower wear-off as a separate change?
+
+## 🧑 Prompt
+
+> Yes, fix measure
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Make a branch and find every use of the fails counter
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && git checkout -q -b chore/study-measure && grep -rn "fails" scripts/beginner/*.ts | grep -v "^scripts/beginner/driver.ts:1[67][0-9]" ; sed -n 50,65p scripts/beginner/driver.ts; sed -n 128,140p scripts/beginner/driver.ts; sed -n 30,42p scripts/beginner/career.ts
+  ```
+- **Shell:** Read how the report builds each run's summary
+
+  ```bash
+  sed -n 56,160p scripts/beginner/report.ts
+  ```
+- **Shell:** Count real losses in a row in the driver and report losing runs
+
+  ```bash
+  python3 - <<'EOF'
+  def rep(p,a,b):
+      s=open(p).read(); assert s.count(a)==1,(p,a); open(p,'w').write(s.replace(a,b))
+  # driver: two counters
+  rep('scripts/beginner/driver.ts',"""  /** Game overs since the last chapter was finished. */
+    fails: number;""","""  /** Game overs in a row: any cleared page resets it. */
+    fails: number;
+    /** Game overs since the last chapter was finished (cleared pages in between don't reset it). */
+    chapterFails: number;""")
+  rep('scripts/beginner/driver.ts',"""  let fails = 0;
+    let sitting = 0;""","""  let fails = 0;
+    let chapterFails = 0;
+    let sitting = 0;""")
+  … (3000 more characters)
+  ```
+- **Shell:** Find the report's summary table and struggling line
+
+  ```bash
+  grep -n "Struggling and coasting\|'| Run | Ended\|Hardest boss |\|md.push(\`| \${s.id}" scripts/beginner/report.ts | head; grep -n "Hardest boss" scripts/beginner/report.ts
+  ```
+- **Shell:** Read the summary table rows
+
+  ```bash
+  sed -n 206,214p scripts/beginner/report.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The driver now counts real losses in a row. Next I'm adding a "losing runs" column to the report and the second, labelled chapter-losses number.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Add losing runs to the report and recount a copy of the latest study
+
+  ```bash
+  python3 - <<'EOF'
+  def rep(p,a,b):
+      s=open(p).read(); assert s.count(a)==1,(p,a); open(p,'w').write(s.replace(a,b))
+  p='scripts/beginner/report.ts'
+  rep(p,"""  md.push('| Run | Ended | Minutes | Chapter reached | First page | Poor pages | Hardest boss | New things in 15 / 30 / 60 min |');
+    md.push('|---|---|---|---|---|---|---|---|');""","""  md.push('| Run | Ended | Minutes | Chapter reached | First page | Poor pages | Hardest boss | Losing runs (longest / 3+ in a row) | New things in 15 / 30 / 60 min |');
+    md.push('|---|---|---|---|---|---|---|---|---|');""")
+  rep(p,"""| ${wallText(s.worstW
+  … (1157 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The recount matches the hand analysis. Next I'm running a short career to check the new counter live, and updating the docs meanwhile.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Run a one-hour slow-learner career to check the new counter
+
+  ```bash
+  npm run beginner -- --personas slow --seeds 1 --hours 1 --speed 15 --parallel 1 --no-shots --out <temp file> > <temp file> 2>&1
+  ```
+- **Shell:** Find docs that describe the help moments
+
+  ```bash
+  grep -n "grown-up\|game overs in a row\|patience" docs/beginner-study/README.md scripts/beginner/CLAUDE.md 2>/dev/null | head; ls scripts/beginner
+  ```
+- **Shell:** Document the corrected measure in the README and latest findings
+
+  ```bash
+  python3 - <<'EOF'
+  def rep(p,a,b):
+      s=open(p).read(); assert s.count(a)==1,(p,a); open(p,'w').write(s.replace(a,b))
+  rep('docs/beginner-study/README.md',"""- **Q1**: what the main menu put first on each visit, and the moments they'd have wanted a grown-up (more game overs in a row than the persona's `patience`).""","""- **Q1**: what the main menu put first on each visit, and the moments they'd have wanted a grown-up (at least the persona's `patience` game overs in a row; any cleared page ends a run). Also the losing runs from the page results (longest, and runs of three or more) and the chapt
+  … (1187 more characters)
+  ```
+- **Shell:** Run checks and record the corrected measure in memory
+
+  ```bash
+  npm run check 2>&1 | grep -E "FAIL|error|Tests "; cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory && python3 - <<'EOF'
+  import re
+  p='beginner-study-paused.md'; s=open(p).read()
+  s=s.replace("slow learner still ~15 grown-up moments in 4 h, from first tries at full strength;","the study's grown-up count was wrong until chore/study-measure (counted chapter game overs, not in a row); recounted, slow has 1 run of 3 losses per 4 h, loses 38-42% of first tries vs 20-30%; option left: paceEase recoverPerChapter 1→0.5;")
+  s=re.sub(r'description: "[^"]*"','description: "
+  … (526 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I'm waiting for the one-hour check run to confirm the new counter in a live career. Checks pass.
+
+## 🧑 Prompt
+
+> Commit the working tree changes with a sensible message.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Export and scan the transcript, then show the working tree
+
+  ```bash
+  npm run transcript >/dev/null 2>&1; git checkout -- docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md 2>/dev/null; T=docs/transcripts/2026-12-06-continue-previous-session-ee8cf463.md; N=$(grep -ohE '/Users/[a-z]+' $T | sort -u | sed 's#/Users/##' | grep -v '^Shared$'); for n in $N; do perl -pi -e "s/\Q$n\E/[removed]/g" $T; done; grep -cE '/Users/[a-z]' $T; E=$(git config user.email); grep -cF "$E" $T; grep -ci [removed] $T; grep -oiE '.{0,20}(@gmail|@icloud|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}).{0,10}' $T | grep -vc grep; git status --short
   ```
 
 </details>

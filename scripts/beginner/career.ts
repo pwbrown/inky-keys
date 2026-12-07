@@ -37,7 +37,7 @@ export const scripted: Decider = async (screen, context) => {
     case 'pageCleared':
       return { readMs, action: { kind: 'key', key: 'Enter' } };
     case 'gameOver':
-      return { readMs, action: { kind: 'key', key: 'Enter' }, note: context.fails >= persona.patience ? { wantsHelp: `${context.fails} game overs in a row` } : undefined };
+      return { readMs, action: { kind: 'key', key: 'Enter' }, note: context.fails >= persona.patience ? { wantsHelp: `${context.fails} game overs in a row`, chapterFails: context.chapterFails } : undefined };
     case 'paused':
       return { readMs, action: { kind: 'key', key: 'Escape' } };
     case 'notebookComplete':

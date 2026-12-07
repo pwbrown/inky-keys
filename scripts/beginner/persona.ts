@@ -57,6 +57,7 @@ export function inboxDecider(inbox: string, waitMinutes: number, maxQuestions: n
       question: asked,
       minutesPlayed: Math.round(context.minutes),
       gameOversInARow: context.fails,
+      gameOversThisChapter: context.chapterFails,
       screenshot: `${n}.png`,
       // Cards drawn on the page itself have no text here: read them from the screenshot.
       dialogText: top?.text ?? null,

@@ -40,7 +40,8 @@ What the summary shows, by question:
 - **Q3**: per chapter, the minutes spent, pages, game overs, grades and accuracy, against how fast the simulated player could type then (`Player wpm`) and the page's creature speed. Also the longest run of game overs, the share of pages graded D, F or game over, and stretches of six or more top grades in a row (coasting).
 - **Q4**: every first (tip, new keys, dialog, sticker toast, first boss, first power), with the counts for the first 15, 30, 60 and 120 minutes and the busiest ten minutes.
 - **Q5**: any suggestion the game made ("Ready for more?"), and whether they took it.
-- **Q1**: what the main menu put first on each visit, and the moments they'd have wanted a grown-up (more game overs in a row than the persona's `patience`).
+- **Q1**: what the main menu put first on each visit, and the moments they'd have wanted a grown-up (at least the persona's `patience` game overs in a row; any cleared page ends a run). Also the losing runs from the page results (longest, and runs of three or more) and the chapters with three or more game overs in all.
+  - Studies up to `2026-12-07-ease-sooner` counted a moment from game overs since the last finished chapter, with cleared pages in between not resetting it. Once a lost page was retried on its own (2.52.2), that overcounted: most of those moments came straight after a single loss. Their losing runs can be recounted from `runs/` with `report.ts`.
 
 ## Layer 2: persona walkthrough
 

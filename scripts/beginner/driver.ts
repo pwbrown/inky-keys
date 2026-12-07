@@ -55,8 +55,10 @@ export interface Context {
   persona: Persona;
   /** Simulated minutes so far (play plus reading). */
   minutes: number;
-  /** Game overs since the last chapter was finished. */
+  /** Game overs in a row: any cleared page resets it. */
   fails: number;
+  /** Game overs since the last chapter was finished (cleared pages in between don't reset it). */
+  chapterFails: number;
   /** Whether this screen (by its text) has been seen before. */
   seenBefore: boolean;
   /** How many times in a row this same screen has come back (a press that changed nothing). */
@@ -132,6 +134,7 @@ export async function runCareer(options: CareerOptions): Promise<void> {
   let playMs = 0;
   let typist: TypistState | undefined;
   let fails = 0;
+  let chapterFails = 0;
   let sitting = 0;
   let sittingStart = 0;
   let shots = 0;
@@ -164,11 +167,16 @@ export async function runCareer(options: CareerOptions): Promise<void> {
     playMs = Number(await browser.evaluate('window.__study ? window.__study.playMs() : 0')) || playMs;
     for (const entry of entries) {
       const minutesAt = (readMs + Number(entry.playMs)) / 60000;
-      // Game overs since the chapter was last finished: a lost boss page sends them back to page 1,
-      // so clearing an early page again doesn't count as getting past it.
+      // Game overs in a row (a lost page is tried again on its own since 2.52.2, so any cleared page
+      // is getting past it), and game overs since the chapter was last finished.
       if (entry.type === 'pageEnd') {
-        if (entry.result === 'gameOver') fails++;
-        else if (entry.page === entry.pages) fails = 0;
+        if (entry.result === 'gameOver') {
+          fails++;
+          chapterFails++;
+        } else {
+          fails = 0;
+          if (entry.page === entry.pages) chapterFails = 0;
+        }
       }
       if (entry.type === 'pageStart') played = true;
       if (entry.type !== 'phase') log({ ...entry, minutes: round(minutesAt), sitting });
@@ -179,6 +187,7 @@ export async function runCareer(options: CareerOptions): Promise<void> {
     persona,
     minutes: minutes(),
     fails,
+    chapterFails,
     seenBefore,
     repeats: same,
     screenshot: () => browser.screenshot(),

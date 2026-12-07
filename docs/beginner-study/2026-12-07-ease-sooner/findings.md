@@ -24,4 +24,6 @@ The same study as `2026-12-07-streak-ease` (`--personas average,kid,quick,slow -
 
 **1. Keep it.** Starting one try sooner helps the slow learner most and changes little for anyone else.
 
+> **Correction (later the same day):** the "moments they'd want a grown-up" in this study (and in `retry-page` and `streak-ease`) counted game overs since the last finished chapter, not in a row. Recounted from the page results, the slow learner had one run of three losses in a row in each run (the longest was 3), and the only longer runs were average-s2's boss page (7) and quick-s2's (4). It loses 38–42% of its first tries at a new page, against 20–30% for the others. See `docs/beginner-study/README.md`.
+
 **2. The slow learner still has 15–16 moments of wanting help in 4 hours,** mostly runs of three losses, each new page tried once at full strength and then eased. That's about one every 15 minutes. Further help for it would mean a gentler first try, which is the open "Normal is too big a step" and Relaxed-floor question, not streak easing.
