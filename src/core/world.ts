@@ -23,7 +23,7 @@ import {
   type TargetKind,
 } from './config';
 import { bossToCome, costsBossInk, spawnBoss as spawnBossOf, stepBosses } from './bosses';
-import { ABILITIES, type AbilityId, type ActiveAbility } from './abilities';
+import { ABILITIES, abilityCost, type AbilityId, type ActiveAbility } from './abilities';
 import { guidedSpawn, pendingBriefings, pendingNote, type MechanicId } from './mechanics';
 import { heldBack } from './pushBack';
 import { seeded } from './rng';
@@ -179,6 +179,8 @@ export type GameEvent =
   | { type: 'passiveReady'; id: 'eraser' | 'blottingPaper' }
   /** A newly taught creature arrived for its guided first try. */
   | { type: 'guide'; id: MechanicId; target: Target }
+  /** A power's first try: the page slows and asks for its key (`World.powerTry`). */
+  | { type: 'powerTry'; id: ActiveAbility }
   /** The Eraser forgave a wrong key. */
   | { type: 'eraserUsed'; key: string; targetId: number | null }
   /** Blotting paper soaked up a creature at the margin. */
@@ -315,6 +317,12 @@ export interface World {
    * nothing else spawns until it has been dealt with.
    */
   guide: { id: MechanicId; targetId: number | null; spawned: boolean } | null;
+  /**
+   * A power's first try, set up by its card: `askedMs` is null until enough
+   * creatures are on the page, then counts the real time spent asking for its
+   * key while the page crawls (GAME_CONFIG.abilities.try). Cleared once used.
+   */
+  powerTry: { id: ActiveAbility; askedMs: number | null } | null;
   /** The creature carrying the margin note (M39), shown once ever, or null. */
   marginNote: number | null;
   /** Correct keys since the last mistake, leak or streak refill (GAME_CONFIG.recovery.streak). */
@@ -548,6 +556,7 @@ export function createWorld(options: WorldOptions = {}): World {
     seenMechanics: [],
     briefing: [],
     guide: null,
+    powerTry: null,
     marginNote: null,
     cleanRun: 0,
     abilities: options.abilities ?? ABILITIES,
@@ -642,6 +651,7 @@ export function setPhase(world: World, phase: GamePhase): void {
  */
 export function beginPage(world: World): void {
   world.guide = null;
+  world.powerTry = null;
   world.marginNote = null;
   world.eraserGraceMs = 0;
   world.smudges = [];
@@ -1073,7 +1083,8 @@ export function revealLoneGhosts(world: World): void {
 export function stepWorld(world: World, realStepMs: number): void {
   if (world.phase !== 'playing') return;
   // The ability wheel slows everything: creatures, spawning, timers and the clock.
-  const clockMs = realStepMs * world.timeScale;
+  // So does a power's first try while it asks for the key.
+  const clockMs = realStepMs * world.timeScale * stepPowerTry(world, realStepMs);
   world.stats.playMs += clockMs;
   world.pageStats.playMs += clockMs;
 
@@ -1220,6 +1231,33 @@ function keepsPace(world: World): boolean {
  */
 export function paceEase(world: World): number {
   return keepsPace(world) ? paceEaseScale(world.paceLosses) : 1;
+}
+
+/**
+ * A power's first try (`World.powerTry`): once enough creatures are on the
+ * page to show it working, ask for its key and slow the page right down, for
+ * up to `maxMs` of real time. Returns the time scale for this step.
+ */
+export function stepPowerTry(world: World, realStepMs: number): number {
+  const tryOf = world.powerTry;
+  if (!tryOf) return 1;
+  const { askTargets, timeScale, maxMs } = GAME_CONFIG.abilities.try;
+  if (world.charges < abilityCost(tryOf.id, world.difficulty) || !world.abilities.includes(tryOf.id)) {
+    world.powerTry = null;
+    return 1;
+  }
+  if (tryOf.askedMs === null) {
+    const onPage = world.targets.filter((t) => !t.bottle && !t.boss && !t.entering).length;
+    if (onPage < askTargets) return 1;
+    tryOf.askedMs = 0;
+    world.events.push({ type: 'powerTry', id: tryOf.id });
+  }
+  tryOf.askedMs += realStepMs;
+  if (tryOf.askedMs > maxMs) {
+    world.powerTry = null;
+    return 1;
+  }
+  return timeScale;
 }
 
 /** How fast this page runs: the slower of `bossEase` and `paceEase`. */

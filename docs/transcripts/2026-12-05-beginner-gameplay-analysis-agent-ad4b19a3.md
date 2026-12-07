@@ -1,6 +1,6 @@
 # Beginner gameplay analysis agent
 
-Claude Code session started 2026-12-05. 55 prompts.
+Claude Code session started 2026-12-05. 57 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -68,7 +68,7 @@ Gathering is done. I've confirmed the game already exposes `window.inkling` and 
 
 <details><summary>1 tool call</summary>
 
-- **Wrote** `/Users/[removed]/.claude/plans/i-have-been-slowly-lexical-diffie-of-[removed].md`
+- **Wrote** `/Users/[removed]/.claude/plans/i-have-been-slowly-lexical-diffie-of-ad4b19a3-7ba9-4022-a781-05759b522cff.md`
 
 </details>
 
@@ -78,7 +78,7 @@ Gathering is done. I've confirmed the game already exposes `window.inkling` and 
 
 <details><summary>1 tool call</summary>
 
-- **Edited** `/Users/[removed]/.claude/plans/i-have-been-slowly-lexical-diffie-of-[removed].md`
+- **Edited** `/Users/[removed]/.claude/plans/i-have-been-slowly-lexical-diffie-of-ad4b19a3-7ba9-4022-a781-05759b522cff.md`
 
 </details>
 
@@ -1051,7 +1051,7 @@ The only hit is `/Users/[removed]`, the mistyped path from my failed write earli
 - **Shell:** Redact the mistyped path and recheck for personal names
 
   ```bash
-  sed -i '' 's#/Users/[removed]#/Users/[removed]#g' 2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && grep -c "playerbrown" 2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; grep -n "[removed]\|[removed]" *.md | head -3
+  sed -i '' 's#/Users/[removed]#/Users/[removed]#g' 2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && grep -c "[removed]" 2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; grep -n "[removed]\|[removed]" *.md | head -3
   ```
 
 </details>
@@ -1796,7 +1796,7 @@ The re-export brought back the mistyped home path that was redacted last time. I
 - **Shell:** Redact path and inspect tracker mentions
 
   ```bash
-  cd docs/transcripts && F=2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#/Users/[removed]#/Users/[removed]#g; s#playerbrown#[removed]#g' $F && grep -c "playerbrown" $F; grep -n 'doubleclick\|slickdeals\|adnxs\|9942528E\|duid' $F | cut -c1-220
+  cd docs/transcripts && F=2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#/Users/[removed]#/Users/[removed]#g; s#[removed]#[removed]#g' $F && grep -c "[removed]" $F; grep -n 'doubleclick\|slickdeals\|adnxs\|9942528E\|duid' $F | cut -c1-220
   ```
 - **Shell:** Check for email or home path in committed files
 
@@ -2424,7 +2424,7 @@ The loss count now survives a reload. It's still uncommitted on `feat/boss-easin
 - **Shell:** Export transcript and scan for private details
 
   ```bash
-  git branch --show-current && npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#/Users/[removed]#/Users/[removed]#g; s#playerbrown#[removed]#g' $F && grep -cEi 'gmail\.com|/Users/[removed]|playerbrown' $F; grep -nEi '(sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|api[_-]?key[=:]|bearer [a-z0-9]|password[=:])' $F | head -3; grep -nEo '(duid|dspuid|ta_id|cid)=[A-Za-z0-9-]{16,}' $F | head -3; git status --short
+  git branch --show-current && npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#/Users/[removed]#/Users/[removed]#g; s#[removed]#[removed]#g' $F && grep -cEi 'gmail\.com|/Users/[removed]|[removed]' $F; grep -nEi '(sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|api[_-]?key[=:]|bearer [a-z0-9]|password[=:])' $F | head -3; grep -nEo '(duid|dspuid|ta_id|cid)=[A-Za-z0-9-]{16,}' $F | head -3; git status --short
   ```
 
 </details>
@@ -2713,7 +2713,7 @@ Should I commit fix 2?
 - **Shell:** Export and scan the transcript
 
   ```bash
-  npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#playerbrown#[removed]#g' $F && perl -pi -e 's/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -cEi 'gmail\.com|/Users/[removed]|playerbrown|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|password[=:]' $F; git status --short
+  npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#[removed]#[removed]#g' $F && perl -pi -e 's/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -cEi 'gmail\.com|/Users/[removed]|[removed]|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|password[=:]' $F; git status --short
   ```
 - **Shell:** Commit fix 2
 
@@ -2967,7 +2967,7 @@ Should I commit fix 3?
 - **Shell:** Build, export and scan the transcript
 
   ```bash
-  npm run build 2>&1 | grep -iE "error|built in" | head -2; npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#playerbrown#[removed]#g' $F && perl -pi -e 's/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -cEi 'gmail\.com|/Users/[removed]|playerbrown|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|password[=:]' $F; git status --short
+  npm run build 2>&1 | grep -iE "error|built in" | head -2; npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#[removed]#[removed]#g' $F && perl -pi -e 's/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -cEi 'gmail\.com|/Users/[removed]|[removed]|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|password[=:]' $F; git status --short
   ```
 - **Shell:** Commit fix 3
 
@@ -3284,7 +3284,7 @@ Should I commit fix 4 and the study's no-reload change now?
 - **Shell:** Export and scan the transcript
 
   ```bash
-  npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#playerbrown#[removed]#g' $F && perl -pi -e 's/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -cEi 'gmail\.com|/Users/[removed]|playerbrown|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|password[=:]' $F; git status --short
+  npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && sed -i '' 's#[removed]#[removed]#g' $F && perl -pi -e 's/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -cEi 'gmail\.com|/Users/[removed]|[removed]|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|password[=:]' $F; git status --short
   ```
 - **Shell:** Commit fix 4
 
@@ -4091,7 +4091,7 @@ Runs are git-ignored, good. Now scanning the transcript diff with generic patter
 - **Shell:** See which personal paths the transcript contains
 
   ```bash
-  f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; grep -on "/Users/[^ \`\"')]\{0,40\}" $f | sort -t: -k2 | uniq -c -f0 | awk '{print $2}' | cut -d: -f2- | sort | uniq -c; git log -p -1 --format= -- $f | grep -c playerbrown; git log --format=%s -3 -- $f
+  f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; grep -on "/Users/[^ \`\"')]\{0,40\}" $f | sort -t: -k2 | uniq -c -f0 | awk '{print $2}' | cut -d: -f2- | sort | uniq -c; git log -p -1 --format= -- $f | grep -c [removed]; git log --format=%s -3 -- $f
   ```
 - **Shell:** See how earlier commits redacted the transcript
 
@@ -4101,12 +4101,12 @@ Runs are git-ignored, good. Now scanning the transcript diff with generic patter
 - **Shell:** Redact the personal path from the transcript
 
   ```bash
-  f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; perl -pi -e 's/playerbrown/[removed]/g; s/[removed]/[removed]/gi' $f; grep -ciE "playerbrown|[removed]|gmail" $f; git show HEAD:$f | grep -c "agent-ad4b19a3"
+  f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; perl -pi -e 's/[removed]/[removed]/g; s/[removed]/[removed]/gi' $f; grep -ciE "[removed]|[removed]|gmail" $f; git show HEAD:$f | grep -c "agent-ad4b19a3"
   ```
 - **Shell:** Show the remaining matches
 
   ```bash
-  f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; grep -noiE ".{30}(playerbrown|[removed]|gmail).{30}" $f
+  f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md; grep -noiE ".{30}([removed]|[removed]|gmail).{30}" $f
   ```
 - **Shell:** Read the previous redaction command
 
@@ -4628,12 +4628,12 @@ Shall I commit them?
 - **Shell:** Export the transcript, redact, and scan it
 
   ```bash
-  npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's/playerbrown/[removed]/g; s/[removed]/[removed]/gi; s/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -ciE 'playerbrown|[removed]|[a-z0-9._%+-]+@gmail|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]' $F; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}" $F | sort -u | head; git status --short docs/transcripts
+  npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's/[removed]/[removed]/g; s/[removed]/[removed]/gi; s/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -ciE '[removed]|[removed]|[a-z0-9._%+-]+@gmail|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]' $F; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}" $F | sort -u | head; git status --short docs/transcripts
   ```
 - **Shell:** Show the one remaining match
 
   ```bash
-  grep -noiE ".{40}(playerbrown|[removed]|@gmail|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]).{20}" docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md
+  grep -noiE ".{40}([removed]|[removed]|@gmail|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]).{20}" docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md
   ```
 
 </details>
@@ -5159,7 +5159,7 @@ Shall I commit this?
 - **Shell:** Export, redact and scan the transcript
 
   ```bash
-  npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's/playerbrown/[removed]/g; s/[removed]/[removed]/gi; s/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -noiE ".{30}(playerbrown|[removed]|@gmail|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]).{10}" $F | grep -v "gmail|" ; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}" $F | sort -u; git status --short
+  npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's/[removed]/[removed]/g; s/[removed]/[removed]/gi; s/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -noiE ".{30}([removed]|[removed]|@gmail|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]).{10}" $F | grep -v "gmail|" ; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}" $F | sort -u; git status --short
   ```
 
 </details>
@@ -5290,7 +5290,7 @@ Shall I push `main` and the tag?
 - **Shell:** See which workflows the push started
 
   ```bash
-  sleep 20; gh run list --repo pwbrown/inky-keys --limit 4 2>&1 | head -6
+  sleep 20; gh run list --repo [removed]/inky-keys --limit 4 2>&1 | head -6
   ```
 
 </details>
@@ -5299,7 +5299,7 @@ Shall I push `main` and the tag?
 
 I've pushed both: `main` moved from `3b8193e` to `efd8dd7`, and the `v2.50.1` tag is on GitHub.
 
-- **Release:** done. The workflow succeeded, so 2.50.1 is published as a [GitHub Release](https://github.com/pwbrown/inky-keys/releases/tag/v2.50.1) with the notes from the tag.
+- **Release:** done. The workflow succeeded, so 2.50.1 is published as a [GitHub Release](https://github.com/[removed]/inky-keys/releases/tag/v2.50.1) with the notes from the tag.
 - **Deploy and CI:** both were still running when I last checked, about 20 seconds after the push. The last deploy took about a minute, so inkykeys.com should have 2.50.1 shortly if it passes. Players will see the four notes in "What's new" on their next visit.
 
 ## 🧑 Prompt
@@ -5311,7 +5311,7 @@ I've pushed both: `main` moved from `3b8193e` to `efd8dd7`, and the `v2.50.1` ta
 - **Shell:** Check the deploy and CI results
 
   ```bash
-  gh run list --repo pwbrown/inky-keys --limit 3 2>&1 | cut -f1,2,4,5
+  gh run list --repo [removed]/inky-keys --limit 3 2>&1 | cut -f1,2,4,5
   ```
 
 </details>
@@ -5569,7 +5569,7 @@ Do you want to start on any of these findings, or commit the write-up and script
 - **Shell:** Branch, export the transcript, redact and scan it
 
   ```bash
-  git checkout -q -b chore/persona-walkthrough && git branch --show-current && npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's/playerbrown/[removed]/g; s/[removed]/[removed]/gi; s/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -noiE ".{30}(playerbrown|[removed]|@gmail|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]).{10}" $F | grep -v "gmail|"; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}" $F | sort -u; ls docs/beginner-
+  git checkout -q -b chore/persona-walkthrough && git branch --show-current && npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's/[removed]/[removed]/g; s/[removed]/[removed]/gi; s/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -noiE ".{30}([removed]|[removed]|@gmail|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]).{10}" $F | grep -v "gmail|"; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}" $F | sort -u; ls docs/beginner-
   … (44 more characters)
   ```
 
@@ -5922,7 +5922,7 @@ Shall I commit it?
 - **Shell:** Export, redact and scan the transcript
 
   ```bash
-  npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's/playerbrown/[removed]/g; s/[removed]/[removed]/gi; s/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -noiE ".{30}(playerbrown|[removed]|@gmail|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]).{10}" $F | grep -v "gmail|"; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}" $F | sort -u; git status --short
+  npm run transcript 2>&1 | tail -1 && F=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's/[removed]/[removed]/g; s/[removed]/[removed]/gi; s/\b[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/[id]/g; s/\b99[0-9A-F]{6}\b/[id]/g; s/\bdc[0-9a-f]{6}\b/[id]/g' $F && grep -noiE ".{30}([removed]|[removed]|@gmail|sk-[a-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|[Pp]assword[=:][^ ]).{10}" $F | grep -v "gmail|"; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}" $F | sort -u; git status --short
   ```
 - **Shell:** Commit the plain tips and version bump
 
@@ -5991,12 +5991,12 @@ Shall I tag v2.50.2 and push `main` and the tag?
 - **Shell:** Check the release, deploy and CI runs
 
   ```bash
-  sleep 75; gh run list --repo pwbrown/inky-keys --limit 3 2>&1 | cut -f1,2,4,5
+  sleep 75; gh run list --repo [removed]/inky-keys --limit 3 2>&1 | cut -f1,2,4,5
   ```
 - **Shell:** Check the release, deploy and CI runs
 
   ```bash
-  gh run list --repo pwbrown/inky-keys --limit 3 2>&1 | cut -f1,2,4,5
+  gh run list --repo [removed]/inky-keys --limit 3 2>&1 | cut -f1,2,4,5
   ```
 
 </details>
@@ -6006,7 +6006,7 @@ Shall I tag v2.50.2 and push `main` and the tag?
 I've tagged `v2.50.2` and pushed both `main` and the tag, so `main` matches GitHub again.
 
 The three GitHub workflows have started but hadn't finished when I last checked:
-- **Release** was queued. When it finishes, it publishes the [v2.50.2 GitHub Release](https://github.com/pwbrown/inky-keys/releases/tag/v2.50.2) with the note "Tips are shorter and use plainer words, like 'the red line' for the margin."
+- **Release** was queued. When it finishes, it publishes the [v2.50.2 GitHub Release](https://github.com/[removed]/inky-keys/releases/tag/v2.50.2) with the note "Tips are shorter and use plainer words, like 'the red line' for the margin."
 - **Deploy** and **CI** were running. Last time they took about a minute, after which inkykeys.com will have the new tips. Players will see the note in "What's new" on their next visit.
 
 ## 🧑 Prompt
@@ -6018,7 +6018,7 @@ The three GitHub workflows have started but hadn't finished when I last checked:
 - **Shell:** Confirm the 2.50.2 workflows finished
 
   ```bash
-  gh run list --repo pwbrown/inky-keys --limit 3 2>&1 | cut -f1,2,4,5
+  gh run list --repo [removed]/inky-keys --limit 3 2>&1 | cut -f1,2,4,5
   ```
 
 </details>
@@ -6126,7 +6126,7 @@ Thanks. That settles the design: up to Normal at most, a one-line toast when it 
 
 <details><summary>1 tool call</summary>
 
-- **Wrote** `/Users/[removed]/.claude/plans/i-have-been-slowly-lexical-diffie-of-[removed].md`
+- **Wrote** `/Users/[removed]/.claude/plans/i-have-been-slowly-lexical-diffie-of-ad4b19a3-7ba9-4022-a781-05759b522cff.md`
 
 </details>
 
@@ -6238,7 +6238,7 @@ Branch: `feat/beginner-first-course`. Release 2.51.0.
 <details><summary>2 tool calls</summary>
 
 - **Presented the plan** (shown above)
-- **Edited** `/Users/[removed]/.claude/plans/i-have-been-slowly-lexical-diffie-of-[removed].md`
+- **Edited** `/Users/[removed]/.claude/plans/i-have-been-slowly-lexical-diffie-of-ad4b19a3-7ba9-4022-a781-05759b522cff.md`
 
 </details>
 
@@ -6364,7 +6364,7 @@ Learn to Type teaches letters and space only; numbers and symbols are never taug
 <details><summary>2 tool calls</summary>
 
 - **Presented the plan** (shown above)
-- **Edited** `/Users/[removed]/.claude/plans/i-have-been-slowly-lexical-diffie-of-[removed].md`
+- **Edited** `/Users/[removed]/.claude/plans/i-have-been-slowly-lexical-diffie-of-ad4b19a3-7ba9-4022-a781-05759b522cff.md`
 
 </details>
 
@@ -8560,7 +8560,7 @@ I have what I need. Writing the plan:
 
 <details><summary>1 tool call</summary>
 
-- **Wrote** `/Users/[removed]/.claude/plans/i-have-been-slowly-lexical-diffie-of-[removed].md`
+- **Wrote** `/Users/[removed]/.claude/plans/i-have-been-slowly-lexical-diffie-of-ad4b19a3-7ba9-4022-a781-05759b522cff.md`
 
 </details>
 
@@ -9007,12 +9007,88 @@ Should I commit this?
 
 > Yes, commit it
 
-<details><summary>1 tool call</summary>
+<details><summary>2 tool calls</summary>
 
 - **Shell:** Export, redact and scan the transcript
 
   ```bash
   npm run transcript >/dev/null 2>&1; f=docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && perl -pi -e 's#/Users/[removed]#/Users/[removed]#g; s#\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b#[removed]#g' "$f" && for p in '/Users/[a-z]+' '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' '[a-z0-9._%+-]+@gmail\.com' '[removed]' '(sk|ghp|gho|xox)[a-zA-Z0-9_-]{16,}'; do printf '%s: ' "$p"; grep -Eoc "$p" "$f"; done; git status --short | grep -v "^ M src\|package"
   ```
+- **Shell:** Commit the change
+
+  ```bash
+  git add -u && git commit -q -F - <<'EOF'
+  Show off a new look, and ease the first-run setup (2.51.1)
+
+  - "Use it now" holds the card for a moment ("Using it ✓", the picture
+    hops; menu.equipShowMs), then the Nib shows off on the page: a ring,
+    "New look!", a cheer and a splash of its ink (Renderer.showOff)
+  - Setup says the name can be skipped, and the keyboard step shows its
+    guess in one line, with the full lists behind "Not right? Change it"
+  - From the persona walkthrough's findings 4 and 5
+  - Release notes, version bump, REQUIREMENTS, ui and render maps, and
+    the session transcript
+
+  Co-Aut
+  … (94 more characters)
+  ```
 
 </details>
+
+### 🤖 Claude
+
+I committed the change on `fix/unlock-and-setup` as `27ce722`, "Show off a new look, and ease the first-run setup (2.51.1)". It includes this session's transcript, which I scanned first; nothing private turned up.
+
+The branch isn't merged into `main` or pushed yet.
+
+Should I merge it into `main`?
+
+## 🧑 Prompt
+
+> Yes, merge it
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Fast-forward main and delete the branch
+
+  ```bash
+  git switch -q main && git merge --ff-only fix/unlock-and-setup | tail -1 && git branch -d fix/unlock-and-setup && git status -sb | head -1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+2.51.1 is merged into `main`, and the `fix/unlock-and-setup` branch is deleted. `main` is one commit ahead of GitHub; nothing is pushed or tagged yet.
+
+Should I tag 2.51.1 and push it?
+
+## 🧑 Prompt
+
+> Yes, tag and push
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Tag v2.51.1 and push main and the tag
+
+  ```bash
+  npm run release:tag 2>&1 | tail -3 && git push origin main 2>&1 | tail -1 && git push origin v2.51.1 2>&1 | tail -1 && git status -sb | head -1
+  ```
+- **Shell:** Check the release, CI and deploy runs
+
+  ```bash
+  sleep 45; gh run list --limit 3 2>&1 | cut -f1,2,4,5
+  ```
+- **Shell:** Check the release, CI and deploy runs
+
+  ```bash
+  gh run list --limit 3 2>&1 | cut -f1,2,4,5
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I tagged 2.51.1 as `v2.51.1` and pushed it to GitHub with `main`, so your local `main` and GitHub now match.
+
+GitHub started the Release, CI and Deploy jobs. When I last checked, Release was queued and CI and Deploy were running. The site will show 2.51.1 once Deploy finishes.

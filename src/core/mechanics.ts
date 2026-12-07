@@ -230,7 +230,8 @@ export function guidedSpawn(id: MechanicId): Partial<Target> | null {
 
 /**
  * Set a page up to teach what was just explained: the first new creature gets
- * a guided try, and each new ability is handed over ready to use once.
+ * a guided try, and each new ability is handed over ready to use once. The
+ * first new power to press also gets a try: the page will ask for its key.
  */
 export function applyBriefings(world: World, ids: readonly MechanicId[]): void {
   const creature = ids.find((id) => guidedSpawn(id) !== null);
@@ -242,6 +243,7 @@ export function applyBriefings(world: World, ids: readonly MechanicId[]): void {
     else if ((ABILITIES as readonly string[]).includes(id) && isActive(id as AbilityId)) {
       const cost = abilityCost(id as ActiveAbility, world.difficulty);
       world.charges = Math.min(GAME_CONFIG.abilities.maxCharges, Math.max(world.charges, cost));
+      world.powerTry ??= { id: id as ActiveAbility, askedMs: null };
     }
   }
 }

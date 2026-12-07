@@ -11,6 +11,7 @@
 import { TeamNibs, type ShownCreature } from './teamNibs';
 import { AbilityWheel, type WheelShown } from './abilityWheel';
 import { PAL_ID_PREFIX } from '../core/penPals';
+import { oneKeyPowers, wheelNumber } from '../core/abilities';
 import { coopPlayers, type TaggedEvent } from '../core/coop';
 import { badgeColor } from './raceView';
 import { charAt } from '../core/text';
@@ -823,6 +824,7 @@ export async function createRenderer(
       }
       case 'bottleMissed':
       case 'guide':
+      case 'powerTry':
         break;
       case 'phase':
         // A fresh page (or notebook) starts clean.
@@ -1328,14 +1330,22 @@ export async function createRenderer(
       const hintNote = hinted && hint && charAt(hinted.text, hinted.typed) === hint.char ? display().accentNote?.(hint.char, hint.key) : null;
       // The margin note (M39) goes on the first creature to come close to the margin, while nothing else has a note.
       const marginNoted = playing && !world.guide && !hintNote && world.marginNote !== null ? world.targets.find((g) => g.id === world.marginNote) : undefined;
-      const guided = playing && world.guide ? world.targets.find((g) => g.id === world.guide?.targetId) : hintNote ? hinted : marginNoted;
+      // A power's first try asks for its key over the creature nearest the margin, ahead of any other note.
+      const tryOf = playing && world.powerTry?.askedMs != null ? world.powerTry : null;
+      const tried = tryOf ? world.targets.filter((g) => !g.bottle && !g.boss && !g.entering).reduce<Target | undefined>((a, g) => (!a || g.x < a.x ? g : a), undefined) : undefined;
+      const guided = tried ?? (playing && world.guide ? world.targets.find((g) => g.id === world.guide?.targetId) : hintNote ? hinted : marginNoted);
       const guidedView = guided && views.get(guided.id);
       callout.visible = Boolean(guided && guidedView);
-      const noteId = world.guide ? world.guide.id : hintNote ? `accent:${hintNote}` : marginNoted ? 'margin' : null;
+      const noteId = tried && tryOf ? `try:${tryOf.id}` : world.guide ? world.guide.id : hintNote ? `accent:${hintNote}` : marginNoted ? 'margin' : null;
       if (guided && guidedView && noteId) {
         if (calloutId !== noteId) {
           calloutId = noteId;
-          calloutText.text = world.guide ? t(`tutorial.${world.guide.id}.hint` as MessageKey) : hintNote ?? t('tutorial.margin.hint');
+          calloutText.text =
+            tried && tryOf
+              ? t(oneKeyPowers(world.mode, world.keys) ? 'tutorial.try.key' : 'tutorial.try.wheel', { key: wheelNumber(tryOf.id) })
+              : world.guide
+                ? t(`tutorial.${world.guide.id}.hint` as MessageKey)
+                : (hintNote ?? t('tutorial.margin.hint'));
         }
         // The note sits above the creature (kept on the page), with a short pen stroke
         // down to it. The arrow ends clear of eyes, horns and crowns, and its head

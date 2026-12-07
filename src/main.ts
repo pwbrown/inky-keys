@@ -473,7 +473,8 @@ async function main(): Promise<void> {
   const refreshAbilities = () => {
     const reached = Math.max(store.data.apprentice.unlocked - 1, game.mode === 'apprentice' && game.phase !== 'ready' ? game.page.chapter : 0);
     // Powers this player switched off (Settings) are left out: no cards, no charges, no Eraser.
-    game.abilities = enabledAbilities(unlockedAbilities(reached, levelForInk(store.data.profile.ink)), store.data.powers);
+    // A power whose card was shown is kept, even if its unlock has since moved later.
+    game.abilities = enabledAbilities(unlockedAbilities(reached, levelForInk(store.data.profile.ink), store.data.tutorials.seen), store.data.powers);
     if (!game.abilities.includes('eraser')) game.eraser = false;
     if (!game.abilities.includes('blottingPaper')) game.shield = false;
   };
@@ -2547,7 +2548,9 @@ async function main(): Promise<void> {
         const power = game.phase === 'playing' ? oneKeyPower(game.mode, [...game.keys, ...game.accentLetters], digit, char) : null;
         if (power) {
           // Said once, naming the power and its key, since it's often fired by a slip.
-          if (game.abilities.includes(power) && useAbility(game, power) && game.tips && !game.seenMechanics.includes('oneKey')) {
+          // Not when the page just asked for that key (its first try): the player knows.
+          const asked = game.powerTry?.id === power && game.powerTry.askedMs !== null;
+          if (game.abilities.includes(power) && useAbility(game, power) && !asked && game.tips && !game.seenMechanics.includes('oneKey')) {
             game.seenMechanics = [...game.seenMechanics, 'oneKey'];
             store.update((save) => {
               save.tutorials.seen = [...game.seenMechanics];
@@ -2639,6 +2642,9 @@ async function main(): Promise<void> {
         const low = game.maxInk * GAME_CONFIG.lowInk;
         const lost = 'inkLost' in event ? (event.inkLost ?? 0) : 0;
         if (game.ink > 0 && game.ink < low && game.ink + lost >= low) sfx.play('lowInk');
+      }
+      if (event.type === 'powerTry') {
+        announcer.textContent = t(oneKeyPowers(game.mode, game.keys) ? 'tutorial.try.key' : 'tutorial.try.wheel', { key: wheelNumber(event.id) });
       }
       if (event.type === 'guide' || event.type === 'marginNote') {
         announcer.textContent = t(event.type === 'guide' ? (`tutorial.${event.id}.hint` as MessageKey) : 'tutorial.margin.hint');

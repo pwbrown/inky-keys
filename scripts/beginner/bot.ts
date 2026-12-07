@@ -12,6 +12,7 @@ import { pageGrade } from '../../src/core/grade.ts';
 import type { GameEvent, Target, World } from '../../src/core/world.ts';
 import { isRevealed, pageTotal } from '../../src/core/world.ts';
 import { canStart } from '../../src/core/bosses.ts';
+import { oneKeyPowers, wheelNumber } from '../../src/core/abilities.ts';
 import { type Persona, PERSONAS, Typist, type TypistState } from './typist.ts';
 
 export interface LogEntry {
@@ -30,8 +31,11 @@ interface Inkling {
 /** Game events copied to the log as they happen; the rest are only counted per page. */
 const DETAILED = new Set([
   'guide', 'marginNote', 'bossSpawn', 'bossDefeated', 'bottleSpawned', 'bottleMissed', 'charged', 'passiveReady',
-  'ability', 'abilityEnded', 'shieldUsed', 'eraserUsed', 'inkRestored', 'reset',
+  'ability', 'abilityEnded', 'shieldUsed', 'eraserUsed', 'inkRestored', 'reset', 'powerTry',
 ]);
+
+/** How long a beginner takes to read a power try's "Press 1 now!" and find the key (game ms). */
+const TRY_FIND_MS = 2500;
 
 interface Plan {
   targetId: number;
@@ -58,6 +62,7 @@ export function startBot(persona: Persona, seed: number, saved?: TypistState, pl
   let playMs = playMsBefore;
   let pageMs = 0;
   let plan: Plan | null = null;
+  let tryFindMs: number | null = null;
   let lastPhase = world.phase;
 
   const write = (type: string, fields: Record<string, unknown> = {}) => log.push({ playMs: Math.round(playMs), type, ...fields });
@@ -126,6 +131,17 @@ export function startBot(persona: Persona, seed: number, saved?: TypistState, pl
     playMs += budget;
     pageMs += budget;
     if (!typing) return;
+    // A power's first try asks for its key: they stop, find it and press it, as the note says.
+    const asked = world.powerTry?.askedMs != null && oneKeyPowers(world.mode, world.keys) ? world.powerTry : null;
+    if (asked) {
+      plan = null;
+      tryFindMs = (tryFindMs ?? TRY_FIND_MS) - budget;
+      if (tryFindMs > 0) return;
+      tryFindMs = null;
+      sendKey(String(wheelNumber(asked.id)), world.layout);
+      return;
+    }
+    tryFindMs = null;
     for (let presses = 0; presses < 6 && budget > 0; presses++) {
       if (!plan) plan = choose();
       if (!plan) return;

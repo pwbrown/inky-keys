@@ -338,11 +338,12 @@ export const GAME_CONFIG = {
       cost: { relaxed: 2, normal: 2, hard: 3, expert: 3 } satisfies Record<Difficulty, number>,
       pointsShare: 0.5,
       /**
-       * Chapter 5, after the Eraser: it was chapter 2 (or level 2), and the beginner
-       * study found a three-key chord at minute 5 too much for someone still finding D.
+       * Chapter 12, the second power to press. The persona walkthrough met three
+       * powers in its first 90 minutes and used none, so the active powers now come
+       * 5, 6 and 7 chapters apart, with the Paperweight (it only slows things) first.
        */
-      fromChapter: 4,
-      fromLevel: 4,
+      fromChapter: 11,
+      fromLevel: 9,
     },
     /**
      * Passive: forgives the next wrong key. Re-arms after a clean run that
@@ -353,9 +354,9 @@ export const GAME_CONFIG = {
     /** Pins the page down: every creature crawls for a few seconds. */
     paperweight: { cost: 1, durationMs: 5000, speedFactor: 0.35, fromChapter: 6, fromLevel: 5 },
     /** Shows ghost text and doubles points for a few seconds. */
-    highlighter: { cost: 1, durationMs: 6000, pointsFactor: 2, fromChapter: 10, fromLevel: 8 },
+    highlighter: { cost: 1, durationMs: 6000, pointsFactor: 2, fromChapter: 17, fromLevel: 14 },
     /** Passive: soaks up the next creature to reach the margin. Earned by a page with no leaks. */
-    blottingPaper: { fromChapter: 15, fromLevel: 12 },
+    blottingPaper: { fromChapter: 14, fromLevel: 11 },
     /**
      * Pen Pals (core/penPals.ts): for a few seconds, helpers type creatures
      * with you, each at `wpm`. They only go for creatures that have come at
@@ -363,13 +364,20 @@ export const GAME_CONFIG = {
      * they never snatch new arrivals, and never one you've started. Their
      * blots earn you no points; they never miss or earn charges.
      */
-    penPals: { cost: 2, durationMs: 8000, pals: 2, wpm: 32, jitter: 0.4, reachShare: 1 / 3, fromChapter: 21, fromLevel: 17 },
+    penPals: { cost: 2, durationMs: 8000, pals: 2, wpm: 32, jitter: 0.4, reachShare: 1 / 3, fromChapter: 24, fromLevel: 19 },
     /**
      * Hold Enter for the ability wheel (render/abilityWheel.ts): the game
      * runs at `timeScale` while it's open (not in co-op), and nothing can be
      * typed, so it's a breather, not a way to dodge.
      */
     wheel: { timeScale: 0.1 },
+    /**
+     * A power's first try, on the page after its card (`World.powerTry`): once
+     * `askTargets` creatures are on the page, the game slows to `timeScale` and
+     * a note asks for the power's key, so the player sees it work once. After
+     * `maxMs` of real time unanswered, the page goes on as usual.
+     */
+    try: { askTargets: 2, timeScale: 0.15, maxMs: 12000 },
   },
 
   /**

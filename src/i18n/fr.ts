@@ -151,6 +151,8 @@ export const fr: Messages = {
   'tutorial.bottle.body': 'Tape-le pour remplir ton encrier.',
   'tutorial.margin.title': 'La ligne rouge',
   'tutorial.margin.hint': 'Ne la laisse pas passer la ligne rouge !',
+  'tutorial.try.key': 'Appuie sur {key} maintenant !',
+  'tutorial.try.wheel': 'Maintiens Entrée, appuie sur {key} !',
   'tutorial.crimson.title': 'L’encre rouge',
   'tutorial.crimson.hint': 'Deux mots pour la battre',
   'tutorial.violet.title': 'L’encre violette',

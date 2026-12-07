@@ -4,7 +4,8 @@ import { GAME_CONFIG } from './config';
 import { APPRENTICE_CHAPTERS, apprenticeKeys } from './campaign';
 import { LAYOUTS } from '../content/layouts';
 import { restartPage, typeChar, useAbility } from './input';
-import { estimateWidth, MARGIN_X, WORLD_WIDTH, createWorld, isRevealed, markPageStart, spawnTarget, stepWorld, type World } from './world';
+import { applyBriefings } from './mechanics';
+import { beginPage, estimateWidth, MARGIN_X, WORLD_WIDTH, createWorld, isRevealed, markPageStart, spawnTarget, stepWorld, type World } from './world';
 
 const A = GAME_CONFIG.abilities;
 
@@ -26,23 +27,33 @@ describe('unlocking', () => {
   it('starts with nothing and adds abilities by Apprentice chapter', () => {
     expect(unlockedAbilities(0, 1)).toEqual([]);
     expect(unlockedAbilities(A.eraser.fromChapter, 1)).toEqual(['eraser']);
-    expect(unlockedAbilities(A.blotter.fromChapter, 1)).toEqual(['eraser', 'blotter']);
+    expect(unlockedAbilities(A.paperweight.fromChapter, 1)).toEqual(['eraser', 'paperweight']);
     // Not before the first boss.
-    expect(A.blotter.fromChapter).toBeGreaterThan(GAME_CONFIG.boss.fromApprenticeChapter);
-    expect(unlockedAbilities(A.blottingPaper.fromChapter, 1)).toEqual(ABILITIES.filter((id) => id !== 'penPals'));
+    expect(A.paperweight.fromChapter).toBeGreaterThan(GAME_CONFIG.boss.fromApprenticeChapter);
+    expect(unlockedAbilities(A.highlighter.fromChapter, 1)).toEqual(ABILITIES.filter((id) => id !== 'penPals'));
     expect(unlockedAbilities(A.penPals.fromChapter, 1)).toEqual(ABILITIES);
+    expect(A.penPals.fromChapter).toBeLessThan(APPRENTICE_CHAPTERS);
   });
 
   it('also unlocks by player level, for Practice-only players', () => {
-    expect(unlockedAbilities(0, A.paperweight.fromLevel)).toEqual(['eraser', 'blotter', 'paperweight']);
+    expect(unlockedAbilities(0, A.paperweight.fromLevel)).toEqual(['eraser', 'paperweight']);
     expect(unlockedAbilities(0, A.penPals.fromLevel)).toEqual(ABILITIES);
+    const levels = ABILITIES.map((id) => A[id].fromLevel);
+    expect(levels).toEqual([...levels].sort((a, b) => a - b));
   });
 
-  it('spaces the unlocks further apart each time', () => {
+  it('keeps a power whose card was already shown', () => {
+    expect(unlockedAbilities(A.paperweight.fromChapter, 1, ['blotter', 'combo'])).toEqual(['eraser', 'paperweight', 'blotter']);
+  });
+
+  it('unlocks in chapter order, with the powers to press further apart each time', () => {
     const chapters = ABILITIES.map((id) => A[id].fromChapter);
-    const gaps = chapters.slice(1).map((c, i) => c - chapters[i]!);
-    expect(gaps).toEqual([...gaps].sort((a, b) => a - b));
-    expect(new Set(gaps).size).toBe(gaps.length);
+    expect(chapters).toEqual([...chapters].sort((a, b) => a - b));
+    expect(new Set(chapters).size).toBe(chapters.length);
+    const pressed = ABILITIES.filter((id) => ACTIVE_ABILITIES.includes(id as never)).map((id) => A[id].fromChapter);
+    const gaps = pressed.slice(1).map((c, i) => c - pressed[i]!);
+    expect(gaps.every((g, i) => i === 0 || g > gaps[i - 1]!)).toBe(true);
+    expect(gaps[0]).toBeGreaterThanOrEqual(5);
     expect(abilityUnlockedAt(A.eraser.fromChapter)).toBe('eraser');
     expect(abilityUnlockedAt(0)).toBeNull();
   });
@@ -236,7 +247,7 @@ describe('Blotting paper', () => {
 describe('switching powers off', () => {
   it('leaves out passive or triggered powers, as the player chose', () => {
     expect(enabledAbilities(ABILITIES, { passive: true, triggered: true })).toEqual(ABILITIES);
-    expect(enabledAbilities(ABILITIES, { passive: false, triggered: true })).toEqual(['blotter', 'paperweight', 'highlighter', 'penPals']);
+    expect(enabledAbilities(ABILITIES, { passive: false, triggered: true })).toEqual(['paperweight', 'blotter', 'highlighter', 'penPals']);
     expect(enabledAbilities(ABILITIES, { passive: true, triggered: false })).toEqual(['eraser', 'blottingPaper']);
     expect(enabledAbilities(ABILITIES, { passive: false, triggered: false })).toEqual([]);
   });
@@ -275,5 +286,61 @@ describe('powers on one key in Learn to Type', () => {
       expect(keys.filter((k) => /\d/.test(k)), layout.id).toEqual([]);
       expect(oneKeyPowers('apprentice', keys)).toBe(true);
     }
+  });
+});
+
+describe('a power\'s first try', () => {
+  const STEP = 1000 / 60;
+  const tryWorld = () => {
+    const world = playingWorld({ abilities: ['paperweight'] });
+    world.page.spawned = world.page.params.size;
+    applyBriefings(world, ['paperweight']);
+    return world;
+  };
+  const pace = (world: World) => {
+    const target = world.targets[0]!;
+    const before = target.x;
+    stepWorld(world, STEP);
+    return before - target.x;
+  };
+
+  it('is set up by the power\'s card, with a charge to spend', () => {
+    const world = tryWorld();
+    expect(world.powerTry).toEqual({ id: 'paperweight', askedMs: null });
+    expect(world.charges).toBeGreaterThanOrEqual(abilityCost('paperweight', world.difficulty));
+  });
+
+  it('waits for creatures, then slows the page and asks for the key', () => {
+    const world = tryWorld();
+    drip(world, 700);
+    const usual = pace(world);
+    expect(world.events.some((e) => e.type === 'powerTry')).toBe(false);
+    drip(world, 800);
+    const asking = pace(world);
+    expect(world.events).toContainEqual({ type: 'powerTry', id: 'paperweight' });
+    expect(asking).toBeCloseTo(usual * A.try.timeScale);
+  });
+
+  it('ends once the power is used, and the page runs as usual', () => {
+    const world = tryWorld();
+    drip(world, 700);
+    drip(world, 800);
+    stepWorld(world, STEP);
+    expect(useAbility(world, 'paperweight')).toBe(true);
+    expect(world.powerTry).toBeNull();
+  });
+
+  it('gives up after a while unanswered', () => {
+    const world = tryWorld();
+    drip(world, 2000);
+    drip(world, 2100);
+    for (let ms = 0; ms <= A.try.maxMs + STEP; ms += STEP) stepWorld(world, STEP);
+    expect(world.powerTry).toBeNull();
+  });
+
+  it('is dropped when the page begins again', () => {
+    const world = tryWorld();
+    beginPage(world);
+    expect(world.powerTry).toBeNull();
   });
 });

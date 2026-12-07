@@ -40,3 +40,4 @@ Each file is exported from the session log with `npm run transcript` (see `scrip
 - [2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3](2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md)
 - [2026-12-05-nested-context-for-token-efficiency-89de99a0](2026-12-05-nested-context-for-token-efficiency-89de99a0.md)
 - [2026-12-05-start-the-next-milestone-312f582f](2026-12-05-start-the-next-milestone-312f582f.md)
+- [2026-12-06-continue-previous-session-ee8cf463](2026-12-06-continue-previous-session-ee8cf463.md)

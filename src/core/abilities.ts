@@ -7,8 +7,9 @@ import { GAME_CONFIG, type Difficulty } from './config';
 export type AbilityId = 'blotter' | 'eraser' | 'paperweight' | 'highlighter' | 'blottingPaper' | 'penPals';
 
 /** In unlock order. */
-// The Eraser comes first: it asks nothing of a beginner. The Blotter (a key chord) waits until after the first boss.
-export const ABILITIES: readonly AbilityId[] = ['eraser', 'blotter', 'paperweight', 'highlighter', 'blottingPaper', 'penPals'];
+// The Eraser comes first: it asks nothing of a beginner. Then one power to press at a
+// time, further apart each time, with the passive Blotting paper between them.
+export const ABILITIES: readonly AbilityId[] = ['eraser', 'paperweight', 'blotter', 'blottingPaper', 'highlighter', 'penPals'];
 
 /** Abilities the player fires with a key, spending charges. In key order: 1, 2, 3, 4 (and on the Enter wheel). */
 export type ActiveAbility = 'paperweight' | 'highlighter' | 'blotter' | 'penPals';
@@ -55,12 +56,14 @@ export function abilityCost(id: ActiveAbility, difficulty: Difficulty = 'normal'
 /**
  * Abilities a player has: `chapterReached` is the furthest Apprentice chapter
  * they have opened (0-based) and `level` their player level. Either is enough,
- * so players who only use Practice still earn them.
+ * so players who only use Practice still earn them. `seen` (the tips already
+ * shown) keeps a power its card has handed over, so moving an unlock later
+ * never takes one away.
  */
-export function unlockedAbilities(chapterReached: number, level: number): AbilityId[] {
+export function unlockedAbilities(chapterReached: number, level: number, seen: readonly string[] = []): AbilityId[] {
   return ABILITIES.filter((id) => {
     const { fromChapter, fromLevel } = GAME_CONFIG.abilities[id];
-    return chapterReached >= fromChapter || level >= fromLevel;
+    return chapterReached >= fromChapter || level >= fromLevel || seen.includes(id);
   });
 }
 

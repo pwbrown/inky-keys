@@ -188,6 +188,7 @@ export function useAbility(world: World, id: ActiveAbility): boolean {
     if (victims.length === 0) return false;
     world.charges -= cost;
     world.events.push({ type: 'ability', id });
+    if (world.powerTry?.id === id) world.powerTry = null;
     const { perChar, perTarget } = GAME_CONFIG.points;
     for (const target of victims) {
       const points = Math.round((perTarget + perChar * [...target.text].length) * config.blotter.pointsShare);
@@ -203,6 +204,7 @@ export function useAbility(world: World, id: ActiveAbility): boolean {
   }
   world.charges -= cost;
   world.events.push({ type: 'ability', id });
+  if (world.powerTry?.id === id) world.powerTry = null;
   return true;
 }
 
@@ -603,6 +605,7 @@ function restoreTo(world: World, snapshot: StartSnapshot): void {
   world.inkLost = { leaks: 0, mistakes: 0 };
   newTeamPage(world);
   world.guide = null;
+  world.powerTry = null;
   world.events.push({ type: 'reset' });
   markPageStart(world);
   setPhase(world, 'playing');

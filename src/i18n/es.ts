@@ -151,6 +151,8 @@ export const es: Messages = {
   'tutorial.bottle.body': 'Escríbelo para rellenar tu tintero.',
   'tutorial.margin.title': 'La línea roja',
   'tutorial.margin.hint': '¡Que no cruce la línea roja!',
+  'tutorial.try.key': '¡Pulsa {key} ahora!',
+  'tutorial.try.wheel': '¡Mantén Intro y pulsa {key}!',
   'tutorial.crimson.title': 'La tinta roja',
   'tutorial.crimson.hint': 'Dos palabras para vencerla',
   'tutorial.violet.title': 'La tinta morada',
