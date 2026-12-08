@@ -672,15 +672,29 @@ Stickers arrive the moment they're earned, with a toast in the corner that doesn
 
 **Changed:** the HUD shows each power as an icon instead of its name and key. Tab only lets go of the creature you're typing. The Speed Test's ghost is off unless asked for (the passage's ghost button, or Race your ghost (G) on the card), and its caret and lines glide. Up to five tip cards before a page, so the spacebar card is back on page 1, and the space on drips is a wide drawn bar. "a L-Ink party" throughout. The snapshot tour adds `powers` and `wheel`, and `speed-test-ghost` now races with G.
 
+### M48: The Snob (2.55.0)
+
+| The fifth difficulty | Its unlock | No second tries |
+|---|---|---|
+| <img src="m48/free-play-snob.png" width="280" alt="Free Play's difficulty picker with a fifth button below Expert, ticked and highlighted: The Snob, No powers. No second tries. Do try to keep up., on key 5"> | <img src="m48/snob-toast.png" width="280" alt="A Free Play page of drips with a toast in the bottom-left corner: Someone's been watching. The Snob is in Free Play now, above Expert."> | <img src="m48/snob-game-over.png" width="280" alt="The Out of ink card on The Snob: reached chapter 1, page 1, with the extra line The Snob doesn't do second tries, and the button Start a new notebook (Enter) where Retry chapter used to be"> |
+| Only once unlocked; Expert players never see it before. | One line, at the next page or the menu. | A loss ends the notebook. |
+
+**New:**
+- **The Snob**, a hidden difficulty above Expert: faster and busier, more ink per wrong key, **no powers** (the HUD has no icons), **no Restart page**, and a lost page ends the notebook (its card offers a new one). Bosses don't slow down after losses. Solo Free Play only; a party plays it on Expert.
+- **Unlocked by doing very well on Expert:** three chapters in a row from their first page, with nothing past the red line and words finished early. That's measured by **finish distance** (`src/core/finishDistance.ts`), how far a word had come when it was finished. The numbers are provisional (`GAME_CONFIG.snob.unlock`); a dev-only `?finish` readout shows it per page.
+- A secret sticker, **The Snob's Nod**, and a hint on the site's How to play pages. Save version 24.
+
+**Changed:** the snapshot tour adds `free-play-snob`, `snob-toast` and `snob-game-over`, and the co-op card step now runs the ink low so the page ends inside the script's 60 s limit.
+
 ## Keeping this up to date
 
 At the end of each milestone, run:
 
 ```bash
-npm run snapshots -- m47
+npm run snapshots -- m48
 ```
 
-That writes a standard set of shots to `docs/progression/m47/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, party-start, coop, coop-card, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, powers, wheel, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, speed-test-menu, speed-test-passages, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m47 holidays` takes only the holiday shots. Then:
+That writes a standard set of shots to `docs/progression/m48/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, party-start, coop, coop-card, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, powers, wheel, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, speed-test-menu, speed-test-passages, free-play-snob, snob-toast, snob-game-over, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m48 holidays` takes only the holiday shots. Then:
 
 1. Run `npm run snapshots -- latest` too, so the "Latest" column matches.
 2. Add a section under **Milestone by milestone** with one or two shots and what's **New** or **Changed**.

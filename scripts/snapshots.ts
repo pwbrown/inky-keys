@@ -377,7 +377,10 @@ const TEAM_ON_PAGE = `(async () => {
 /** Co-op: wait for the page to be cleared (bot teammates do the typing). */
 const COOP_PAGE_DONE = `(async () => {
   const w = window.inkling?.world;
-  for (let i = 0; i < 600 && w?.phase === 'playing'; i++) await new Promise((r) => setTimeout(r, 100));
+  // The host never types, so the page ends at the margin: nearly out of ink, it ends soon.
+  // Waits under the 60 s evaluate timeout (scripts/lib/cdp.ts).
+  if (w) w.ink = Math.min(w.ink, 1);
+  for (let i = 0; i < 500 && w?.phase === 'playing'; i++) await new Promise((r) => setTimeout(r, 100));
   document.querySelectorAll('.sticker-toast').forEach((el) => el.remove());
   return w?.phase ?? 'no world';
 })()`;
@@ -436,6 +439,42 @@ const SHOW_SPLASH = `(async () => {
 const RACE_TYPE_SOME = `(() => { const r = window.race; if (!r) return 'no race'; r.play("You don't know about me without you have raed", 160); return 'ok'; })()`;
 /** Ink Race demo: type the whole passage, so the card comes up. */
 const RACE_FINISH = `(() => { const r = window.race; if (!r) return 'no race'; r.play(r.test().text, 40); return 'ok'; })()`;
+
+/** The Snob (M48) unlocked and picked, as after three good Expert chapters (core/snob.ts). */
+const SNOB_UNLOCKED = `(() => {
+  const i = window.inkling;
+  if (!i?.store.data.snob) return 'no Snob';
+  i.store.update((s) => { s.snob.unlocked = true; s.difficulty = 'snob'; s.notebook = null; });
+  return 'ok';
+})()`;
+
+/** Past any "New on this page" cards, as Enter does. */
+const SKIP_BRIEFING = `(async () => {
+  for (let i = 0; i < 6 && window.inkling.world.phase === 'briefing'; i++) {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true }));
+    window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', bubbles: true }));
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  return window.inkling.world.phase;
+})()`;
+
+/** The one-line toast The Snob's unlock shows (src/main.ts), drawn over the page. */
+const SNOB_TOAST = `(async () => {
+  const { showNoteToast } = await import('/src/ui/tipToast.ts');
+  const { t } = await import('/src/i18n/index.ts');
+  document.querySelectorAll('.sticker-toast').forEach((el) => el.remove());
+  showNoteToast(document.body, t('snob.unlocked.title'), t('snob.unlocked.body'), 60000);
+  return 'ok';
+})()`;
+
+/** Lose a Snob page: almost out of ink, then wait for a creature to reach the margin. */
+const SNOB_LOSE = `(async () => {
+  const w = window.inkling.world;
+  document.querySelectorAll('.sticker-toast').forEach((el) => el.remove());
+  w.ink = 1;
+  for (let i = 0; i < 300 && w.phase === 'playing'; i++) await new Promise((r) => setTimeout(r, 100));
+  return w.phase;
+})()`;
 
 const MAIN_TOUR: Step[] = [
   // The one-time "Made for a keyboard" notice on a phone (M29), then back to a desktop.
@@ -525,6 +564,11 @@ const MAIN_TOUR: Step[] = [
   { wait: 900 }, { eval: CLEAR_TOASTS }, { shot: 'speed-test-ghost' },
   // The Speed Test menu's two groups and choosing a passage (M46), with the best just kept.
   { key: 'Escape' }, { wait: 500 }, { shot: 'speed-test-menu' }, { key: 'c' }, { wait: 500 }, { eval: SCROLL_TOP }, { shot: 'speed-test-passages' },
+  // The Snob (M48), once unlocked: the fifth difficulty, its unlock toast over a page, and its game-over card.
+  { open: '?season=none' }, { eval: SNOB_UNLOCKED }, { wait: 600 }, { open: '?season=none' },
+  { click: FREE_WRITE }, { shot: 'free-play-snob' },
+  { click: 'Start writing' }, { wait: 800 }, { eval: SKIP_BRIEFING }, { wait: 2500 }, { eval: SNOB_TOAST }, { wait: 500 }, { shot: 'snob-toast' },
+  { eval: SNOB_LOSE }, { wait: 1500 }, { shot: 'snob-game-over' },
 ];
 
 /**

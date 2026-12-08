@@ -1,6 +1,6 @@
 # Next milestone planning
 
-Claude Code session started 2026-12-07. 10 prompts.
+Claude Code session started 2026-12-07. 12 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -1641,6 +1641,380 @@ The transcript export fix is done in [Make transcript export keep manual redacti
 
   ```bash
   npm run transcript 2>&1 | tail -1 && git status --short docs/transcripts && git diff --numstat -- docs/transcripts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The export fix isn't merged here yet, so the same cleanup applies again: restore the old transcript, then redact and scan today's.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Restore old transcript, redact and scan today's
+
+  ```bash
+  git checkout -- docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && F=docs/transcripts/2026-12-07-next-milestone-planning-2666b60e.md && sed -i '' 's#[removed]#[removed]#g' $F && git diff -- docs/transcripts | grep -cEi "[removed]|$USER|gmail\.com|[a-z0-9._%+-]+@(gmail|yahoo|outlook|icloud)\.|sk-[a-z0-9]{10,}|gh[pousr]_[A-Za-z0-9]{20,}|bearer [a-z0-9]|password[=:]"; git diff -- docs/transcripts | grep -oE '/Users/[^ /`"'"'"')]*' | sort | uniq -c
+  ```
+- **Shell:** Commit 48c on the feature branch
+
+  ```bash
+  git add docs src && git commit -q -F - <<'EOF'
+  Unlock The Snob by doing very well on Expert (48c)
+
+  - New src/core/snob.ts: 3 Expert chapters in a row in solo Free Play,
+    each from its first page with no game over, nothing past the red line,
+    at least 20 words and a mean finish point of 0.3 or less; a resumed
+    chapter neither counts nor breaks the run (provisional numbers in
+    GAME_CONFIG.snob.unlock)
+  - Save version 24: SaveData.snob keeps unlocked and the run; migration,
+    sanitizing and tests
+  - Once unlocked, Free Play's picker offers The Snob on key 5; a saved
+    Snob pick falls back to Ex
+  … (395 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Part 48c is committed on `feat/m48-snob` as `69be1a8`, "Unlock The Snob by doing very well on Expert (48c)". The working tree is clean, and nothing is merged or pushed.
+
+The transcript export undid the old redaction again, because its fix is still on the export session's branch. As before, I put back the committed copy of the beginner-study transcript and redacted today's, and a scan then found nothing private. Once that branch (`claude/silly-mendel-d87bb5`) is merged into `main`, this cleanup won't be needed.
+
+Left for The Snob is part 48d: How to play, the site pages, the French and Spanish review, the release entry and the m48 snapshots. The unlock thresholds are still placeholders. Playing a few Expert chapters with `?finish` on would show whether 0.3 is about right.
+
+## 🧑 Prompt
+
+> Start 48d
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Read releasing guide, release data, and Expert mentions
+
+  ```bash
+  cat docs/RELEASING.md | head -60; sed -n 1,40p src/core/releases.ts; grep -n "release\.2\.54" src/i18n/en.ts; grep -rln -i "expert" site/ | head; grep -n "how\.\(difficulty\|expert\)" src/i18n/en.ts | head
+  ```
+- **Shell:** Find difficulty mentions in site pages and How to play
+
+  ```bash
+  grep -n -i "expert" site/en/how-to-play.html site/en/parents-and-teachers.html | cut -c1-300; grep -n "'how\." src/i18n/en.ts | grep -i "difficult\|expert\|hard" | head; grep -n "difficulty" src/ui/menu.ts | grep -i "how" | head
+  ```
+- **Shell:** Read the difficulty sentence in each how-to-play page
+
+  ```bash
+  sed -n 20,26p site/en/how-to-play.html; grep -n -i "expert\|experto" site/fr/how-to-play.html site/es/how-to-play.html | cut -c1-400
+  ```
+- **Shell:** Add a hint about The Snob to the site pages
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a)
+          s=s.replace(a,b)
+      open(p,'w').write(s)
+  edit('site/en/how-to-play.html',[("Choose Relaxed, Normal, Hard or Expert.","Choose Relaxed, Normal, Hard or Expert. Do very well on Expert, and someone may take notice.")])
+  edit('site/fr/how-to-play.html',[("Choisis Tranquille, Normal, Difficile ou Expert.","Choisis Tranquille, Normal, Difficile ou Expert. Brille en Expert, et quelqu’un pourrait bien te remarquer.")])
+  edit('site/es/how-to-play.html',[("Elige Tranquilo, Normal, Di
+  … (224 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Adding the 2.55.0 release entry and bumping the version. The note hints without naming The Snob.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Add release entry and bump version to 2.55.0
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a)
+          s=s.replace(a,b)
+      open(p,'w').write(s)
+  edit('src/core/releases.ts',[("""export const RELEASES: readonly Release[] = [
+    {""","""export const RELEASES: readonly Release[] = [
+    {
+      version: '2.55.0',
+      date: '2026-12-07',
+      notes: ['release.2.55.0.snob'],
+    },
+    {""")])
+  edit('src/i18n/en.ts',[("  'release.2.54.0.fullInk':","  'release.2.55.0.snob': 'Someone is watching the best Expert typists. Do very well on Expert to meet them.',\n  'release.2.54.0.fullInk':")])
+  … (149 more characters)
+  ```
+- **Shell:** Note 48d in requirements, run check and build
+
+  ```bash
+  python3 - <<'EOF'
+  p='docs/REQUIREMENTS.md'
+  s=open(p).read()
+  a="- **48d:** How to play, site pages, fr/es text, the release entry and m48 snapshots."
+  assert s.count(a)==1
+  s=s.replace(a,"- **48d (2.55.0):** the site's How to play pages hint at it (\"Do very well on Expert, and someone may take notice\"); the in-game How to play and the release note keep the name a secret. The fr/es strings (\"Le Snob\", \"El Esnob\", the toast and the sticker) are drafts waiting for a native speaker's review, like the other translations (§14). m48 snapshots in `docs/progression/m48/`.")
+  open(p,'w').write(s)
+  EOF
+
+  … (157 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Check and build pass. Checking the What's new card and the site page in the browser.
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"window.inkling.menu.show('about'); await new Promise(r => setTimeout(r, 400)); [...document.queryS
+… (336 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The card still shows 2.54.0. The dev server reads the version at startup, so I'll restart it.
+
+<details><summary>3 tool calls</summary>
+
+- **preview_stop** `{"serverId":"37758c66-ea8e-4c97-a7b8-bb0b816df9eb"}`
+- **preview_start** `{"name":"inky-keys-dev"}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"wait","duration":3}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"[...document.querySelectorAll('.dialog')].filter(d => d.offsetParent && !d.classList.contains('menu')).map(d => d.textContent.slice(0, 200))"}},{"name":"comput
+… (50 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+What's new shows 2.55.0 on its own after the update. Checking that the built site page has the hint.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Confirm the built site pages carry the hint
+
+  ```bash
+  grep -rl "someone may take notice" dist | head; grep -rl "pourrait bien te remarquer\|alguien se fije" dist | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+All three site pages carry the hint. Next, the m48 snapshots; first, the steps in the progression README.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Read progression README's last sections and snapshot script
+
+  ```bash
+  sed -n 640,720p docs/progression/README.md; grep -n "snob\|difficulty" scripts/snapshots.ts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I'll add Snob shots to the snapshot tour, so later milestones capture them too. Looking at how tour steps are written.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Read snapshot tour steps
+
+  ```bash
+  grep -n "name: '" scripts/snapshots.ts | head -80; grep -n "name: 'practice'" -A14 scripts/snapshots.ts; grep -n "name: 'page-done'" -A16 scripts/snapshots.ts
+  ```
+- **Shell:** Find TOUR structure in snapshot script
+
+  ```bash
+  grep -n "TOUR\|^  \['\|^  { id\|^  {$\|id: '" scripts/snapshots.ts | head -90
+  ```
+- **Shell:** Read Step type and main tour
+
+  ```bash
+  sed -n 380,408p scripts/snapshots.ts; sed -n 440,556p scripts/snapshots.ts; sed -n 590,640p scripts/snapshots.ts
+  ```
+- **Shell:** Add The Snob's shots to the snapshot tour
+
+  ```bash
+  python3 - <<'EOF'
+  p='scripts/snapshots.ts'
+  s=open(p).read()
+  a="""  { key: 'Escape' }, { wait: 500 }, { shot: 'speed-test-menu' }, { key: 'c' }, { wait: 500 }, { eval: SCROLL_TOP }, { shot: 'speed-test-passages' },
+  ];"""
+  assert s.count(a)==1
+  s=s.replace(a,"""  { key: 'Escape' }, { wait: 500 }, { shot: 'speed-test-menu' }, { key: 'c' }, { wait: 500 }, { eval: SCROLL_TOP }, { shot: 'speed-test-passages' },
+    // The Snob (M48), once unlocked: the fifth difficulty, its unlock toast over a page, and its game-over card.
+    { open: '?season=none' }, { eval: SNOB_UNLOCKED }, { wait: 600 }, { open: '?sea
+  … (2182 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Running the full snapshot tour for m48. This takes a few minutes.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Take the m48 snapshots
+
+  ```bash
+  npx tsc --noEmit -p . 2>&1 | head -3; timeout 590 npm run snapshots -- m48 2>&1 | grep -v "file extension" | tail -15
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The tour stopped at the co-op page-done step (a 60-second timeout). Checking whether my changes caused it.
+
+<details><summary>8 tool calls</summary>
+
+- **Shell:** Read the co-op page-done step and demo setup
+
+  ```bash
+  grep -n "const COOP_PAGE_DONE" -A22 scripts/snapshots.ts; sed -n 2895,2925p src/main.ts
+  ```
+- **Shell:** Read co-op demo setup
+
+  ```bash
+  grep -n "params.get('coop') === 'demo'" -A24 src/main.ts
+  ```
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/?season=none&coop=demo&bots=400,300"}},{"name":"computer","input":{"action":"wait","duration":8}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"const w = window.inkling.world; ({ phase: w.phase, mode: w.mode
+… (208 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","text":"window.inkling.store.update(s => { s.difficulty = 'normal'; s.notebook = null; }); await new Promise(r => setTimeout(r, 500)); location.reload(); 'ok'"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r => setTimeout(r, 2000)); const w = window.inkling.world; const t0 = Date.now(); for (let i = 0; i < 400 && w.phase !== 'gameOver' && w.phase !== 'pageCleared'; i++) await new Promise(r => setTimeout(r, 100)); ({ phase: w.phase, diff: w.difficul
+… (39 more characters)`
+- **Shell:** Check snapshot browser profile handling
+
+  ```bash
+  grep -n "user-data-dir\|userDataDir\|mkdtemp\|rmSync" scripts/lib/cdp.ts scripts/snapshots.ts | head; git log --oneline -3 -- docs/progression/m47 | head -3
+  ```
+- **Shell:** See when snapshots last ran
+
+  ```bash
+  git log --oneline -3 -- docs/progression/latest | head -3; git log --oneline 87cdc16..main | wc -l
+  ```
+- **Shell:** Rerun the m48 snapshots
+
+  ```bash
+  python3 - <<'EOF'
+  p='scripts/snapshots.ts'
+  s=open(p).read()
+  a="""const COOP_PAGE_DONE = `(async () => {
+    const w = window.inkling?.world;
+    for (let i = 0; i < 600 && w?.phase === 'playing'; i++) await new Promise((r) => setTimeout(r, 100));"""
+  assert s.count(a)==1
+  s=s.replace(a,"""const COOP_PAGE_DONE = `(async () => {
+    const w = window.inkling?.world;
+    // The host never types, so the page ends at the margin: nearly out of ink, it ends soon.
+    // Waits under the 60 s evaluate timeout (scripts/lib/cdp.ts).
+    if (w) w.ink = Math.min(w.ink, 1);
+    for (let i = 0; i < 500 && w?.phase === 'playi
+  … (261 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Every shot was taken. Checking the three Snob shots and the co-op card.
+
+<details><summary>4 tool calls</summary>
+
+- **Read** `docs/progression/m48/free-play-snob.png`
+- **Read** `docs/progression/m48/snob-toast.png`
+- **Read** `docs/progression/m48/snob-game-over.png`
+- **Read** `docs/progression/m48/coop-card.png`
+
+</details>
+
+### 🤖 Claude
+
+All four shots look right. Running `-- latest` too, so the Latest column matches.
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Take the latest snapshots and list changes
+
+  ```bash
+  timeout 590 npm run snapshots -- latest 2>&1 | grep -E "Error|timed out|latest/snob" | head; git status --short docs/progression | head -20; git status --short docs/progression | wc -l
+  ```
+- **Shell:** List new untracked latest shots and m48 count
+
+  ```bash
+  git status --short --untracked-files=all docs/progression | grep '^??' | grep -v "/m48/"; ls docs/progression/m48 | wc -l; grep -o 'latest/[a-z0-9-]*\.png' docs/progression/README.md | sort -u | wc -l
+  ```
+- **Shell:** Read README structure and latest references
+
+  ```bash
+  grep -n "^## \|^### " docs/progression/README.md | head -60; grep -o 'latest/[a-z0-9-]*\.png' docs/progression/README.md | sort -u; git ls-files docs/progression/latest | wc -l
+  ```
+- **Shell:** Keep only Snob shots in m48 and document M48
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/progression/m48 && ls | grep -v -E '^(free-play-snob|snob-toast|snob-game-over)\.png$' | xargs rm && ls && cd /Users/[removed]/projects/inky-keys && python3 - <<'EOF'
+  p='docs/progression/README.md'
+  s=open(p).read()
+  a="## Keeping this up to date"
+  assert s.count(a)==1
+  section='''### M48: The Snob (2.55.0)
+
+  | The fifth difficulty | Its unlock | No second tries |
+  |---|---|---|
+  | <img src="m48/free-play-snob.png" width="280" alt="Free Play's difficulty picker with a fifth button below Expert, ticked and highlighted: The Snob, No powers. No second trie
+  … (2155 more characters)
+  ```
+- **Shell:** Final check and list non-snapshot changes
+
+  ```bash
+  npm run check 2>&1 | grep -v "file extension" | grep -E "error|Error|FAIL|Tests |Test Files" | head; git status --short | grep -v progression/latest
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Part 48d is done, and with it all of The Snob as release 2.55.0. Check (868 tests) and build pass. Nothing is committed yet.
+
+**Hints, not spoilers**
+- The site's How to play pages (English, French and Spanish) now say "Do very well on Expert, and someone may take notice."
+- The in-game How to play doesn't mention The Snob.
+- The release note doesn't name it either: "Someone is watching the best Expert typists. Do very well on Expert to meet them."
+
+**Release:** 2.55.0 has its entry in [releases.ts](src/core/releases.ts), and `package.json` is bumped. In the browser, What's new showed 2.55.0 with that line.
+
+**French and Spanish** (the toast, the sticker and the descriptions) are still my drafts. They're marked in [REQUIREMENTS.md](docs/REQUIREMENTS.md) as waiting for a native speaker, like the earlier translations.
+
+**Snapshots**
+- `m48` and `latest` are both taken.
+- `docs/progression/m48/` keeps just the three Snob shots: the picker with its fifth choice, the unlock toast over a page, and the game-over card with "Start a new notebook". All three look right.
+- [the progression README](docs/progression/README.md) has a new M48 section.
+- The tour now captures these three screens in future runs.
+
+**A snapshot problem I fixed on the way:** the co-op card step stalled at the script's 60-second limit, because the host never types in the demo. Snapshots hadn't been run in 40 commits, so it isn't clear when that started. The step now runs the ink low so the page ends sooner.
+
+**Still open:** the unlock numbers are placeholders until someone plays real Expert chapters with `?finish` on. The transcript export fix is still on its own branch, `claude/silly-mendel-d87bb5`.
+
+After committing, the release steps are: fast-forward `feat/m48-snob` into `main`, tag it with `npm run release:tag`, and push the tag only when you say. Should I commit 48d?
+
+## 🧑 Prompt
+
+> Yes, commit
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Export transcripts, restore old one, redact and scan
+
+  ```bash
+  npm run transcript 2>&1 | tail -1 && git checkout -- docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md 2>/dev/null; F=docs/transcripts/2026-12-07-next-milestone-planning-2666b60e.md && sed -i '' 's#[removed]#[removed]#g' $F && git status --short docs/transcripts && git diff -- docs/transcripts | grep -cEi "[removed]|$USER|gmail\.com|[a-z0-9._%+-]+@(gmail|yahoo|outlook|icloud)\.|sk-[a-z0-9]{10,}|gh[pousr]_[A-Za-z0-9]{20,}|bearer [a-z0-9]|password[=:]"; git diff -- docs/transcripts | grep -oE '/Users/[^ /`"'"'"')]*' | sort | uniq -c
   ```
 
 </details>
