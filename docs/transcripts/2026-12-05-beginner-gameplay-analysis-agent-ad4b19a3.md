@@ -5290,7 +5290,7 @@ Shall I push `main` and the tag?
 - **Shell:** See which workflows the push started
 
   ```bash
-  sleep 20; gh run list --repo [removed]/inky-keys --limit 4 2>&1 | head -6
+  sleep 20; gh run list --repo pwbrown/inky-keys --limit 4 2>&1 | head -6
   ```
 
 </details>
@@ -5299,7 +5299,7 @@ Shall I push `main` and the tag?
 
 I've pushed both: `main` moved from `3b8193e` to `efd8dd7`, and the `v2.50.1` tag is on GitHub.
 
-- **Release:** done. The workflow succeeded, so 2.50.1 is published as a [GitHub Release](https://github.com/[removed]/inky-keys/releases/tag/v2.50.1) with the notes from the tag.
+- **Release:** done. The workflow succeeded, so 2.50.1 is published as a [GitHub Release](https://github.com/pwbrown/inky-keys/releases/tag/v2.50.1) with the notes from the tag.
 - **Deploy and CI:** both were still running when I last checked, about 20 seconds after the push. The last deploy took about a minute, so inkykeys.com should have 2.50.1 shortly if it passes. Players will see the four notes in "What's new" on their next visit.
 
 ## 🧑 Prompt
@@ -5311,7 +5311,7 @@ I've pushed both: `main` moved from `3b8193e` to `efd8dd7`, and the `v2.50.1` ta
 - **Shell:** Check the deploy and CI results
 
   ```bash
-  gh run list --repo [removed]/inky-keys --limit 3 2>&1 | cut -f1,2,4,5
+  gh run list --repo pwbrown/inky-keys --limit 3 2>&1 | cut -f1,2,4,5
   ```
 
 </details>
@@ -5991,12 +5991,12 @@ Shall I tag v2.50.2 and push `main` and the tag?
 - **Shell:** Check the release, deploy and CI runs
 
   ```bash
-  sleep 75; gh run list --repo [removed]/inky-keys --limit 3 2>&1 | cut -f1,2,4,5
+  sleep 75; gh run list --repo pwbrown/inky-keys --limit 3 2>&1 | cut -f1,2,4,5
   ```
 - **Shell:** Check the release, deploy and CI runs
 
   ```bash
-  gh run list --repo [removed]/inky-keys --limit 3 2>&1 | cut -f1,2,4,5
+  gh run list --repo pwbrown/inky-keys --limit 3 2>&1 | cut -f1,2,4,5
   ```
 
 </details>
@@ -6006,7 +6006,7 @@ Shall I tag v2.50.2 and push `main` and the tag?
 I've tagged `v2.50.2` and pushed both `main` and the tag, so `main` matches GitHub again.
 
 The three GitHub workflows have started but hadn't finished when I last checked:
-- **Release** was queued. When it finishes, it publishes the [v2.50.2 GitHub Release](https://github.com/[removed]/inky-keys/releases/tag/v2.50.2) with the note "Tips are shorter and use plainer words, like 'the red line' for the margin."
+- **Release** was queued. When it finishes, it publishes the [v2.50.2 GitHub Release](https://github.com/pwbrown/inky-keys/releases/tag/v2.50.2) with the note "Tips are shorter and use plainer words, like 'the red line' for the margin."
 - **Deploy** and **CI** were running. Last time they took about a minute, after which inkykeys.com will have the new tips. Players will see the note in "What's new" on their next visit.
 
 ## 🧑 Prompt
@@ -6018,7 +6018,7 @@ The three GitHub workflows have started but hadn't finished when I last checked:
 - **Shell:** Confirm the 2.50.2 workflows finished
 
   ```bash
-  gh run list --repo [removed]/inky-keys --limit 3 2>&1 | cut -f1,2,4,5
+  gh run list --repo pwbrown/inky-keys --limit 3 2>&1 | cut -f1,2,4,5
   ```
 
 </details>

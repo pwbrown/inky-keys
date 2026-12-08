@@ -1,6 +1,6 @@
 # Next milestone planning
 
-Claude Code session started 2026-12-07. 12 prompts.
+Claude Code session started 2026-12-07. 15 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -2009,12 +2009,191 @@ After committing, the release steps are: fast-forward `feat/m48-snob` into `main
 
 > Yes, commit
 
-<details><summary>1 tool call</summary>
+<details><summary>2 tool calls</summary>
 
 - **Shell:** Export transcripts, restore old one, redact and scan
 
   ```bash
   npm run transcript 2>&1 | tail -1 && git checkout -- docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md 2>/dev/null; F=docs/transcripts/2026-12-07-next-milestone-planning-2666b60e.md && sed -i '' 's#[removed]#[removed]#g' $F && git status --short docs/transcripts && git diff -- docs/transcripts | grep -cEi "[removed]|$USER|gmail\.com|[a-z0-9._%+-]+@(gmail|yahoo|outlook|icloud)\.|sk-[a-z0-9]{10,}|gh[pousr]_[A-Za-z0-9]{20,}|bearer [a-z0-9]|password[=:]"; git diff -- docs/transcripts | grep -oE '/Users/[^ /`"'"'"')]*' | sort | uniq -c
+  ```
+- **Shell:** Commit 48d on the feature branch
+
+  ```bash
+  git add docs src site scripts package.json package-lock.json && git commit -q -F - <<'EOF'
+  The Snob: hints, release and snapshots (2.55.0)
+
+  - Site How to play pages (en, fr, es) hint at a hidden difficulty;
+    the in-game How to play and the release note keep its name secret
+  - Release 2.55.0: entry, player note and version bump
+  - REQUIREMENTS: 48d done; fr/es Snob strings wait for native review
+  - m48 and latest snapshots, with an M48 section in the progression README
+  - Snapshot tour adds free-play-snob, snob-toast and snob-game-over;
+    the co-op card step runs the ink low to finish inside the 6
+  … (143 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Part 48d is committed on `feat/m48-snob` as `3e62625`, "The Snob: hints, release and snapshots (2.55.0)". The working tree is clean.
+
+The branch now holds all of The Snob, in four commits on top of 2.54.0 (part 1's message says "46a"; it's 48a). Nothing is merged, tagged or pushed.
+
+The transcript needed the same manual cleanup as before. The scan then found nothing private.
+
+To release, I'd:
+1. Fast-forward `feat/m48-snob` into `main` and delete the branch.
+2. Tag v2.55.0 with `npm run release:tag`.
+3. Leave the push for you to call.
+
+Should I merge into `main` and tag 2.55.0?
+
+## 🧑 Prompt
+
+> Yes, merge and tag
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Fast-forward main and delete the feature branch
+
+  ```bash
+  git checkout -q main && git merge --ff-only feat/m48-snob 2>&1 | tail -1 && git branch -d feat/m48-snob && git log --oneline -1
+  ```
+- **Shell:** Make the annotated release tag
+
+  ```bash
+  npm run release:tag 2>&1 | tail -6 && git tag --points-at HEAD
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Merged and tagged. Next I'll update my memory note about The Snob so it records that it's released.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Record The Snob's release in memory
+
+  ```bash
+  cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory && cat > idea-the-snob-difficulty.md <<'EOF'
+  ---
+  name: idea-the-snob-difficulty
+  description: "Released 2026-12-07 as 2.55.0 (milestone 48, tagged, not yet pushed): The Snob, a hidden difficulty above Expert"
+  metadata:
+    type: project
+  ---
+
+  The user's idea (2026-12-06), built as milestone 48 and merged to `main` on 2026-12-07 as 2.55.0; tag v2.55.0 made locally, push only when the user says. Milestones 46 and 47 were already taken, so The Snob is 48 (the first commit still says "46a").
+
+  The user's decisions: solo
+  … (1215 more characters)
+  ```
+- **Shell:** Update finish-distance memory
+
+  ```bash
+  cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory && python3 - <<'EOF'
+  p='idea-finish-distance-skill-signal.md'
+  s=open(p).read()
+  s=s.replace('description: "User idea (2026-12-06): measure how far from the right edge words are finished, as a sign the game is too easy"','description: "Built in 2.55.0 for The Snob\'s unlock (src/core/finishDistance.ts); could still feed Learn to Type or Ready for more?"')
+  s=s.replace("Act only when asked.","Built on 2026-12-07 (milestone 48) as `src/core/finishDistance.ts`: per finished word, 0 at the right edge to 1 at the margi
+  … (236 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The Snob is merged into `main` (fast-forward to `3e62625`), and the local `feat/m48-snob` branch is deleted. `npm run release:tag` made the annotated tag `v2.55.0` on that commit. Nothing is pushed.
+
+To publish the release:
+
+```bash
+git push origin v2.55.0
+```
+
+Pushing the tag on its own doesn't send the new commits on `main`. The game is deployed by `.github/workflows/deploy.yml`, so the site only gets 2.55.0 once `main` is pushed too.
+
+I've updated my memory notes to record that The Snob shipped in 2.55.0. I noted that the unlock numbers and the French and Spanish text are still open.
+
+The transcript export fix is still on its own branch, `claude/silly-mendel-d87bb5`, not merged. Until it is, every commit needs the same transcript cleanup by hand.
+
+Should I push `main` and the `v2.55.0` tag?
+
+## 🧑 Prompt
+
+> Yes, push both
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Push main and the release tag
+
+  ```bash
+  git push origin main 2>&1 | tail -2 && git push origin v2.55.0 2>&1 | tail -2 && git status -sb | head -1
+  ```
+- **Shell:** Note the push in memory and list the triggered workflows
+
+  ```bash
+  sed -i '' 's/tag not pushed/pushed 2026-12-07/' /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory/MEMORY.md && sed -i '' 's/(milestone 48, tagged, not yet pushed)/(milestone 48, tagged and pushed)/; s/tag v2.55.0 made locally, push only when the user says/tag v2.55.0 and main pushed the same day/' /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory/idea-the-snob-difficulty.md && sleep 5 && gh run list --repo pwbrown/inky-keys --limit 3 2>&1 | head -4
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've pushed both `main` (now at `3e62625`) and the `v2.55.0` tag to GitHub, so The Snob is released. The local `main` matches the remote.
+
+The push started three workflows, which were still running when I last checked:
+- **Deploy** puts 2.55.0 on inkykeys.com.
+- **CI** runs the checks on `main`.
+- **Release** turns the tag into a GitHub Release with the same notes.
+
+I've updated my memory notes to say it's tagged and pushed.
+
+Two things are still open:
+- **The unlock numbers are placeholders.** Playing a few Expert chapters with `?finish` on would show whether 0.3 is about right.
+- **The transcript export fix isn't merged.** It's still on its own branch, `claude/silly-mendel-d87bb5`. Until it's merged, every commit needs the same transcript cleanup by hand.
+
+## 🧑 Prompt
+
+> merge the transcript export fix into main
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Inspect the fix branch, its worktree and changes
+
+  ```bash
+  git worktree list && git log --oneline main..claude/silly-mendel-d87bb5 && git merge-base main claude/silly-mendel-d87bb5 | cut -c1-7 && git diff --stat main...claude/silly-mendel-d87bb5 | tail -15
+  ```
+- **Shell:** Rebase the fix branch onto main in its worktree
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/.claude/worktrees/silly-mendel-d87bb5 && git status --short | head -5; git rebase main 2>&1 | tail -6; git status --short | head -20
+  ```
+- **Shell:** Keep main's conflicting transcripts and finish the rebase
+
+  ```bash
+  git checkout --ours -- docs/transcripts/2026-12-07-next-milestone-planning-2666b60e.md docs/transcripts/README.md && git add docs/transcripts && GIT_EDITOR=true git rebase --continue 2>&1 | tail -2 && git log --oneline -3
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Rebased. Now running the checks and re-exporting every transcript with the fixed script, to see that it leaves the committed redactions alone.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Run the checks in the worktree
+
+  ```bash
+  ls node_modules >/dev/null 2>&1 || echo "no node_modules"; npm run check 2>&1 | grep -v "file extension" | grep -E "error|Error|FAIL|Tests |Test Files" | head -5
+  ```
+- **Shell:** Re-export transcripts with the fixed script
+
+  ```bash
+  npm run transcript 2>&1 | tail -1 && git status --short && git diff --numstat
   ```
 
 </details>

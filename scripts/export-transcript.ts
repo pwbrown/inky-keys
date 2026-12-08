@@ -13,8 +13,12 @@
  * plans, questions and answers, and a one-line summary of every tool call
  * (commands are shown, cut short when long). What's left out: tool output,
  * hidden reasoning, system prompts and app reminders. Before writing, it
- * removes email addresses, one-time codes and any words listed in
- * `.private-words`, and replaces the home folder with `~`.
+ * removes email addresses, one-time codes, device and tracking IDs, and any
+ * words listed in `.private-words`, replaces the home folder with `~` and any
+ * other `/Users/<name>` with `/Users/[removed]`. A home folder in the logs that
+ * looks like the developer's name (a mistyped path, say) is removed everywhere,
+ * so re-exporting never needs redacting by hand. Run from a git worktree, it
+ * still reads the main checkout's logs and `.private-words`.
  *
  * Always read the result before committing it: the redaction is a safety net,
  * not a guarantee.
@@ -27,6 +31,24 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, 'docs/transcripts');
+/**
+ * The main checkout. In a git worktree (`.claude/worktrees/<name>/`) this is
+ * still the main folder, so the session logs, `.private-words` and the paths
+ * shortened in the output are the same wherever the export runs.
+ */
+const projectRoot = mainCheckout();
+
+function mainCheckout(): string {
+  try {
+    const common = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], {
+      cwd: root,
+      encoding: 'utf8',
+    }).trim();
+    return dirname(common);
+  } catch {
+    return root;
+  }
+}
 const home = homedir();
 /** The home folder as Claude Code encodes it in log folder names (`-Users-name-`). */
 const encodedHome = home.replace(/[^A-Za-z0-9]/g, '-');
@@ -47,17 +69,56 @@ function emailUser(): string {
  * starting with `#` are comments.
  */
 function localPrivateWords(): string[] {
-  const file = join(root, '.private-words');
+  const file = join(projectRoot, '.private-words');
   if (!existsSync(file)) return [];
   return readFileSync(file, 'utf8')
     .split('\n')
     .map((line) => line.trim())
     .filter((line) => line && !line.startsWith('#'));
 }
-// Longest first, so a full ID is replaced before a fragment of it.
-const privateWords = [emailUser(), basename(home), ...localPrivateWords()]
-  .filter((w) => w.length >= 4)
-  .sort((a, b) => b.length - a.length);
+/** The git author name with spaces removed, lower case. */
+function gitUserName(): string {
+  try {
+    return execFileSync('git', ['config', 'user.name'], { cwd: root, encoding: 'utf8' }).replace(/\s+/g, '').toLowerCase();
+  } catch {
+    return '';
+  }
+}
+
+/** Whether two strings share a run of at least `min` letters (case ignored). */
+function sharesRun(a: string, b: string, min = 4): boolean {
+  const x = a.toLowerCase();
+  const y = b.toLowerCase();
+  for (let i = 0; i + min <= x.length; i++) if (y.includes(x.slice(i, i + min))) return true;
+  return false;
+}
+
+/**
+ * Home folder names in the logs that aren't the real one but look like the
+ * developer's name: a mistyped or shortened home path such as `/Users/<typo>`.
+ * They are removed everywhere, not only in paths, so a later command quoting
+ * one (say, a search for it) doesn't publish it.
+ */
+export function nameLikeHomes(texts: string[]): string[] {
+  const refs = [basename(home), emailUser(), gitUserName()].filter((r) => r.length >= 4);
+  const found = new Set<string>();
+  for (const text of texts) {
+    for (const [, name] of text.matchAll(/\/Users\/([A-Za-z0-9][A-Za-z0-9._-]*)/g)) {
+      if (name && name.length >= 4 && name !== basename(home) && refs.some((r) => sharesRun(name, r))) found.add(name);
+    }
+  }
+  return [...found];
+}
+
+let privateWords: string[] = [];
+/** Sets the words `redact` removes, plus any found in the logs (see `nameLikeHomes`). */
+function setPrivateWords(extra: string[]) {
+  // Longest first, so a full ID is replaced before a fragment of it.
+  privateWords = [...new Set([emailUser(), basename(home), ...localPrivateWords(), ...extra])]
+    .filter((w) => w.length >= 4)
+    .sort((a, b) => b.length - a.length);
+}
+setPrivateWords([]);
 
 /** Longest command or tool input shown before it's cut short. */
 const MAX_INPUT = 600;
@@ -93,8 +154,12 @@ export function redact(text: string): string {
     .replaceAll(encodedHome, '-~')
     .replace(/[A-Za-z0-9._%+-]+@(?!anthropic\.com)[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[email removed]')
     .replaceAll(home, '~')
+    // Any other home folder, such as a mistyped or shortened one (`/Users/me`), which can still be close to a name.
+    .replace(/\/Users\/(?!Shared\b)[A-Za-z0-9][A-Za-z0-9._-]*/g, '/Users/[removed]')
     .replace(/~\/Library\/Application Support\/Claude\/scratch-workspaces\/[^\s"'`)]*/g, '<scratch folder>')
     .replace(/\/private\/tmp\/claude-\d+\/[^\s"'`)]*/g, '<temp file>')
+    // Upper-case UUIDs are device, ad or tracking IDs (e.g. from a browser's cookies), never session IDs.
+    .replace(/\b[0-9A-F]{8}(?:-[0-9A-F]{4}){3}-[0-9A-F]{12}\b/g, '[id]')
     // One-time sign-in codes (e.g. GitHub's device codes). Long expired, but no need to publish them.
     .replace(/\b(?=[A-Z0-9]{0,3}\d)(?=[A-Z0-9]{0,3}[A-Z])[A-Z0-9]{4}-[A-Z0-9]{4}\b/g, '[code removed]')
     // L-Ink handshake codes (version byte 1, so they start "AQ"): one-time, but they hold this device's local address.
@@ -133,7 +198,7 @@ function fence(text: string, lang = ''): string {
  * The project folder's paths, current and earlier. Sessions from before the
  * folder was renamed (inkling → inky-keys, 2026-11-16) still use the old path.
  */
-const rootPrefixes = [root, join(dirname(root), 'inkling')].map((r) => `${r}/`);
+const rootPrefixes = [projectRoot, join(dirname(projectRoot), 'inkling')].map((r) => `${r}/`);
 
 function relPath(path: unknown): string {
   const p = String(path ?? '');
@@ -329,7 +394,7 @@ function sessionTitle(file: string): string {
 }
 
 function defaultLogs(): string[] {
-  const dir = join(home, '.claude/projects', root.replace(/[^A-Za-z0-9]/g, '-'));
+  const dir = join(home, '.claude/projects', projectRoot.replace(/[^A-Za-z0-9]/g, '-'));
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((f) => f.endsWith('.jsonl'))
@@ -343,10 +408,14 @@ function main() {
     process.exit(1);
   }
   mkdirSync(outDir, { recursive: true });
+  // Look for name-like home folders in every log, not only the ones exported,
+  // so a session that quotes one found elsewhere is covered too.
+  const logs = new Map([...new Set([...defaultLogs(), ...files])].map((f) => [f, readFileSync(f, 'utf8')]));
+  setPrivateWords(nameLikeHomes([...logs.values()]));
 
   for (const file of files) {
     const title = sessionTitle(file);
-    const { markdown, date } = renderSession(readFileSync(file, 'utf8').split('\n'), title);
+    const { markdown, date } = renderSession((logs.get(file) ?? '').split('\n'), title);
     const name = `${date}-${slug(title)}-${basename(file, '.jsonl').slice(0, 8)}.md`;
     writeFileSync(join(outDir, name), markdown);
     console.log(`Wrote docs/transcripts/${name} (${Math.round(markdown.length / 1024)} KB)`);

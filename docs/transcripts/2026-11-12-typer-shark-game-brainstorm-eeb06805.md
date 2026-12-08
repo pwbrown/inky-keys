@@ -1504,7 +1504,7 @@ Next is milestone 4: proper chapters made of several pages, and a difficulty cho
 - **Shell:** Show world state definitions
 
   ```bash
-  cd /Users/playerbrown 2>/dev/null; cd /Users/[removed]/projects/inkling && sed -n 50,140p src/core/world.ts
+  cd /Users/[removed] 2>/dev/null; cd /Users/[removed]/projects/inkling && sed -n 50,140p src/core/world.ts
   ```
 - **Shell:** Add chapters and difficulty to world state
 
@@ -7199,7 +7199,7 @@ Your Mac username still shows up in a few of my search commands. Adding it to th
 
 ### 🤖 Claude
 
-All clean. The one remaining `/Users/` match is `/Users/playerbrown`, a mistyped path from an old command, not a real folder. Committing.
+All clean. The one remaining `/Users/` match is `/Users/[removed]`, a mistyped path from an old command, not a real folder. Committing.
 
 <details><summary>2 tool calls</summary>
 
