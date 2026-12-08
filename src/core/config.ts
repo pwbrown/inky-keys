@@ -630,6 +630,19 @@ export const GAME_CONFIG = {
      * row, so the easing starts with the second try.
      */
     streakEase: { afterLosses: 1, step: 0.15, minShare: 0.4, minOnScreen: 2 },
+    /**
+     * Word pages keep to the player's own typing speed (core/wordPace.ts, milestone 49).
+     * Learn to Type measures how fast the player types on its word pages: correct
+     * keys per minute while they're typing a word or words are waiting (not while one
+     * word sits there unstarted, world.ts typingBusy), from pages with at least `minKeys`
+     * of them, each new page weighing `weight` against the pages before. A word page
+     * that would send letters faster than `headroom` × that speed runs slower to
+     * fit, down to `minScale` of normal speed. It never runs faster. The
+     * 2026-12-07-full-ink study found the slow learner (7–9 wpm) losing four in five
+     * first tries at word pages that sent about 25 words a minute. `sampleWords`
+     * words are drawn (with their own seed) to estimate a page's word length.
+     */
+    wordPace: { headroom: 1.1, minScale: 0.3, weight: 0.4, minKeys: 30, sampleWords: 24 },
   },
 
   /**

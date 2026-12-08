@@ -499,7 +499,7 @@ export function startApprentice(world: World, chapter: number, difficulty: Diffi
   world.mode = 'apprentice';
   const ch = Math.max(0, Math.min(chapter, APPRENTICE_CHAPTERS - 1));
   useApprenticeKeys(world, ch);
-  world.page = createPage(difficulty, ch, 0, world.content, 'apprentice');
+  world.page = pageFor(world, ch, 0);
   markPageStart(world);
   setPhase(world, 'intro');
 }

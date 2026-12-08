@@ -20,7 +20,7 @@ import { DEFAULT_LAYOUT_ID, isLayoutId } from '../content/layouts';
 import type { LayoutId } from '../content/layouts/types';
 import { DEFAULT_LANGUAGE, LANGUAGES, isLanguage, type Language } from '../core/languages';
 
-export const SAVE_VERSION = 24;
+export const SAVE_VERSION = 25;
 
 export interface KeyStat {
   /** Times typed correctly. */
@@ -225,6 +225,8 @@ export interface SaveData {
   bossLosses: BossLosses | null;
   /** Learn to Type's slowdown after lost pages (added in version 22; core/world.ts `World.paceLosses`). */
   paceLosses: number;
+  /** Learn to Type's measure of how fast the player types on word pages, in keys per minute; 0 before the first (added in version 25; core/wordPace.ts). */
+  typingCpm: number;
   /** The Snob, the hidden difficulty above Expert (added in version 24; core/snob.ts). */
   snob: SnobProgress;
 }
@@ -307,6 +309,7 @@ export function defaultSave(): SaveData {
     coopBest: null,
     bossLosses: null,
     paceLosses: 0,
+    typingCpm: 0,
     snob: { unlocked: false, run: 0 },
   };
 }
@@ -468,6 +471,7 @@ function sanitize(v: Json): SaveData {
     coopBest: sanitizeCoopBest(v.coopBest),
     bossLosses: sanitizeBossLosses(v.bossLosses),
     paceLosses: Math.min(count(v.paceLosses), 1000),
+    typingCpm: typeof v.typingCpm === 'number' && Number.isFinite(v.typingCpm) ? Math.min(Math.max(0, v.typingCpm), 2000) : 0,
     snob: {
       unlocked: isObject(v.snob) && v.snob.unlocked === true,
       run: isObject(v.snob) ? Math.min(count(v.snob.run), 1000) : 0,
@@ -708,6 +712,8 @@ const MIGRATIONS: Record<number, (save: Json) => Json> = {
   }),
   // v24 adds The Snob, a hidden difficulty above Expert; nobody has unlocked it yet.
   23: (save) => ({ ...save, version: 24, snob: { unlocked: false, run: 0 } }),
+  // v25 keeps Learn to Type's measure of the player's typing speed on word pages; nobody had one before.
+  24: (save) => ({ ...save, version: 25, typingCpm: 0 }),
 };
 
 /** Load any supported save shape as the current version, or throw SaveFormatError. */

@@ -2279,7 +2279,11 @@ async function main(): Promise<void> {
         // A boss lost to before (even before a reload) stays as slow as it had got.
         if (lastPhase !== 'paused' && game.page.hasBoss) game.bossLosses = Math.max(game.bossLosses, savedBossLosses(store.data, game));
         // Learn to Type's slowdown after lost pages (core/world.ts paceEase) is kept in the save.
-        if (lastPhase !== 'paused' && game.mode === 'apprentice') game.paceLosses = store.data.paceLosses;
+        if (lastPhase !== 'paused' && game.mode === 'apprentice') {
+          game.paceLosses = store.data.paceLosses;
+          // So is its measure of the player's typing speed, which word pages keep to (core/wordPace.ts).
+          game.typingCpm = store.data.typingCpm;
+        }
         if (lastPhase !== 'paused' && game.mode !== 'daily' && game.mode !== 'accents') {
           if (lastPhase === 'ready') newBest = false;
           store.update((save) => {
@@ -2300,7 +2304,10 @@ async function main(): Promise<void> {
         if (isLastPageOfChapter(game.page)) stuck.losses = 0;
         store.update((save) => {
           recordBossTry(save, game);
-          if (game.mode === 'apprentice') save.paceLosses = game.paceLosses;
+          if (game.mode === 'apprentice') {
+            save.paceLosses = game.paceLosses;
+            save.typingCpm = game.typingCpm;
+          }
           const before = structuredClone(save.keyStats);
           mergeKeyStats(save, game.pageStats);
           newlyMastered = improvedKeys(before, save.keyStats);
@@ -2415,7 +2422,10 @@ async function main(): Promise<void> {
         store.update((save) => {
           mergeKeyStats(save, game.pageStats);
           recordBossTry(save, game);
-          if (game.mode === 'apprentice') save.paceLosses = game.paceLosses;
+          if (game.mode === 'apprentice') {
+            save.paceLosses = game.paceLosses;
+            save.typingCpm = game.typingCpm;
+          }
           newBest = recordResult(save, game.difficulty, game.stats.score, game.page.chapter + 1);
           save.notebook = null;
           // A game over breaks the run of good Expert chapters towards The Snob.

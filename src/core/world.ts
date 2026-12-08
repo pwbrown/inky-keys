@@ -29,6 +29,7 @@ import { ABILITIES, abilityCost, type AbilityId, type ActiveAbility } from './ab
 import { guidedSpawn, pendingBriefings, pendingNote, type MechanicId } from './mechanics';
 import { heldBack } from './pushBack';
 import { seeded } from './rng';
+import { demandCpm, meanWordChars, nextTypingCpm, wordPaceScale } from './wordPace';
 import { createStats, type Stats } from './stats';
 import { charAt } from './text';
 import { breakTeamCombos, byPlayers, coopPlayers, resetTeam, stepCoop, teamChance, type Coop, type PlayerState } from './coop';
@@ -236,6 +237,10 @@ export interface PageState {
   bottleSpawned: boolean;
   /** The boss on this page runs slower after lost tries (the `bossEased` event has been sent). */
   eased?: boolean;
+  /** A Learn to Type word page: letters it sends per minute at normal speed (core/wordPace.ts). */
+  demandCpm?: number;
+  /** Real time with words on this page, for the player's typing speed (core/wordPace.ts). */
+  busyMs?: number;
   /** Counts down to the next spawn. */
   spawnTimerMs: number;
   /**
@@ -377,6 +382,12 @@ export interface World {
   paceLosses: number;
   /** Learn to Type: lost tries in a row at this ordinary page; it eases after a few (`easeAfterLosses`). Reset when a page is cleared. */
   streakLosses: number;
+  /**
+   * Learn to Type: how fast the player types on word pages, in correct keys
+   * per minute (0 = not measured yet). Word pages run slower to fit it
+   * (`wordPace`). src/main.ts keeps it in the save.
+   */
+  typingCpm: number;
   /** Time left on Pen Pals (core/penPals.ts), and the helpers typing meanwhile. */
   palsMs: number;
   pals: Pal[];
@@ -586,6 +597,7 @@ export function createWorld(options: WorldOptions = {}): World {
     bossLosses: 0,
     paceLosses: 0,
     streakLosses: 0,
+    typingCpm: 0,
     palsMs: 0,
     pals: [],
     palTurn: null,
@@ -604,6 +616,11 @@ export function pageFor(world: World, chapter: number, index: number): PageState
   const page = createPage(world.difficulty, chapter, index, world.content, world.mode, world.daily?.id ?? 0, coopPlayers(world).length);
   // A lost Learn to Type page comes back gentler with each try (GAME_CONFIG.apprentice.streakEase).
   if (keepsPace(world) && !page.hasBoss && world.streakLosses > 0) page.params = easeAfterLosses(page.params, world.streakLosses);
+  // A Learn to Type word page keeps to the player's typing speed (core/wordPace.ts).
+  if (pacesWords(world, page)) {
+    const meanChars = meanWordChars(world.content, page.params.complexity, chapter, index);
+    page.demandCpm = demandCpm(page.params, meanChars);
+  }
   return page;
 }
 
@@ -1105,15 +1122,17 @@ export function stepWorld(world: World, realStepMs: number): void {
   const clockMs = realStepMs * world.timeScale * stepPowerTry(world, realStepMs);
   world.stats.playMs += clockMs;
   world.pageStats.playMs += clockMs;
+  if (world.page.demandCpm !== undefined && typingBusy(world)) world.page.busyMs = (world.page.busyMs ?? 0) + clockMs;
 
   // A boss lost to again and again runs slower, and so do Learn to Type pages
-  // after lost pages; the clock above (and so wpm) doesn't.
-  const ease = pageEase(world);
-  if (ease < 1 && !world.page.eased) {
+  // after lost pages; the clock above (and so wpm) doesn't. Both are said in a toast.
+  const lossEase = pageEase(world);
+  if (lossEase < 1 && !world.page.eased) {
     world.page.eased = true;
-    world.events.push({ type: bossEase(world) === ease ? 'bossEased' : 'paceEased', scale: ease });
+    world.events.push({ type: bossEase(world) === lossEase ? 'bossEased' : 'paceEased', scale: lossEase });
   }
-  const stepMs = clockMs * ease;
+  // A word page fitted to the player's speed slows quietly.
+  const stepMs = clockMs * Math.min(lossEase, wordPace(world));
   updateSpawner(world, stepMs);
   revealLoneGhosts(world);
 
@@ -1197,6 +1216,7 @@ export function stepWorld(world: World, realStepMs: number): void {
 
   if (world.ink <= 0) {
     world.lockedId = null;
+    noteTypingSpeed(world);
     if (world.page.hasBoss) world.bossLosses++;
     else if (keepsPace(world)) {
       world.paceLosses++;
@@ -1226,6 +1246,7 @@ export function stepWorld(world: World, realStepMs: number): void {
     endPals(world);
     if (world.page.hasBoss) world.bossLosses = 0;
     world.streakLosses = 0;
+    noteTypingSpeed(world);
     if (keepsPace(world) && isLastPageOfChapter(world.page)) {
       world.paceLosses = Math.max(0, world.paceLosses - GAME_CONFIG.apprentice.paceEase.recoverPerChapter);
     }
@@ -1253,6 +1274,34 @@ function keepsPace(world: World): boolean {
  */
 export function paceEase(world: World): number {
   return keepsPace(world) ? paceEaseScale(world.paceLosses) : 1;
+}
+
+/** Learn to Type's ordinary word pages keep to the player's typing speed (core/wordPace.ts). */
+function pacesWords(world: World, page: PageState): boolean {
+  return keepsPace(world) && !page.hasBoss && page.params.kind === 'blotling';
+}
+
+/** How fast this page runs for the player's typing speed (`wordPaceScale`): 1 except on Learn to Type word pages. */
+export function wordPace(world: World): number {
+  const demand = world.page.demandCpm;
+  return demand === undefined ? 1 : wordPaceScale(world.typingCpm, demand);
+}
+
+/**
+ * Is the player busy typing, for their measured speed? While typing a word, or
+ * with words waiting. Not while one word sits there unstarted: a fast player
+ * on a slowed page waits for each word, and counting that would keep their
+ * measured speed down at the page's own.
+ */
+function typingBusy(world: World): boolean {
+  if (world.lockedId !== null) return true;
+  return world.targets.filter((t) => !t.bottle).length >= 2;
+}
+
+/** A word page has ended, won or lost: blend what it showed of the player's speed into `typingCpm`. */
+function noteTypingSpeed(world: World): void {
+  if (world.page.demandCpm === undefined) return;
+  world.typingCpm = nextTypingCpm(world.typingCpm, world.pageStats.correct, world.page.busyMs ?? 0);
 }
 
 /**

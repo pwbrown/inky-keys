@@ -1,6 +1,6 @@
 # Next milestone planning
 
-Claude Code session started 2026-12-07. 15 prompts.
+Claude Code session started 2026-12-07. 18 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -2197,3 +2197,149 @@ Rebased. Now running the checks and re-exporting every transcript with the fixed
   ```
 
 </details>
+
+### 🤖 Claude
+
+The fix holds: the beginner-study transcript and the other old ones came out unchanged. Only today's transcript (new content) and the transcript index changed. Scanning those.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Review index change and scan transcript diff
+
+  ```bash
+  git diff -- docs/transcripts/README.md | grep '^[-+][^-+]'; git diff -- docs/transcripts | grep -cEi "[removed]|$USER|gmail\.com|[a-z0-9._%+-]+@(gmail|yahoo|outlook|icloud)\.|sk-[a-z0-9]{10,}|gh[pousr]_[A-Za-z0-9]{20,}|bearer [a-z0-9]|password[=:]"; git diff -- docs/transcripts | grep -oE '/Users/[^ /`"'"'"')]*' | sort | uniq -c
+  ```
+- **Shell:** Show the transcript index change
+
+  ```bash
+  git diff -- docs/transcripts/README.md | tail -5
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Nothing private found. Folding the fresh transcripts into the fix commit, then fast-forwarding `main`.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Amend with fresh transcripts and fast-forward main
+
+  ```bash
+  git add docs/transcripts && git commit -q --amend --no-edit && git log --oneline -1 && git status --short | head -3; git -C /Users/[removed]/projects/inky-keys status --short | head -3; git -C /Users/[removed]/projects/inky-keys merge --ff-only claude/silly-mendel-d87bb5 2>&1 | tail -1 && git -C /Users/[removed]/projects/inky-keys log --oneline -2
+  ```
+
+</details>
+
+### 🤖 Claude
+
+`main` is fast-forwarded to `8254a04`. The branch is still checked out in the export session's worktree, so I'll detach that worktree at the same commit, then delete the merged branch.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Detach the worktree and delete the merged branch
+
+  ```bash
+  git checkout -q --detach && git branch -d claude/silly-mendel-d87bb5 && git branch --list 'claude/*' && git -C /Users/[removed]/projects/inky-keys status -sb | head -1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The transcript export fix is merged into `main` (fast-forward to `8254a04`). It isn't pushed: `main` is one commit ahead of GitHub.
+
+- **Rebase first:** `main` had moved on with The Snob, so I rebased the fix onto it. The only conflicts were transcripts that both sides had re-exported, so I kept `main`'s copies.
+- **The fix works:** re-exporting every transcript with the fixed script left the old ones unchanged, including the beginner-study one, so no hand cleanup was needed this time. Only today's transcript got new content, and a new index line was added for the export session's transcript. A scan found nothing private, and I folded those into the fix commit.
+- **Checks:** `npm run check` passes (872 tests, including the script's new tests).
+- **Branch cleanup:** `claude/silly-mendel-d87bb5` is deleted. Git won't delete a branch that's checked out, so first I detached the export session's worktree at the same commit. That worktree is still on disk.
+
+Should I push `main`?
+
+## 🧑 Prompt
+
+> Yes, push main
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Push main to GitHub
+
+  ```bash
+  git -C /Users/[removed]/projects/inky-keys push origin main 2>&1 | tail -1 && git -C /Users/[removed]/projects/inky-keys status -sb | head -1
+  ```
+- **Shell:** Read the transcript scan memory
+
+  ```bash
+  cat /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory/transcript-scan-no-secrets.md
+  ```
+- **Shell:** Note the export fix in the transcript memory
+
+  ```bash
+  cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory && python3 - <<'EOF'
+  p='transcript-scan-no-secrets.md'
+  s=open(p).read()
+  a="After each export, check again that earlier hand fixes are still in place."
+  assert s.count(a)==1
+  s=s.replace(a,"After each export, check again that earlier hand fixes are still in place. Since 2026-12-07 (commit 8254a04) the export itself removes any `/Users/<name>` path, home-folder names close to the user's (the mistyped one from 2026-12-05) and upper-case tracking UUIDs, so a re-export no longer undoes those; still scan, and run it fr
+  … (127 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've pushed `main` to GitHub, so the transcript export fix (`8254a04`) is live, and your local `main` matches the remote. This push starts the CI and Deploy workflows again. The fix only touches the export script and transcripts, so the game itself doesn't change.
+
+From now on, running `npm run transcript` no longer brings back hand-removed details, so commits won't need that cleanup step. I've noted this in my memory, along with the rule to keep scanning each export anyway.
+
+The export session's worktree is still on disk at `.claude/worktrees/silly-mendel-d87bb5`. It's detached at the merged commit, so nothing in it is lost if you delete it.
+
+## 🧑 Prompt
+
+> remove the old worktree
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Check the old worktree has nothing unsaved
+
+  ```bash
+  git -C .claude/worktrees/silly-mendel-d87bb5 status --short | head -5; git -C .claude/worktrees/silly-mendel-d87bb5 log --oneline -1; git branch --contains 8254a04 | head -2
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The worktree has no uncommitted changes, and its commit is on `main`. Removing it.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Remove the old worktree and prune
+
+  ```bash
+  git worktree remove .claude/worktrees/silly-mendel-d87bb5 && git worktree prune && git worktree list && ls .claude/worktrees 2>/dev/null
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I removed the old worktree at `.claude/worktrees/silly-mendel-d87bb5`. Nothing was lost: it had no uncommitted changes, and its only commit (`8254a04`) is already on `main`. The main checkout is now the only one left.
+
+The export session itself is still listed in the sidebar, with its transcript. Its folder is gone, so it can't do more work; you can archive it.
+
+## 🧑 Prompt
+
+> archive the export session
+
+<details><summary>2 tool calls</summary>
+
+- **archive_session** `{"session_id":"local_51438b83-9661-4dbf-853d-1afb7807c5d0","reason":"Transcript export fix merged and pushed; its worktree is removed"}`
+- **archive_session** `{"session_id":"local_51438b83-9661-4dbf-853d-1afb7807c5d0","reason":"Transcript export fix merged and pushed; its worktree is removed","session":"\"Make transcript export keep manual redactions\" (title set by an agent), worktree silly-mendel-d87bb5, last active 2026-12-08 (local_51438b83-9661-4dbf-
+… (20 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+I've archived [Make transcript export keep manual redactions](#local_51438b83-9661-4dbf-853d-1afb7807c5d0), so it's off the sidebar now. You can still reopen it from the Archived list if you want to see what it did.

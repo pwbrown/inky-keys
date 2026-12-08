@@ -7,7 +7,7 @@ import { DIFFICULTIES, GAME_CONFIG, type BossKind, type Difficulty } from '../co
 import type { Stats } from '../core/stats';
 import {
   beginPage,
-  createPage,
+  pageFor,
   isLastPageOfChapter,
   markPageStart,
   resetWorld,
@@ -105,7 +105,7 @@ export function continueNotebook(world: World, saved: SavedNotebook): void {
   resetWorld(world, saved.difficulty);
   world.mode = saved.mode;
   if (saved.mode === 'apprentice') useApprenticeKeys(world, saved.chapter);
-  world.page = createPage(saved.difficulty, saved.chapter, saved.page, world.content, saved.mode);
+  world.page = pageFor(world, saved.chapter, saved.page);
   world.ink = Math.min(world.maxInk, Math.max(1, saved.ink));
   Object.assign(world.stats, {
     score: saved.score,

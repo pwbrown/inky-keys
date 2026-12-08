@@ -380,3 +380,12 @@ describe('The Snob (version 24)', () => {
     expect(save.records.bestScore.snob).toBe(900);
   });
 });
+
+describe('Learn to Type typing speed (version 25)', () => {
+  it('starts unmeasured, migrates from 24, and keeps only sensible values', () => {
+    expect(defaultSave().typingCpm).toBe(0);
+    expect(migrate({ ...defaultSave(), version: 24, typingCpm: undefined }).typingCpm).toBe(0);
+    expect(migrate({ ...defaultSave(), typingCpm: 42.5 }).typingCpm).toBe(42.5);
+    for (const bad of [-5, 'fast', null, Number.NaN]) expect(migrate({ ...defaultSave(), typingCpm: bad }).typingCpm).toBe(0);
+  });
+});
