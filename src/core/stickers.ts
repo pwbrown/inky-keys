@@ -20,6 +20,8 @@ export type StickerGroup = 'pages' | 'speed' | 'bosses' | 'course' | 'daily' | '
 export interface PageFacts {
   mode: GameMode;
   difficulty: Difficulty;
+  /** 0-based chapter of the page. */
+  chapter: number;
   grade: Grade;
   /** The page's own stats. */
   stats: Stats;
@@ -172,6 +174,14 @@ export const STICKERS: readonly Sticker[] = [
     earned: (f) => !!f.page && f.page.at.getHours() < S.lateHour,
   },
   { id: 'globetrotter', group: 'secret', emoji: '🗺️', secret: true, earned: (f) => !!f.page && f.page.layoutId !== 'us-qwerty' },
+  // The Snob (milestone 48): a page cleared far into a notebook on the hidden difficulty.
+  {
+    id: 'snobsNod',
+    group: 'secret',
+    emoji: '🧐',
+    secret: true,
+    earned: (f) => f.page?.difficulty === 'snob' && f.page.chapter >= S.snobChapter,
+  },
 ];
 
 export const STICKER_IDS: readonly string[] = STICKERS.map((s) => s.id);

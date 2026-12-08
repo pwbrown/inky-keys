@@ -365,3 +365,18 @@ describe("Learn to Type's own level (version 23)", () => {
     for (const bad of ['expert', 'hard', 'lots', 3]) expect(migrate({ ...save, apprentice: { ...save.apprentice, difficulty: bad } }).apprentice.difficulty).toBe('relaxed');
   });
 });
+
+describe('The Snob (version 24)', () => {
+  it('starts locked, migrates from 23, and keeps only sensible values', () => {
+    expect(defaultSave().snob).toEqual({ unlocked: false, run: 0 });
+    expect(migrate({ ...defaultSave(), version: 23, snob: undefined }).snob).toEqual({ unlocked: false, run: 0 });
+    expect(migrate({ ...defaultSave(), snob: { unlocked: true, run: 2 } }).snob).toEqual({ unlocked: true, run: 2 });
+    for (const bad of [null, 'yes', { unlocked: 'true', run: -1 }]) expect(migrate({ ...defaultSave(), snob: bad }).snob).toEqual({ unlocked: false, run: 0 });
+  });
+
+  it('keeps a saved Snob pick and records', () => {
+    const save = migrate({ ...defaultSave(), difficulty: 'snob', records: { bestScore: { snob: 900 }, furthestChapter: { snob: 3 }, pageBest: {} } });
+    expect(save.difficulty).toBe('snob');
+    expect(save.records.bestScore.snob).toBe(900);
+  });
+});

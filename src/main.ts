@@ -46,6 +46,7 @@ import { guessSetup, isBrandNew, opensFromLink, startPlan } from './core/onboard
 import { FixedStepLoop } from './core/loop';
 import { improvedKeys } from './core/mastery';
 import { meanFinish } from './core/finishDistance';
+import { snobChapter, snobRun, unlocksSnob, watchesForSnob, watchPage, type ChapterWatch } from './core/snob';
 import { accuracy, wpm } from './core/stats';
 import { addRun, localDay, type RunEnd, type RunEnding } from './core/runLog';
 import { APPRENTICE_CHAPTERS, NEW_KEY_WEIGHT, lessonsFor, apprenticeKeys, apprenticePlan, chapterStars, newKeysFor, pageStars, starsForGrade, totalStars } from './core/campaign';
@@ -463,11 +464,26 @@ async function main(): Promise<void> {
 
   const game = createWorld({
     content: contentFor(store.data.keys),
-    // The Snob isn't offered until it's unlocked (milestone 48c): Expert until then.
-    difficulty: OPEN_DIFFICULTIES.includes(store.data.difficulty) ? store.data.difficulty : 'expert',
+    // The Snob is offered only once unlocked (refreshPickable): Expert until then.
+    difficulty: store.data.snob.unlocked || OPEN_DIFFICULTIES.includes(store.data.difficulty) ? store.data.difficulty : 'expert',
     makeContent: contentFor,
     layout: layout(),
   });
+  /**
+   * The difficulties Free Play's picker offers: The Snob joins once this player
+   * has unlocked it (core/snob.ts), or in development with `?difficulty=snob`.
+   * A saved pick it doesn't offer falls back to Expert.
+   */
+  const devSnob = import.meta.env.DEV && new URLSearchParams(location.search).get('difficulty') === 'snob';
+  const refreshPickable = () => {
+    game.pickable = store.data.snob.unlocked || devSnob ? [...OPEN_DIFFICULTIES, 'snob'] : OPEN_DIFFICULTIES;
+    game.selectedDifficulty = game.pickable.includes(store.data.difficulty) ? store.data.difficulty : 'expert';
+  };
+  refreshPickable();
+  /** The Expert chapter being watched towards The Snob's unlock (core/snob.ts), this session. */
+  let snobWatch: ChapterWatch | null = null;
+  /** Set when a chapter just unlocked The Snob, until its toast shows (at the next page or the menu). */
+  let snobUnlocked = false;
   /**
    * Abilities this player has earned: by Apprentice chapter reached (including
    * the one being played) or by level. None on The Snob (core/config.ts
@@ -530,8 +546,7 @@ async function main(): Promise<void> {
       vocabDictionary = null;
       void packReady().then(() => setContent(game, contentFor(store.data.keys)));
     }
-    // A saved difficulty the picker doesn't offer (The Snob, when not unlocked) falls back to Expert.
-    game.selectedDifficulty = game.pickable.includes(store.data.difficulty) ? store.data.difficulty : 'expert';
+    refreshPickable();
     refreshAbilities();
     refreshTips();
     // An imported save may already have earned stickers.
@@ -2203,6 +2218,7 @@ async function main(): Promise<void> {
       page: {
         mode: game.mode,
         difficulty: game.difficulty,
+        chapter: game.page.chapter,
         grade: pageGrade(game.pageStats, pageTotal(game.page)),
         stats: game.pageStats,
         notebookScore: game.stats.score,
@@ -2243,6 +2259,11 @@ async function main(): Promise<void> {
     // Their solo notebook (Continue), best scores, stickers, nudges and run log are left as they were.
     if (game.coop) return onCoopPhase(phase);
     if (phase === 'gameOver') logRun('ink');
+    // The Snob was just unlocked (core/snob.ts): one line, once the cards are out of the way.
+    if (snobUnlocked && (phase === 'playing' || phase === 'ready') && !dialogOpen) {
+      snobUnlocked = false;
+      showNoteToast(document.body, t('snob.unlocked.title'), t('snob.unlocked.body'));
+    }
     else if (phase === 'notebookComplete') logRun('done');
     switch (phase) {
       case 'briefing':
@@ -2338,6 +2359,18 @@ async function main(): Promise<void> {
               pendingNudge = offers.length > 0 ? { chapter: game.page.chapter + 1, offers } : null;
             }
           }
+          // The Snob's unlock: good Expert chapters in a row (core/snob.ts), kept in the save.
+          if (watchesForSnob(game)) {
+            snobWatch = watchPage(snobWatch, game.page, game.pageStats);
+            if (isLastPageOfChapter(game.page)) {
+              save.snob.run = snobRun(save.snob.run, snobChapter(snobWatch, game.page.pageCount));
+              snobWatch = null;
+              if (!save.snob.unlocked && unlocksSnob(save.snob.run)) {
+                save.snob.unlocked = true;
+                snobUnlocked = true;
+              }
+            }
+          }
           // Ink (XP): level-ups and unlocks show on the graded page.
           reward = earnInk(save, inkForPage(game.pageStats.score, stars));
           recordResult(save, game.difficulty, game.stats.score, game.page.chapter + 1);
@@ -2346,6 +2379,8 @@ async function main(): Promise<void> {
         awardPageStickers();
         showUnlocks();
         showNudge();
+        // The toast waits for the next page or the menu, so it doesn't land under a level-up card.
+        if (snobUnlocked) refreshPickable();
         break;
       case 'notebookComplete':
         if (game.mode === 'daily') {
@@ -2383,7 +2418,10 @@ async function main(): Promise<void> {
           if (game.mode === 'apprentice') save.paceLosses = game.paceLosses;
           newBest = recordResult(save, game.difficulty, game.stats.score, game.page.chapter + 1);
           save.notebook = null;
+          // A game over breaks the run of good Expert chapters towards The Snob.
+          if (watchesForSnob(game)) save.snob.run = 0;
         });
+        snobWatch = null;
         if (game.mode === 'apprentice') steady.lost = true;
         stepCourseDown();
         break;
@@ -2844,11 +2882,8 @@ async function main(): Promise<void> {
     // `?fairCopy=passage|30|60` opens Fair Copy straight away, for screenshots: `&passage=` picks the
     // first passage by its index or id (otherwise it's shuffled).
     const params = new URLSearchParams(location.search);
-    // `?difficulty=snob` offers The Snob in Free Play's picker and picks it (milestone 48b, before its unlock exists).
-    if (params.get('difficulty') === 'snob') {
-      game.pickable = [...OPEN_DIFFICULTIES, 'snob'];
-      game.selectedDifficulty = 'snob';
-    }
+    // `?difficulty=snob` offers The Snob in Free Play's picker (refreshPickable) and picks it.
+    if (devSnob) game.selectedDifficulty = 'snob';
     const fairCopyLink = fairCopyMode(params.get('fairCopy'));
     const passageParam = params.get('passage');
     const firstPassage = passageParam === null ? undefined : (PASSAGES.find((p) => p.id === passageParam) ?? PASSAGES[Number(passageParam)]);

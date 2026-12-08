@@ -528,7 +528,7 @@ A hidden difficulty above Expert for the best typists. It stays out of the picke
 Built in four parts:
 - **48a (not released):** finish distance in `src/core/finishDistance.ts`, kept per page on the `World`, with a dev-only readout (`?finish` in development builds).
 - **48b:** The Snob's rules, reachable only by a dev link (`?difficulty=snob`), checked with screenshots before polish.
-- **48c:** the unlock rule, a save field (save version 24), the fifth picker button and key 5 once unlocked, a one-line toast and the sticker.
+- **48c:** the unlock rule (`src/core/snob.ts`, `GAME_CONFIG.snob.unlock`): 3 Expert chapters in a row in solo Free Play, each played from its first page with no game over, nothing past the red line, at least 20 words and a mean finish point of 0.3 or less; a chapter resumed part way through neither counts nor breaks the run. These numbers are provisional until set from real Expert play. Saved as `SaveData.snob` (`unlocked`, `run`; save version 24). Once unlocked it stays: the picker gets a fifth button (key 5) and a one-line toast says "Someone's been watching: The Snob is in Free Play now, above Expert." It shows when the next page starts or the menu opens, so it never lands under a level-up card. A secret sticker, **The Snob's Nod**, for clearing a page in chapter 5 on The Snob.
 - **48d:** How to play, site pages, fr/es text, the release entry and m48 snapshots.
 
 ## 14. Open Questions / TODO

@@ -664,6 +664,21 @@ export const GAME_CONFIG = {
     halfwayChapter: 14,
     /** A page finished from midnight up to this hour (local time) earns the secret Midnight Oil. */
     lateHour: 4,
+    /** A page cleared in this chapter (0-based) or later on The Snob earns the secret Snob's Nod. */
+    snobChapter: 4,
+  },
+
+  /**
+   * The Snob (milestone 48, core/snob.ts): unlocked by `chapters` Expert
+   * chapters in a row in solo Free Play, each played from its first page with
+   * no game over, at most `leaksAllowed` creatures past the red line, at least
+   * `minWords` words counted, and words finished early: a mean finish point
+   * (core/finishDistance.ts) of at most `maxFinish`. A chapter resumed part
+   * way through neither counts nor breaks the run. Provisional: set from real
+   * Expert play (a fast script on Normal finished at 0.12–0.21).
+   */
+  snob: {
+    unlock: { chapters: 3, leaksAllowed: 0, minWords: 20, maxFinish: 0.3 },
   },
 
   /**

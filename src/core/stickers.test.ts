@@ -17,6 +17,7 @@ function page(stats: Partial<Stats> = {}, extra: Partial<PageFacts> = {}): PageF
   return {
     mode: 'practice',
     difficulty: 'normal',
+    chapter: 0,
     grade: 'B',
     stats: { ...createStats(), correct: 20, ...stats },
     notebookScore: 100,
@@ -92,7 +93,7 @@ describe('stickers', () => {
   it('hides a couple of secrets', () => {
     expect(earned(facts({ page: page({}, { at: new Date(2026, 10, 17, 1, 30) }) }))).toContain('midnightOil');
     expect(earned(facts({ page: page({}, { layoutId: 'dvorak' }) }))).toContain('globetrotter');
-    expect(STICKERS.filter((s) => s.secret).map((s) => s.id)).toEqual(['midnightOil', 'globetrotter']);
+    expect(STICKERS.filter((s) => s.secret).map((s) => s.id)).toEqual(['midnightOil', 'globetrotter', 'snobsNod']);
   });
 
   it('gives the holiday stickers for a page finished in season', () => {
@@ -129,5 +130,14 @@ describe('stickers', () => {
 
   it('never gives a sticker twice', () => {
     expect(newStickers(facts({ page: page({}, { grade: 'A+' }) }), { firstPage: 'x' }).map((s) => s.id)).toEqual(['goldStar']);
+  });
+});
+
+describe("The Snob's Nod", () => {
+  it('needs a page cleared far into a Snob notebook', () => {
+    const nod = (extra: Partial<PageFacts>) => earned(facts({ page: page({}, extra) })).includes('snobsNod');
+    expect(nod({ difficulty: 'snob', chapter: S.snobChapter })).toBe(true);
+    expect(nod({ difficulty: 'snob', chapter: S.snobChapter - 1 })).toBe(false);
+    expect(nod({ difficulty: 'expert', chapter: S.snobChapter + 3 })).toBe(false);
   });
 });
