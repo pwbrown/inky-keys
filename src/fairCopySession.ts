@@ -17,6 +17,7 @@ import { pacePosition, type Pace } from './core/ghost';
 import { formatNumber, tCount } from './i18n';
 import { bindKeyboard } from './input/keyboard';
 import { FairCopyView, type FairCopyRecord } from './render/fairCopyView';
+import type { Language } from './core/languages';
 
 /** A timed test's length in seconds, or null for one passage. */
 export type FairCopyMode = number | null;
@@ -52,6 +53,24 @@ export interface FairCopyOptions {
   onFinished?(result: FairCopyResult, seconds: number | null, passageId: string | null): FairCopyRecord | null;
   /** Sound hooks: a key went down right or wrong, or the test ended. */
   onEvents?(events: readonly FairCopyEvent[]): void;
+  /**
+   * A few-lines page in Learn to Type (milestone 50): these phrases alone, one per line (typed with a space between), with no
+   * records, ghost or other tests. `onDone` is called when the player carries
+   * on from its card (Enter or the button).
+   */
+  /** `practice`: opened from Contents (milestone 50d), so the page goes back there rather than on to the next chapter. */
+  fewLines?: { phrases: readonly string[]; lang: Language; practice?: boolean; onDone(result: FairCopyResult): void };
+}
+
+/** Where each phrase starts in the phrases joined with spaces: a few-lines page starts a line there. */
+function lineStarts(phrases: readonly string[]): number[] {
+  const starts: number[] = [];
+  let at = 0;
+  for (const phrase of phrases) {
+    starts.push(at);
+    at += [...phrase].length + 1;
+  }
+  return starts;
 }
 
 export class FairCopySession {
@@ -92,7 +111,7 @@ export class FairCopySession {
         onChar: (char) => {
           if (!isFinished(this.test)) return this.react(typeKey(this.test, char, performance.now()));
           // Result card shortcuts, after a moment so typing carried past the end doesn't trigger them.
-          if (!this.cardReady()) return;
+          if (!this.cardReady() || this.options.fewLines) return;
           const lower = char.toLowerCase();
           if (lower === 'r') this.again();
           else if (lower === 'c') this.choose();
@@ -101,7 +120,8 @@ export class FairCopySession {
         },
         onConfirm: () => {
           // Mid-test, Enter is a key like any other: it moves on to the next passage (and is a mistake anywhere else).
-          if (!isFinished(this.test)) this.react(typeKey(this.test, PASSAGE_BREAK, performance.now()));
+          // On a few-lines page it also takes the space at a line's end, since that's where Enter feels right.
+          if (!isFinished(this.test)) this.react(typeKey(this.test, this.atLineEnd() ? ' ' : PASSAGE_BREAK, performance.now()));
           else if (this.cardReady()) this.next();
         },
         onPause: () => this.options.onExit(),
@@ -113,6 +133,14 @@ export class FairCopySession {
       },
       () => !ready,
     );
+  }
+
+  /** A few-lines page waiting for the space that ends a line (the next phrase starts after it). */
+  private atLineEnd(): boolean {
+    const fewLines = this.options.fewLines;
+    if (!fewLines) return false;
+    const at = [...this.test.buffer].length;
+    return [...this.test.text][at] === ' ' && lineStarts(fewLines.phrases).includes(at + 1);
   }
 
   /** Call every frame. */
@@ -160,14 +188,18 @@ export class FairCopySession {
     return end !== null && performance.now() - end >= GAME_CONFIG.menu.shortcutDelayMs;
   }
 
-  /** The next test from the deck, without a ghost. */
+  /** The next test from the deck, without a ghost (a few-lines page: carry on). */
   private next(): void {
+    const fewLines = this.options.fewLines;
+    if (fewLines) return fewLines.onDone(fairCopyResult(this.test, this.test.finishedAt ?? performance.now()));
     this.withGhost = false;
     this.begin();
   }
 
   /** A new test from the deck (starting on `first`, if given). */
   private begin(first?: Passage): void {
+    const fewLines = this.options.fewLines;
+    if (fewLines) return this.start([{ id: 'fewLines', lang: fewLines.lang, title: '', author: '', text: fewLines.phrases.join(' ') }]);
     const seconds = this.options.mode;
     this.start(seconds === null ? [first ?? this.options.deck.next()] : drawPassages(this.options.deck, timedChars(seconds), first));
   }
@@ -197,7 +229,7 @@ export class FairCopySession {
     this.view?.root.destroy({ children: true });
     this.view = new FairCopyView(
       text,
-      { spans, seconds, cosmetics: this.options.cosmetics, season: this.options.season },
+      { spans, seconds, cosmetics: this.options.cosmetics, season: this.options.season, ...(this.options.fewLines ? { fewLines: { lineStarts: lineStarts(this.options.fewLines.phrases), practice: this.options.fewLines.practice ?? false } } : {}) },
       this.options.reducedMotion,
       {
         onNext: () => this.next(),
@@ -223,7 +255,8 @@ export class FairCopySession {
       const r = fairCopyResult(this.test, performance.now());
       // A whole passage counts as copied out, mistakes and all; a timed test doesn't.
       const copiedId = this.options.mode === null ? (this.passages[0]?.id ?? null) : null;
-      const record = this.options.onFinished?.(r, this.options.mode, copiedId) ?? null;
+      // A few-lines page keeps no records (main.ts gives its stars and ink when the player carries on).
+      const record = this.options.fewLines ? null : (this.options.onFinished?.(r, this.options.mode, copiedId) ?? null);
       this.view.setRecord({ previous: null, isNew: false, ...record, ghostWpm: this.racing?.wpm ?? null });
       this.options.announce(
         tCount('fairCopy.announce', r.mistakesLeft, {

@@ -49,7 +49,8 @@ import { meanFinish } from './core/finishDistance';
 import { snobChapter, snobRun, unlocksSnob, watchesForSnob, watchPage, type ChapterWatch } from './core/snob';
 import { accuracy, wpm } from './core/stats';
 import { addRun, localDay, type RunEnd, type RunEnding } from './core/runLog';
-import { APPRENTICE_CHAPTERS, NEW_KEY_WEIGHT, lessonsFor, apprenticeKeys, apprenticePlan, chapterStars, newKeysFor, pageStars, starsForGrade, totalStars } from './core/campaign';
+import { APPRENTICE_CHAPTERS, NEW_KEY_WEIGHT, beginnerStars, lessonsFor, apprenticeKeys, apprenticePlan, chapterStars, newKeysFor, pageStars, starsForGrade, totalStars } from './core/campaign';
+import { canPractiseFewLines, fewLinesKey, fewLinesPhrases, hasFewLines } from './core/fewLines';
 import { pageGrade, type Grade } from './core/grade';
 import { DAILY_PAGES, MARK_SQUARES, dailyId, dailyKeys, dailyPages, dailySeed, streakWeek } from './core/daily';
 import { cleanChallengeName, decodeChallenge, encodeChallenge, type Challenge } from './core/challenge';
@@ -295,7 +296,7 @@ async function main(): Promise<void> {
       });
     };
   /** Until the pack arrives: no words (content made now is replaced before any page starts). */
-  const noWords: ContentPack = { locale: 'en', words: [], blocklist: new Blocklist([]), holidays: {} };
+  const noWords: ContentPack = { locale: 'en', words: [], blocklist: new Blocklist([]), holidays: {}, phrases: [] };
   const words = (): ContentPack => pack ?? noWords;
 
   /**
@@ -591,6 +592,15 @@ async function main(): Promise<void> {
     if (dialogOpen) return;
     if (game.phase === 'notebookComplete') {
       goToMenu();
+      return;
+    }
+    // A Learn to Type chapter just ended: A few lines may come before the next one (milestone 50).
+    if (game.phase === 'pageCleared' && game.mode === 'apprentice' && !game.coop && isLastPageOfChapter(game.page)) {
+      offerFewLines(game.page.chapter, () => {
+        confirm(game);
+        loop.reset();
+        syncMenu();
+      });
       return;
     }
     // Enter while playing is the ability wheel (pressEnter), never a power by itself.
@@ -1655,6 +1665,73 @@ async function main(): Promise<void> {
     guest.onStandings((racers, over) => race?.setStandings(racers, over));
   }
 
+  /**
+   * Type A few lines with the keys up to `chapter` (milestone 50, core/fewLines.ts),
+   * like the Speed Test. A page written earns ink for its stars and counts a
+   * visit, so the next one shows new phrases. `practice`: opened from Contents
+   * (50d), so its buttons say Back. `onDone` runs once it's written or left.
+   */
+  const writeFewLines = (chapter: number, practice: boolean, onDone: () => void) => {
+    const visitKey = fewLinesKey(store.data.wordsLanguage, layout().id, chapter);
+    const lines = fewLinesPhrases(words().phrases, layout(), chapter, store.data.fewLines[visitKey] ?? 0, store.data.wordsLanguage);
+    if (lines === null) return onDone();
+    fairCopy?.destroy();
+    const finish = () => {
+      fairCopy?.destroy();
+      fairCopy = null;
+      onDone();
+    };
+    fairCopy = new FairCopySession(renderer.app, {
+      mode: null,
+      deck: passageDeck(),
+      reducedMotion: reducedMotion(settings, prefersReducedMotion()),
+      cosmetics: cosmetics(),
+      season: season(),
+      onExit: finish,
+      announce: (line) => (announcer.textContent = line),
+      onEvents: (events) => {
+        if (events.includes('finished')) sfx.play('page');
+        else if (events.includes('error')) sfx.play('error');
+        else if (events.includes('correct')) sfx.play('key');
+      },
+      fewLines: {
+        phrases: lines,
+        lang: store.data.wordsLanguage,
+        practice,
+        onDone: (result) => {
+          const stars = beginnerStars({ correct: result.correct, errors: result.errors, leaks: 0 });
+          store.update((save) => {
+            save.fewLines[visitKey] = (save.fewLines[visitKey] ?? 0) + 1;
+            reward = earnInk(save, inkForPage(0, stars));
+          });
+          finish();
+          showUnlocks();
+        },
+      },
+    });
+    menu.hide();
+    if (import.meta.env.DEV) (window as unknown as { fairCopy: unknown }).fairCopy = fairCopy.devHelpers();
+  };
+
+  /**
+   * Between Learn to Type chapters: a card offers A few lines after `chapter`
+   * (every few chapters, core/fewLines.ts hasFewLines): Write it, or a quiet
+   * Skip. `onDone` runs once it's written, skipped or left.
+   */
+  const offerFewLines = (chapter: number, onDone: () => void) => {
+    if (!hasFewLines(words().phrases, layout(), chapter)) return onDone();
+    dialogOpen = true;
+    openChoiceDialog(document.body, {
+      emoji: '✍️',
+      title: t('fewLines.offer.title'),
+      lines: [t('fewLines.offer.body')],
+      choices: [{ id: 'fewLines-write', label: t('fewLines.offer.write'), primary: true, onPick: () => writeFewLines(chapter, false, onDone) }],
+      footer: { id: 'fewLines-skip', label: t('fewLines.offer.skip'), onPick: onDone },
+      escapeId: 'fewLines-skip',
+      onClose: () => (dialogOpen = false),
+    });
+  };
+
   const startFairCopy = (seconds: number | null, first?: Passage, firstWithGhost = false) => {
     fairCopy?.destroy();
     fairCopy = new FairCopySession(renderer.app, {
@@ -1736,8 +1813,12 @@ async function main(): Promise<void> {
           const best = chapterBest(store.data, 'any', chapter, apprenticePlan(chapter).length);
           return best === null ? null : t('contents.best', { score: formatNumber(best) });
         })(),
+        // Finished (the next chapter is open, or the course is done), with enough phrases.
+        fewLines:
+          (chapter + 1 < store.data.apprentice.unlocked || store.data.apprentice.completed) && canPractiseFewLines(words().phrases, layout(), chapter),
       })),
     onStartApprentice: (chapter) => after(() => startChapter(chapter)),
+    onFewLines: (chapter) => writeFewLines(chapter, true, () => menu.show('contents')),
     accentChapters: () => {
       const lang = store.data.wordsLanguage;
       const stars = store.data.apprentice.accentStars[lang] ?? [];
@@ -2898,6 +2979,12 @@ async function main(): Promise<void> {
     const passageParam = params.get('passage');
     const firstPassage = passageParam === null ? undefined : (PASSAGES.find((p) => p.id === passageParam) ?? PASSAGES[Number(passageParam)]);
     if (fairCopyLink !== undefined) startFairCopy(fairCopyLink, firstPassage);
+    // `?fewLines=N` offers the few-lines page after Learn to Type chapter N (milestone 50), on the player's
+    // layout and words language; afterwards it's back to the menu.
+    const fewLinesChapter = Number(params.get('fewLines'));
+    if (Number.isInteger(fewLinesChapter) && fewLinesChapter > 0) {
+      void packReady().then(() => offerFewLines(fewLinesChapter - 1, () => menu.show('title')));
+    }
     // `?race=demo` types a Speed Test together with bots (no network), for screenshots: `&bots=45,30` sets
     // their WPM, `&seconds=30` makes it a timed test. Bots type in bursts and pauses, like people, so carets
     // can be checked for smoothness.
@@ -2991,7 +3078,7 @@ async function main(): Promise<void> {
         }),
       );
     }
-    (window as unknown as { inkling: unknown }).inkling = { world: game, loop, renderer, speed: devSpeed, finishLog, get pack() { return pack; }, store, menu, openKeys, openSaves, openSettings: openSettingsDialog, openVocab };
+    (window as unknown as { inkling: unknown }).inkling = { world: game, loop, renderer, speed: devSpeed, finishLog, get pack() { return pack; }, get fairCopy() { return fairCopy; }, store, menu, openKeys, openSaves, openSettings: openSettingsDialog, openVocab };
   }
 }
 

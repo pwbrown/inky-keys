@@ -33,6 +33,8 @@ export interface Screen {
   dialogs: Dialog[];
   toasts: string[];
   focused: string | null;
+  /** A few lines (or another Fair Copy page) is being typed: the bot's hands are busy. */
+  writing: boolean;
 }
 
 /** What to do on a screen. */
@@ -105,7 +107,8 @@ const SCREEN = `(() => {
     })),
   }));
   const toasts = [...document.querySelectorAll('[class*=toast]')].filter(vis).map((t) => clean(t.innerText).slice(0, 200)).filter(Boolean);
-  return { phase: w.phase, mode: w.mode, chapter: w.page.chapter + 1, page: w.page.index + 1, dialogs, toasts,
+  const copy = window.inkling.fairCopy;
+  return { phase: w.phase, mode: w.mode, chapter: w.page.chapter + 1, page: w.page.index + 1, dialogs, toasts, writing: !!copy && !copy.finished,
     focused: (document.activeElement && document.activeElement.dataset && document.activeElement.dataset.id) || null };
 })()`;
 
@@ -224,7 +227,7 @@ export async function runCareer(options: CareerOptions): Promise<void> {
         toastsSeen.add(toast);
         log({ type: 'toast', text: toast, minutes: round(minutes()), sitting });
       }
-      if (screen.phase === 'playing' && !screen.dialogs.length) {
+      if ((screen.phase === 'playing' || screen.writing) && !screen.dialogs.length) {
         await sleep(250);
         continue;
       }

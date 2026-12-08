@@ -20,7 +20,7 @@ import { DEFAULT_LAYOUT_ID, isLayoutId } from '../content/layouts';
 import type { LayoutId } from '../content/layouts/types';
 import { DEFAULT_LANGUAGE, LANGUAGES, isLanguage, type Language } from '../core/languages';
 
-export const SAVE_VERSION = 25;
+export const SAVE_VERSION = 26;
 
 export interface KeyStat {
   /** Times typed correctly. */
@@ -229,6 +229,11 @@ export interface SaveData {
   typingCpm: number;
   /** The Snob, the hidden difficulty above Expert (added in version 24; core/snob.ts). */
   snob: SnobProgress;
+  /**
+   * A few lines pages written, by `fewLinesKey` (words language, layout and chapter), so each
+   * visit shows the next phrases (added in version 26; core/fewLines.ts).
+   */
+  fewLines: Record<string, number>;
 }
 
 /** The Snob's unlock: whether it's offered, and good Expert chapters in a row towards it. */
@@ -311,6 +316,7 @@ export function defaultSave(): SaveData {
     paceLosses: 0,
     typingCpm: 0,
     snob: { unlocked: false, run: 0 },
+    fewLines: {},
   };
 }
 
@@ -476,7 +482,18 @@ function sanitize(v: Json): SaveData {
       unlocked: isObject(v.snob) && v.snob.unlocked === true,
       run: isObject(v.snob) ? Math.min(count(v.snob.run), 1000) : 0,
     },
+    fewLines: sanitizeFewLines(v.fewLines),
   };
+}
+
+/** `fewLinesKey` strings to visit counts; anything else is dropped. */
+function sanitizeFewLines(v: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (!isObject(v)) return out;
+  for (const [key, visits] of Object.entries(v).slice(0, 1000)) {
+    if (/^[a-z]{2}:[a-z-]{1,20}:\d{1,3}$/.test(key) && count(visits) > 0) out[key] = Math.min(count(visits), 100000);
+  }
+  return out;
 }
 
 function sanitizeCoopBest(v: unknown): CoopBest | null {
@@ -714,6 +731,8 @@ const MIGRATIONS: Record<number, (save: Json) => Json> = {
   23: (save) => ({ ...save, version: 24, snob: { unlocked: false, run: 0 } }),
   // v25 keeps Learn to Type's measure of the player's typing speed on word pages; nobody had one before.
   24: (save) => ({ ...save, version: 25, typingCpm: 0 }),
+  // v26 counts the A few lines pages written per chapter, so each visit brings new phrases.
+  25: (save) => ({ ...save, version: 26, fewLines: {} }),
 };
 
 /** Load any supported save shape as the current version, or throw SaveFormatError. */

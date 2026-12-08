@@ -643,6 +643,17 @@ export const GAME_CONFIG = {
      * words are drawn (with their own seed) to estimate a page's word length.
      */
     wordPace: { headroom: 1.1, minScale: 0.3, weight: 0.4, minKeys: 30, sampleWords: 24 },
+    /**
+     * A few lines (core/fewLines.ts, milestone 50): a short page of real
+     * sentences between chapters, typed like the Speed Test, made of handmade phrases that use
+     * only the keys learned so far (content/<lang>/phrases.ts). Offered after
+     * every `every`-th chapter from the one that teaches space, never after
+     * the last. A page shows `lines` phrases, one per line, the newest keys'
+     * first, and never more than `maxChars` letters. A chapter gets one only
+     * if enough phrases fit its keys for `pages` different pages; each visit
+     * shows the next page (SaveData.fewLines counts them).
+     */
+    fewLines: { every: 3, lines: 4, pages: 5, maxChars: 140 },
   },
 
   /**

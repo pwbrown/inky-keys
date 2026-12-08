@@ -7,11 +7,13 @@
  *
  * A passage fits on the page; a timed test's longer text scrolls, keeping the
  * caret on the second line. Between passages an Enter mark (↵) waits, with a
- * "Press Enter" note while the caret is on its line. Reads the test; never changes it.
+ * "Press Enter" note while the caret is on its line; on a few-lines page a
+ * "Press Space" note waits at each line's end. Reads the test; never changes it.
  */
 import { CanvasTextMetrics, Container, Graphics, Text, TextStyle } from 'pixi.js';
 import { GAME_CONFIG } from '../core/config';
 import { PASSAGE_BREAK, fairCopyResult, marks, remainingMs, type FairCopy, type FairCopyEvent, type FairCopyResult, type PassageSpan } from '../core/fairCopy';
+import { beginnerStars } from '../core/campaign';
 import { pageGrade } from '../core/grade';
 import type { Cosmetics } from '../core/rewards';
 import type { SeasonId } from '../core/seasons';
@@ -23,6 +25,7 @@ import { SeasonDecor } from './seasonDecor';
 import { Scribe } from './scribe';
 import { cornerButton, layoutButtons } from './cardButton';
 import { COLORS, DISPLAY_FONT, DISPLAY_PADDING, TEXT_FONT, glyph, keyLabel } from './theme';
+import { starRow } from './stars';
 import { outCubic } from './tween';
 
 /** Clicks on the result card. */
@@ -68,6 +71,13 @@ export interface FairCopySetup {
    * button and card.
    */
   party?: boolean;
+  /**
+   * A few-lines page in Learn to Type (milestone 50, core/fewLines.ts): headed
+   * "A few lines", and its card shows stars on the beginner scale and one
+   * button to carry on, with no speed, records or other tests. `practice`:
+   * opened from Contents (50d), so it goes back there instead.
+   */
+  fewLines?: { lineStarts: readonly number[]; practice?: boolean };
 }
 
 /** A teammate's caret in a Speed Test together (M45, core/teamCarets.ts), this frame. */
@@ -115,8 +125,12 @@ interface Line {
   x: number;
 }
 
-/** Wrap each passage by words to the page's width, starting each on a new, indented line. */
-function wrap(text: string, spans: readonly PassageSpan[]): Line[] {
+/**
+ * Wrap each passage by words to the page's width, starting each on a new, indented line.
+ * `lineStarts` (a few-lines page) start a new line wherever a phrase begins.
+ */
+function wrap(text: string, spans: readonly PassageSpan[], lineStarts: readonly number[] = []): Line[] {
+  const breaks = new Set(lineStarts);
   const all = [...text];
   const lines: Line[] = [];
   spans.forEach((span, i) => {
@@ -126,11 +140,12 @@ function wrap(text: string, spans: readonly PassageSpan[]): Line[] {
     let start = span.start;
     let x = LEFT + GAME_CONFIG.manuscript.indent;
     for (const token of tokens) {
-      if (current !== '' && x + measure(current + token.trimEnd()) > RIGHT) {
+      if (current !== '' && (breaks.has(start + [...current].length) || x + measure(current + token.trimEnd()) > RIGHT)) {
         lines.push({ start, chars: [...current], x });
         start += [...current].length;
         current = '';
-        x = LEFT;
+        // A new phrase is indented like a paragraph; a phrase carried on to the next line isn't.
+        x = breaks.has(start) ? LEFT + GAME_CONFIG.manuscript.indent : LEFT;
       }
       current += token;
     }
@@ -257,7 +272,7 @@ export class FairCopyView {
   private hudMs = 0;
   private resultMs = -1;
   private card: Container | null = null;
-  private stamp: Text | null = null;
+  private stamp: Container | null = null;
   private sourceSpan: PassageSpan | null = null;
   private record: FairCopyRecord | null = null;
   /** Teammates' carets (M45), by id, drawn above the text. */
@@ -277,7 +292,7 @@ export class FairCopyView {
     this.root.addChild(this.decor.root);
 
     this.heading = new Text({
-      text: setup.seconds === null ? t('fairCopy.heading') : t('fairCopy.headingTimed', { seconds: setup.seconds }),
+      text: setup.fewLines ? t('fewLines.heading') : setup.seconds === null ? t('fairCopy.heading') : t('fairCopy.headingTimed', { seconds: setup.seconds }),
       style: { fontFamily: DISPLAY_FONT, padding: DISPLAY_PADDING, fontSize: 34, fontWeight: '700', fill: COLORS.ink },
     });
     this.heading.anchor.set(0, 1);
@@ -289,7 +304,7 @@ export class FairCopyView {
     this.root.addChild(this.heading, this.source);
 
     const textLayer = new Container();
-    const wrapped = wrap(text, setup.spans);
+    const wrapped = wrap(text, setup.spans, setup.fewLines?.lineStarts);
     if (setup.seconds === null && wrapped.length > TEXT_LINES) console.warn(`Fair Copy: the passage needs ${wrapped.length} lines; the page has ${TEXT_LINES}.`);
     for (const line of wrapped) {
       const view = new LineView(line, this.ascent);
@@ -310,8 +325,9 @@ export class FairCopyView {
     this.footer.anchor.set(0.5, 1);
     this.footer.position.set(WORLD_WIDTH / 2, WORLD_HEIGHT - 8);
 
-    // The note by a passage break, in the red pen of the game's tutorial notes.
-    const noteText = new Text({ text: t('fairCopy.pressEnter'), style: { fontFamily: DISPLAY_FONT, padding: DISPLAY_PADDING, fontSize: 28, fontWeight: '700', fill: COLORS.margin } });
+    // The note by a passage break, in the red pen of the game's tutorial notes. On a few-lines
+    // page it waits at the end of each line instead: a space starts the next one (Enter does too).
+    const noteText = new Text({ text: setup.fewLines ? t('fewLines.pressSpace') : t('fairCopy.pressEnter'), style: { fontFamily: DISPLAY_FONT, padding: DISPLAY_PADDING, fontSize: 28, fontWeight: '700', fill: COLORS.margin } });
     noteText.anchor.set(0, 0.5);
     noteText.position.set(34, 0);
     const noteArrow = new Graphics()
@@ -329,7 +345,13 @@ export class FairCopyView {
     this.scribe.setSeason(setup.season);
     this.effects = new Effects(reducedMotion, splatterColor(setup.cosmetics.splatter));
     // Menu, in the corner while copying (M44), as Escape does. A test together has its own Leave.
-    this.corner = cornerButton({ label: t('fairCopy.corner'), icon: 'home', onTap: () => this.actions.onMenu() }, WORLD_WIDTH - 16, WORLD_HEIGHT - 8);
+    // On a few-lines page, leaving skips the lines and carries on (or, from Contents, goes back), so the button says so.
+    const corner = setup.fewLines?.practice
+      ? { label: t('fewLines.cornerBack'), icon: 'home' as const }
+      : setup.fewLines
+        ? { label: t('fewLines.corner'), icon: 'next' as const }
+        : { label: t('fairCopy.corner'), icon: 'home' as const };
+    this.corner = cornerButton({ ...corner, onTap: () => this.actions.onMenu() }, WORLD_WIDTH - 16, WORLD_HEIGHT - 8);
     this.corner.visible = !setup.party;
     this.root.addChild(textLayer, this.ghostCaret, this.teamLayer, this.caret, this.breakNote, this.scribe.root, this.effects.stainLayer, this.effects.particleLayer, this.hudLeft, this.hudRight, this.ghostLabel, this.footer, this.result, this.corner);
     this.scroll(0, 0);
@@ -402,7 +424,7 @@ export class FairCopyView {
 
     // Which passage the caret is in, by its author.
     const span = [...this.setup.spans].reverse().find((s) => s.start <= index) ?? null;
-    if (span !== this.sourceSpan && span) {
+    if (span !== this.sourceSpan && span && !this.setup.fewLines) {
       this.sourceSpan = span;
       this.source.text = t('fairCopy.source', { title: span.passage.title, author: span.passage.author });
     }
@@ -523,6 +545,14 @@ export class FairCopyView {
   }
 
   private syncHud(test: FairCopy, now: number): void {
+    // A few-lines page is for beginners: no speed, clock or streak, just one line of help.
+    if (this.setup.fewLines) {
+      this.hudRight.text = '';
+      this.hudLeft.text = '';
+      this.corner.visible = test.finishedAt === null;
+      this.footer.text = test.finishedAt !== null ? '' : t('fewLines.hint');
+      return;
+    }
     const live = fairCopyResult(test, now);
     const started = test.startedAt !== null;
     // Too few keys make a silly number, so the live speed waits a moment.
@@ -567,7 +597,9 @@ export class FairCopyView {
   private syncBreakNote(test: FairCopy, index: number): void {
     const line = this.lines[this.lineIndexOf(index)];
     const end = line ? line.line.start + line.line.chars.length - 1 : -1;
-    const show = test.finishedAt === null && line !== undefined && line.line.chars.at(-1) === PASSAGE_BREAK && index <= end;
+    // A few-lines page: once the line's last word is typed, and its space is next.
+    const lineEnd = this.setup.fewLines !== undefined && line !== undefined && line.line.chars.at(-1) === ' ' && this.setup.fewLines.lineStarts.includes(end + 1) && index === end;
+    const show = test.finishedAt === null && line !== undefined && (lineEnd || (line.line.chars.at(-1) === PASSAGE_BREAK && index <= end));
     this.breakNote.visible = show;
     if (!show) return;
     const bob = this.reducedMotion ? 0 : Math.sin(this.timeMs / 260) * 3;
@@ -592,6 +624,7 @@ export class FairCopyView {
 
   /** A graded card, like the page-cleared card. */
   private buildCard(r: FairCopyResult): void {
+    if (this.setup.fewLines) return this.buildFewLinesCard(r);
     const backdrop = new Graphics().rect(0, 0, WORLD_WIDTH, WORLD_HEIGHT).fill({ color: COLORS.desk, alpha: 0.35 });
     const card = new Container();
     const cx = WORLD_WIDTH / 2;
@@ -797,6 +830,80 @@ export class FairCopyView {
     card.position.set(cx, top + y / 2);
     this.card = card;
     this.stamp = stamp;
+    this.result.addChild(backdrop, card);
+  }
+
+  /**
+   * A few-lines page's card (milestone 50): stars on Learn to Type's beginner
+   * scale (accuracy alone, as nothing can reach the margin), how many letters
+   * were typed, and one button on to the next chapter.
+   */
+  private buildFewLinesCard(r: FairCopyResult): void {
+    const backdrop = new Graphics().rect(0, 0, WORLD_WIDTH, WORLD_HEIGHT).fill({ color: COLORS.desk, alpha: 0.35 });
+    const card = new Container();
+    const cx = WORLD_WIDTH / 2;
+    const width = 460;
+    const parts: Container[] = [];
+    let y = PAD;
+    const centred = (node: Text, gap: number) => {
+      node.anchor.set(0.5, 0);
+      node.position.set(cx, y);
+      y += node.height + gap;
+      parts.push(node);
+    };
+    const earned = beginnerStars({
+      correct: r.correct,
+      errors: r.errors,
+      leaks: 0,
+    });
+    centred(
+      new Text({
+        text: t(earned === 3 ? 'fewLines.card.great' : 'fewLines.card.title'),
+        style: {
+          fontFamily: DISPLAY_FONT,
+          padding: DISPLAY_PADDING,
+          fontSize: 46,
+          fontWeight: '700',
+          fill: COLORS.ink,
+        },
+      }),
+      10,
+    );
+    const stars = starRow(earned);
+    stars.position.set(cx, y + 20);
+    parts.push(stars);
+    y += 44 + 14;
+    centred(
+      new Text({
+        text: tCount('fewLines.card.letters', r.correct, {
+          count: formatNumber(r.correct),
+        }),
+        style: { fontFamily: TEXT_FONT, fontSize: 18, fill: COLORS.inkLight },
+      }),
+      18,
+    );
+    const buttons = new Container();
+    // From Contents (50d) the page goes back there; between chapters it goes on to the next one.
+    const next = this.setup.fewLines?.practice ? { label: t('fewLines.button.contents'), icon: 'home' as const } : { label: t('fewLines.button.next'), icon: 'next' as const };
+    const buttonsHeight = layoutButtons(buttons, [{ ...next, primary: true, onTap: () => this.actions.onNext() }], width - PAD * 2);
+    buttons.position.set(cx, y);
+    parts.push(buttons);
+    y += buttonsHeight + PAD;
+
+    const top = (WORLD_HEIGHT - y) / 2;
+    const left = (WORLD_WIDTH - width) / 2;
+    const bg = new Graphics()
+      .roundRect(left + 6, 8, width, y, 14)
+      .fill({ color: COLORS.desk, alpha: 0.25 })
+      .roundRect(left, 0, width, y, 14)
+      .fill(COLORS.paper)
+      .stroke({ width: 2, color: COLORS.ink });
+    card.addChild(bg, ...parts);
+    card.pivot.set(cx, y / 2);
+    card.position.set(cx, top + y / 2);
+    this.card = card;
+    // The stars pop in like the grade stamp does.
+    this.stamp = stars;
     this.result.addChild(backdrop, card);
   }
 }

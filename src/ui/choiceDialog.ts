@@ -24,7 +24,7 @@ export interface ChoiceDialogOptions {
   choices: readonly Choice[];
   /** A quiet link-style choice under the buttons (e.g. "Don't suggest this again"). */
   footer?: Choice;
-  /** Escape: picks this choice (default: the last one). */
+  /** Escape: picks this choice, or the footer's (default: the last one). */
   escapeId?: string;
   onClose(): void;
 }
@@ -56,7 +56,7 @@ export function openChoiceDialog(host: HTMLElement, options: ChoiceDialogOptions
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape') {
       event.preventDefault();
-      const escape = options.choices.find((c) => c.id === options.escapeId) ?? options.choices[options.choices.length - 1];
+      const escape = [...options.choices, ...(options.footer ? [options.footer] : [])].find((c) => c.id === options.escapeId) ?? options.choices[options.choices.length - 1];
       if (escape) pick(escape);
     } else if (event.key === 'Tab') {
       trapFocus(root, event);

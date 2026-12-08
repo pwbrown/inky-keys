@@ -18,7 +18,8 @@ Rendering reads `World` and never changes game state; clicks become intents that
 - `abilityWheel.ts`: `AbilityWheel`, shown while Enter is held, plus the "Hold Enter" coach note.
 - `teamNibs.ts`: `TeamNibs`, the Nibs and underlines for co-op teammates and Pen Pals.
 - `cardButton.ts`: buttons on canvas cards (`cardButton`, `layoutButtons`, `cornerButton`, `iconSprite`).
-- `fairCopyView.ts`: `FairCopyView`, the Speed Test page, and `formatClock`.
+- `fairCopyView.ts`: `FairCopyView`, the Speed Test page, and `formatClock`. With `fewLines` in its setup it's Learn to Type's few-lines page (milestone 50): no speed, clock or byline, and a card with stars and one button (Next chapter, or Back to Contents with `fewLines.practice`).
+- `stars.ts`: the page-card star (`star`, `starPoints`, `starRow`), shared by `overlay.ts` and the few-lines card.
 - `raceView.ts`: `RaceView`, a party Speed Test (track, roster, countdown, results). Also exports `badgeColor` and `initialOf`.
 - `handDrawing.ts`: SVG path data for the hands picture. `handsArt.ts`: `handsArt()`, which builds the "where do my fingers go" SVG string.
 - `theme.ts`: themes and colours: `ThemeId`, `THEMES`, `PALETTES`, the mutable `COLORS`, `setTheme`, `paperColor`, `TEXT_FONT`, `DISPLAY_FONT`, `prefersReducedMotion`, `keyLabel`.

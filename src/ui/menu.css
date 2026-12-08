@@ -259,6 +259,46 @@
   padding-right: 76px;
 }
 
+/*
+ * A finished chapter's pencil (milestone 50d): A few lines with its keys.
+ * It sits in the card's corner, below the stars, as a sibling of the card's
+ * button, so the list item is the positioning box.
+ */
+.menu-chapters li {
+  position: relative;
+}
+
+.menu-has-lines .menu-stars {
+  top: 18px;
+  transform: none;
+}
+
+.menu .menu-lines {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  width: 34px;
+  height: 30px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid currentColor;
+  border-radius: 8px;
+  background: var(--tc-paper);
+  color: var(--tc-ink);
+  cursor: pointer;
+}
+
+.menu .menu-lines:hover,
+.menu .menu-lines:focus-visible {
+  background: rgb(255 224 102 / 0.35);
+}
+
+.menu .menu-lines .ico {
+  width: 20px;
+  height: 20px;
+}
+
 /* One line each, so every card is the same height. */
 .menu-chapter .menu-detail {
   white-space: nowrap;

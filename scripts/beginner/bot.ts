@@ -23,9 +23,18 @@ export interface LogEntry {
   [field: string]: unknown;
 }
 
+/** The Fair Copy view's test, as A few lines uses it (only what the bot reads). */
+interface CopyTest {
+  text: string;
+  buffer: string;
+  correct: number;
+  errors: number;
+}
+
 interface Inkling {
   world: World;
   speed: number;
+  fairCopy: { finished: boolean; devHelpers(): { test(): CopyTest } } | null;
   renderer: { app: { ticker: { add(fn: (t: { deltaMS: number }) => void): void } } };
 }
 
@@ -65,6 +74,11 @@ export function startBot(persona: Persona, seed: number, saved?: TypistState, pl
   let plan: Plan | null = null;
   let tryFindMs: number | null = null;
   let lastPhase = world.phase;
+  /** The A few lines page being written, and whether its end has been logged. */
+  let copyOn: Inkling['fairCopy'] = null;
+  let copyEnded = true;
+  let linesMs = 0;
+  let linePlan: { char: string; waitMs: number } | null = null;
 
   const write = (type: string, fields: Record<string, unknown> = {}) => log.push({ playMs: Math.round(playMs), type, ...fields });
 
@@ -126,6 +140,24 @@ export function startBot(persona: Persona, seed: number, saved?: TypistState, pl
   ink.renderer.app.ticker.add((ticker) => {
     hook();
     if (world.phase !== lastPhase) onPhase(world.phase);
+    // A few lines between Learn to Type chapters (milestone 50): typed like the Speed Test.
+    const copy = typing && world.mode === 'apprentice' ? ink.fairCopy : null;
+    if (copy && copy !== copyOn && !copy.finished) {
+      copyOn = copy;
+      linesMs = 0;
+      linePlan = null;
+      write('fewLinesStart', { chapter: world.page.chapter + 1, chars: [...copy.devHelpers().test().text].length });
+    }
+    if (copyOn && (copy !== copyOn || copyOn.finished) && !copyEnded) {
+      copyEnded = true;
+      const test = copyOn.devHelpers().test();
+      write('fewLinesEnd', { chapter: world.page.chapter + 1, result: copyOn.finished ? 'written' : 'left', correct: test.correct, errors: test.errors, seconds: Math.round(linesMs / 1000) });
+    }
+    if (copy && copy === copyOn && !copy.finished) {
+      copyEnded = false;
+      writeLines(copy.devHelpers().test(), ticker.deltaMS * ink.speed);
+      return;
+    }
     if (world.phase !== 'playing') {
       plan = null;
       return;
@@ -163,6 +195,30 @@ export function startBot(persona: Persona, seed: number, saved?: TypistState, pl
       plan = null;
     }
   });
+
+  /** Spend `budget` game ms on A few lines: find the next letter, fix a mistake straight away. */
+  function writeLines(test: CopyTest, budget: number): void {
+    playMs += budget;
+    linesMs += budget;
+    // At most one key a frame: the next frame reads the page again.
+    if (!linePlan) {
+      const text = [...test.text];
+      const typed = [...test.buffer];
+      const last = typed.length - 1;
+      const fix = last >= 0 && typed[last] !== text[last];
+      const next = text[typed.length];
+      if (fix) linePlan = { char: 'Backspace', waitMs: 500 };
+      else if (next === undefined) return;
+      else {
+        const press = typist.press(next, typed.length === 0 || text[typed.length - 1] === ' ');
+        linePlan = { char: press.char, waitMs: press.delayMs };
+      }
+    }
+    linePlan.waitMs -= budget;
+    if (linePlan.waitMs > 0) return;
+    sendKey(linePlan.char, world.layout);
+    linePlan = null;
+  }
 
   function choose(): Plan | null {
     const next = wanted();

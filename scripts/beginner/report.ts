@@ -49,6 +49,8 @@ export interface RunSummary {
   coasting: { chapter: number; pages: number; minutes: number }[];
   suggestions: { minutes: number; text: string; accepted: unknown }[];
   menuVisits: { minutes: number; primary: unknown; focused: unknown }[];
+  /** A few lines pages between chapters (milestone 50): written, or left part-way. */
+  fewLines: { chapter: number; result: string; accuracy: number; seconds: number }[];
   poorPageShare: number;
   /** Layer 2 only: what the persona made of each new screen. */
   readings: { minutes: number; screen: string; understood: unknown; thinks: unknown; confusion: unknown; wantsHelp: unknown; mood: unknown; choice: unknown }[];
@@ -184,6 +186,13 @@ export function summarise(id: string, entries: Entry[]): RunSummary {
     coasting,
     suggestions: entries.filter((e) => e.suggestion).map((e) => ({ minutes: e.minutes, text: String(e.suggestion), accepted: e.accepted })),
     menuVisits: entries.filter((e) => e.menuPrimary).map((e) => ({ minutes: e.minutes, primary: e.menuPrimary, focused: e.focused })),
+    fewLines: entries
+      .filter((e) => e.type === 'fewLinesEnd')
+      .map((e) => {
+        const right = Number(e.correct ?? 0);
+        const wrong = Number(e.errors ?? 0);
+        return { chapter: Number(e.chapter), result: String(e.result), accuracy: right + wrong ? Math.round((right / (right + wrong)) * 1000) / 10 : 0, seconds: Number(e.seconds ?? 0) };
+      }),
     readings: entries.filter((e) => e.by === 'persona').map((e) => ({
       minutes: e.minutes,
       screen: e.dialog ? String((e.dialog as { text: string }).text).slice(0, 60) : String(e.phase),
@@ -231,6 +240,7 @@ export function writeReport(dir: string): string {
     for (const n of s.newThings) md.push(`- ${round(n.minutes)} min: ${n.what}`);
     md.push('', '</details>', '');
     md.push(`**Struggling and coasting** (Q3, Q5): hardest boss ${wallText(s.worstWall)}; ${s.helpMoments.length} moments where they'd want a grown-up${s.helpMoments.length ? ` (first at minute ${round(s.helpMoments[0]!.minutes)}: ${s.helpMoments[0]!.why})` : ''}; longest losing run ${s.losingRuns.longest}, ${s.losingRuns.threeOrMore} runs of three or more; ${s.toughChapters} chapters with three or more game overs in all; ${s.coasting.length ? s.coasting.map((c) => `${c.pages} top grades in a row from chapter ${c.chapter}`).join(', ') : 'never six top grades in a row'}.`, '');
+    md.push(`**A few lines** (milestone 50): ${s.fewLines.length ? s.fewLines.map((f) => `after ch ${f.chapter} ${f.result} (${f.accuracy}%, ${f.seconds} s)`).join('; ') : 'none'}.`, '');
     md.push(`**What the game suggested** (Q5): ${s.suggestions.length ? s.suggestions.map((x) => `minute ${round(x.minutes)}: "${x.text.slice(0, 80)}" (accepted: ${String(x.accepted)})`).join('; ') : 'nothing'}.`, '');
     if (s.readings.length) {
       const counts = ['yes', 'partly', 'no'].map((u) => `${s.readings.filter((r) => r.understood === u).length} ${u}`).join(', ');

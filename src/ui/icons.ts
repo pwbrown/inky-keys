@@ -29,6 +29,7 @@ export type IconId =
   | 'pause'
   | 'flag'
   | 'leave'
+  | 'fewLines'
   // Powers (core/abilities.ts), on the HUD and the ability wheel.
   | 'blotter'
   | 'paperweight'
@@ -38,6 +39,8 @@ export type IconId =
   | 'blottingPaper';
 
 const PATHS: Record<IconId, string> = {
+  // A pencil writing a line: A few lines (milestone 50d).
+  fewLines: '<path d="M21 5l6 6-13 13-7 1 1-7z"/><path d="M18 8l6 6"/><path class="ico-a" d="M5 28h22"/>',
   // A rocking blotter with its knob, and the blot it lifts.
   blotter: '<path d="M5 19q11 7 22 0z"/><path d="M12 18v-4h8v4"/><circle cx="16" cy="10" r="3"/><path class="ico-a" d="M9 27h14"/>',
   // A glass dome on the page, with a glint.

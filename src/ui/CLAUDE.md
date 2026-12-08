@@ -3,7 +3,7 @@
 Plain DOM for accessibility. The UI holds no game state: the menu calls `MenuHooks` that `src/main.ts` implements. Every string goes through `t()`. Overview and recipes: `docs/ARCHITECTURE.md`. `src/contextMaps.test.ts` checks that this map lists every file.
 
 ## Files
-- `menu.ts`: `Menu` with `show(screen)`, `hide()` and `refresh()`. Also exports `MenuScreen`, `MenuHooks` and `REPO_URL`. The screens are title, contents, newNotebook, howToPlay, pause, desk, players, playerEdit, about, daily, fairCopy, passages, stickers, challenge and transfer. How to play lists creatures and bosses by hand. Only Free Play's newNotebook screen has a difficulty picker (it lists `MenuHooks.difficulties()`, The Snob only once offered); Learn to Type's Contents has none (its level is picked for the player).
+- `menu.ts`: `Menu` with `show(screen)`, `hide()` and `refresh()`. Also exports `MenuScreen`, `MenuHooks` and `REPO_URL`. The screens are title, contents, newNotebook, howToPlay, pause, desk, players, playerEdit, about, daily, fairCopy, passages, stickers, challenge and transfer. How to play lists creatures and bosses by hand. Only Free Play's newNotebook screen has a difficulty picker (it lists `MenuHooks.difficulties()`, The Snob only once offered); Learn to Type's Contents has none (its level is picked for the player). A finished Contents chapter with enough phrases has a pencil button beside its card (`ChapterEntry.fewLines`, `MenuHooks.onFewLines`): A few lines with its keys (milestone 50d).
 - `settingsDialog.ts`: `openSettings`, with `SETTINGS_TABS` (language, look, help).
 - `typeCase.ts`: `openTypeCase`, for choosing keys. Also exports `capLabel` and `presetName`.
 - `saveData.ts`: `openSaveData` (export, import, erase) and `exportFileName`.
@@ -16,7 +16,7 @@ Plain DOM for accessibility. The UI holds no game state: the menu calls `MenuHoo
 - `accentIntro.ts`: `openAccentIntro`. `accentHelp.ts`: `openAccentHelp`. `keySteps.ts`: `keyStepsView`, the numbered keycap steps.
 - `unlockDialog.ts`: `openUnlockDialog`, the level-up unlocks. "Use it now" shows the change for `menu.equipShowMs` ("Using it ✓", the picture hops), then moves on to the next item, or closes the card after the last (`nextAfterEquip`); `src/main.ts` then calls `Renderer.showOff`.
 - `whatsNewDialog.ts`: `openWhatsNewDialog`, the release notes.
-- `choiceDialog.ts`: `openChoiceDialog`, a generic card with buttons (used for the mobile notice and Free Write's nudge).
+- `choiceDialog.ts`: `openChoiceDialog`, a generic card with buttons and an optional quiet footer link, which Escape can pick (used for the mobile notice, Free Write's nudge and the few-lines page's offer).
 - `mobileNotice.ts`: `needsKeyboardNotice`, `isTouchOnly` and `markKeyboardNoticeSeen` (kept in localStorage).
 - `stickerToast.ts`: `showStickerToast` and `stickerArt`. `tipToast.ts`: `showTipToast`, `showNoteToast` and `tipBody` (the one-key power tips in Learn to Type). `wordsNote.ts`: `showWordsNote`/`hideWordsNote`, shown while the word pack loads.
 - `scrollArrows.ts`: the "there's more" chevrons.

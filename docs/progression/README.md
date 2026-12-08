@@ -686,15 +686,29 @@ Stickers arrive the moment they're earned, with a toast in the corner that doesn
 
 **Changed:** the snapshot tour adds `free-play-snob`, `snob-toast` and `snob-game-over`, and the co-op card step now runs the ink low so the page ends inside the script's 60 s limit.
 
+### M50: A few lines (2.57.0)
+
+| Between chapters | From Contents | A page | Its card |
+|---|---|---|---|
+| <img src="m50/few-lines-offer.png" width="210" alt="A card over the page: a writing hand, A few lines, Real sentences, made only from the keys you know., a Write it (Enter) button and a quiet Skip link"> | <img src="m50/contents-few-lines.png" width="210" alt="Learn to Type's Contents with a small pencil button below the stars on each finished chapter, and none on chapter 17, which is open but not finished"> | <img src="m50/few-lines.png" width="210" alt="The A few lines page: four short phrases, one per line, the first typed in ink, with a red-pen note after it saying Space: next line"> | <img src="m50/few-lines-card.png" width="210" alt="The card after a page: Beautifully written!, three stars, 77 letters typed, and a Back to Contents (Enter) button"> |
+| After every third chapter from 10. | A pencil on every finished chapter. | One phrase a line; Enter works at a line end too. | Stars and ink, no speed. |
+
+**New:**
+- **A few lines** in Learn to Type: after every third chapter from the one that teaches space, a card offers a short page of real sentences made only of the keys learned so far, typed like the Speed Test with no clock or speed. Write it or Skip; nothing can be lost. The card shows Learn to Type's stars and the page earns ink.
+- **Handmade phrases** in English, French and Spanish (`src/content/<lang>/phrases.ts`; French and Spanish await a native speaker's review), picked newest keys first. Each chapter has at least five different pages, and each visit shows the next (save version 26), so no phrase repeats until all have been shown.
+- **A pencil on Contents** on every finished chapter that has enough phrases: A few lines with its keys any time.
+
+**Changed:** the snapshot tour adds `few-lines-offer`, `contents-few-lines`, `few-lines` and `few-lines-card`. The beginner-study bot writes the pages; see `docs/beginner-study/2026-12-08-few-lines/findings.md`.
+
 ## Keeping this up to date
 
 At the end of each milestone, run:
 
 ```bash
-npm run snapshots -- m48
+npm run snapshots -- m50
 ```
 
-That writes a standard set of shots to `docs/progression/m48/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, party-start, coop, coop-card, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, powers, wheel, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, speed-test-menu, speed-test-passages, free-play-snob, snob-toast, snob-game-over, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m48 holidays` takes only the holiday shots. Then:
+That writes a standard set of shots to `docs/progression/m50/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, party-start, coop, coop-card, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, powers, wheel, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, speed-test-menu, speed-test-passages, free-play-snob, snob-toast, snob-game-over, few-lines-offer, contents-few-lines, few-lines, few-lines-card, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m50 holidays` takes only the holiday shots, and `-- m50 fewLines` only A few lines. Then:
 
 1. Run `npm run snapshots -- latest` too, so the "Latest" column matches.
 2. Add a section under **Milestone by milestone** with one or two shots and what's **New** or **Changed**.

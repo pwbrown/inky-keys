@@ -389,3 +389,15 @@ describe('Learn to Type typing speed (version 25)', () => {
     for (const bad of [-5, 'fast', null, Number.NaN]) expect(migrate({ ...defaultSave(), typingCpm: bad }).typingCpm).toBe(0);
   });
 });
+
+describe('A few lines visits (version 26)', () => {
+  it('starts empty, migrates from 25, and keeps only well-formed keys and counts', () => {
+    expect(defaultSave().fewLines).toEqual({});
+    expect(migrate({ ...defaultSave(), version: 25, fewLines: undefined }).fewLines).toEqual({});
+    const kept = migrate({ ...defaultSave(), fewLines: { 'en:us-qwerty:12': 3, 'fr:fr-azerty:20': 1 } }).fewLines;
+    expect(kept).toEqual({ 'en:us-qwerty:12': 3, 'fr:fr-azerty:20': 1 });
+    const bad = migrate({ ...defaultSave(), fewLines: { 'en:us-qwerty:12': -1, nonsense: 4, 'en:us-qwerty:x': 2, 'es:es-iso:9': 'two' } }).fewLines;
+    expect(bad).toEqual({});
+    expect(migrate({ ...defaultSave(), fewLines: 'lots' }).fewLines).toEqual({});
+  });
+});

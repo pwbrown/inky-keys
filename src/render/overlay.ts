@@ -12,6 +12,7 @@ import type { KeyboardLayout, LayoutId } from '../content/layouts/types';
 import { accuracy, topMissedKeys, wpm, type Stats } from '../core/stats';
 import { WORLD_HEIGHT, WORLD_WIDTH, isLastPageOfChapter, pageTotal, type World } from '../core/world';
 import { teamScore } from '../core/coop';
+import { star } from './stars';
 import { badgeColor } from './raceView';
 import { formatNumber, t, type MessageKey } from '../i18n';
 import { handsArt, type HandsArt, type HandsOptions } from './handsArt';
@@ -479,23 +480,10 @@ export class Overlay {
     for (const child of this.starsLayer.removeChildren()) child.destroy({ children: true });
     this.starsEarned = earned ?? 0;
     if (earned === undefined) return 0;
-    const points = (r: number) => {
-      const out: number[] = [];
-      for (let i = 0; i < 10; i++) {
-        const a = -Math.PI / 2 + (i * Math.PI) / 5;
-        const rr = i % 2 === 0 ? r : r * 0.45;
-        out.push(Math.cos(a) * rr, Math.sin(a) * rr);
-      }
-      return out;
-    };
     for (let i = 0; i < 3; i++) {
-      const star = new Container();
-      star.addChild(
-        new Graphics().poly(points(17)).stroke({ width: 2, color: COLORS.inkFaded, join: 'round' }),
-        new Graphics().poly(points(17)).fill(COLORS.highlighter).stroke({ width: 2, color: COLORS.ink, join: 'round' }),
-      );
-      star.position.set((i - 1) * 46, 20);
-      this.starsLayer.addChild(star);
+      const node = star(17);
+      node.position.set((i - 1) * 46, 20);
+      this.starsLayer.addChild(node);
     }
     this.animateStars(this.reducedMotion ? Infinity : 0);
     return 44;

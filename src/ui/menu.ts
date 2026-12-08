@@ -73,6 +73,8 @@ export interface ChapterEntry {
   locked: boolean;
   /** e.g. "best 1,240" at the selected difficulty, or null before any page is cleared. */
   best: string | null;
+  /** Finished, with enough phrases for A few lines with its keys (milestone 50d): the card shows a pencil. */
+  fewLines: boolean;
 }
 
 /** One chapter of the Contents page's "Accents" part. */
@@ -171,6 +173,8 @@ export interface MenuHooks {
   /** Every Apprentice chapter, for the Contents page. */
   chapters(): ChapterEntry[];
   onStartApprentice(chapter: number): void;
+  /** The pencil on a finished chapter: A few lines with the keys up to it (milestone 50d). */
+  onFewLines(chapter: number): void;
   /** The accent chapters of the player's words language (none for English), for the Contents page's second part. */
   accentChapters(): AccentChapterEntry[];
   onStartAccents(chapter: number): void;
@@ -702,7 +706,7 @@ export class Menu {
         'ol',
         { className: 'menu-chapters' },
         chapters.map((c) =>
-          h('li', {}, [
+          h('li', { className: c.fewLines ? 'menu-has-lines' : undefined }, [
             h(
               'button',
               {
@@ -727,6 +731,8 @@ export class Menu {
                 ]),
               ],
             ),
+            // A sibling of the chapter's button, not inside it: a button can't hold another.
+            c.fewLines ? this.fewLinesButton(c.chapter) : null,
           ]),
         ),
       ),
@@ -735,6 +741,21 @@ export class Menu {
         h('button', { type: 'button', className: 'tc-secondary', 'data-id': 'back', onClick: () => this.show('title') }, [t('menu.back')]),
       ]),
     ];
+  }
+
+  /** The pencil in a finished chapter's corner: A few lines with the keys up to it. */
+  private fewLinesButton(chapter: number): HTMLElement {
+    const label = t('contents.fewLines', { chapter: chapter + 1 });
+    const button = h('button', {
+      type: 'button',
+      className: 'menu-lines',
+      'data-id': `fewLines-${chapter}`,
+      'aria-label': label,
+      title: label,
+      onClick: () => this.hooks.onFewLines(chapter),
+    });
+    button.innerHTML = iconSvg('fewLines');
+    return button;
   }
 
   /** The Contents page's second part: accent chapters, for a words language that has accents. */

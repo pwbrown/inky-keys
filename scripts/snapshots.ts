@@ -448,6 +448,48 @@ const SNOB_UNLOCKED = `(() => {
   return 'ok';
 })()`;
 
+/** A few lines (M50): sixteen chapters finished, so Contents shows their pencils. */
+const CHAPTERS_DONE = `(() => {
+  const i = window.inkling;
+  if (!i?.store.data.fewLines) return 'no A few lines';
+  i.store.update((s) => { s.apprentice.unlocked = 17; s.notebook = null; });
+  return 'ok';
+})()`;
+
+/** Contents scrolled to chapters 11 to 16, which have pencils. */
+const SHOW_PENCILS = `(() => {
+  const card = document.querySelector('[data-id=chapter-12]');
+  if (!card) return 'no chapter 13';
+  card.scrollIntoView({ block: 'center' });
+  return 'ok';
+})()`;
+
+/** Chapter 13's pencil, then its first line typed, so the "Space: next line" note shows. */
+const FEW_LINES_FIRST = `(async () => {
+  const pencil = document.querySelector('[data-id=fewLines-12]');
+  if (!pencil) return 'no pencil';
+  pencil.click();
+  await new Promise((r) => setTimeout(r, 400));
+  const f = window.fairCopy;
+  if (!f) return 'no page';
+  // The page's first phrase, from the session the menu opened (window.inkling.fairCopy).
+  const first = window.inkling.fairCopy?.options?.fewLines?.phrases?.[0];
+  if (!first) return 'no phrases';
+  f.play(first, 200);
+  f.settle(600);
+  return 'ok';
+})()`;
+
+/** The rest of the page, for its card. */
+const FEW_LINES_FINISH = `(() => {
+  const f = window.fairCopy;
+  if (!f) return 'no page';
+  const t = f.test();
+  f.play(t.text.slice([...t.buffer].length), 200);
+  f.settle(2000);
+  return 'ok';
+})()`;
+
 /** Past any "New on this page" cards, as Enter does. */
 const SKIP_BRIEFING = `(async () => {
   for (let i = 0; i < 6 && window.inkling.world.phase === 'briefing'; i++) {
@@ -475,6 +517,14 @@ const SNOB_LOSE = `(async () => {
   for (let i = 0; i < 300 && w.phase === 'playing'; i++) await new Promise((r) => setTimeout(r, 100));
   return w.phase;
 })()`;
+
+/** A few lines (M50): the offer between chapters, the pencils on Contents, a page with its line-end note, and its card. `-- <folder> fewLines` takes only these. */
+const FEW_LINES_TOUR: Step[] = [
+  { open: '?season=none' }, { eval: CHAPTERS_DONE }, { wait: 600 }, { open: '?season=none&fewLines=13' }, { wait: 1500 }, { shot: 'few-lines-offer' },
+  { open: '?season=none' }, { click: '[data-id=apprentice]|Apprentice' }, { eval: SHOW_PENCILS }, { wait: 300 }, { shot: 'contents-few-lines' },
+  { eval: FEW_LINES_FIRST }, { wait: 600 }, { eval: CLEAR_TOASTS }, { shot: 'few-lines' },
+  { eval: FEW_LINES_FINISH }, { wait: 1500 }, { shot: 'few-lines-card' },
+];
 
 const MAIN_TOUR: Step[] = [
   // The one-time "Made for a keyboard" notice on a phone (M29), then back to a desktop.
@@ -569,7 +619,9 @@ const MAIN_TOUR: Step[] = [
   { click: FREE_WRITE }, { shot: 'free-play-snob' },
   { click: 'Start writing' }, { wait: 800 }, { eval: SKIP_BRIEFING }, { wait: 2500 }, { eval: SNOB_TOAST }, { wait: 500 }, { shot: 'snob-toast' },
   { eval: SNOB_LOSE }, { wait: 1500 }, { shot: 'snob-game-over' },
+  ...FEW_LINES_TOUR,
 ];
+
 
 /**
  * The link-preview card (1200×630, for og:image) and the install screenshot
@@ -614,7 +666,7 @@ const SITE_TOUR: Step[] = [
 ];
 
 const TOUR: Step[] =
-  mode === 'holidays' ? HOLIDAY_TOUR : mode === 'social' ? SOCIAL_TOUR : [...MAIN_TOUR, ...HOLIDAY_TOUR, ...SITE_TOUR];
+  mode === 'holidays' ? HOLIDAY_TOUR : mode === 'social' ? SOCIAL_TOUR : mode === 'fewLines' ? FEW_LINES_TOUR : [...MAIN_TOUR, ...HOLIDAY_TOUR, ...SITE_TOUR];
 
 const server = await createServer({ root, logLevel: 'error', server: { port: 5199, strictPort: false } });
 await server.listen();
