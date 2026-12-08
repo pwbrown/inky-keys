@@ -10,7 +10,9 @@ import {
   DEFAULT_DIFFICULTY,
   DEFAULT_KEYS,
   DIFFICULTY_PROFILES,
+  DIFFICULTY_RULES,
   GAME_CONFIG,
+  OPEN_DIFFICULTIES,
   bossEaseScale,
   paceEaseScale,
   bottleParams,
@@ -271,6 +273,8 @@ export interface World {
   difficulty: Difficulty;
   /** Highlighted option on the new-notebook screen. */
   selectedDifficulty: Difficulty;
+  /** What the new-notebook screen offers, in order (keys 1–N): `OPEN_DIFFICULTIES`, plus The Snob once unlocked. */
+  pickable: readonly Difficulty[];
   /** Phase to return to when unpausing. */
   resumePhase: GamePhase;
   page: PageState;
@@ -535,6 +539,7 @@ export function createWorld(options: WorldOptions = {}): World {
     phase: 'ready',
     difficulty,
     selectedDifficulty: difficulty,
+    pickable: OPEN_DIFFICULTIES,
     resumePhase: 'ready',
     page: createPage(difficulty, 0, 0, content),
     targets: [],
@@ -561,7 +566,8 @@ export function createWorld(options: WorldOptions = {}): World {
     powerTry: null,
     marginNote: null,
     cleanRun: 0,
-    abilities: options.abilities ?? ABILITIES,
+    // The Snob has no powers at all (DIFFICULTY_RULES).
+    abilities: DIFFICULTY_RULES[difficulty].powers ? (options.abilities ?? ABILITIES) : [],
     charges: 0,
     chargeRun: 0,
     eraser: false,
@@ -695,6 +701,7 @@ export function resetWorld(world: World, difficulty: Difficulty = world.difficul
   fresh.tips = world.tips;
   fresh.seenMechanics = world.seenMechanics;
   fresh.coop = world.coop;
+  fresh.pickable = world.pickable;
   Object.assign(world, fresh);
   resetTeam(world);
 }
@@ -1231,7 +1238,7 @@ export function stepWorld(world: World, realStepMs: number): void {
  * 1 on pages without a boss, on the Daily Page (everyone gets the same page) and in co-op.
  */
 export function bossEase(world: World): number {
-  if (!world.page.hasBoss || world.daily || world.coop) return 1;
+  if (!world.page.hasBoss || world.daily || world.coop || !DIFFICULTY_RULES[world.difficulty].bossEase) return 1;
   return bossEaseScale(world.bossLosses);
 }
 

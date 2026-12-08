@@ -7,7 +7,7 @@
  * Tuning is in GAME_CONFIG.nudges. Learn to Type has no card: `courseStep`
  * moves its hidden level up or down by itself.
  */
-import { DIFFICULTIES, GAME_CONFIG, type Difficulty } from './config';
+import { GAME_CONFIG, OPEN_DIFFICULTIES, type Difficulty } from './config';
 import type { Grade } from './grade';
 
 export type NudgeKind = 'everything' | 'harder';
@@ -35,10 +35,10 @@ export interface ChapterResult {
   everything: readonly string[];
 }
 
-/** The next difficulty down, or null on Relaxed. */
+/** The next difficulty down, or null on Relaxed (and on The Snob, which nothing suggests leaving or reaching). */
 export function easierThan(difficulty: Difficulty): Difficulty | null {
-  const i = DIFFICULTIES.indexOf(difficulty);
-  return i > 0 ? DIFFICULTIES[i - 1]! : null;
+  const i = OPEN_DIFFICULTIES.indexOf(difficulty);
+  return i > 0 ? OPEN_DIFFICULTIES[i - 1]! : null;
 }
 
 /**
@@ -56,7 +56,7 @@ export function courseStep(mode: string, difficulty: Difficulty, lossesInARow: n
   if (mode !== 'apprentice') return null;
   const { stuck, steady } = GAME_CONFIG.nudges;
   if (lossesInARow >= stuck.afterLosses) return easierThan(difficulty);
-  if (smoothChapters >= steady.chapters && DIFFICULTIES.indexOf(difficulty) < DIFFICULTIES.indexOf(steady.upTo)) return harderThan(difficulty);
+  if (smoothChapters >= steady.chapters && OPEN_DIFFICULTIES.indexOf(difficulty) < OPEN_DIFFICULTIES.indexOf(steady.upTo)) return harderThan(difficulty);
   return null;
 }
 
@@ -72,9 +72,10 @@ export function smoothRun(run: number, chapter: number, leaks: number, lost: boo
   return lost || leaks > leaksAllowed ? 0 : run + 1;
 }
 
-/** The next difficulty up, or null on Expert. */
+/** The next difficulty up, or null on Expert: The Snob is never suggested. */
 export function harderThan(difficulty: Difficulty): Difficulty | null {
-  return DIFFICULTIES[DIFFICULTIES.indexOf(difficulty) + 1] ?? null;
+  const i = OPEN_DIFFICULTIES.indexOf(difficulty);
+  return i < 0 ? null : (OPEN_DIFFICULTIES[i + 1] ?? null);
 }
 
 /** What to suggest after this chapter (empty: nothing). Doesn't look at the wait; see `afterChapter`. */

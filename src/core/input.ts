@@ -9,7 +9,7 @@
  */
 import { abilityCost, chargeKeys, eraserKeys, type ActiveAbility } from './abilities';
 import { APPRENTICE_CHAPTERS } from './campaign';
-import { DIFFICULTIES, GAME_CONFIG, mistakeInk, streakKeys, type Difficulty } from './config';
+import { DIFFICULTY_RULES, GAME_CONFIG, mistakeInk, partyDifficulty, streakKeys, type Difficulty } from './config';
 import { endPals, startPals } from './penPals';
 import { applyEdit, correctPrefix, isTextEdit, type EditAction } from './editing';
 import { canStart, doubleUp, onBossKey, onBossPartDone, onBossSlip } from './bosses';
@@ -373,7 +373,7 @@ export function typeChar(world: World, key: string): void {
   world.pendingAccent = null;
   if (world.phase === 'ready') {
     // Number keys pick a difficulty on the new-notebook screen.
-    const choice = DIFFICULTIES[Number(key) - 1];
+    const choice = world.pickable[Number(key) - 1];
     if (choice) selectDifficulty(world, choice);
     return;
   }
@@ -458,9 +458,10 @@ export function selectDifficulty(world: World, difficulty: Difficulty): void {
 /** Arrow keys on the new-notebook screen: move the highlight, wrapping around. */
 export function moveSelection(world: World, delta: number): void {
   if (world.phase !== 'ready') return;
-  const i = DIFFICULTIES.indexOf(world.selectedDifficulty);
-  const n = DIFFICULTIES.length;
-  world.selectedDifficulty = DIFFICULTIES[(((i + delta) % n) + n) % n] ?? world.selectedDifficulty;
+  const list = world.pickable;
+  const i = list.indexOf(world.selectedDifficulty);
+  const n = list.length;
+  world.selectedDifficulty = list[(((i + delta) % n) + n) % n] ?? world.selectedDifficulty;
 }
 
 /** Move on from a cleared page: the next page, or the next chapter's first page. */
@@ -522,7 +523,7 @@ export function startAccents(world: World, chapter: number, letters: readonly st
 
 /** Start an endless Practice notebook with the player's own keys. */
 export function startPractice(world: World, difficulty: Difficulty = world.selectedDifficulty): void {
-  resetWorld(world, difficulty);
+  resetWorld(world, world.coop ? partyDifficulty(difficulty) : difficulty);
   world.mode = 'practice';
   // Co-op has its own page plan (no drip pages).
   if (world.coop) world.page = pageFor(world, 0, 0);
@@ -617,7 +618,8 @@ function restoreTo(world: World, snapshot: StartSnapshot): void {
 
 /** Whether the page can be started over: not on the day's counted Daily Page. */
 export function canRestart(world: World): boolean {
-  return !world.daily?.counted;
+  // The day's counted Daily Page gets one go, and The Snob gives no second tries.
+  return !world.daily?.counted && DIFFICULTY_RULES[world.difficulty].retries;
 }
 
 /** Pause menu: start the current page over. */
@@ -635,6 +637,7 @@ export function restartPage(world: World): void {
  */
 export function retryChapter(world: World): void {
   if (world.phase !== 'gameOver' && world.phase !== 'paused') return;
+  if (!DIFFICULTY_RULES[world.difficulty].retries) return;
   restoreTo(world, world.chapterStart);
 }
 
@@ -658,6 +661,11 @@ export function retriesPage(world: World): boolean {
  */
 export function retryAfterLoss(world: World): void {
   if (world.phase !== 'gameOver') return;
+  // No second tries (The Snob): a lost page ends the notebook, so it's a new one from the start.
+  if (!DIFFICULTY_RULES[world.difficulty].retries) {
+    startPractice(world, world.difficulty);
+    return;
+  }
   if (!retriesPage(world)) {
     retryChapter(world);
     return;

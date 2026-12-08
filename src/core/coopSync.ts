@@ -13,7 +13,7 @@
  * Everything a snapshot carries is checked when it arrives (readSnapshot),
  * as every L-Ink message is: another device could be running anything.
  */
-import { ALL_BOSS_KINDS, GAME_CONFIG, DIFFICULTIES, type BossKind, type Difficulty, type PagePool, type TargetKind } from './config';
+import { ALL_BOSS_KINDS, GAME_CONFIG, OPEN_DIFFICULTIES, type BossKind, type Difficulty, type PagePool, type TargetKind } from './config';
 import { canStart } from './bosses';
 import { coopPlayers, freshState, type CoopPlayer, type PlayerState, type TaggedEvent } from './coop';
 import { createStats, type Stats } from './stats';
@@ -486,7 +486,7 @@ const list = <T>(v: unknown, max: number, read: (x: unknown) => T | null): T[] |
 export function readSnapshot(v: unknown): Snapshot | null {
   const o = obj(v);
   if (!o) return null;
-  if (!int(o.n) || !PHASES.includes(o.phase as GamePhase) || !DIFFICULTIES.includes(o.difficulty as Difficulty)) return null;
+  if (!int(o.n) || !PHASES.includes(o.phase as GamePhase) || !OPEN_DIFFICULTIES.includes(o.difficulty as Difficulty)) return null;
   for (const k of ['ink', 'maxInk', 'inkRefilled', 'charges', 'slowMs', 'highlightMs']) if (!num(o[k]) || (o[k] as number) < 0) return null;
   if (!bool(o.shieldEarned) || !bool(o.shield) || !bool(o.full)) return null;
   const page = readPage(o.page);

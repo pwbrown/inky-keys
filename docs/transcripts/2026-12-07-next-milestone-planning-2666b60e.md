@@ -1,6 +1,6 @@
 # Next milestone planning
 
-Claude Code session started 2026-12-07. 4 prompts.
+Claude Code session started 2026-12-07. 7 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -424,6 +424,660 @@ Should I commit 46a now, with the transcript export?
 
   ```bash
   npm run transcript 2>&1 | tail -5 && git status --short
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Scanning the transcript changes for private details with generic patterns.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Scan transcript changes for emails, paths and secrets
+
+  ```bash
+  { git diff -- docs/transcripts; cat docs/transcripts/2026-12-07-next-milestone-planning-2666b60e.md; } | grep -nEi '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|/Users/|/home/|(api[_-]?key|token|secret|password)[^a-z]{0,3}[:=]|sk-[a-z0-9]{10,}|gh[pousr]_[A-Za-z0-9]{20,}' | grep -v "noreply@anthropic.com" | head -20
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Regenerating the old transcripts undid a manual redaction made earlier: a mistyped path close to your name. I'll check whether those two older files changed in any other way.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Check whether old transcript diffs are only redaction reversals
+
+  ```bash
+  for f in docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md docs/transcripts/2026-12-06-continue-previous-session-ee8cf463.md; do echo "== $f"; git diff --numstat -- "$f"; git diff -U0 -- "$f" | grep '^[-+][^-+]' | sed 's/[removed]/[removed]/g' | sort | uniq -c | awk '$1==1' | cut -c1-150 | head -8; done; git diff --stat -- docs/transcripts/README.md
+  ```
+- **Shell:** Restore old transcript, redact path, rescan
+
+  ```bash
+  git checkout -- docs/transcripts/2026-12-05-beginner-gameplay-analysis-agent-ad4b19a3.md && for f in docs/transcripts/2026-12-06-continue-previous-session-ee8cf463.md docs/transcripts/2026-12-07-next-milestone-planning-2666b60e.md; do sed -i '' 's#[removed]#[removed]#g' "$f"; done; { git diff -- docs/transcripts; cat docs/transcripts/2026-12-07-next-milestone-planning-2666b60e.md; } | grep -cEi '[removed]|gmail\.com|[a-z0-9._%+-]+@(gmail|yahoo|outlook|icloud)\.|sk-[a-z0-9]{10,}|gh[pousr]_[A-Za-z0-9]{20,}|bearer [a-z0-9]|password[=:]'; { git diff -- docs/transcripts; cat docs/transcripts/20
+  … (99 more characters)
+  ```
+- **Shell:** Check for the account name and summarize transcript diff
+
+  ```bash
+  { git diff -- docs/transcripts; cat docs/transcripts/2026-12-07-next-milestone-planning-2666b60e.md; } | grep -ci "$USER"; git diff --stat -- docs/transcripts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The transcripts are clean now. Committing.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Commit 46a on the feature branch
+
+  ```bash
+  git add docs src && git commit -q -F - <<'EOF'
+  Finish distance, for The Snob's unlock (46a)
+
+  - Plan milestone 46, The Snob, in REQUIREMENTS.md (four parts, 46a–46d)
+  - New src/core/finishDistance.ts: how far a word had come when finished,
+    from the right edge (0) to the margin (1); bottles and bosses don't count
+  - Stats keep finishSum/finishCount on the page and the notebook, noted in
+    destroyTarget
+  - Dev-only ?finish corner readout and inkling.finishLog of each page's mean
+  - Tests for the module and for typeChar; core map and ARCHITECTURE updated
+  - Session transcripts exported
+
+  Co-Authored-B
+  … (89 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Part 46a is committed on `feat/m46-snob` as `493584f`, "Finish distance, for The Snob's unlock (46a)". The working tree is clean, and nothing is merged or pushed.
+
+The commit includes:
+- **The plan:** milestone 46 in [REQUIREMENTS.md](docs/REQUIREMENTS.md).
+- **Finish distance:** [finishDistance.ts](src/core/finishDistance.ts), the counters in `Stats`, and the call in `destroyTarget`.
+- **The readout:** the dev-only `?finish` corner box and `inkling.finishLog`.
+- **Tests and docs:** the new tests, plus the updated core folder map and [ARCHITECTURE.md](docs/ARCHITECTURE.md).
+- **Transcripts:** the exported session transcripts.
+
+**One thing about the transcripts:** re-exporting them undid an earlier manual redaction of a mistyped path that's close to your name.
+- The beginner-study transcript had no other changes, so I kept the copy from the last commit.
+- Last session's transcript did have new content, so I redacted the path again there and in today's.
+- A scan for emails, tokens, personal paths and your account name then found nothing.
+
+The export script will undo that redaction again on every run. A small fix to the script's redaction list would stop it; that's worth doing before the next commit.
+
+Should I start 46b, The Snob's rules behind a dev link?
+
+## 🧑 Prompt
+
+> Start 46b
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Find Expert-specific code and boss difficulty use
+
+  ```bash
+  grep -rn "'expert'\|\.expert\b\|expert:" src --include=*.ts | grep -v "\.test\.ts" | grep -v "^src/i18n"; echo ---; grep -rn "difficulty" src/core/bosses.ts src/core/abilities.ts | head -30
+  ```
+- **Shell:** Trace how abilities reach the world, boss ease, restart guard
+
+  ```bash
+  grep -n "abilities" src/main.ts | head -30; grep -n "abilities" src/core/world.ts | head -20; grep -n "export function bossEase" -A12 src/core/world.ts; grep -n "function canRestart" -A6 src/core/input.ts
+  ```
+- **Shell:** Read where main sets the world's powers
+
+  ```bash
+  sed -n 465,485p src/main.ts; grep -n "applyPowers\|syncAbilities" src/main.ts | head -20
+  ```
+- **Shell:** Find when abilities refresh and practice start
+
+  ```bash
+  grep -n "refreshAbilities()" src/main.ts; grep -n "export function startPractice" -A25 src/core/input.ts; grep -n "export function selectDifficulty" -A10 src/core/input.ts
+  ```
+- **Shell:** Read refreshAbilities call sites
+
+  ```bash
+  sed -n 520,532p src/main.ts; grep -n "startPractice(" src/main.ts; sed -n 1160,1170p src/main.ts; sed -n 2378,2386p src/main.ts; sed -n 2414,2421p src/main.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I'm wiring the rules into core now: powers, retries and boss easing will each check a per-difficulty switch. Next, I'm checking what Enter does on the game-over card.
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Trace game-over confirm, card and main handling
+
+  ```bash
+  grep -n "case 'gameOver'" -A12 src/core/input.ts | head -30; grep -n "gameOver" src/render/overlay*.ts src/render/*.ts 2>/dev/null | head -20; grep -n "gameOver" src/main.ts | head -30
+  ```
+- **Shell:** Read game-over card and main's handling
+
+  ```bash
+  sed -n 240,300p src/render/overlay.ts; sed -n 2525,2545p src/main.ts; sed -n 2245,2262p src/main.ts; sed -n 2360,2378p src/main.ts
+  ```
+- **Shell:** Find retry link handling and difficulty strings
+
+  ```bash
+  grep -n "case 'retry'" -A8 src/main.ts | head -20; grep -n "'difficulty\.\(expert\|hard\)" src/i18n/en.ts src/i18n/fr.ts src/i18n/es.ts; grep -n "overlay.button.retry\b\|'overlay.button.retry'" src/i18n/en.ts; grep -n "overlay.button.practice'" src/i18n/en.ts
+  ```
+- **Shell:** Find how the retry action is handled
+
+  ```bash
+  grep -n "'retry'" src/main.ts src/render/*.ts | head; sed -n 295,306p src/i18n/en.ts
+  ```
+- **Shell:** Read retry link handler
+
+  ```bash
+  sed -n 1380,1400p src/main.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Something to check: a comment in `main.ts` already mentions "milestone 46".
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Check whether milestone 46 is already used
+
+  ```bash
+  grep -rn "milestone 4[6-9]\|M4[6-9]\b\|m4[6-9]\b" --include=*.ts --include=*.md src docs/REQUIREMENTS.md docs/progression/README.md | grep -v transcripts | head
+  ```
+- **Shell:** List used milestone numbers
+
+  ```bash
+  grep -n "| 4[0-9] |\|^| 5[0-9] |" docs/REQUIREMENTS.md | cut -c1-80; grep -n "m4[0-9]\|m5[0-9]" docs/progression/README.md | cut -c1-100 | tail -8
+  ```
+- **Shell:** Find my milestone 46 references and check 48 is free
+
+  ```bash
+  grep -rln "milestone 46\|46[abcd]\b\|m46 snap" docs/REQUIREMENTS.md docs/ARCHITECTURE.md src/core/CLAUDE.md src/core/finishDistance.ts src/main.ts; grep -n "| 48\|milestone 48\|m48" docs/REQUIREMENTS.md docs/progression/README.md | head -3
+  ```
+- **Shell:** Renumber The Snob to milestone 48
+
+  ```bash
+  sed -i '' 's/The Snob (milestone 46)/The Snob (milestone 48)/; s/\*\*46\([abcd]\)/**48\1/g; s/and m46 snapshots/and m48 snapshots/' docs/REQUIREMENTS.md && sed -i '' "s/unlock (milestone 46)/unlock (milestone 48)/" src/core/CLAUDE.md && sed -i '' 's/Finish distance (milestone 46)/Finish distance (milestone 48)/' src/core/finishDistance.ts && sed -i '' "s/The Snob's unlock (milestone 46)/The Snob's unlock (milestone 48)/" src/main.ts && grep -rn "milestone 48\|48[abcd]\|m48" docs/REQUIREMENTS.md src/core/CLAUDE.md src/core/finishDistance.ts src/main.ts | cut -c1-120
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The renumbering is done. I'll also rename the local branch to `feat/m48-snob`, then add the difficulty to config.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Rename branch, add snob to config, typecheck
+
+  ```bash
+  git branch -m feat/m46-snob feat/m48-snob && git branch --show-current && python3 - <<'EOF'
+  p='src/core/config.ts'
+  s=open(p).read()
+  def rep(a,b):
+      global s
+      assert s.count(a)==1,a
+      s=s.replace(a,b)
+  rep("""export type Difficulty = 'relaxed' | 'normal' | 'hard' | 'expert';
+
+  /** In menu order. */
+  export const DIFFICULTIES: readonly Difficulty[] = ['relaxed', 'normal', 'hard', 'expert'];
+  ""","""export type Difficulty = 'relaxed' | 'normal' | 'hard' | 'expert' | 'snob';
+
+  /** Every difficulty, easiest first (records, saves, run logs). */
+  export const DIFFICULTIES: readonly Difficulty[] = ['
+  … (2236 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Next, the core rules: no powers, no retries, no boss easing, and the picker keys.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Read createWorld options, useAbility, nudges, canRestart uses
+
+  ```bash
+  sed -n 555,570p src/core/world.ts; sed -n 520,530p src/core/world.ts; grep -n "selectedDifficulty" src/core/world.ts | head -5; grep -n "export function useAbility" -A10 src/core/input.ts | head -14; sed -n 30,80p src/core/nudges.ts; grep -rn "canRestart" src --include=*.ts | grep -v test
+  ```
+- **Shell:** Add pickable list, power and boss-ease rules to world
+
+  ```bash
+  python3 - <<'EOF'
+  import re
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a)
+          s=s.replace(a,b)
+      open(p,'w').write(s)
+
+  edit('src/core/world.ts',[
+  ("  selectedDifficulty: Difficulty;\n","  selectedDifficulty: Difficulty;\n  /** What the new-notebook screen offers, in order (keys 1–N): `OPEN_DIFFICULTIES`, plus The Snob once unlocked. */\n  pickable: readonly Difficulty[];\n"),
+  ("    selectedDifficulty: difficulty,\n","    selectedDifficulty: difficulty,\n    pickable: OPEN_DIFFICULTIES,\n"),
+  ("    abilities: options.abilities ?? ABILITIE
+  … (528 more characters)
+  ```
+- **Shell:** List reads of world.abilities
+
+  ```bash
+  grep -rn "\.abilities\b" src --include=*.ts | grep -v "test\|GAME_CONFIG.abilities\|config.abilities" | cut -c1-140
+  ```
+- **Shell:** Check mechanics' ability use; keep pickable on reset
+
+  ```bash
+  grep -n "abilit" src/core/mechanics.ts | head; python3 - <<'EOF'
+  p='src/core/world.ts'
+  s=open(p).read()
+  a="  fresh.coop = world.coop;\n  Object.assign(world, fresh);"
+  assert s.count(a)==1
+  s=s.replace(a,"  fresh.coop = world.coop;\n  fresh.pickable = world.pickable;\n  Object.assign(world, fresh);")
+  open(p,'w').write(s)
+  EOF
+  sed -n 10,24p src/core/world.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Mechanics read `world.abilities` too, so an empty list keeps power cards off The Snob. Now the imports, retries, picker keys and nudges.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Apply retry, picker, co-op and nudge rules
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a)
+          s=s.replace(a,b)
+      open(p,'w').write(s)
+  edit('src/core/world.ts',[("  DIFFICULTY_PROFILES,\n  GAME_CONFIG,\n  bossEaseScale,","  DIFFICULTY_PROFILES,\n  DIFFICULTY_RULES,\n  GAME_CONFIG,\n  OPEN_DIFFICULTIES,\n  bossEaseScale,")])
+  edit('src/core/input.ts',[
+  ("import { DIFFICULTIES, GAME_CONFIG, mistakeInk, streakKeys, type Difficulty } from './config';","import { DIFFICULTY_RULES, GAME_CONFIG, OPEN_DIFFICULTIES, mistakeInk, streakKeys, type Difficulty } from './config';
+  … (3750 more characters)
+  ```
+- **Shell:** Keep party protocol to the open difficulties
+
+  ```bash
+  sed -i '' 's/!DIFFICULTIES.includes(o.difficulty as Difficulty)/!OPEN_DIFFICULTIES.includes(o.difficulty as Difficulty)/; s/import { ALL_BOSS_KINDS, GAME_CONFIG, DIFFICULTIES, type BossKind/import { ALL_BOSS_KINDS, GAME_CONFIG, OPEN_DIFFICULTIES, type BossKind/' src/core/coopSync.ts && sed -i '' 's/const difficulty = DIFFICULTIES.find((d) => d === m.difficulty);/const difficulty = OPEN_DIFFICULTIES.find((d) => d === m.difficulty);/; s/import { GAME_CONFIG, DIFFICULTIES, type Difficulty } from/import { GAME_CONFIG, OPEN_DIFFICULTIES, type Difficulty } from/' src/core/net/protocol.ts && grep -n 
+  … (169 more characters)
+  ```
+- **Shell:** Find where co-op play message is sent
+
+  ```bash
+  grep -rn "t: 'play'," src --include=*.ts | grep -v test | head; grep -n "retryChapter" src/main.ts src/ui/*.ts | head
+  ```
+- **Shell:** Find where co-op play message is sent
+
+  ```bash
+  grep -rn "t: 'play'" src | grep -v "test\|protocol.ts" | head; grep -rn "retryChapter" src/main.ts src/ui | head
+  ```
+- **Shell:** Read host start of co-op
+
+  ```bash
+  sed -n 255,268p src/net/host.ts; grep -n "startCoop\|\.startPlay(\|startGame(" src/main.ts | head -5
+  ```
+- **Shell:** Read main's co-op start
+
+  ```bash
+  sed -n 1505,1530p src/main.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Party play gets the same guard: a Snob pick becomes Expert before the host sends the start message.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Add partyDifficulty and use it for co-op
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a)
+          s=s.replace(a,b)
+      open(p,'w').write(s)
+  edit('src/core/config.ts',[("""export const OPEN_DIFFICULTIES: readonly Difficulty[] = ['relaxed', 'normal', 'hard', 'expert'];
+  ""","""export const OPEN_DIFFICULTIES: readonly Difficulty[] = ['relaxed', 'normal', 'hard', 'expert'];
+
+  /** The difficulty a party plays: The Snob is solo only, so a party gets Expert. */
+  export function partyDifficulty(difficulty: Difficulty): Difficulty {
+    return OPEN_DIFFICULTIES.includes(difficulty)
+  … (772 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now `main.ts`: power refresh by difficulty, the dev link, and the picker hook.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Read practice start sites and difficulty hooks
+
+  ```bash
+  sed -n 575,585p src/main.ts; sed -n 1260,1268p src/main.ts; sed -n 2920,2930p src/main.ts; grep -n "selectedDifficulty: () =>\|onSelectDifficulty" src/main.ts src/ui/menu.ts | head
+  ```
+- **Shell:** Gate powers by difficulty and use the pickable list in the picker
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a)
+          s=s.replace(a,b)
+      open(p,'w').write(s)
+  edit('src/main.ts',[
+  ("import { ALL_BOSS_KINDS, DIFFICULTIES, GAME_CONFIG, type BossKind, type Difficulty } from './core/config';",
+   "import { ALL_BOSS_KINDS, DIFFICULTIES, DIFFICULTY_RULES, GAME_CONFIG, OPEN_DIFFICULTIES, partyDifficulty, type BossKind, type Difficulty } from './core/config';"),
+  ("""  /**
+     * Abilities this player has earned: by Apprentice chapter reached (including
+     * the one being played) or by level.
+     */
+
+  … (1971 more characters)
+  ```
+- **Shell:** Add dev link and saved-difficulty fallback
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a)
+          s=s.replace(a,b)
+      open(p,'w').write(s)
+  edit('src/ui/menu.ts',[("import { BOSS_KINDS, DIFFICULTIES, GAME_CONFIG, type Difficulty } from '../core/config';","import { BOSS_KINDS, GAME_CONFIG, type Difficulty } from '../core/config';")])
+  edit('src/main.ts',[
+  ("    game.selectedDifficulty = store.data.difficulty;\n    refreshAbilities();","    // A saved difficulty the picker doesn't offer (The Snob, when not unlocked) falls back to Expert.\n    game.selectedDifficulty = ga
+  … (670 more characters)
+  ```
+- **Shell:** Fall back at world creation; look at difficulty strings
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/main.ts'
+  s=open(p).read()
+  a="""    content: contentFor(store.data.keys),
+      difficulty: store.data.difficulty,
+      makeContent: contentFor,"""
+  assert s.count(a)==1
+  s=s.replace(a,"""    content: contentFor(store.data.keys),
+      // The Snob isn't offered until it's unlocked (milestone 48c): Expert until then.
+      difficulty: OPEN_DIFFICULTIES.includes(store.data.difficulty) ? store.data.difficulty : 'expert',
+      makeContent: contentFor,""")
+  open(p,'w').write(s)
+  EOF
+  grep -n "difficulty\.\(normal\|hard\|expert\|relaxed\)" src/i18n/en.ts | head; grep -n "difficultyLabel" 
+  … (35 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Adding the strings, with provisional French and Spanish to be reviewed in 48d, plus the game-over button for The Snob.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Find matching fr/es lines
+
+  ```bash
+  grep -n "'overlay.button.practice'" src/i18n/fr.ts src/i18n/es.ts; grep -n "'overlay.button.retry'" src/i18n/fr.ts src/i18n/es.ts
+  ```
+- **Shell:** Check the words used for notebook
+
+  ```bash
+  grep -n "otebook" src/i18n/en.ts | head -4; grep -n "cahier\|cuaderno" src/i18n/fr.ts src/i18n/es.ts | head -4
+  ```
+- **Shell:** Add strings and the Snob game-over card
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a)
+          s=s.replace(a,b)
+      open(p,'w').write(s)
+  edit('src/i18n/en.ts',[
+  ("  'difficulty.expert.description': 'For keys you already know cold.',\n","  'difficulty.expert.description': 'For keys you already know cold.',\n  'difficulty.snob': 'The Snob',\n  'difficulty.snob.description': 'No powers. No second tries. Do try to keep up.',\n"),
+  ("  'overlay.button.practice': 'Play again for practice (Enter)',\n","  'overlay.button.practice': 'Play again for practice (Enter)',\n  'ove
+  … (2610 more characters)
+  ```
+- **Shell:** Import rules in overlay and typecheck
+
+  ```bash
+  sed -i '' "6s/.*/import { DIFFICULTY_RULES, GAME_CONFIG, type Difficulty } from '..\/core\/config';/" src/render/overlay.ts && npx tsc --noEmit -p . 2>&1 | head; grep -n "R retries" -A3 src/main.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now tests for the new rules.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Find existing test spots
+
+  ```bash
+  grep -n "bossEase" src/core/world.test.ts | head -5; grep -n "harderThan\|easierThan" src/core/nudges.test.ts | head -5; grep -n "retryAfterLoss" src/core/input.test.ts | head -5; grep -n "^describe('restart, retry and quit'" src/core/input.test.ts
+  ```
+- **Shell:** Read surrounding test code
+
+  ```bash
+  sed -n 52,60p src/core/nudges.test.ts; sed -n 100,107p src/core/nudges.test.ts; sed -n 1,21p src/core/input.test.ts; sed -n 310,345p src/core/input.test.ts; grep -rln "bossEase(" src/core/*.test.ts
+  ```
+- **Shell:** Add Snob tests and run core tests
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a)
+          s=s.replace(a,b)
+      open(p,'w').write(s)
+  edit('src/core/nudges.test.ts',[
+  ("    expect(harderThan('expert')).toBeNull();\n  });","    expect(harderThan('expert')).toBeNull();\n    // The Snob is never suggested, nor suggested leaving.\n    expect(harderThan('snob')).toBeNull();\n    expect(easierThan('snob')).toBeNull();\n  });"),
+  ])
+  edit('src/core/input.test.ts',[
+  ("import { GAME_CONFIG } from './config';","import { GAME_CONFIG, OPEN_DIFFICULTIES, partyDifficulty } from
+  … (2706 more characters)
+  ```
+- **Shell:** Fix ease assertion and show remaining failure
+
+  ```bash
+  sed -i '' 's/expect(bossEase(expert)).toBeGreaterThan(1);/expect(bossEase(expert)).toBeLessThan(1);/' src/core/input.test.ts && npx vitest run src/core/input.test.ts 2>&1 | grep -B3 -A14 "FAIL" | head -40
+  ```
+- **Shell:** Check createPage signature
+
+  ```bash
+  grep -n "export function createPage" -A4 src/core/world.ts
+  ```
+- **Shell:** Fix test helper and run full check
+
+  ```bash
+  sed -i '' "s/    world.page = createPage(world, 1, 1);/    world.page = createPage('snob', 1, 1);/" src/core/input.test.ts && npm run check 2>&1 | grep -v "file extension" | grep -E "error|✗|FAIL|Tests |Test Files" | head -20
+  ```
+
+</details>
+
+### 🤖 Claude
+
+All 858 tests pass. I'm updating the folder maps, then building and taking screenshots.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Update maps and build
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a)
+          s=s.replace(a,b)
+      open(p,'w').write(s)
+  edit('src/core/CLAUDE.md',[
+  ("`Difficulty`/`DIFFICULTY_PROFILES`,","`Difficulty`/`DIFFICULTY_PROFILES`, `OPEN_DIFFICULTIES` (the four anyone can pick; The Snob is hidden above Expert), `DIFFICULTY_RULES` (powers, retries, boss slowdown: all off on The Snob), `partyDifficulty` (a party plays The Snob on Expert),"),
+  ("(a lost boss page, or any Learn to Type page, is retried on its own; other Free Play pages from the chapter start)",
+  … (1294 more characters)
+  ```
+- **Shell:** Apply map updates and re-run map test
+
+  ```bash
+  python3 - <<'EOF'
+  def edit(p, pairs):
+      s=open(p).read()
+      for a,b in pairs:
+          assert s.count(a)==1,(p,a)
+          s=s.replace(a,b)
+      open(p,'w').write(s)
+  edit('src/core/CLAUDE.md',[
+  ("`Difficulty`/`DIFFICULTY_PROFILES`,","`Difficulty`/`DIFFICULTY_PROFILES`, `OPEN_DIFFICULTIES` (the four anyone can pick; The Snob is hidden above Expert), `DIFFICULTY_RULES` (powers, retries, boss slowdown: all off on The Snob), `partyDifficulty` (a party plays The Snob on Expert),"),
+  ("(a lost boss page, or any Learn to Type page, is retried on its own; other Free Play pages from the chapter start)",
+  … (1120 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the browser: the picker with The Snob offered, a page in play, and the game-over card.
+
+<details><summary>2 tool calls</summary>
+
+- **browser_batch** `{"actions":[{"name":"navigate","input":{"url":"http://localhost:5173/?difficulty=snob&finish"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"find","input":{"query":"Free Play"}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"left_click","ref":"ref_23","action_summary":"Opens Free Play"}},{"name":"computer","input":{"action":"wait","duration":1}},{"name":"computer","input":{"action":"screenshot"}}]}`
+
+</details>
+
+### 🤖 Claude
+
+The picker shows The Snob as the fifth choice (the yellow on Hard is just the mouse hovering). Starting a notebook, with the script typing.
+
+<details><summary>3 tool calls</summary>
+
+- **computer** `{"action":"left_click","coordinate":[546,541],"action_summary":"Starts a notebook on The Snob"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"const w = window.inkling.world;\nwindow.__bot = setInterval(() => {\n  if (w.phase !== 'playing') return;\n  const locked = w.targets.find(t => t.id === w.lockedId);\n  const t = locked ?? w.targets.filter(t => t.x < 1150 && !t.entering).sort((a, b) => a.x - b.x)[
+… (567 more characters)`
+- **computer** `{"action":"screenshot"}`
+
+</details>
+
+### 🤖 Claude
+
+The HUD shows no power slots. Next I'll check that the pause menu has no Restart page, then let the page be lost.
+
+<details><summary>5 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"clearInterval(window.__bot);\ndocument.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));\nawait new Promise(r => setTimeout(r, 600));\nconst buttons = [...document.querySelectorAll('.menu button')].filter(b => b.offsetP
+… (106 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","text":"document.querySelector('.menu button[data-id=\"resume\"]').click();\nconst w = window.inkling.world;\nfor (let i = 0; i < 90 && w.phase !== 'gameOver'; i++) await new Promise(r => setTimeout(r, 500));\n({ phase: w.phase })"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"const w = window.inkling.world; ({ phase: w.phase, ink: w.ink, targets: w.targets.length })"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"const w = window.inkling.world;\nwindow.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true }));\nwindow.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', bubbles: true }));\nawait new Promise(r => setTimeo
+… (193 more characters)`
+- **computer** `{"action":"screenshot"}`
+
+</details>
+
+### 🤖 Claude
+
+The card offers a new notebook, not a retry. I'll press Enter to confirm it really starts over.
+
+<details><summary>2 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const w = window.inkling.world;\nwindow.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true }));\nwindow.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', bubbles: true }));\nawait new Promise(r => setTimeo
+… (201 more characters)`
+- **read_console_messages** `{"onlyErrors":true}`
+
+</details>
+
+### 🤖 Claude
+
+Part 48b is built: The Snob is playable through a dev link. Checks and build pass, and I played it in the browser. Nothing is committed yet.
+
+**One correction first.** Milestone numbers 46 (Choose a passage) and 47 (the 2.47.0 feedback round) were already taken, so I'd numbered The Snob wrong. It's now **milestone 48**, with parts 48a–48d. I fixed the requirements, comments and folder map, and renamed the local branch to `feat/m48-snob`. The part 1 commit message still says "46a".
+
+**What The Snob does now**
+- **The numbers:** 1.5× speed, two more creatures on screen than Normal (Expert has one more), 4 ink per wrong key, and a shorter push-back from correct keys. Boss timers come sooner, since they're spaced by the same spawn setting.
+- **No powers at all,** passive ones included. A notebook on another difficulty afterwards gets its powers back before its first page.
+- **No second tries:**
+  - The pause menu has no Restart page.
+  - The game-over card adds "The Snob doesn't do second tries." Its button is "Start a new notebook", which begins again at chapter 1 with a score of 0.
+  - There's no Continue afterwards.
+- **No boss slowdown** after lost tries.
+- **Kept out of other modes:**
+  - The picker and its number keys only offer The Snob when allowed. Today that means `?difficulty=snob` in a development build; 48c ties it to the unlock.
+  - "Ready for more?" never suggests it.
+  - A party plays it on Expert, so the party message format is unchanged.
+  - A saved Snob pick falls back to Expert while it isn't unlocked.
+- **Records and stickers:** the best score and furthest chapter are kept for The Snob like any other difficulty. The no-leak Hard/Expert sticker counts it too.
+- **Text:** "The Snob — No powers. No second tries. Do try to keep up." French and Spanish ("Le Snob", "El Esnob") are drafts for 48d's review.
+
+**What I checked in the browser**
+- The picker shows The Snob as choice 5.
+- During play the HUD has no power slots.
+- The finish-distance box read 0.12 with the script typing.
+- Pause offers only Resume, Settings and Quit.
+- The game-over card and Enter starting a fresh notebook both worked, and the record saved under `snob`.
+- There were no console errors.
+
+I haven't sent you the screenshots yet. I'd like your feedback on the look before polishing, so open `/?difficulty=snob&finish` on the dev server to see it yourself.
+
+**A gap in "no second tries":** a notebook is saved at the start of each page. Quitting partway through a page and pressing Continue replays that page, which is effectively a retry. The strict fix is that leaving a Snob page counts as losing it, but then an accidental reload would also end the run.
+
+Should quitting partway through a Snob page end the notebook, or keep Continue working?
+
+## 🧑 Prompt
+
+> Keep Continue working
+
+<details><summary>1 tool call</summary>
+
+- **Edited** `docs/REQUIREMENTS.md`
+
+</details>
+
+### 🤖 Claude
+
+Done. Continue keeps working: if you leave partway through a Snob page, Continue starts that page over, and only losing a page ends the notebook. That's how it already behaved, so the code is unchanged. I added the rule and the reason (so an accidental reload doesn't end a run) to The Snob's section in [REQUIREMENTS.md](docs/REQUIREMENTS.md).
+
+Part 48b is still uncommitted on `feat/m48-snob`.
+
+## 🧑 Prompt
+
+> Commit the working tree changes with a sensible message.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Export transcripts and list what changed
+
+  ```bash
+  npm run transcript 2>&1 | tail -1 && git status --short docs/transcripts && git diff --numstat -- docs/transcripts
   ```
 
 </details>

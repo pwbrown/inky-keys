@@ -3,7 +3,7 @@
  * The main menu and pause menu are DOM screens (src/ui/menu.ts).
  */
 import { Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
-import { GAME_CONFIG, type Difficulty } from '../core/config';
+import { DIFFICULTY_RULES, GAME_CONFIG, type Difficulty } from '../core/config';
 import { APPRENTICE_CHAPTERS, isGraded, newKeysFor, pageStars, showsGrade, showsStats } from '../core/campaign';
 import { lossReason, pageGrade, teacherNote, type Grade } from '../core/grade';
 import { retriesPage } from '../core/input';
@@ -259,6 +259,8 @@ function phaseContent(world: World, context: OverlayContext): OverlayContent | n
       const team = teamRows(world, false);
       // Learn to Type: the lost page's own numbers, the ones that say what went wrong.
       const course = world.mode === 'apprentice';
+      // The Snob gives no second tries: Enter starts a new notebook (input.ts retryAfterLoss).
+      const noRetries = !DIFFICULTY_RULES[world.difficulty].retries;
       const tiles = course ? statTiles(world.pageStats, { lost: true }) : statTiles(world.stats, { plain: !showsStats(world.mode, world.page.chapter) });
       if (team) tiles[0] = { label: t('overlay.tile.teamScore'), value: formatNumber(teamScore(world)) };
       return {
@@ -270,6 +272,7 @@ function phaseContent(world: World, context: OverlayContext): OverlayContent | n
             ? t('overlay.gameOver.reachedCourse', { chapter, page })
             : t('overlay.gameOver.reached', { difficulty: difficultyLabel(world.difficulty), chapter, page }),
           t(`overlay.lost.${lossReason(world.inkLost)}`),
+          ...(noRetries ? [t('overlay.gameOver.snob')] : []),
         ],
         tiles,
         ...(team ? { team } : {}),
@@ -279,7 +282,15 @@ function phaseContent(world: World, context: OverlayContext): OverlayContent | n
         buttons: [
           {
             id: 'confirm',
-            label: t(world.page.hasBoss ? 'overlay.button.retryBoss' : retriesPage(world) ? 'overlay.button.retryPage' : 'overlay.button.retry'),
+            label: t(
+              noRetries
+                ? 'overlay.button.newNotebook'
+                : world.page.hasBoss
+                  ? 'overlay.button.retryBoss'
+                  : retriesPage(world)
+                    ? 'overlay.button.retryPage'
+                    : 'overlay.button.retry',
+            ),
             icon: 'retry',
           },
           mainMenu(),

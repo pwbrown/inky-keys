@@ -1,5 +1,5 @@
 /**
- * Finish distance (milestone 46): how far a word had come when the player
+ * Finish distance (milestone 48): how far a word had come when the player
  * finished it, from where it appeared (the right edge, 0) to the red margin
  * (1). Losses and leaks only show a page is too hard; a player who finishes
  * words just after they appear, page after page, finds it too easy. It will

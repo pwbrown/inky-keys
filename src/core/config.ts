@@ -77,10 +77,41 @@ export const BOSS_KINDS: readonly BossKind[] = ALL_BOSS_KINDS.filter((k) => !BOS
 /** Which keys a drip page draws from (see CharPool in contentSource.ts). */
 export type PagePool = 'all' | 'letters' | 'symbols';
 
-export type Difficulty = 'relaxed' | 'normal' | 'hard' | 'expert';
+export type Difficulty = 'relaxed' | 'normal' | 'hard' | 'expert' | 'snob';
 
-/** In menu order. */
-export const DIFFICULTIES: readonly Difficulty[] = ['relaxed', 'normal', 'hard', 'expert'];
+/** Every difficulty, easiest first (records, saves, run logs). */
+export const DIFFICULTIES: readonly Difficulty[] = ['relaxed', 'normal', 'hard', 'expert', 'snob'];
+
+/**
+ * The ones anyone can pick, in menu order (keys 1–4). The Snob (milestone 48)
+ * is hidden above Expert; it's offered only once unlocked, in solo Free Play,
+ * and nothing ever suggests it.
+ */
+export const OPEN_DIFFICULTIES: readonly Difficulty[] = ['relaxed', 'normal', 'hard', 'expert'];
+
+/** The difficulty a party plays: The Snob is solo only, so a party gets Expert. */
+export function partyDifficulty(difficulty: Difficulty): Difficulty {
+  return OPEN_DIFFICULTIES.includes(difficulty) ? difficulty : 'expert';
+}
+
+/**
+ * What a difficulty allows beyond its numbers. The Snob has no powers (passive
+ * ones too), no second tries (no Restart page; a lost page ends the notebook)
+ * and no boss slowdown after losses.
+ */
+export interface DifficultyRules {
+  powers: boolean;
+  retries: boolean;
+  bossEase: boolean;
+}
+
+export const DIFFICULTY_RULES: Record<Difficulty, DifficultyRules> = {
+  relaxed: { powers: true, retries: true, bossEase: true },
+  normal: { powers: true, retries: true, bossEase: true },
+  hard: { powers: true, retries: true, bossEase: true },
+  expert: { powers: true, retries: true, bossEase: true },
+  snob: { powers: false, retries: false, bossEase: false },
+};
 
 export const DEFAULT_DIFFICULTY: Difficulty = 'normal';
 
@@ -104,6 +135,8 @@ export const DIFFICULTY_PROFILES: Record<Difficulty, DifficultyProfile> = {
   normal: { speed: 1, spawnInterval: 1, maxOnScreen: 0, complexity: 0, inkLoss: 1, variants: 1 },
   hard: { speed: 1.2, spawnInterval: 0.85, maxOnScreen: 1, complexity: 0.1, inkLoss: 1.2, variants: 1.25 },
   expert: { speed: 1.35, spawnInterval: 0.75, maxOnScreen: 1, complexity: 0.2, inkLoss: 1.4, variants: 1.5 },
+  // The Snob: a step past Expert, and boss timers (spaced by spawnInterval) come sooner too.
+  snob: { speed: 1.5, spawnInterval: 0.68, maxOnScreen: 2, complexity: 0.25, inkLoss: 1.6, variants: 1.75 },
 };
 
 interface KindSettings {
@@ -286,7 +319,7 @@ export const GAME_CONFIG = {
    */
   mistakes: {
     points: 15,
-    ink: { relaxed: 0, normal: 1, hard: 2, expert: 3 } as Record<Difficulty, number>,
+    ink: { relaxed: 0, normal: 1, hard: 2, expert: 3, snob: 4 } as Record<Difficulty, number>,
     /** First Apprentice chapter (0-based) where mistakes cost ink. */
     fromApprenticeChapter: 4,
     /** Apprentice chapters over which the ink cost grows to its full amount. */
@@ -329,13 +362,13 @@ export const GAME_CONFIG = {
     maxCharges: 3,
     chargeKeys: { base: 25, perChapter: 1, max: 50 },
     /** Harder difficulties need longer runs per charge (the run above times this). */
-    chargeKeysFactor: { relaxed: 1, normal: 1.15, hard: 1.35, expert: 1.6 } satisfies Record<Difficulty, number>,
+    chargeKeysFactor: { relaxed: 1, normal: 1.15, hard: 1.35, expert: 1.6, snob: 1.6 } satisfies Record<Difficulty, number>,
     /**
      * Enter: blot every creature on the page (except a boss) for a share of
      * their points. Costs more charges on Hard and Expert, so it stays rare.
      */
     blotter: {
-      cost: { relaxed: 2, normal: 2, hard: 3, expert: 3 } satisfies Record<Difficulty, number>,
+      cost: { relaxed: 2, normal: 2, hard: 3, expert: 3, snob: 3 } satisfies Record<Difficulty, number>,
       pointsShare: 0.5,
       /**
        * Chapter 12, the second power to press. The persona walkthrough met three
@@ -440,7 +473,7 @@ export const GAME_CONFIG = {
      * and much longer ones on Hard and Expert, where you're meant to remember.
      */
     vanish: {
-      pauseMs: { relaxed: 1000, normal: 1500, hard: 2800, expert: 3800 } as Record<Difficulty, number>,
+      pauseMs: { relaxed: 1000, normal: 1500, hard: 2800, expert: 3800, snob: 4500 } as Record<Difficulty, number>,
       slipsToShowAll: 2,
     },
     /**
@@ -750,7 +783,7 @@ export const GAME_CONFIG = {
   marginNotePx: 260,
 
   pushBack: {
-    stallMs: { relaxed: 220, normal: 150, hard: 120, expert: 90 } as Record<Difficulty, number>,
+    stallMs: { relaxed: 220, normal: 150, hard: 120, expert: 90, snob: 75 } as Record<Difficulty, number>,
     bossStallFactor: 0.5,
     knockbackPx: 90,
     knockbackEase: 8,

@@ -288,6 +288,8 @@ export const es: Messages = {
   'difficulty.hard.description': 'Más rápido, páginas más llenas y palabras más largas.',
   'difficulty.expert': 'Experto',
   'difficulty.expert.description': 'Para las teclas que te sabes de memoria.',
+  'difficulty.snob': 'El Esnob',
+  'difficulty.snob.description': 'Sin poderes. Sin segundas oportunidades. Intenta seguir el ritmo.',
 
   'overlay.pageCleared.title': 'Página {page} terminada',
 
@@ -307,6 +309,8 @@ export const es: Messages = {
   'overlay.button.retryBoss': 'Otra vez contra el jefe (Intro)',
   'overlay.button.retryPage': 'Repetir la página (Intro)',
   'overlay.button.practice': 'Jugar otra vez para practicar (Intro)',
+  'overlay.button.newNotebook': 'Cuaderno nuevo (Intro)',
+  'overlay.gameOver.snob': 'El Esnob no da segundas oportunidades.',
   'overlay.button.begin': 'Empezar (Intro)',
   'overlay.button.menuEsc': 'Menú principal (Esc)',
   'overlay.button.menuEnter': 'Menú principal (Intro)',

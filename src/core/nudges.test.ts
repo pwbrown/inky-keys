@@ -56,6 +56,9 @@ describe('ready for more? (nudges)', () => {
     expect(harderThan('relaxed')).toBe('normal');
     expect(harderThan('hard')).toBe('expert');
     expect(harderThan('expert')).toBeNull();
+    // The Snob is never suggested, nor suggested leaving.
+    expect(harderThan('snob')).toBeNull();
+    expect(easierThan('snob')).toBeNull();
   });
 });
 

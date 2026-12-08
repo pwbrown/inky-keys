@@ -3,7 +3,7 @@
 Plain DOM for accessibility. The UI holds no game state: the menu calls `MenuHooks` that `src/main.ts` implements. Every string goes through `t()`. Overview and recipes: `docs/ARCHITECTURE.md`. `src/contextMaps.test.ts` checks that this map lists every file.
 
 ## Files
-- `menu.ts`: `Menu` with `show(screen)`, `hide()` and `refresh()`. Also exports `MenuScreen`, `MenuHooks` and `REPO_URL`. The screens are title, contents, newNotebook, howToPlay, pause, desk, players, playerEdit, about, daily, fairCopy, passages, stickers, challenge and transfer. How to play lists creatures and bosses by hand. Only Free Play's newNotebook screen has a difficulty picker; Learn to Type's Contents has none (its level is picked for the player).
+- `menu.ts`: `Menu` with `show(screen)`, `hide()` and `refresh()`. Also exports `MenuScreen`, `MenuHooks` and `REPO_URL`. The screens are title, contents, newNotebook, howToPlay, pause, desk, players, playerEdit, about, daily, fairCopy, passages, stickers, challenge and transfer. How to play lists creatures and bosses by hand. Only Free Play's newNotebook screen has a difficulty picker (it lists `MenuHooks.difficulties()`, The Snob only once offered); Learn to Type's Contents has none (its level is picked for the player).
 - `settingsDialog.ts`: `openSettings`, with `SETTINGS_TABS` (language, look, help).
 - `typeCase.ts`: `openTypeCase`, for choosing keys. Also exports `capLabel` and `presetName`.
 - `saveData.ts`: `openSaveData` (export, import, erase) and `exportFileName`.

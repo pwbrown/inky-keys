@@ -6,7 +6,7 @@
 import './dialog.css';
 import './menu.css';
 import './stickers.css';
-import { BOSS_KINDS, DIFFICULTIES, GAME_CONFIG, type Difficulty } from '../core/config';
+import { BOSS_KINDS, GAME_CONFIG, type Difficulty } from '../core/config';
 import { DAILY_PAGES, type PageMark, type StreakDay } from '../core/daily';
 import type { Grade } from '../core/grade';
 import type { MechanicId } from '../core/mechanics';
@@ -191,6 +191,8 @@ export interface MenuHooks {
   pauseSummary(): string;
   selectedDifficulty(): Difficulty;
   onSelectDifficulty(difficulty: Difficulty): void;
+  /** The difficulties the picker offers, in order: the open four, plus The Snob once unlocked. */
+  difficulties(): readonly Difficulty[];
   onContinue(): void;
   /** Start a Free Play notebook; `together` with the L-Ink party (M45c). */
   onStart(together?: boolean): void;
@@ -664,7 +666,7 @@ export class Menu {
     return h(
       'div',
       { className: 'menu-difficulties', role: 'radiogroup', 'aria-label': t('newNotebook.intro') },
-      DIFFICULTIES.map((d, i) =>
+      this.hooks.difficulties().map((d, i) =>
         h(
           'button',
           {

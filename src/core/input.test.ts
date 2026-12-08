@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { GAME_CONFIG } from './config';
+import { GAME_CONFIG, OPEN_DIFFICULTIES, partyDifficulty } from './config';
 import {
   autoPause,
+  canRestart,
   confirm,
   finishedNotebook,
   startAccents,
@@ -14,10 +15,11 @@ import {
   retryChapter,
   selectDifficulty,
   startApprentice,
+  startPractice,
   togglePause,
   typeChar,
 } from './input';
-import { MARGIN_X, WORLD_WIDTH, createPage, createWorld, spawnTarget, stepWorld, type World } from './world';
+import { MARGIN_X, WORLD_WIDTH, bossEase, createPage, createWorld, spawnTarget, stepWorld, type World } from './world';
 import { createContentSource } from '../content/contentSource';
 
 function playingWorld(): World {
@@ -259,6 +261,65 @@ describe('phases', () => {
     expect(world.ink).toBe(GAME_CONFIG.maxInk);
   });
 
+});
+
+describe('The Snob', () => {
+  /** A Snob notebook on chapter 2, page 2, just lost. */
+  function lostSnob(): World {
+    const world = createWorld({ random: () => 0.5, keys: ['a', 'b'] });
+    world.pickable = [...OPEN_DIFFICULTIES, 'snob'];
+    startPractice(world, 'snob');
+    world.page = createPage('snob', 1, 1);
+    world.stats.score = 900;
+    world.phase = 'gameOver';
+    return world;
+  }
+
+  it('has no powers, passive ones included', () => {
+    const world = createWorld({ difficulty: 'snob' });
+    expect(world.abilities).toEqual([]);
+    expect(createWorld({ difficulty: 'expert' }).abilities.length).toBeGreaterThan(0);
+  });
+
+  it('gives no second tries: no Restart page, and a loss starts a new notebook', () => {
+    const world = lostSnob();
+    expect(canRestart(world)).toBe(false);
+    retryChapter(world);
+    expect(world.phase).toBe('gameOver');
+    confirm(world);
+    expect(world.difficulty).toBe('snob');
+    expect(world.page.chapter).toBe(0);
+    expect(world.page.index).toBe(0);
+    expect(world.stats.score).toBe(0);
+    expect(world.phase).not.toBe('gameOver');
+  });
+
+  it('never slows a boss after lost tries', () => {
+    const world = createWorld({ difficulty: 'snob' });
+    world.page.hasBoss = true;
+    world.bossLosses = 5;
+    expect(bossEase(world)).toBe(1);
+    const expert = createWorld({ difficulty: 'expert' });
+    expert.page.hasBoss = true;
+    expert.bossLosses = 5;
+    expect(bossEase(expert)).toBeLessThan(1);
+  });
+
+  it('is picked by key 5 only once the picker offers it', () => {
+    const world = createWorld();
+    typeChar(world, '5');
+    expect(world.selectedDifficulty).toBe('normal');
+    moveSelection(world, -2);
+    expect(world.selectedDifficulty).toBe('expert');
+    world.pickable = [...OPEN_DIFFICULTIES, 'snob'];
+    typeChar(world, '5');
+    expect(world.selectedDifficulty).toBe('snob');
+  });
+
+  it('is solo only: a party plays it on Expert', () => {
+    expect(partyDifficulty('snob')).toBe('expert');
+    expect(partyDifficulty('hard')).toBe('hard');
+  });
 });
 
 describe('restart, retry and quit', () => {

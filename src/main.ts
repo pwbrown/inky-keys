@@ -40,7 +40,7 @@ import {
 } from './core/input';
 import { LETTERS_ACCENTS, apprenticePreset, builtInPresets, matchingPreset, remapSelection, type Preset } from './core/keySelection';
 import { ACTIVE_ABILITIES, abilityCost, enabledAbilities, isActive, oneKeyPower, oneKeyPowers, unlockedAbilities, wheelNumber, wheelPick, type ActiveAbility } from './core/abilities';
-import { ALL_BOSS_KINDS, DIFFICULTIES, GAME_CONFIG, type BossKind, type Difficulty } from './core/config';
+import { ALL_BOSS_KINDS, DIFFICULTIES, DIFFICULTY_RULES, GAME_CONFIG, OPEN_DIFFICULTIES, partyDifficulty, type BossKind, type Difficulty } from './core/config';
 import { tipForEvent } from './core/mechanics';
 import { guessSetup, isBrandNew, opensFromLink, startPlan } from './core/onboarding';
 import { FixedStepLoop } from './core/loop';
@@ -463,19 +463,24 @@ async function main(): Promise<void> {
 
   const game = createWorld({
     content: contentFor(store.data.keys),
-    difficulty: store.data.difficulty,
+    // The Snob isn't offered until it's unlocked (milestone 48c): Expert until then.
+    difficulty: OPEN_DIFFICULTIES.includes(store.data.difficulty) ? store.data.difficulty : 'expert',
     makeContent: contentFor,
     layout: layout(),
   });
   /**
    * Abilities this player has earned: by Apprentice chapter reached (including
-   * the one being played) or by level.
+   * the one being played) or by level. None on The Snob (core/config.ts
+   * DIFFICULTY_RULES); pass the difficulty about to start, so a notebook after
+   * a Snob one gets its powers back before its first page.
    */
-  const refreshAbilities = () => {
+  const refreshAbilities = (difficulty: Difficulty = game.difficulty) => {
     const reached = Math.max(store.data.apprentice.unlocked - 1, game.mode === 'apprentice' && game.phase !== 'ready' ? game.page.chapter : 0);
     // Powers this player switched off (Settings) are left out: no cards, no charges, no Eraser.
     // A power whose card was shown is kept, even if its unlock has since moved later.
-    game.abilities = enabledAbilities(unlockedAbilities(reached, levelForInk(store.data.profile.ink), store.data.tutorials.seen), store.data.powers);
+    game.abilities = DIFFICULTY_RULES[difficulty].powers
+      ? enabledAbilities(unlockedAbilities(reached, levelForInk(store.data.profile.ink), store.data.tutorials.seen), store.data.powers)
+      : [];
     if (!game.abilities.includes('eraser')) game.eraser = false;
     if (!game.abilities.includes('blottingPaper')) game.shield = false;
   };
@@ -525,7 +530,8 @@ async function main(): Promise<void> {
       vocabDictionary = null;
       void packReady().then(() => setContent(game, contentFor(store.data.keys)));
     }
-    game.selectedDifficulty = store.data.difficulty;
+    // A saved difficulty the picker doesn't offer (The Snob, when not unlocked) falls back to Expert.
+    game.selectedDifficulty = game.pickable.includes(store.data.difficulty) ? store.data.difficulty : 'expert';
     refreshAbilities();
     refreshTips();
     // An imported save may already have earned stickers.
@@ -578,6 +584,7 @@ async function main(): Promise<void> {
       // A Practice notebook uses the player's own keys, with fresh weak-key weights.
       briefAccents(store.data.keys, () => {
         setContent(game, contentFor(store.data.keys));
+        refreshAbilities(game.selectedDifficulty);
         startPractice(game);
         loop.reset();
       });
@@ -1261,6 +1268,7 @@ async function main(): Promise<void> {
     const keys = apprenticeKeys(game.layout, game.page.chapter);
     quitToMenu(game);
     useKeys(keys);
+    refreshAbilities(store.data.difficulty);
     startPractice(game, store.data.difficulty);
     loop.reset();
   };
@@ -1518,6 +1526,8 @@ async function main(): Promise<void> {
       // Everyone else left: the game carries on alone.
       if (!game.coop) stopHosting(false);
     });
+    // The Snob is solo only (core/config.ts partyDifficulty).
+    game.selectedDifficulty = partyDifficulty(game.selectedDifficulty);
     host.startPlay(game.selectedDifficulty, players);
     const state = { host, n: 0, acks, events: [] as GameEvent[], timer: 0 };
     state.timer = window.setInterval(() => {
@@ -1752,6 +1762,7 @@ async function main(): Promise<void> {
         accuracy: formatNumber(Math.round(accuracy(game.pageStats) * 100)),
       }),
     selectedDifficulty: () => game.selectedDifficulty,
+    difficulties: () => game.pickable,
     onSelectDifficulty: (d) => selectDifficulty(game, d),
     onContinue: () => after(continueSaved),
     onStart: (together) => (together ? startPartyFreePlay() : after(actions.start)),
@@ -2631,7 +2642,7 @@ async function main(): Promise<void> {
 
   /**
    * Finish distance (core/finishDistance.ts) in development builds, for setting
-   * The Snob's unlock (milestone 46): each page's mean goes in `inkling.finishLog`,
+   * The Snob's unlock (milestone 48): each page's mean goes in `inkling.finishLog`,
    * and `?finish` shows it in a corner as the page goes.
    */
   const finishLog: { mode: string; difficulty: Difficulty; chapter: number; page: number; cleared: boolean; mean: number | null; words: number }[] = [];
@@ -2833,6 +2844,11 @@ async function main(): Promise<void> {
     // `?fairCopy=passage|30|60` opens Fair Copy straight away, for screenshots: `&passage=` picks the
     // first passage by its index or id (otherwise it's shuffled).
     const params = new URLSearchParams(location.search);
+    // `?difficulty=snob` offers The Snob in Free Play's picker and picks it (milestone 48b, before its unlock exists).
+    if (params.get('difficulty') === 'snob') {
+      game.pickable = [...OPEN_DIFFICULTIES, 'snob'];
+      game.selectedDifficulty = 'snob';
+    }
     const fairCopyLink = fairCopyMode(params.get('fairCopy'));
     const passageParam = params.get('passage');
     const firstPassage = passageParam === null ? undefined : (PASSAGES.find((p) => p.id === passageParam) ?? PASSAGES[Number(passageParam)]);

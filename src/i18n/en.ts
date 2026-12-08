@@ -281,6 +281,8 @@ export const en = {
   'difficulty.hard.description': 'Faster, busier pages and longer words.',
   'difficulty.expert': 'Expert',
   'difficulty.expert.description': 'For keys you already know cold.',
+  'difficulty.snob': 'The Snob',
+  'difficulty.snob.description': 'No powers. No second tries. Do try to keep up.',
 
 
   'overlay.pageCleared.title': 'Page {page} complete',
@@ -301,6 +303,8 @@ export const en = {
   'overlay.button.retryBoss': 'Try the boss again (Enter)',
   'overlay.button.retryPage': 'Try the page again (Enter)',
   'overlay.button.practice': 'Play again for practice (Enter)',
+  'overlay.button.newNotebook': 'Start a new notebook (Enter)',
+  'overlay.gameOver.snob': 'The Snob doesn’t do second tries.',
   'overlay.button.begin': 'Begin (Enter)',
   'overlay.button.menuEsc': 'Main menu (Esc)',
   'overlay.button.menuEnter': 'Main menu (Enter)',

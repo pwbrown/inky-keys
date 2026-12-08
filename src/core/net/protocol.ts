@@ -11,7 +11,7 @@ import { ACTIVITIES, GAMES, IN_MENU, LOOK_VERSION, type Activity, type Game, typ
 import type { RaceTest, Racer, RacerResult } from '../race';
 import { LANGUAGES, type Language } from '../languages';
 import { isPassageId } from '../fairCopy';
-import { GAME_CONFIG, DIFFICULTIES, type Difficulty } from '../config';
+import { GAME_CONFIG, OPEN_DIFFICULTIES, type Difficulty } from '../config';
 import { readPlayKey, readSnapshot, type PlayKey, type Snapshot } from '../coopSync';
 import type { CoopPlayer } from '../coop';
 
@@ -226,7 +226,7 @@ export function readHostMessage(data: unknown): HostMessage | null {
       return { t: 'toLobby' };
     case 'play': {
       const players = readCoopPlayers(m.players);
-      const difficulty = DIFFICULTIES.find((d) => d === m.difficulty);
+      const difficulty = OPEN_DIFFICULTIES.find((d) => d === m.difficulty);
       return players && difficulty ? { t: 'play', difficulty, players } : null;
     }
     case 'playState': {

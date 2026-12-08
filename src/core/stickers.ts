@@ -96,7 +96,7 @@ export const STICKERS: readonly Sticker[] = [
     id: 'cleanMargin',
     group: 'pages',
     emoji: '🛡️',
-    earned: (f) => !!f.page && (f.page.difficulty === 'hard' || f.page.difficulty === 'expert') && f.page.stats.leaks === 0,
+    earned: (f) => !!f.page && (f.page.difficulty === 'hard' || f.page.difficulty === 'expert' || f.page.difficulty === 'snob') && f.page.stats.leaks === 0,
   },
   // Speed
   { id: 'quickPen', group: 'speed', emoji: '✏️', earned: (f) => pageWpm(f.page) >= S.wpm[0]! },
