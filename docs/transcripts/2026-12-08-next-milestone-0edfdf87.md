@@ -1,6 +1,6 @@
 # Next milestone
 
-Claude Code session started 2026-12-08. 20 prompts.
+Claude Code session started 2026-12-08. 22 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -3759,12 +3759,100 @@ Should I commit this on feat/m50-reading-pages, with the transcript export?
 
 > Yes, commit it
 
-<details><summary>1 tool call</summary>
+<details><summary>4 tool calls</summary>
 
 - **Shell:** Export the session transcript
 
   ```bash
   npm run transcript 2>&1 | tail -5; git status --short docs/transcripts | head
   ```
+- **Shell:** Scan the transcript for private details
+
+  ```bash
+  F=docs/transcripts/2026-12-08-next-milestone-0edfdf87.md; grep -noE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" $F | grep -v "noreply@anthropic.com" | head; grep -noE "/Users/[^ )\`'\"]*" $F | head -5; grep -noE "/private/tmp/[^ )\`'\"]*" $F | head -3; grep -noiE "(ghp_|gho_|sk-[a-z0-9]{10,}|xox[abp]-|AKIA[0-9A-Z]{12,}|bearer [a-z0-9._-]{16,}|api[_-]?key['\": =]+[a-z0-9]{12,})" $F | head; grep -nc "" $F
+  ```
+- **Shell:** See which study files earlier commits kept
+
+  ```bash
+  git ls-files docs/beginner-study/2026-12-08-word-pace | head -5; git ls-files docs/beginner-study/2026-12-08-word-pace | wc -l; cat .gitignore | grep -i "beginner\|runs" 
+  ```
+- **Shell:** Stage everything and commit milestone 50
+
+  ```bash
+  git add -A && git status --short | grep -c . && git diff --cached --stat | tail -1 && git commit -q -F - <<'EOF'
+  A few lines in Learn to Type (milestone 50, 2.57.0)
+
+  - Every third chapter from the space chapter, a card offers A few lines: four handmade phrases made only of the keys learned, typed like the Speed Test with no clock or speed. Write it or a quiet Skip; the card shows beginner stars and earns ink.
+  - Handmade phrases in English, French and Spanish (src/content/<lang>/phrases.ts), picked newest keys first, with no word of three letters or more repeated on a page. French and Spanish a
+  … (883 more characters)
+  ```
 
 </details>
+
+### 🤖 Claude
+
+Milestone 50 is committed on feat/m50-reading-pages as `bc3bf8a` "A few lines in Learn to Type (milestone 50, 2.57.0)", 89 files.
+
+- **Transcript:** I ran `npm run transcript` and scanned the export for emails, tokens and personal paths. None turned up; the exporter already removes the home folder name from paths.
+- **What's in it:** the A few lines code, the phrase files, save version 26 and the release entry. It also has the m50 snapshots (just the four used) and the refreshed `latest/` set.
+- **Beginner study:** the new study adds only its summary and findings. Its run logs stay out, as `.gitignore` already does for earlier studies.
+
+Nothing is merged or tagged yet. Should I merge it into main with `--ff-only`, delete the branch and tag v2.57.0?
+
+## 🧑 Prompt
+
+> Merge and tag
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Fast-forward main, delete branch, tag release
+
+  ```bash
+  git checkout -q main && git merge --ff-only feat/m50-reading-pages 2>&1 | tail -2 && git branch -d feat/m50-reading-pages && npm run release:tag 2>&1 | tail -4; git tag --points-at HEAD; git log --oneline -1
+  ```
+- **Shell:** Update the memory index status
+
+  ```bash
+  cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory && sed -i '' 's/50a–50d built as 2.57.0, uncommitted on feat\/m50-reading-pages/released as 2.57.0 (merged and tagged 2026-12-08, not pushed yet)/' MEMORY.md && grep -n "A few lines" MEMORY.md
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Milestone 50 is merged into main and tagged `v2.57.0` at `bc3bf8a`. The fast-forward merge went through, and I deleted feat/m50-reading-pages with `git branch -d`.
+
+Nothing has been pushed yet. Pushing main and the tag:
+
+```bash
+git push origin main
+```
+
+```bash
+git push origin v2.57.0
+```
+
+Should I push both?
+
+## 🧑 Prompt
+
+> Yes, push both
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Push main and the v2.57.0 tag
+
+  ```bash
+  git push origin main 2>&1 | tail -2 && git push origin v2.57.0 2>&1 | tail -2
+  ```
+- **Shell:** Mark the release as pushed in memory
+
+  ```bash
+  cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory && sed -i '' 's/released as 2.57.0 (merged and tagged 2026-12-08, not pushed yet)/released as 2.57.0 (tagged and pushed 2026-12-08)/' MEMORY.md && grep -c "tagged and pushed 2026-12-08" MEMORY.md
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Both are pushed to GitHub: main now points at `bc3bf8a`, and the new `v2.57.0` tag is up too. 2.57.0, with A few lines in Learn to Type, is released.

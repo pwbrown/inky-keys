@@ -322,12 +322,15 @@
 .pl-body {
   position: relative;
   min-height: 0;
+  /* Never wider than the panel, however long the rows' text (a best, a ghost). */
+  min-width: 0;
 }
 
 .menu .pl-list {
   list-style: none;
   margin: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   height: auto;
   max-height: 50vh;
