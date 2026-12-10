@@ -42,6 +42,14 @@ describe('content source', () => {
     expect(word).toMatch(/^[789]+$/);
   });
 
+  it('never puts the space key in a made-up word (Learn to Type chapter 2: f, j and space)', () => {
+    const content = createContentSource({ keys: ['f', 'j', ' '] });
+    const random = mulberry32(7);
+    for (let i = 0; i < 500; i++) expect(content.nextWord((i % 10) / 10, random)).toMatch(/^[fj]+$/);
+    // Run-on words are made the same way: only single spaces, between words.
+    for (let i = 0; i < 100; i++) expect(content.nextPhrase(0.5, random)).toMatch(/^[fj]+( [fj]+)+$/);
+  });
+
   it('drops blocked words from the pool', () => {
     const content = createContentSource({
       keys: [...'darnheck'],

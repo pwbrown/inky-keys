@@ -160,6 +160,9 @@ export function createContentSource({
   if (keys.length === 0) throw new Error('A content source needs at least one key');
   const unique = [...new Set(keys)];
   const keySet = new Set(unique);
+  // Made-up words never use the space key: a Scrawler like "jj " looks done after "jj"
+  // but waits for a space the player can't see (only space alone is left as it was).
+  const wordKeys = unique.some((k) => !/\s/u.test(k)) ? unique.filter((k) => !/\s/u.test(k)) : unique;
   const punctuation = TRAILING_PUNCTUATION.filter((p) => keySet.has(p));
   const weights = unique.map((k) => Math.max(0, keyWeights[k] ?? 1));
 
@@ -199,7 +202,7 @@ export function createContentSource({
         : useWords
           ? pickWord(pool, difficulty, random)
           : null;
-    if (!word) return generateString(unique, difficulty, random, blocklist);
+    if (!word) return generateString(wordKeys, difficulty, random, blocklist);
     return styleWord(word, keySet, capitalize ? random : () => 1);
   };
 
