@@ -5,7 +5,7 @@
  * can be copied as a short text to share (ui/dailyShare.ts).
  */
 import type { KeyboardLayout } from '../content/layouts/types';
-import { APPRENTICE_CHAPTERS, apprenticeKeys } from './campaign';
+import { LAST_LETTER_CHAPTER, apprenticeKeys } from './campaign';
 import { GAME_CONFIG } from './config';
 import type { Grade } from './grade';
 import { hashSeed } from './rng';
@@ -36,7 +36,7 @@ export function dailySeed(id: number, layoutId: string, lang: Language = 'en'): 
  */
 export function dailyKeys(layout: KeyboardLayout, lang: Language = 'en'): string[] {
   const common = ACCENT_CHAPTERS[lang].slice(0, GAME_CONFIG.daily.accentChapters).flat();
-  return [...apprenticeKeys(layout, APPRENTICE_CHAPTERS - 1), ...common];
+  return [...apprenticeKeys(layout, LAST_LETTER_CHAPTER), ...common];
 }
 
 /** How many pages a Daily Page has. */

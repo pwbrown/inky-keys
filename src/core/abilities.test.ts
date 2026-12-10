@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ABILITIES, ACTIVE_ABILITIES, abilityCost, abilityUnlockedAt, chargeKeys, enabledAbilities, eraserKeys, oneKeyPower, oneKeyPowers, unlockedAbilities, wheelNumber, wheelPick } from './abilities';
 import { GAME_CONFIG } from './config';
-import { APPRENTICE_CHAPTERS, apprenticeKeys } from './campaign';
+import { APPRENTICE_CHAPTERS, LAST_LETTER_CHAPTER, apprenticeKeys } from './campaign';
 import { LAYOUTS } from '../content/layouts';
 import { restartPage, typeChar, useAbility } from './input';
 import { applyBriefings } from './mechanics';
@@ -280,11 +280,12 @@ describe('powers on one key in Learn to Type', () => {
     expect(oneKeyPower('practice', ['f', 'j'], '3', '3')).toBeNull();
   });
 
-  it('is on for the whole course today: no layout teaches a digit', () => {
+  it('is on until the number chapters (milestone 53), then Hold Enter takes over', () => {
     for (const layout of LAYOUTS) {
-      const keys = apprenticeKeys(layout, APPRENTICE_CHAPTERS - 1);
-      expect(keys.filter((k) => /\d/.test(k)), layout.id).toEqual([]);
-      expect(oneKeyPowers('apprentice', keys)).toBe(true);
+      const beforeNumbers = apprenticeKeys(layout, LAST_LETTER_CHAPTER + 2);
+      expect(beforeNumbers.filter((k) => /\d/.test(k)), layout.id).toEqual([]);
+      expect(oneKeyPowers('apprentice', beforeNumbers)).toBe(true);
+      expect(oneKeyPowers('apprentice', apprenticeKeys(layout, LAST_LETTER_CHAPTER + 3))).toBe(false);
     }
   });
 });

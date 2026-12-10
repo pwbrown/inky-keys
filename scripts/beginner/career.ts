@@ -41,6 +41,8 @@ export const scripted: Decider = async (screen, context) => {
     case 'paused':
       return { readMs, action: { kind: 'key', key: 'Escape' } };
     case 'notebookComplete':
+      // The letters' Finale (chapter 15) leads on to part two (milestone 53): only the course's last ends the run.
+      if (screen.mode === 'apprentice' && !screen.courseFinished) return { readMs, action: { kind: 'key', key: 'Enter' } };
       return { readMs, action: { kind: 'stop', reason: 'finished the course' } };
     default:
       return { readMs, action: { kind: 'key', key: 'Escape' }, note: { unsure: `nothing to press on "${screen.phase}"` } };

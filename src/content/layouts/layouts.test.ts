@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { APPRENTICE_CHAPTERS, SPACE_CHAPTER } from '../../core/campaign';
+import { LETTER_CHAPTERS } from './pairs';
 import { LANGUAGES } from '../../core/languages';
 import { COLEMAK, DVORAK, ES_ISO, FR_AZERTY, LAYOUTS, LAYOUT_IDS, US_QWERTY, deadKeyMark, findKey, findKeyLevel, forPlatform, isLayoutId, layoutById, suggestedLayout } from './index';
 import { KEY_LEVELS } from './types';
@@ -77,15 +78,16 @@ describe('layouts', () => {
     });
 
     describe(`${layout.id} Apprentice course`, () => {
-      const lessons = layout.lessons;
+      // Part one, the letters; part two (capitals, numbers, punctuation) is in partTwo.test.ts.
+      const lessons = layout.lessons.slice(0, LETTER_CHAPTERS);
       const taught = lessons.flat();
       const homeKeys = keysOf(layout.rows).filter((k) => k.home);
 
-      it(`has ${APPRENTICE_CHAPTERS} chapters, mostly two new keys each, in every words language`, () => {
+      it(`has ${APPRENTICE_CHAPTERS} chapters, ${LETTER_CHAPTERS} of letters with mostly two new keys each, in every words language`, () => {
         for (const lang of LANGUAGES) {
-          const course = layoutById(layout.id, lang).lessons;
-          expect(course).toHaveLength(APPRENTICE_CHAPTERS);
-          expect(course.filter((keys) => keys.length === 2).length).toBeGreaterThanOrEqual(APPRENTICE_CHAPTERS - 3);
+          expect(layoutById(layout.id, lang).lessons).toHaveLength(APPRENTICE_CHAPTERS);
+          const course = layoutById(layout.id, lang).lessons.slice(0, LETTER_CHAPTERS);
+          expect(course.filter((keys) => keys.length === 2).length).toBeGreaterThanOrEqual(LETTER_CHAPTERS - 3);
           for (const keys of course) expect(keys.length).toBeLessThanOrEqual(3);
           expect([...course.flat()].sort()).toEqual([...taught].sort());
         }
@@ -108,7 +110,7 @@ describe('layouts', () => {
         }
       });
 
-      it('teaches only keys typed plainly on a Mac too', () => {
+      it('teaches only letters typed plainly on a Mac too', () => {
         const mac = forPlatform(layout, 'mac');
         for (const key of taught) expect(findKeyLevel(mac, key)?.level, key).toBe('base');
       });

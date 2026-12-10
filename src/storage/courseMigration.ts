@@ -3,8 +3,14 @@
  * key to 15 chapters of mirrored pairs, in an order for each layout and words
  * language. Progress is carried over by the keys a player already knows, not
  * by chapter number. Runs inside `MIGRATIONS[26]` (schema.ts), on raw JSON.
+ * It only knows the letters: part two (milestone 53) came later, and save v28
+ * opens it for players who finished them.
  */
-import { APPRENTICE_CHAPTERS, apprenticeKeys, apprenticePlan, starKey } from '../core/campaign';
+
+/** The letter chapters of a layout's course: all there was in version 27. */
+const letters = (layout: LayoutId, lang: Language) => layoutById(layout, lang).lessons.slice(0, LETTER_CHAPTERS);
+import { apprenticeKeys, apprenticePlan, starKey } from '../core/campaign';
+import { LETTER_CHAPTERS } from '../content/layouts/pairs';
 import { isLanguage, type Language } from '../core/languages';
 import { isLayoutId, layoutById } from '../content/layouts';
 import type { LayoutId } from '../content/layouts/types';
@@ -55,7 +61,7 @@ export function migrateCourse(save: Json): Json {
   const layoutId: LayoutId = isLayoutId(save.layout) ? save.layout : 'us-qwerty';
   const lang: Language = isLanguage(save.wordsLanguage) ? save.wordsLanguage : 'en';
   const old = oldLessons(layoutId);
-  const lessons = layoutById(layoutId, lang).lessons;
+  const lessons = letters(layoutId, lang);
   const a = isObject(save.apprentice) ? save.apprentice : {};
   const oldUnlocked = Math.min(old.length, Math.max(1, count(a.unlocked) || 1));
   const completed = a.completed === true;
@@ -63,8 +69,8 @@ export function migrateCourse(save: Json): Json {
   // Keys known: every old chapter finished (all of them once the course was done).
   const finishedOld = completed ? old.length : oldUnlocked - 1;
   const known = new Set(old.slice(0, finishedOld).flat());
-  const passed = completed ? APPRENTICE_CHAPTERS : Math.min(APPRENTICE_CHAPTERS - 1, chaptersKnown(lessons, known));
-  const unlocked = Math.min(APPRENTICE_CHAPTERS, passed + 1);
+  const passed = completed ? LETTER_CHAPTERS : Math.min(LETTER_CHAPTERS - 1, chaptersKnown(lessons, known));
+  const unlocked = Math.min(LETTER_CHAPTERS, passed + 1);
 
   // Stars: a passed chapter's pages get the average of the old chapters that taught its keys.
   const oldStars = isObject(a.stars) ? a.stars : {};
@@ -88,7 +94,7 @@ export function migrateCourse(save: Json): Json {
   for (const [key, value] of Object.entries(isObject(save.fewLines) ? save.fewLines : {})) {
     const m = /^(\w+):([\w-]+):(\d+)$/.exec(key);
     if (!m || !isLanguage(m[1]) || !isLayoutId(m[2]) || count(value) === 0) continue;
-    const chapter = newChapterFor(oldLessons(m[2]), layoutById(m[2], m[1]).lessons, Number(m[3]));
+    const chapter = newChapterFor(oldLessons(m[2]), letters(m[2], m[1]), Number(m[3]));
     const next = `${m[1]}:${m[2]}:${chapter}`;
     fewLines[next] = Math.max(fewLines[next] ?? 0, count(value));
   }

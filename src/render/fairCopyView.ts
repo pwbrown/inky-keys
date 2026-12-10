@@ -77,7 +77,8 @@ export interface FairCopySetup {
    * button to carry on, with no speed, records or other tests. `practice`:
    * opened from Contents (50d), so it goes back there instead.
    */
-  fewLines?: { lineStarts: readonly number[]; practice?: boolean };
+  /** `enter`: each line ends with Enter (shown ↵), not space (milestone 53c). */
+  fewLines?: { lineStarts: readonly number[]; practice?: boolean; enter?: boolean };
 }
 
 /** A teammate's caret in a Speed Test together (M45, core/teamCarets.ts), this frame. */
@@ -327,7 +328,7 @@ export class FairCopyView {
 
     // The note by a passage break, in the red pen of the game's tutorial notes. On a few-lines
     // page it waits at the end of each line instead: a space starts the next one (Enter does too).
-    const noteText = new Text({ text: setup.fewLines ? t('fewLines.pressSpace') : t('fairCopy.pressEnter'), style: { fontFamily: DISPLAY_FONT, padding: DISPLAY_PADDING, fontSize: 28, fontWeight: '700', fill: COLORS.margin } });
+    const noteText = new Text({ text: setup.fewLines ? t(setup.fewLines.enter ? 'fewLines.pressEnter' : 'fewLines.pressSpace') : t('fairCopy.pressEnter'), style: { fontFamily: DISPLAY_FONT, padding: DISPLAY_PADDING, fontSize: 28, fontWeight: '700', fill: COLORS.margin } });
     noteText.anchor.set(0, 0.5);
     noteText.position.set(34, 0);
     const noteArrow = new Graphics()
@@ -597,9 +598,10 @@ export class FairCopyView {
   private syncBreakNote(test: FairCopy, index: number): void {
     const line = this.lines[this.lineIndexOf(index)];
     const end = line ? line.line.start + line.line.chars.length - 1 : -1;
-    // A few-lines page: once the line's last word is typed, and its space is next.
-    const lineEnd = this.setup.fewLines !== undefined && line !== undefined && line.line.chars.at(-1) === ' ' && this.setup.fewLines.lineStarts.includes(end + 1) && index === end;
-    const show = test.finishedAt === null && line !== undefined && (lineEnd || (line.line.chars.at(-1) === PASSAGE_BREAK && index <= end));
+    // A few-lines page: once the line's last word is typed, and its space (or Enter) is next.
+    const few = this.setup.fewLines;
+    const lineEnd = few !== undefined && line !== undefined && line.line.chars.at(-1) === (few.enter ? PASSAGE_BREAK : ' ') && few.lineStarts.includes(end + 1) && index === end;
+    const show = test.finishedAt === null && line !== undefined && (lineEnd || (!few && line.line.chars.at(-1) === PASSAGE_BREAK && index <= end));
     this.breakNote.visible = show;
     if (!show) return;
     const bob = this.reducedMotion ? 0 : Math.sin(this.timeMs / 260) * 3;

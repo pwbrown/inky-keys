@@ -8,7 +8,7 @@
  *   fixed with Backspace.
  */
 import { abilityCost, chargeKeys, eraserKeys, type ActiveAbility } from './abilities';
-import { APPRENTICE_CHAPTERS } from './campaign';
+import { APPRENTICE_CHAPTERS, LAST_LETTER_CHAPTER } from './campaign';
 import { DIFFICULTY_RULES, GAME_CONFIG, mistakeInk, partyDifficulty, streakKeys, type Difficulty } from './config';
 import { endPals, startPals } from './penPals';
 import { applyEdit, correctPrefix, isTextEdit, type EditAction } from './editing';
@@ -479,11 +479,16 @@ function turnPage(world: World): void {
   if (fillsInkEachPage(world)) world.ink = world.maxInk;
 }
 
-/** True when the page just cleared was the last page of the last Apprentice chapter. */
+/**
+ * True when the page just cleared ends a notebook: a Daily Page or accent
+ * chapter, or Learn to Type's letters (chapter 15) or whole course (25).
+ */
 export function finishedNotebook(world: World): boolean {
   if (world.mode === 'daily' || world.mode === 'accents') return isLastPageOfChapter(world.page);
   return (
-    world.mode === 'apprentice' && isLastPageOfChapter(world.page) && world.page.chapter >= APPRENTICE_CHAPTERS - 1
+    world.mode === 'apprentice' &&
+    isLastPageOfChapter(world.page) &&
+    (world.page.chapter === LAST_LETTER_CHAPTER || world.page.chapter >= APPRENTICE_CHAPTERS - 1)
   );
 }
 

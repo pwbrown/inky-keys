@@ -4,6 +4,7 @@ import { applySnapshot, followerCoop, makeSnapshot, predictKey, stepFollower, ty
 import 'pixi.js/unsafe-eval';
 import './style.css';
 import { countTypeableWords, createContentSource, MIN_WORD_POOL } from './content/contentSource';
+import { CONTRACTIONS } from './content/contractions';
 import { Blocklist } from './content/blocklist';
 import { loadPack, type ContentPack } from './content/packs';
 import { steadyWpm } from './core/steadyWpm';
@@ -49,8 +50,15 @@ import { meanFinish } from './core/finishDistance';
 import { snobChapter, snobRun, unlocksSnob, watchesForSnob, watchPage, type ChapterWatch } from './core/snob';
 import { accuracy, wpm } from './core/stats';
 import { addRun, localDay, type RunEnd, type RunEnding } from './core/runLog';
-import { APPRENTICE_CHAPTERS, NEW_KEY_WEIGHT, beginnerStars, lessonsFor, apprenticeKeys, apprenticePlan, chapterStars, newKeysFor, pageStars, starsForGrade, totalStars } from './core/campaign';
-import { canPractiseFewLines, fewLinesKey, fewLinesPhrases, hasFewLines } from './core/fewLines';
+import { APPRENTICE_CHAPTERS, LAST_LETTER_CHAPTER, NEW_KEY_WEIGHT, chapterTopic, type ChapterTopic, beginnerStars, lessonsFor, apprenticeKeys, apprenticePlan, chapterStars, newKeysFor, pageStars, starsForGrade, totalStars } from './core/campaign';
+
+/** Contents' line for a chapter about something other than its new keys (milestone 53). */
+const CHAPTER_TOPIC_LABELS: Partial<Record<ChapterTopic, MessageKey>> = {
+  capitalsLeft: 'contents.capitalsLeft',
+  capitalsRight: 'contents.capitalsRight',
+  review: 'contents.review',
+};
+import { canPractiseFewLines, fewLinesEnter, fewLinesKey, fewLinesPhrases, hasFewLines } from './core/fewLines';
 import { pageGrade, type Grade } from './core/grade';
 import { DAILY_PAGES, MARK_SQUARES, dailyId, dailyKeys, dailyPages, dailySeed, streakWeek } from './core/daily';
 import { cleanChallengeName, decodeChallenge, encodeChallenge, type Challenge } from './core/challenge';
@@ -419,9 +427,11 @@ async function main(): Promise<void> {
 
   /**
    * Content for a key set, weighted toward the player's weak keys and, in the
-   * Apprentice campaign, toward the chapter's new (`focus`) keys.
+   * Apprentice campaign, toward the chapter's new (`focus`) keys. `course`:
+   * Learn to Type, whose word pages bring part two's numbers, quotes and the
+   * like once their keys are learned (milestone 53b).
    */
-  const contentFor = (keys: readonly string[], focus: readonly string[] = []) => {
+  const contentFor = (keys: readonly string[], focus: readonly string[] = [], course = false) => {
     const weights = keyWeights(store.data.keyStats, keys);
     for (const key of focus) weights[key] = (weights[key] ?? 1) * NEW_KEY_WEIGHT;
     // The family-friendly word filter (content/contentFilter.ts) decides which words appear.
@@ -447,6 +457,7 @@ async function main(): Promise<void> {
         return dressed ? (words().holidays[dressed] ?? []) : [];
       })(),
       seasonShare: GAME_CONFIG.seasons.wordShare,
+      ...(course ? { extras: { ...GAME_CONFIG.apprentice.partTwo, contractions: CONTRACTIONS[store.data.wordsLanguage] } } : {}),
     });
   };
 
@@ -634,7 +645,7 @@ async function main(): Promise<void> {
     const taught = chapters.slice(0, chapter + 1).flat().filter(canType);
     // ¿ ¡ come with the ? ! that close them.
     const closing = taught.flatMap((ch) => INVERTED_MARKS[ch] ?? []);
-    const keys = [...new Set([...apprenticeKeys(layout(), APPRENTICE_CHAPTERS - 1), ...taught, ...closing])];
+    const keys = [...new Set([...apprenticeKeys(layout(), LAST_LETTER_CHAPTER), ...taught, ...closing])];
     const weights = keyWeights(store.data.keyStats, keys);
     for (const key of fresh) weights[key] = (weights[key] ?? 1) * GAME_CONFIG.accents.newLetterWeight;
     return createContentSource({
@@ -1703,6 +1714,7 @@ async function main(): Promise<void> {
         phrases: lines,
         lang: store.data.wordsLanguage,
         practice,
+        enter: fewLinesEnter(chapter),
         onDone: (result) => {
           const stars = beginnerStars({ correct: result.correct, errors: result.errors, leaks: 0 });
           store.update((save) => {
@@ -1804,7 +1816,8 @@ async function main(): Promise<void> {
     },
     apprenticeDetail: () => {
       const { earned, max } = totalStars(store.data.apprentice.stars);
-      return store.data.apprentice.completed
+      // "Complete" once the whole course is done, part two included (milestone 53).
+      return store.data.apprentice.finished
         ? t('menu.apprenticeDone', { earned, max })
         : t('menu.apprenticeDetail', { chapter: store.data.apprentice.unlocked, total: APPRENTICE_CHAPTERS, earned, max });
     },
@@ -1812,15 +1825,20 @@ async function main(): Promise<void> {
       lessonsFor(layout()).map((lesson, chapter) => ({
         chapter,
         newKeys: lesson.newKeys.map(keyLabel).join(' '),
+        topic: CHAPTER_TOPIC_LABELS[chapterTopic(chapter)] ? t(CHAPTER_TOPIC_LABELS[chapterTopic(chapter)]!) : undefined,
+        partTwo: chapter > LAST_LETTER_CHAPTER,
         stars: chapterStars(store.data.apprentice.stars, chapter),
         locked: chapter >= store.data.apprentice.unlocked,
         best: (() => {
           const best = chapterBest(store.data, 'any', chapter, apprenticePlan(chapter).length);
           return best === null ? null : t('contents.best', { score: formatNumber(best) });
         })(),
-        // Finished (the next chapter is open, or the course is done), with enough phrases.
+        // Finished (the next chapter is open, the letters are done, or the course is), with enough phrases.
         fewLines:
-          (chapter + 1 < store.data.apprentice.unlocked || store.data.apprentice.completed) && canPractiseFewLines(words().phrases, layout(), chapter),
+          (chapter + 1 < store.data.apprentice.unlocked ||
+            (store.data.apprentice.completed && chapter <= LAST_LETTER_CHAPTER) ||
+            store.data.apprentice.finished) &&
+          canPractiseFewLines(words().phrases, layout(), chapter),
       })),
     onStartApprentice: (chapter) => after(() => startChapter(chapter)),
     onFewLines: (chapter) => writeFewLines(chapter, true, () => menu.show('contents')),

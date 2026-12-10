@@ -102,7 +102,7 @@ Each recipe lists the files that usually change. Every recipe also needs i18n ke
 - Add an opener in `src/main.ts` that guards `dialogOpen`.
 
 **New keyboard layout**
-- `src/content/layouts/<id>.ts` built with `ansiLayout` or `isoLayout`. Its Learn to Type chapters come from mirrored pairs (`src/content/layouts/pairs.ts`): run `npm run course:coverage -- --pairs --write` to add its orders to `src/content/layouts/courseOrders.ts` (it must still come to `LETTER_CHAPTERS`).
+- `src/content/layouts/<id>.ts` built with `ansiLayout` or `isoLayout`. Its Learn to Type chapters come from mirrored pairs (`src/content/layouts/pairs.ts`): run `npm run course:coverage -- --pairs --write` to add its orders to `src/content/layouts/courseOrders.ts` (it must still come to `LETTER_CHAPTERS`). Part two's chapters (capitals, numbers, punctuation, `src/content/layouts/partTwo.ts`) follow by themselves, found by character; check `src/content/layouts/partTwo.test.ts` passes for the new layout.
 - `LayoutId` in `src/content/layouts/types.ts`, and `LAYOUTS` (and `HOME_LAYOUTS`) in `src/content/layouts/index.ts`.
 - `layout.<id>` strings.
 - `src/content/layouts/layouts.test.ts`.

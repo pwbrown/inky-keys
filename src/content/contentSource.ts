@@ -89,6 +89,22 @@ export interface ContentOptions {
   accentBias?: number;
   /** Chance a word gets trailing punctuation, when any is selected (higher in the ¿ ¡ chapter). */
   punctuationChance?: number;
+  /**
+   * Learn to Type's part two (milestone 53b): word pages also bring numbers,
+   * quoted words, hyphenated pairs and words with an apostrophe, once their
+   * keys are among `keys`, and trailing marks lean towards weighted (new)
+   * ones. Off by default, so Free Play and the Daily Page don't change.
+   */
+  extras?: WordExtras;
+}
+
+/** Chances for `ContentOptions.extras` (GAME_CONFIG.apprentice.partTwo), and the words with an apostrophe to use. */
+export interface WordExtras {
+  numberChance: number;
+  quoteChance: number;
+  hyphenChance: number;
+  contractionChance: number;
+  contractions: readonly string[];
 }
 
 /** Share of words drawn from topic lists, when enough topic words fit the keys. */
@@ -156,6 +172,7 @@ export function createContentSource({
   forgiving = false,
   accentBias = 1,
   punctuationChance = PUNCTUATION_CHANCE,
+  extras,
 }: ContentOptions): ContentSource {
   if (keys.length === 0) throw new Error('A content source needs at least one key');
   const unique = [...new Set(keys)];
@@ -210,8 +227,56 @@ export function createContentSource({
   const opening = Object.fromEntries(Object.entries(INVERTED_MARKS).filter(([open]) => keySet.has(open)).map(([open, close]) => [close, open]));
   const withPunctuation = (text: string, chance: number, random: () => number) => {
     if (punctuation.length === 0 || random() >= chance) return text;
-    const mark = punctuation[Math.floor(random() * punctuation.length)]!;
+    // With extras, a new (weighted) mark comes more often; otherwise every mark is as likely.
+    const mark = extras ? weightedPick(punctuation, random) : punctuation[Math.floor(random() * punctuation.length)]!;
     return (opening[mark] ?? '') + text + mark;
+  };
+
+  const weightOf = (key: string) => Math.max(0, keyWeights[key] ?? 1);
+  const weightedPick = (items: readonly string[], random: () => number): string => {
+    const total = items.reduce((sum, k) => sum + weightOf(k), 0);
+    let roll = random() * total;
+    for (const k of items) {
+      roll -= weightOf(k);
+      if (roll < 0) return k;
+    }
+    return items[items.length - 1]!;
+  };
+
+  // Part two's word-page extras (milestone 53b): only the forms whose keys are known take part,
+  // and with none of them no random draw is spent, so pages before part two stay the same.
+  const digits = unique.filter((k) => /^\d$/.test(k));
+  const contractions = (extras?.contractions ?? []).filter((word) => [...word].every((ch) => keySet.has(ch)));
+  type Form = { chance: number; make: (difficulty: number, random: () => number) => string };
+  const allForms: Form[] = extras
+    ? [
+        {
+          chance: digits.some((d) => d !== '0') ? extras.numberChance : 0,
+          // Two or three digits, the new ones more often, never starting with 0.
+          make: (_, random) => {
+            const length = random() < 0.3 ? 3 : 2;
+            let out = weightedPick(digits.filter((d) => d !== '0'), random);
+            while (out.length < length) out += weightedPick(digits, random);
+            return out;
+          },
+        },
+        { chance: contractions.length > 0 ? extras.contractionChance : 0, make: (_, random) => contractions[Math.floor(random() * contractions.length)]! },
+        { chance: keySet.has('"') ? extras.quoteChance : 0, make: (difficulty, random) => `"${baseWord(difficulty, random)}"` },
+        {
+          chance: keySet.has('-') ? extras.hyphenChance : 0,
+          make: (difficulty, random) => `${baseWord(difficulty * 0.4, random, false)}-${baseWord(difficulty * 0.4, random, false)}`,
+        },
+      ]
+    : [];
+  const forms = allForms.filter((form) => form.chance > 0);
+  const extraWord = (difficulty: number, random: () => number): string | null => {
+    if (forms.length === 0) return null;
+    let roll = random();
+    for (const form of forms) {
+      if (roll < form.chance) return form.make(difficulty, random);
+      roll -= form.chance;
+    }
+    return null;
   };
 
   return {
@@ -262,7 +327,7 @@ export function createContentSource({
       return unique[indices[indices.length - 1]!]!;
     },
     nextWord(difficulty, random) {
-      return withPunctuation(baseWord(difficulty, random), punctuationChance, random);
+      return extraWord(difficulty, random) ?? withPunctuation(baseWord(difficulty, random), punctuationChance, random);
     },
   };
 }

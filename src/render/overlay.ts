@@ -4,10 +4,12 @@
  */
 import { Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 import { DIFFICULTY_RULES, GAME_CONFIG, type Difficulty } from '../core/config';
-import { APPRENTICE_CHAPTERS, isGraded, newKeysFor, pageStars, showsGrade, showsStats } from '../core/campaign';
+import { APPRENTICE_CHAPTERS, ENTER_CHAPTER, apprenticeKeys, chapterTopic, isGraded, newKeysFor, pageStars, showsGrade, showsStats } from '../core/campaign';
+import { oneKeyPowers, isActive } from '../core/abilities';
 import { lossReason, pageGrade, teacherNote, type Grade } from '../core/grade';
 import { retriesPage } from '../core/input';
 import { findKey, layoutById } from '../content/layouts';
+import { shiftHandFor } from '../content/layouts/partTwo';
 import type { KeyboardLayout, LayoutId } from '../content/layouts/types';
 import { accuracy, topMissedKeys, wpm, type Stats } from '../core/stats';
 import { WORLD_HEIGHT, WORLD_WIDTH, isLastPageOfChapter, pageTotal, type World } from '../core/world';
@@ -22,6 +24,18 @@ import { layoutButtons } from './cardButton';
 import type { IconId } from '../ui/icons';
 
 const CARD_WIDTH = 620;
+/** Marks named on a chapter's card, where the bare character is hard to read. */
+const MARK_NAMES: Readonly<Record<string, MessageKey>> = {
+  ',': 'overlay.intro.comma',
+  '.': 'overlay.intro.period',
+  '?': 'overlay.intro.question',
+  '!': 'overlay.intro.exclamation',
+  "'": 'overlay.intro.apostrophe',
+  '"': 'overlay.intro.quote',
+  ':': 'overlay.intro.colon',
+  '-': 'overlay.intro.hyphen',
+};
+
 /** Drawn width of the hands-on-keyboard picture on a chapter's first card. */
 const HANDS_WIDTH = 500;
 /** How much ink is in the wash the hands are painted with. */
@@ -76,8 +90,8 @@ export interface OverlayContent {
   circledLabel?: string;
   /** Teacher's note in the margin. */
   note?: string;
-  /** Keys to show on the hands-on-keyboard picture (an Apprentice chapter's new keys), and the layout they're on. */
-  hands?: { layout: LayoutId; keys: string[] };
+  /** Keys to show on the hands-on-keyboard picture (an Apprentice chapter's new keys), and the layout they're on; `redPen` off for many keys (a capitals chapter). */
+  hands?: { layout: LayoutId; keys: string[]; redPen?: boolean };
   /** The card's buttons, the Enter action first (drawn solid). */
   buttons: OverlayButton[];
 }
@@ -300,27 +314,57 @@ function phaseContent(world: World, context: OverlayContext): OverlayContent | n
     }
     case 'intro': {
       const keys = newKeysFor(world.layout, world.page.chapter);
-      const fingers = keys.map((key) => {
+      const topic = chapterTopic(world.page.chapter);
+      const title = t('overlay.intro.title', { chapter, total: APPRENTICE_CHAPTERS });
+      // The review at the end of part two (milestone 53) has no new keys.
+      if (topic === 'review') {
+        return {
+          title,
+          lines: [t('overlay.intro.review')],
+          buttons: [
+            { id: 'confirm', label: t('overlay.button.begin'), icon: 'play' },
+            { id: 'mainMenu', label: t('overlay.button.menuEsc'), icon: 'home' },
+          ],
+        };
+      }
+      // A capitals chapter says how once, and names only its other keys (AZERTY's period).
+      const capitals = topic === 'capitalsLeft' || topic === 'capitalsRight';
+      const named = capitals ? keys.filter((key) => !/^\p{L}$/u.test(key)) : keys;
+      const fingers = named.map((key) => {
         const k = findKey(world.layout, key);
         if (!k) return keyLabel(key);
-        return k.finger === 'thumb'
-          ? t('overlay.intro.thumb', { key: keyLabel(key) })
-          : t('overlay.intro.finger', {
-              // Period and comma are named: ",: right middle finger" is hard to read.
-              key: key === ',' ? t('overlay.intro.comma') : key === '.' ? t('overlay.intro.period') : keyLabel(key),
-              hand: t(`hand.${k.hand}` as MessageKey),
-              finger: t(`finger.${k.finger}` as MessageKey),
-            });
+        if (k.finger === 'thumb') return t('overlay.intro.thumb', { key: keyLabel(key) });
+        const vars = {
+          // Marks are named: ",: right middle finger" is hard to read.
+          key: MARK_NAMES[key] ? t(MARK_NAMES[key]) : keyLabel(key),
+          hand: t(`hand.${k.hand}` as MessageKey),
+          finger: t(`finger.${k.finger}` as MessageKey),
+        };
+        const shift = shiftHandFor(world.layout, key);
+        return shift
+          ? t('overlay.intro.shifted', { ...vars, shift: t(shift === 'left' ? 'overlay.intro.shiftLeft' : 'overlay.intro.shiftRight') })
+          : t('overlay.intro.finger', vars);
       });
+      // The first number chapter: powers stop firing on a number alone (abilities.ts oneKeyPowers), so say how they work now.
+      const powersMove =
+        world.page.chapter > 0 &&
+        world.abilities.some(isActive) &&
+        oneKeyPowers('apprentice', apprenticeKeys(world.layout, world.page.chapter - 1)) &&
+        !oneKeyPowers('apprentice', apprenticeKeys(world.layout, world.page.chapter));
       return {
-        title: t('overlay.intro.title', { chapter, total: APPRENTICE_CHAPTERS }),
+        title,
         lines: [
-          fingers.join('   ·   '),
+          ...(capitals ? [t(topic === 'capitalsLeft' ? 'overlay.intro.capitalsLeft' : 'overlay.intro.capitalsRight')] : []),
+          ...(fingers.length > 0 ? [fingers.join('   ·   ')] : []),
+          // Enter is taught in A few lines (milestone 53c): its chapter's card names it.
+          ...(world.page.chapter === ENTER_CHAPTER ? [t('overlay.intro.enter')] : []),
+          ...(powersMove ? [t('overlay.intro.powersEnter')] : []),
           world.page.chapter === 0 ? t('overlay.intro.first', bumpKeys(world.layout)) : t('overlay.intro.body'),
         ],
-        circled: keys,
+        // A capitals chapter's letters are too many to circle in a row; the picture shows them on their keys.
+        circled: capitals ? named : keys,
         circledLabel: t('overlay.intro.newKeys'),
-        hands: { layout: world.layout.id, keys },
+        hands: { layout: world.layout.id, keys, redPen: keys.length <= 4 },
         buttons: [
           { id: 'confirm', label: t('overlay.button.begin'), icon: 'play' },
           { id: 'mainMenu', label: t('overlay.button.menuEsc'), icon: 'home' },
@@ -346,9 +390,10 @@ function phaseContent(world: World, context: OverlayContext): OverlayContent | n
           buttons: [{ id: 'confirm', label: t('overlay.button.contents'), icon: 'apprentice' }],
         };
       }
+      // Two Finales: the letters' (chapter 15) and the whole course's (25).
       return {
         title: t('overlay.complete.title'),
-        lines: [t('overlay.complete.body')],
+        lines: [t(world.page.chapter >= APPRENTICE_CHAPTERS - 1 ? 'overlay.complete.bodyAll' : 'overlay.complete.body')],
         tiles: statTiles(world.stats).slice(0, 3),
         chips: extra,
         buttons: [{ id: 'confirm', label: t('overlay.button.menuEnter'), icon: 'home' }],
@@ -526,7 +571,7 @@ export class Overlay {
     this.note.text = content.note ?? '';
     this.note.visible = Boolean(content.note);
     const noteHeight = content.note ? this.note.height + 12 : 0;
-    const handsHeight = this.layoutHands(layoutById(content.hands?.layout ?? world.layout.id), content.hands?.keys ?? []);
+    const handsHeight = this.layoutHands(layoutById(content.hands?.layout ?? world.layout.id), content.hands?.keys ?? [], content.hands?.redPen);
     this.gradeText.text = content.grade ?? '';
     this.gradeText.visible = Boolean(content.grade);
     const starsHeight = this.layoutStars(content.stars);
@@ -578,13 +623,13 @@ export class Overlay {
    * away; the image itself appears once the SVG has decoded. Returns the
    * height used.
    */
-  private layoutHands(layout: KeyboardLayout, keys: string[]): number {
+  private layoutHands(layout: KeyboardLayout, keys: string[], redPen = true): number {
     if (keys.length === 0) {
       this.hands.visible = false;
       this.handsKey = '';
       return 0;
     }
-    const art = themedHandsArt(layout, keys);
+    const art = themedHandsArt(layout, keys, { redPen });
     const width = HANDS_WIDTH;
     const height = Math.round((art.height / art.width) * width);
     this.hands.anchor.set(0.5, 0);

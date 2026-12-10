@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { APPRENTICE_CHAPTERS, apprenticePlan } from '../core/campaign';
+import { apprenticePlan } from '../core/campaign';
+import { LETTER_CHAPTERS } from '../content/layouts/pairs';
 import { layoutById } from '../content/layouts';
 import { migrateCourse, oldLessons } from './courseMigration';
 import { migrate, SAVE_VERSION } from './schema';
@@ -50,13 +51,13 @@ describe('course migration (save v27, milestone 52)', () => {
 
   it('keeps a finished course finished, with every chapter open', () => {
     const out = migrateCourse(v26({ unlocked: 27, completed: true, stars: oldStars(27, 2) })) as { apprentice: { unlocked: number; completed: boolean; stars: Record<string, number> } };
-    expect(out.apprentice.unlocked).toBe(APPRENTICE_CHAPTERS);
+    expect(out.apprentice.unlocked).toBe(LETTER_CHAPTERS);
     expect(out.apprentice.completed).toBe(true);
-    expect(out.apprentice.stars[`${APPRENTICE_CHAPTERS - 1}-0`]).toBe(2);
+    expect(out.apprentice.stars[`${LETTER_CHAPTERS - 1}-0`]).toBe(2);
   });
 
   it('stops short of the Finale for a player still on the old last chapters', () => {
-    expect(migrateCourse(v26({ unlocked: 27, stars: oldStars(26) })).apprentice).toMatchObject({ unlocked: APPRENTICE_CHAPTERS, completed: false });
+    expect(migrateCourse(v26({ unlocked: 27, stars: oldStars(26) })).apprentice).toMatchObject({ unlocked: LETTER_CHAPTERS, completed: false });
   });
 
   it('moves A few lines visits to the chapter covering the same keys', () => {

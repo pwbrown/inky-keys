@@ -35,6 +35,8 @@ export interface Screen {
   focused: string | null;
   /** A few lines (or another Fair Copy page) is being typed: the bot's hands are busy. */
   writing: boolean;
+  /** Learn to Type's last Finale has been reached (the save's `apprentice.finished`, milestone 53). */
+  courseFinished: boolean;
 }
 
 /** What to do on a screen. */
@@ -109,6 +111,7 @@ const SCREEN = `(() => {
   const toasts = [...document.querySelectorAll('[class*=toast]')].filter(vis).map((t) => clean(t.innerText).slice(0, 200)).filter(Boolean);
   const copy = window.inkling.fairCopy;
   return { phase: w.phase, mode: w.mode, chapter: w.page.chapter + 1, page: w.page.index + 1, dialogs, toasts, writing: !!copy && !copy.finished,
+    courseFinished: !!(window.inkling.store && window.inkling.store.data.apprentice.finished),
     focused: (document.activeElement && document.activeElement.dataset && document.activeElement.dataset.id) || null };
 })()`;
 

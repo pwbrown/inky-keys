@@ -9,6 +9,7 @@
  */
 import type { Language } from '../../core/languages';
 import { COURSE_ORDERS } from './courseOrders';
+import { PART_TWO_CHAPTERS, partTwoLessons } from './partTwo';
 import type { KeyboardLayout, LayoutKey } from './types';
 
 /** Mirror positions by KeyboardEvent.code: left-hand key, right-hand key. */
@@ -35,6 +36,9 @@ const OTHER_PAIRS: readonly (readonly [string, string])[] = [
  * more, a lone leftover joins the pair of the same finger (QWERTY: q p z).
  */
 export const LETTER_CHAPTERS = 15;
+
+/** The whole course: the letters, then part two (capitals, numbers, punctuation; milestone 53). */
+export const COURSE_CHAPTERS = LETTER_CHAPTERS + PART_TWO_CHAPTERS;
 
 /**
  * The latest chapter (1-based) for the pairs holding period or comma, so A
@@ -131,15 +135,16 @@ export function otherPairs(layout: KeyboardLayout): string[][] {
   return pairs;
 }
 
-/** Learn to Type's chapters on this layout for a words language (`KeyboardLayout.lessons`). */
+/** Learn to Type's chapters on this layout for a words language (`KeyboardLayout.lessons`): the letters, then part two. */
 export function courseLessons(layout: KeyboardLayout, lang: Language): string[][] {
-  return pairedLessons(
+  const letters = pairedLessons(
     layout,
     COURSE_ORDERS[layout.id][lang].map((keys) => [...keys]),
   );
+  return [...letters, ...partTwoLessons(layout, letters)];
 }
 
-/** Every chapter's keys: f j, space, the home pairs, then `others` in the given order. */
+/** The letter chapters' keys (part one): f j, space, the home pairs, then `others` in the given order. */
 export function pairedLessons(layout: KeyboardLayout, others: readonly (readonly string[])[]): string[][] {
   const first = FIRST_PAIR.map((code) => keyByCode(layout, code)!.base);
   return [first, [' '], ...homePairs(layout), ...others.map((keys) => [...keys])];

@@ -603,6 +603,16 @@ export const GAME_CONFIG = {
      */
     statsFromChapter: 3,
     pace: 0.47,
+    /**
+     * Part two (milestone 53b, chapters 16 to 25): Shift, numbers and punctuation
+     * are new reaches, so its pages don't keep climbing. They play at
+     * `effectiveChapter` (campaign.ts), a step below the letters' Finale (6), with
+     * two drip pages a chapter (`apprenticePlan`). On word pages, once their keys
+     * are learned, this share of creatures carry a number (47, 380), a word with
+     * an apostrophe (don't, c'est: content/contractions.ts), a quoted "word" or a
+     * hyphenated pair (red-hot) (contentSource.ts `extras`).
+     */
+    partTwo: { effectiveChapter: 5, numberChance: 0.2, contractionChance: 0.1, quoteChance: 0.08, hyphenChance: 0.08 },
     easeChapters: 4,
     /** At chapter 1: 35% slower, 50% longer between spawns, 3 fewer on screen, 30% shorter pages. */
     easeSpeed: 0.35,

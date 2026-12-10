@@ -39,13 +39,13 @@ describe('save schema', () => {
   it('upgrades version 2 saves: Apprentice progress starts fresh, old notebooks are Practice', () => {
     const save = migrate({ version: 2, notebook: { difficulty: 'hard', chapter: 1, page: 2, ink: 50 } });
     expect(save.version).toBe(SAVE_VERSION);
-    expect(save.apprentice).toEqual({ unlocked: 1, stars: {}, completed: false, accentStars: {}, difficulty: 'relaxed' });
+    expect(save.apprentice).toEqual({ unlocked: 1, stars: {}, completed: false, finished: false, accentStars: {}, difficulty: 'relaxed' });
     expect(save.notebook?.mode).toBe('practice');
   });
 
   it('keeps valid Apprentice progress and drops bad entries', () => {
     const save = migrate({ version: SAVE_VERSION, apprentice: { unlocked: 99, stars: { '0-1': 3, '2-0': 7, bad: 2 }, completed: true } });
-    expect(save.apprentice).toEqual({ unlocked: APPRENTICE_CHAPTERS, stars: { '0-1': 3 }, completed: true, accentStars: {}, difficulty: 'relaxed' });
+    expect(save.apprentice).toEqual({ unlocked: APPRENTICE_CHAPTERS, stars: { '0-1': 3 }, completed: true, finished: false, accentStars: {}, difficulty: 'relaxed' });
   });
 
   it('upgrades version 3 saves with no ink and default cosmetics', () => {
@@ -65,7 +65,7 @@ describe('save schema', () => {
       notebook: { mode: 'apprentice', difficulty: 'normal', chapter: 3, page: 1, ink: 50 },
       profile: { ink: 300, cosmetics: { nib: 'quill' } },
     });
-    expect(appr.apprentice).toEqual({ unlocked: 1, stars: {}, completed: false, accentStars: {}, difficulty: 'relaxed' });
+    expect(appr.apprentice).toEqual({ unlocked: 1, stars: {}, completed: false, finished: false, accentStars: {}, difficulty: 'relaxed' });
     expect(appr.notebook).toBeNull();
     expect(appr.profile.ink).toBe(300);
 
@@ -402,5 +402,15 @@ describe('A few lines visits (version 26)', () => {
     const bad = migrate({ ...defaultSave(), fewLines: { 'en:us-qwerty:12': -1, nonsense: 4, 'en:us-qwerty:x': 2, 'es:es-iso:9': 'two' } }).fewLines;
     expect(bad).toEqual({});
     expect(migrate({ ...defaultSave(), fewLines: 'lots' }).fewLines).toEqual({});
+  });
+});
+
+describe('Learn to Type part two (version 28)', () => {
+  it('opens chapter 16 for a player who finished the letters, and nobody has finished the whole course', () => {
+    const v27 = (apprentice: Record<string, unknown>) => ({ ...defaultSave(), version: 27, apprentice });
+    const done = migrate(v27({ unlocked: 15, stars: {}, completed: true, accentStars: {} })).apprentice;
+    expect(done).toMatchObject({ unlocked: 16, completed: true, finished: false });
+    expect(migrate(v27({ unlocked: 9, stars: {}, completed: false })).apprentice).toMatchObject({ unlocked: 9, finished: false });
+    expect(migrate({ ...defaultSave(), apprentice: { ...defaultSave().apprentice, finished: 'yes' } }).apprentice.finished).toBe(false);
   });
 });

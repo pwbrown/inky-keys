@@ -69,6 +69,10 @@ export interface ChapterEntry {
   chapter: number;
   /** e.g. "R U". */
   newKeys: string;
+  /** Shown instead of the new keys for a chapter that's about something else: "Capitals, left hand", "Review" (milestone 53). */
+  topic?: string;
+  /** In part two, after the letters (milestone 53): Contents puts a heading before the first. */
+  partTwo?: boolean;
   stars: { earned: number; max: number };
   locked: boolean;
   /** e.g. "best 1,240" at the selected difficulty, or null before any page is cleared. */
@@ -705,7 +709,14 @@ export class Menu {
       h(
         'ol',
         { className: 'menu-chapters' },
-        chapters.map((c) =>
+        chapters.flatMap((c, i) => [
+          // Part two's heading, across the grid, before its first chapter (milestone 53).
+          c.partTwo && !chapters[i - 1]?.partTwo
+            ? h('li', { className: 'menu-part-break' }, [
+                h('h3', { className: 'menu-part-title' }, [t('contents.partTwoTitle')]),
+                h('p', { className: 'tc-intro' }, [c.locked ? t('contents.partTwoLocked') : t('contents.partTwoIntro')]),
+              ])
+            : null,
           h('li', { className: c.fewLines ? 'menu-has-lines' : undefined }, [
             h(
               'button',
@@ -717,13 +728,15 @@ export class Menu {
                 disabled: c.locked,
                 'aria-label': c.locked
                   ? t('contents.lockedLabel', { chapter: c.chapter + 1 })
-                  : t('contents.chapterLabel', { chapter: c.chapter + 1, keys: c.newKeys, earned: c.stars.earned, max: c.stars.max }),
+                  : c.topic
+                    ? t('contents.chapterTopicLabel', { chapter: c.chapter + 1, topic: c.topic, earned: c.stars.earned, max: c.stars.max })
+                    : t('contents.chapterLabel', { chapter: c.chapter + 1, keys: c.newKeys, earned: c.stars.earned, max: c.stars.max }),
                 onClick: () => this.hooks.onStartApprentice(c.chapter),
               },
               [
                 h('span', { className: 'menu-label' }, [t('contents.chapter', { chapter: c.chapter + 1 })]),
                 h('span', { className: 'menu-detail' }, [
-                  c.locked ? t('contents.locked') : t('contents.keys', { keys: c.newKeys }),
+                  c.locked ? t('contents.locked') : (c.topic ?? t('contents.keys', { keys: c.newKeys })),
                   !c.locked && c.best ? ` · ${c.best}` : '',
                 ]),
                 h('span', { className: 'menu-stars', 'aria-hidden': 'true' }, [
@@ -734,7 +747,7 @@ export class Menu {
             // A sibling of the chapter's button, not inside it: a button can't hold another.
             c.fewLines ? this.fewLinesButton(c.chapter) : null,
           ]),
-        ),
+        ]),
       ),
       ...[this.accentsPart()].filter((part): part is HTMLElement => part !== null),
       h('div', { className: 'tc-actions' }, [

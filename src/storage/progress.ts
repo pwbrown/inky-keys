@@ -2,7 +2,7 @@
  * Bridges the running game and the save: per-key stats, records, and
  * saving/resuming a notebook. Pure functions, so they're easy to test.
  */
-import { APPRENTICE_CHAPTERS, starKey, type GameMode } from '../core/campaign';
+import { APPRENTICE_CHAPTERS, LAST_LETTER_CHAPTER, starKey, type GameMode } from '../core/campaign';
 import { DIFFICULTIES, GAME_CONFIG, type BossKind, type Difficulty } from '../core/config';
 import type { Stats } from '../core/stats';
 import {
@@ -149,7 +149,8 @@ export function recordApprenticePage(save: SaveData, chapter: number, page: numb
   save.apprentice.stars[key] = Math.max(save.apprentice.stars[key] ?? 0, stars);
   if (lastPage) {
     save.apprentice.unlocked = Math.min(APPRENTICE_CHAPTERS, Math.max(save.apprentice.unlocked, chapter + 2));
-    if (chapter >= APPRENTICE_CHAPTERS - 1) save.apprentice.completed = true;
+    if (chapter >= LAST_LETTER_CHAPTER) save.apprentice.completed = true;
+    if (chapter >= APPRENTICE_CHAPTERS - 1) save.apprentice.finished = true;
   }
 }
 

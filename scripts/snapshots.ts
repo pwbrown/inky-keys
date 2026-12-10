@@ -518,6 +518,40 @@ const SNOB_LOSE = `(async () => {
   return w.phase;
 })()`;
 
+/** Every chapter of the course open, part two's included (M53). */
+const COURSE_OPEN = `(() => {
+  const i = window.inkling;
+  if (!('finished' in i.store.data.apprentice)) return 'no part two';
+  i.store.update((s) => { s.apprentice.unlocked = 25; s.apprentice.completed = true; s.notebook = null; });
+  i.store.flush?.();
+  return 'ok';
+})()`;
+
+/** Contents scrolled to part two's heading. */
+const SHOW_PART_TWO = `(() => {
+  const heading = document.querySelector('.menu-part-break');
+  if (!heading) return 'no part two heading';
+  heading.scrollIntoView({ block: 'start' });
+  return 'ok';
+})()`;
+
+/** A few lines after chapter 19 (numbers): its first line typed, so the "Enter: next line" note shows. */
+const FEW_LINES_ENTER = `(() => {
+  const f = window.fairCopy;
+  if (!f) return 'no page';
+  f.play(f.test().text.split('\\n')[0], 200);
+  f.settle(600);
+  return 'ok';
+})()`;
+
+/** Part two (M53): Contents' part-two heading, the first capitals chapter's card, and A few lines with Enter at line ends. `-- <folder> partTwo` takes only these. */
+const PART_TWO_TOUR: Step[] = [
+  { open: '?season=none' }, { eval: COURSE_OPEN }, { wait: 600 }, { open: '?season=none' },
+  { click: '[data-id=apprentice]|Apprentice' }, { eval: SHOW_PART_TWO }, { wait: 300 }, { shot: 'contents-part-two' },
+  { click: '[data-id=chapter-15]' }, { wait: 800 }, { shot: 'chapter-intro-capitals' },
+  { open: '?season=none&fewLines=19' }, { wait: 1500 }, { click: '[data-id=fewLines-write]|Write it' }, { wait: 800 }, { eval: FEW_LINES_ENTER }, { wait: 600 }, { eval: CLEAR_TOASTS }, { shot: 'few-lines-enter' },
+];
+
 /** A few lines (M50): the offer between chapters, the pencils on Contents, a page with its line-end note, and its card. `-- <folder> fewLines` takes only these. */
 const FEW_LINES_TOUR: Step[] = [
   { open: '?season=none' }, { eval: CHAPTERS_DONE }, { wait: 600 }, { open: '?season=none&fewLines=10' }, { wait: 1500 }, { shot: 'few-lines-offer' },
@@ -620,6 +654,7 @@ const MAIN_TOUR: Step[] = [
   { click: 'Start writing' }, { wait: 800 }, { eval: SKIP_BRIEFING }, { wait: 2500 }, { eval: SNOB_TOAST }, { wait: 500 }, { shot: 'snob-toast' },
   { eval: SNOB_LOSE }, { wait: 1500 }, { shot: 'snob-game-over' },
   ...FEW_LINES_TOUR,
+  ...PART_TWO_TOUR,
 ];
 
 
@@ -666,7 +701,7 @@ const SITE_TOUR: Step[] = [
 ];
 
 const TOUR: Step[] =
-  mode === 'holidays' ? HOLIDAY_TOUR : mode === 'social' ? SOCIAL_TOUR : mode === 'fewLines' ? FEW_LINES_TOUR : [...MAIN_TOUR, ...HOLIDAY_TOUR, ...SITE_TOUR];
+  mode === 'holidays' ? HOLIDAY_TOUR : mode === 'social' ? SOCIAL_TOUR : mode === 'fewLines' ? FEW_LINES_TOUR : mode === 'partTwo' ? PART_TWO_TOUR : [...MAIN_TOUR, ...HOLIDAY_TOUR, ...SITE_TOUR];
 
 const server = await createServer({ root, logLevel: 'error', server: { port: 5199, strictPort: false } });
 await server.listen();

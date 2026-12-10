@@ -95,6 +95,39 @@ describe('capitals and punctuation', () => {
   });
 });
 
+describe('part two word-page extras (milestone 53b)', () => {
+  const words = entriesFromTiers([Array.from({ length: MIN_WORD_POOL }, (_, i) => 'ab'.repeat(1 + (i % 4)) + 'a'.repeat(i)).join(' ')]);
+  const extras = { numberChance: 0.25, contractionChance: 0.25, quoteChance: 0.25, hyphenChance: 0.25, contractions: ["ab'a", "don't"] };
+  const sample = (keys: string[], withExtras: boolean, weights: Record<string, number> = {}) => {
+    const content = createContentSource({ keys, words, keyWeights: weights, ...(withExtras ? { extras } : {}) });
+    const random = mulberry32(7);
+    return Array.from({ length: 200 }, () => content.nextWord(0.5, random));
+  };
+
+  it('changes nothing until a part-two key is learned', () => {
+    expect(sample(['a', 'b', ' '], true)).toEqual(sample(['a', 'b', ' '], false));
+  });
+
+  it('brings numbers, quoted words, hyphenated pairs and typeable contractions', () => {
+    const out = sample(['a', 'b', ' ', '1', '7', '0', '"', '-', "'"], true);
+    expect(out.some((w) => /^[17][170]{1,2}$/.test(w))).toBe(true);
+    expect(out.some((w) => /^"[ab]+"$/.test(w))).toBe(true);
+    expect(out.some((w) => /^[ab]+-[ab]+$/.test(w))).toBe(true);
+    expect(out).toContain("ab'a");
+    // "don't" needs keys the player hasn't learned.
+    expect(out).not.toContain("don't");
+    for (const w of out) expect(w.startsWith('0')).toBe(false);
+  });
+
+  it('favours a new (weighted) trailing mark', () => {
+    const marks = (weights: Record<string, number>) => {
+      const out = sample(['a', 'b', ',', '?'], true, weights).filter((w) => /[,?]$/.test(w));
+      return out.filter((w) => w.endsWith('?')).length / out.length;
+    };
+    expect(marks({ '?': 3 })).toBeGreaterThan(marks({}));
+  });
+});
+
 describe('phrases', () => {
   const words = entriesFromTiers([
     Array.from({ length: 40 }, (_, i) => ['flask', 'glass', 'salad', 'dash', 'hall'][i % 5] + 'a'.repeat(Math.floor(i / 5))).join(' '),

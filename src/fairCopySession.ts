@@ -59,10 +59,11 @@ export interface FairCopyOptions {
    * on from its card (Enter or the button).
    */
   /** `practice`: opened from Contents (milestone 50d), so the page goes back there rather than on to the next chapter. */
-  fewLines?: { phrases: readonly string[]; lang: Language; practice?: boolean; onDone(result: FairCopyResult): void };
+  /** `enter`: each line ends with Enter, not space (part two, milestone 53c). */
+  fewLines?: { phrases: readonly string[]; lang: Language; practice?: boolean; enter?: boolean; onDone(result: FairCopyResult): void };
 }
 
-/** Where each phrase starts in the phrases joined with spaces: a few-lines page starts a line there. */
+/** Where each phrase starts in the phrases joined with spaces (or Enter): a few-lines page starts a line there. */
 function lineStarts(phrases: readonly string[]): number[] {
   const starts: number[] = [];
   let at = 0;
@@ -199,7 +200,7 @@ export class FairCopySession {
   /** A new test from the deck (starting on `first`, if given). */
   private begin(first?: Passage): void {
     const fewLines = this.options.fewLines;
-    if (fewLines) return this.start([{ id: 'fewLines', lang: fewLines.lang, title: '', author: '', text: fewLines.phrases.join(' ') }]);
+    if (fewLines) return this.start([{ id: 'fewLines', lang: fewLines.lang, title: '', author: '', text: fewLines.phrases.join(fewLines.enter ? PASSAGE_BREAK : ' ') }]);
     const seconds = this.options.mode;
     this.start(seconds === null ? [first ?? this.options.deck.next()] : drawPassages(this.options.deck, timedChars(seconds), first));
   }
@@ -229,7 +230,7 @@ export class FairCopySession {
     this.view?.root.destroy({ children: true });
     this.view = new FairCopyView(
       text,
-      { spans, seconds, cosmetics: this.options.cosmetics, season: this.options.season, ...(this.options.fewLines ? { fewLines: { lineStarts: lineStarts(this.options.fewLines.phrases), practice: this.options.fewLines.practice ?? false } } : {}) },
+      { spans, seconds, cosmetics: this.options.cosmetics, season: this.options.season, ...(this.options.fewLines ? { fewLines: { lineStarts: lineStarts(this.options.fewLines.phrases), practice: this.options.fewLines.practice ?? false, enter: this.options.fewLines.enter ?? false } } : {}) },
       this.options.reducedMotion,
       {
         onNext: () => this.next(),

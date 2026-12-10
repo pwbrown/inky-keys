@@ -1404,6 +1404,14 @@
   text-align: center;
 }
 
+/* Part two's heading inside the chapter grid (milestone 53), across both columns. */
+.menu-chapters .menu-part-break {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 2px dashed var(--tc-ink-light);
+}
+
 .menu-accent-chapters {
   max-height: none;
 }

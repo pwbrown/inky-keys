@@ -3,6 +3,8 @@ import { createContentSource } from '../content/contentSource';
 import { DVORAK, US_QWERTY } from '../content/layouts';
 import {
   APPRENTICE_CHAPTERS,
+  LAST_LETTER_CHAPTER,
+  effectiveChapter,
   apprenticeKeys,
   apprenticePlan,
   bossFor,
@@ -33,8 +35,21 @@ describe('lessons', () => {
     for (const letter of 'abcdefghijklmnopqrstuvwxyz') expect(all).toContain(letter);
     expect(newKeysFor(US_QWERTY, 0)).toEqual(['f', 'j']);
     expect(newKeysFor(US_QWERTY, 1)).toEqual([' ']);
-    for (let c = 2; c < APPRENTICE_CHAPTERS - 1; c++) expect(newKeysFor(US_QWERTY, c)).toHaveLength(2);
-    expect(newKeysFor(US_QWERTY, APPRENTICE_CHAPTERS - 1)).toEqual(['q', 'p', 'z']);
+    for (let c = 2; c < LAST_LETTER_CHAPTER; c++) expect(newKeysFor(US_QWERTY, c)).toHaveLength(2);
+    expect(newKeysFor(US_QWERTY, LAST_LETTER_CHAPTER)).toEqual(['q', 'p', 'z']);
+    // Part two (milestone 53): capitals, numbers, punctuation, then a review with nothing new.
+    expect(newKeysFor(US_QWERTY, LAST_LETTER_CHAPTER + 3)).toEqual(['4', '7']);
+    expect(newKeysFor(US_QWERTY, APPRENTICE_CHAPTERS - 1)).toEqual([]);
+  });
+
+  it('has two Finales: the letters’ last chapter and the course’s', () => {
+    const finales = Array.from({ length: APPRENTICE_CHAPTERS }, (_, c) => c).filter((c) => isFinale('apprentice', c));
+    expect(finales).toEqual([LAST_LETTER_CHAPTER, APPRENTICE_CHAPTERS - 1]);
+  });
+
+  it('keeps part two a step below the letters’ Finale, without climbing', () => {
+    expect(effectiveChapter(LAST_LETTER_CHAPTER + 1)).toBe(effectiveChapter(LAST_LETTER_CHAPTER) - 1);
+    expect(effectiveChapter(APPRENTICE_CHAPTERS - 1)).toBe(effectiveChapter(LAST_LETTER_CHAPTER + 1));
   });
 
   it('start with drips only while there are few keys', () => {
@@ -51,8 +66,11 @@ describe('lessons', () => {
   it('only plan Run-ons once space is learned', () => {
     for (let c = 0; c < APPRENTICE_CHAPTERS; c++) {
       if (apprenticePlan(c).includes('runon')) expect(apprenticeKeys(US_QWERTY, c)).toContain(' ');
-      expect(apprenticePlan(c)[0]).toBe('drip');
+      // Every chapter with new keys opens on drips; part two's review has none.
+      if (c < APPRENTICE_CHAPTERS - 1) expect(apprenticePlan(c)[0]).toBe('drip');
     }
+    expect(apprenticePlan(LAST_LETTER_CHAPTER + 1)).toEqual(['drip', 'blotling', 'drip', 'blotling']);
+    expect(apprenticePlan(APPRENTICE_CHAPTERS - 1)).not.toContain('drip');
   });
 });
 

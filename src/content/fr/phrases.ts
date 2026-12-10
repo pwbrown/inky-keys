@@ -3,6 +3,8 @@
  * Lowercase letters, spaces and sometimes a comma, so no accents or
  * apostrophes: Learn to Type teaches neither. A phrase is used once every
  * letter in it has been learned (commas show once the comma is learned).
+ * Part two's phrases (milestone 53c, at the end) bring capitals, numbers,
+ * ? ! :, quotes, hyphens and apostrophes, once those keys are learned.
  * Drafts waiting for a native speaker's review, like the other translations.
  */
 export const PHRASES: readonly string[] = [
@@ -138,4 +140,40 @@ export const PHRASES: readonly string[] = [
   'papa, maman et moi',
   'regarde, il neige',
   'merci, papa',
+  // Part two (milestone 53c): every line starts with a capital once Shift is learned. These need
+  // capitals inside, numbers or marks, so they wait for part two's chapters. A space before ? ! :
+  'Paul a un chat',
+  'Marie lit un livre',
+  'Tom joue au parc',
+  'Lou a un sac rouge',
+  'Max mange une pomme',
+  'Lina et Tom rient',
+  'il a 4 chats',
+  'nous avons 7 poules',
+  'Lou a 8 ans',
+  'il y a 3 canards',
+  '4 et 4 font 8',
+  'Tom a 7 ans, Lou en a 8',
+  'il a 2 chiens',
+  'je vois 9 bateaux',
+  'elle lit 10 livres',
+  'il faut 12 pommes',
+  'il y a 20 prunes',
+  'il est 5 heures',
+  'le bus 56 arrive',
+  '100 poissons nagent',
+  'nous faisons 15 tours',
+  'tu vois la lune ?',
+  'qui a pris le pain ?',
+  'tu viens jouer ?',
+  'tu as faim ?',
+  'quel gros poisson !',
+  'regarde la lune !',
+  'bravo, nous avons fini !',
+  'il fait beau !',
+  "c'est un beau jour",
+  "j'ai un chat",
+  'il dit "salut"',
+  'un arc-en-ciel',
+  'il faut trois choses : du pain, du lait et du sel',
 ];

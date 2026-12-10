@@ -714,15 +714,30 @@ Stickers arrive the moment they're earned, with a toast in the corner that doesn
 
 **Changed:** pacing and the chapters that bring in powers, creatures and run-ons roughly halved for the shorter course. The beginner study (`docs/beginner-study/2026-12-10-letter-pairs/findings.md`) has the average persona finishing in about 3 hours. The snapshot tour's A few lines shots now use chapter 10. How to play, About and the site pages describe two keys a chapter.
 
+### M53: Part two (2.59.0)
+
+| Contents | Capitals | A few lines, with Enter |
+|---|---|---|
+| <img src="m53/contents-part-two.png" width="280" alt="Learn to Type's Contents under a dashed heading Capitals, numbers and punctuation: chapter 16 Capitals, left hand, chapter 17 Capitals, right hand, then chapters 18 to 23 with new keys 4 7, 3 8, 2 9, 1 0, 5 6 and ? !"> | <img src="m53/chapter-intro-capitals.png" width="280" alt="Chapter 16 of 25's card: hold the right Shift with your right little finger, then type the letter with your left hand. The hands picture lights the left hand's capitals and rings the right Shift, with an arrow from the right little finger"> | <img src="m53/few-lines-enter.png" width="280" alt="The A few lines page after chapter 19: I am 7 and Meg is 8., 4 and 4 make 8., There are 3 hens., The bus comes at 3., each line but the last ending in a return arrow, the first typed in ink with a red note saying Enter: next line"> |
+| Part two under its own heading. | The other hand's Shift, lit and ringed. | Enter ends each line from chapter 17. |
+
+**New:**
+- **Part two of Learn to Type,** chapters 16–25: capitals with each hand's Shift (16 and 17), the numbers in pairs (4 7, 3 8, 2 9, 1 0, 5 6), `? !`, `' " : -`, and a review chapter ending in a **second Finale** that finishes the course. The letters' Finale still comes at chapter 15. Save version 28 opens chapter 16 for players who finished the letters.
+- **Part two's pages:** two drip pages and two word pages a chapter, at one level a step below the letters' Finale. Word pages bring numbers, quoted words, hyphenated pairs and words with an apostrophe once those keys are learned.
+- **A few lines in part two:** after chapters 17, 19, 21 and 23, with Enter at each line's end, a capital at the start of each line, and new phrases with names, numbers and `? !` in each language.
+- **Powers** go back to Hold Enter once numbers are keys (chapter 18's card says so).
+
+**Changed:** the snapshot tour adds `contents-part-two`, `chapter-intro-capitals` and `few-lines-enter` (`-- <folder> partTwo` takes only these). The beginner-study bot presses Enter at line ends and plays past the letters' Finale; see `docs/beginner-study/2026-12-10-part-two/findings.md`. How to play, the site pages and README describe 25 chapters.
+
 ## Keeping this up to date
 
 At the end of each milestone, run:
 
 ```bash
-npm run snapshots -- m52
+npm run snapshots -- m53
 ```
 
-That writes a standard set of shots to `docs/progression/m52/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, party-start, coop, coop-card, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, powers, wheel, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, speed-test-menu, speed-test-passages, free-play-snob, snob-toast, snob-game-over, few-lines-offer, contents-few-lines, few-lines, few-lines-card, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m52 holidays` takes only the holiday shots, and `-- m52 fewLines` only A few lines. Then:
+That writes a standard set of shots to `docs/progression/m53/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, party-start, coop, coop-card, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, powers, wheel, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, speed-test-menu, speed-test-passages, free-play-snob, snob-toast, snob-game-over, few-lines-offer, contents-few-lines, few-lines, few-lines-card, contents-part-two, chapter-intro-capitals, few-lines-enter, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m53 holidays` takes only the holiday shots, `-- m53 fewLines` only A few lines, and `-- m53 partTwo` only part two. Then:
 
 1. Run `npm run snapshots -- latest` too, so the "Latest" column matches.
 2. Add a section under **Milestone by milestone** with one or two shots and what's **New** or **Changed**.

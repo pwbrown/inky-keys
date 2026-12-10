@@ -108,8 +108,11 @@ function fingerFor(key: LayoutKey): { side: Side; finger: Finger } {
 }
 
 /**
- * The picture for `keys` (characters; Shift characters use their key). Rows
- * shown: top, home, bottom and space, plus the number row when a key needs it.
+ * The picture for `keys` (characters; Shift characters use their key, which
+ * shows that character). Rows shown: top, home, bottom and space, plus the
+ * number row when a key needs it. When a key needs Shift, the Shift keys are
+ * drawn at the ends of the bottom row, and the other hand's is lit, ringed
+ * and reached for by its little finger (milestone 53).
  */
 export interface HandsOptions {
   /**
@@ -130,6 +133,16 @@ export function handsArt(layout: KeyboardLayout, keys: readonly string[], colors
     .map((ch) => all.find((k) => k.base === ch || k.shift === ch))
     .filter((k): k is LayoutKey => k !== undefined);
   const targetCodes = new Set(targets.map((k) => k.code));
+  // What a chosen key types when it's on Shift (A, ?), and the Shift each needs: the other hand's.
+  const shown = new Map<string, string>();
+  const shifts = new Set<Side>();
+  for (const ch of keys) {
+    const key = all.find((k) => k.base === ch || k.shift === ch);
+    if (!key || key.base === ch) continue;
+    shown.set(key.code, ch);
+    if (key.hand === 'left') shifts.add('right');
+    else if (key.hand === 'right') shifts.add('left');
+  }
   const firstRow = targets.some((k) => layout.rows[0]?.includes(k)) ? 0 : 1;
 
   // Key centers, in key pitches.
@@ -152,8 +165,23 @@ export function handsArt(layout: KeyboardLayout, keys: readonly string[], colors
   const spaceX = (f.x + j.x) / 2;
   if (spaceKey) centers.set(spaceKey.code, { x: spaceX, y: spaceY });
 
+  // The Shift keys, as bars at each end of the bottom row (only when a chosen key needs Shift).
+  const bottom = layout.rows[3] ?? [];
+  const firstBottom = bottom[0] && centers.get(bottom[0].code);
+  const lastBottom = bottom.at(-1) && centers.get(bottom.at(-1)!.code);
+  const shiftBars =
+    shifts.size > 0 && firstBottom && lastBottom
+      ? (['left', 'right'] as const).map((side) => {
+          // At least 1.4 keys wide: on ISO the left one reaches past the picture's edge, which then grows.
+          const x1 = side === 'left' ? firstBottom.x - 0.55 : lastBottom.x + 2.2;
+          const x0 = side === 'left' ? Math.min(0.15, x1 - 1.4) : lastBottom.x + 0.55;
+          return { side, x0, x1, center: { x: (x0 + x1) / 2, y: firstBottom.y }, lit: shifts.has(side) };
+        })
+      : [];
+
   const widest = Math.max(...layout.rows.slice(firstRow, 4).map((row, r) => row.length + (ROW_OFFSET[r + firstRow] ?? 0)));
-  const width = widest + 1;
+  const left = Math.min(0, ...shiftBars.map((bar) => bar.x0 - 0.15));
+  const width = Math.max(widest + 1, ...shiftBars.map((bar) => bar.x1 + 0.2)) - left;
   // Room below the space bar for the hands, or just a margin without them.
   const height = spaceY + (showHands ? 2.3 : 0.6);
 
@@ -170,6 +198,14 @@ export function handsArt(layout: KeyboardLayout, keys: readonly string[], colors
     lit.add(`${side}-${finger}`);
     const home = homeOf(side, finger);
     if (at && home && (at.x !== home.x || at.y !== home.y)) reaches.push({ from: home, to: at });
+  }
+  // The Shift to hold: that side's little finger reaches down for it (always drawn, even without red pen).
+  const shiftReaches: { from: Point; to: Point }[] = [];
+  for (const bar of shiftBars) {
+    if (!bar.lit) continue;
+    lit.add(`${bar.side}-pinky`);
+    const home = homeOf(bar.side, 'pinky');
+    if (home) shiftReaches.push({ from: home, to: bar.center });
   }
 
   // --- Hands ---------------------------------------------------------------
@@ -210,6 +246,16 @@ export function handsArt(layout: KeyboardLayout, keys: readonly string[], colors
   const marks: string[] = [];
   const label = (ch: string, p: Point, color: string, size = 0.42) =>
     `<text x="${r1(p.x * U)}" y="${r1(p.y * U)}" fill="${color}" font-size="${r1(size * U)}" font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="700" text-anchor="middle" dominant-baseline="central">${escapeXml(ch)}</text>`;
+  for (const bar of shiftBars) {
+    const pill = (inset: number, color: string) =>
+      `<rect x="${r1(bar.x0 * U + inset)}" y="${r1((bar.center.y - 0.3) * U + inset)}" width="${r1((bar.x1 - bar.x0) * U - inset * 2)}" height="${r1(0.6 * U - inset * 2)}" rx="${r1(0.3 * U - inset)}" fill="${color}"/>`;
+    keyCaps.push(pill(0, colors.rim), pill(3, bar.lit ? colors.highlight : colors.ink), label('⇧', bar.center, bar.lit ? colors.ink : colors.paper, 0.4));
+    if (bar.lit) {
+      marks.push(
+        `<rect x="${r1(bar.x0 * U - 6)}" y="${r1((bar.center.y - 0.3) * U - 6)}" width="${r1((bar.x1 - bar.x0) * U + 12)}" height="${r1(0.6 * U + 12)}" rx="${r1(0.3 * U + 6)}" fill="none" stroke="${colors.margin}" stroke-width="3"/>`,
+      );
+    }
+  }
   for (const [code, p] of centers) {
     const key = all.find((k) => k.code === code);
     if (!key) continue;
@@ -241,14 +287,14 @@ export function handsArt(layout: KeyboardLayout, keys: readonly string[], colors
       // Over the hands too, so a key under a finger is still plain to see.
       marks.push(
         `<circle cx="${cx}" cy="${cy}" r="${r1(0.36 * U)}" fill="${colors.highlight}" stroke="${colors.ink}" stroke-width="2"/>`,
-        label(key.base, p, colors.ink, 0.46),
+        label(shown.get(code) ?? key.base, p, colors.ink, 0.46),
       );
       if (redPen) marks.push(`<circle cx="${cx}" cy="${cy}" r="${r1(0.53 * U)}" fill="none" stroke="${colors.margin}" stroke-width="3"/>`);
     }
   }
 
   // Dashed red-pen arrows from a resting fingertip to the key it reaches for.
-  const arrows = (redPen ? reaches : []).map(({ from, to }) => {
+  const arrows = [...(redPen ? reaches : []), ...shiftReaches].map(({ from, to }) => {
     const d = unit(sub(to, from));
     const start = add(from, d, 0.3);
     const end = add(to, d, -0.62);
@@ -265,7 +311,7 @@ export function handsArt(layout: KeyboardLayout, keys: readonly string[], colors
   const w = r1(width * U);
   const h = r1(height * U);
   const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" focusable="false">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${r1(left * U)} 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" focusable="false">` +
     `<defs><clipPath id="inky-hand-skin"><path d="${SKIN}" transform="${ROTATE}"/></clipPath></defs>` +
     `<g>${keyCaps.join('')}</g>` +
     hands.join('') +

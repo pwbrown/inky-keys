@@ -121,10 +121,10 @@ export class Hud {
       done: pageDone(world.page, Math.max(0, spawned - world.targets.filter((target) => !target.bottle).length)),
       total: pageTotal(world.page),
     };
-    // In the Apprentice campaign, say what this chapter is teaching.
+    // In the Apprentice campaign, say what this chapter is teaching (nothing new in part two's review).
     setText(
       this.page,
-      world.mode === 'apprentice'
+      world.mode === 'apprentice' && newKeysFor(world.layout, chapter).length > 0
         ? t('hud.apprentice', {
             ...progress,
             chapters: APPRENTICE_CHAPTERS,

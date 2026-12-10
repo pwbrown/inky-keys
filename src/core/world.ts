@@ -314,7 +314,7 @@ export interface World {
    * Builds content for a key set, with `focus` keys appearing more often.
    * The Apprentice campaign uses it to switch keys between chapters.
    */
-  makeContent: (keys: readonly string[], focus: readonly string[]) => ContentSource;
+  makeContent: (keys: readonly string[], focus: readonly string[], course?: boolean) => ContentSource;
   /** Show a briefing before a page that has something new (off unless the app turns it on). */
   tips: boolean;
   /** Mechanics this player has already been shown. */
@@ -536,7 +536,7 @@ export interface WorldOptions {
   keys?: readonly string[];
   content?: ContentSource;
   difficulty?: Difficulty;
-  makeContent?: (keys: readonly string[], focus: readonly string[]) => ContentSource;
+  makeContent?: (keys: readonly string[], focus: readonly string[], course?: boolean) => ContentSource;
   /** Abilities unlocked (default: all of them). */
   abilities?: readonly AbilityId[];
   /** The player's keyboard layout (default US QWERTY). */
@@ -626,7 +626,8 @@ export function pageFor(world: World, chapter: number, index: number): PageState
 
 /** Load the keys for an Apprentice chapter, its new keys weighted up. */
 export function useApprenticeKeys(world: World, chapter: number): void {
-  world.content = world.makeContent(apprenticeKeys(world.layout, chapter), newKeysFor(world.layout, chapter));
+  // `course`: Learn to Type's own content, with part two's word-page extras (milestone 53b).
+  world.content = world.makeContent(apprenticeKeys(world.layout, chapter), newKeysFor(world.layout, chapter), true);
   world.keys = world.content.keys;
 }
 

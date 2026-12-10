@@ -66,9 +66,19 @@ describe('handsArt', () => {
 
   it('finds Shift characters on their key', () => {
     const { svg } = handsArt(US_QWERTY, ['E', '<'], colors);
-    expect(rings(svg)).toBe(2);
-    // Keys are labeled with their plain character, as on a real keyboard.
-    expect(svg).toMatch(/fill="#111"[^>]*>,<\/text><circle[^>]*stroke="#f00"/);
+    // The two keys, and both Shifts: E (left hand) needs the right one, < (right hand) the left one.
+    expect(rings(svg)).toBe(4);
+    // Keys are labeled with their plain character, as on a real keyboard; the chosen key's mark shows what it types.
+    expect(svg).toContain('>,</text>');
+    expect(svg).toMatch(/fill="#111"[^>]*>&lt;<\/text><circle[^>]*stroke="#f00"/);
+  });
+
+  it('draws the Shift keys only when a key needs Shift, and lights the other hand’s', () => {
+    expect(handsArt(US_QWERTY, ['e'], colors).svg).not.toContain('⇧');
+    const { svg } = handsArt(US_QWERTY, ['D'], colors);
+    expect(svg).toContain('⇧');
+    expect(svg).toContain('data-lit="right-pinky"');
+    expect(svg).not.toContain('data-lit="left-pinky"');
   });
 
   it('fits a scale, turn and shift exactly when one exists', () => {

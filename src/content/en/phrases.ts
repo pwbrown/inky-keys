@@ -1,7 +1,9 @@
 /**
  * A few lines in Learn to Type (core/fewLines.ts, milestone 50): short,
  * plain phrases, like those in a first reading book. Lowercase letters and spaces,
- * and sometimes a comma (no capitals: Learn to Type doesn't teach Shift). Commas
+ * and sometimes a comma. Part two's phrases (milestone 53c, at the end) bring
+ * capitals, numbers, ? ! : and the like, once those keys are learned; every
+ * line starts with a capital from then on (`phraseFor`). Commas
  * show once the comma is learned, and a period ends each line once the period
  * is (milestone 52, `phraseFor`). A phrase is used once
  * every letter in it has been learned, so there are phrases for the early
@@ -131,4 +133,43 @@ export const PHRASES: readonly string[] = [
   'cats, dogs and fish',
   'well, he is here',
   'first, wash your hands',
+  // Part two (milestone 53c): every line starts with a capital once Shift is learned. These need
+  // capitals inside, numbers or marks, so they wait for part two's chapters.
+  'I can see a red kite',
+  'Sam and Meg are here',
+  'I like my dog',
+  'Tom has a big hat',
+  'Ben fed the cat',
+  'Max ran to the park',
+  'Pip is a little mouse',
+  'I have 4 cats',
+  'we saw 7 ducks',
+  'Sam is 8',
+  'there are 3 hens',
+  '4 and 4 make 8',
+  'I am 7 and Meg is 8',
+  'the bus comes at 3',
+  'he has 2 red socks',
+  '9 ships sail by',
+  'I read 10 books',
+  'we need 12 eggs',
+  'the cake has 20 plums',
+  'it is 5 to 6',
+  'my bus is the 56',
+  '100 fish swim by',
+  'we walk 15 laps',
+  'can you see it?',
+  'where is my hat?',
+  'what a big fish!',
+  'look at the moon!',
+  'is it time to go?',
+  'hooray, we did it!',
+  'who ate the cake?',
+  'how many ducks are there?',
+  "it's a sunny day",
+  "don't drop the eggs",
+  'Dad said "hi"',
+  'we need three things: milk, eggs and jam',
+  'a red-hot pan',
+  'a well-made kite',
 ];

@@ -5,7 +5,8 @@
  * notebook. Practice mode keeps the free key choice and endless chapters.
  */
 import type { KeyboardLayout } from '../content/layouts/types';
-import { LETTER_CHAPTERS } from '../content/layouts/pairs';
+import { COURSE_CHAPTERS, LETTER_CHAPTERS } from '../content/layouts/pairs';
+import { ENTER_CHAPTER_OFFSET } from '../content/layouts/partTwo';
 import { US_QWERTY } from '../content/layouts/us-qwerty';
 import { pageGrade, type Grade } from './grade';
 import { accuracy, type Stats } from './stats';
@@ -33,8 +34,17 @@ export function lessonsFor(layout: KeyboardLayout): Lesson[] {
   return layout.lessons.map((keys) => ({ newKeys: [...keys] }));
 }
 
-/** Every layout has this many chapters (checked by tests). */
-export const APPRENTICE_CHAPTERS = LETTER_CHAPTERS;
+/** Every layout has this many chapters (checked by tests): the letters, then part two. */
+export const APPRENTICE_CHAPTERS = COURSE_CHAPTERS;
+
+/**
+ * The letters' last chapter (0-based): its Finale finishes the letters
+ * (`apprentice.completed`), and part two follows. The Daily Page and the
+ * accent chapters use the keys learned by here.
+ */
+export const LAST_LETTER_CHAPTER = LETTER_CHAPTERS - 1;
+/** The chapter (0-based) that teaches Enter, at the end of each line of A few lines (milestone 53c): part two's second, with the right hand's capitals. */
+export const ENTER_CHAPTER = LETTER_CHAPTERS + ENTER_CHAPTER_OFFSET;
 
 /** Every key learned by the end of `chapter` (0-based), in teaching order. */
 export function apprenticeKeys(layout: KeyboardLayout, chapter: number): string[] {
@@ -44,6 +54,20 @@ export function apprenticeKeys(layout: KeyboardLayout, chapter: number): string[
 /** The keys a chapter introduces. */
 export function newKeysFor(layout: KeyboardLayout, chapter: number): string[] {
   return [...(layout.lessons[Math.min(chapter, layout.lessons.length - 1)] ?? [])];
+}
+
+/**
+ * What a chapter's card and Contents line are about: its new keys, one hand's
+ * capitals (`capitalsLeft`: the left hand's letters, with the right Shift), or
+ * the review at the end of part two, which has no new keys.
+ */
+export type ChapterTopic = 'keys' | 'capitalsLeft' | 'capitalsRight' | 'review';
+
+export function chapterTopic(chapter: number): ChapterTopic {
+  if (chapter === APPRENTICE_CHAPTERS - 1) return 'review';
+  if (chapter === LETTER_CHAPTERS) return 'capitalsLeft';
+  if (chapter === LETTER_CHAPTERS + 1) return 'capitalsRight';
+  return 'keys';
 }
 
 /** First chapter (0-based) where space is known, so phrases are possible (the same on every layout). */
@@ -58,6 +82,9 @@ const SPACE_CHAPTER = 1;
  * into Scrawler pages instead (GAME_CONFIG.sprinkles).
  */
 export function apprenticePlan(chapter: number): TargetKind[] {
+  // Part two (milestone 53b): two drip pages for the new reaches, then words; its review is all words.
+  if (chapter >= APPRENTICE_CHAPTERS - 1) return ['blotling', 'blotling', 'blotling', 'blotling'];
+  if (chapter > LAST_LETTER_CHAPTER) return ['drip', 'blotling', 'drip', 'blotling'];
   // Counted on QWERTY's English course, so every layout and language has the
   // same pages (stars line up): 2, 3, 5, 7… keys by chapter.
   const keys = apprenticeKeys(US_QWERTY, chapter).length;
@@ -97,7 +124,9 @@ export function easeDifficulty(params: PageParams, normal: PageParams, chapter: 
  * variants follow this "effective" chapter rather than the real one.
  */
 export function effectiveChapter(chapter: number): number {
-  // The space chapter adds one key, so counting starts after it.
+  // The space chapter adds one key, so counting starts after it. Part two's new
+  // keys (Shift, numbers, punctuation) are new reaches: it stays a step below the letters' Finale.
+  if (chapter > LAST_LETTER_CHAPTER) return GAME_CONFIG.apprentice.partTwo.effectiveChapter;
   return Math.floor(Math.max(0, chapter - 1) * GAME_CONFIG.apprentice.pace);
 }
 
@@ -141,12 +170,14 @@ export function easeAfterLosses(params: PageParams, losses: number): PageParams 
  */
 /**
  * Is this chapter's boss page the Finale (GAME_CONFIG.boss.finale)? The
- * last Learn to Type chapter's, and every tenth Free Play chapter's.
+ * last chapter of Learn to Type's letters and of the whole course, and every
+ * tenth Free Play chapter's.
  */
 export function isFinale(mode: GameMode, chapter: number): boolean {
   const f = GAME_CONFIG.boss.finale;
   if (f.onTrial) return false;
-  if (mode === 'apprentice') return chapter === APPRENTICE_CHAPTERS - 1;
+  // Two Finales: the letters' last chapter, and the course's.
+  if (mode === 'apprentice') return chapter === LAST_LETTER_CHAPTER || chapter === APPRENTICE_CHAPTERS - 1;
   if (mode === 'practice') return (chapter + 1) % f.everyFreePlayChapters === 0;
   return false;
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createContentSource } from '../content/contentSource';
 import { US_QWERTY } from '../content/layouts';
-import { APPRENTICE_CHAPTERS, apprenticeKeys } from '../core/campaign';
+import { APPRENTICE_CHAPTERS, LAST_LETTER_CHAPTER, apprenticeKeys } from '../core/campaign';
 import { createStats } from '../core/stats';
 import { createPage, createWorld } from '../core/world';
 import { GAME_CONFIG } from '../core/config';
@@ -110,10 +110,18 @@ describe('recordApprenticePage', () => {
     expect(save.apprentice.completed).toBe(false);
   });
 
-  it('marks the notebook complete after the last chapter', () => {
+  it('marks the letters complete after their Finale, and opens part two', () => {
+    const save = defaultSave();
+    recordApprenticePage(save, LAST_LETTER_CHAPTER, 4, 3, true);
+    expect(save.apprentice.completed).toBe(true);
+    expect(save.apprentice.finished).toBe(false);
+    expect(save.apprentice.unlocked).toBe(LAST_LETTER_CHAPTER + 2);
+  });
+
+  it('marks the whole course finished after the last chapter', () => {
     const save = defaultSave();
     recordApprenticePage(save, APPRENTICE_CHAPTERS - 1, 4, 3, true);
-    expect(save.apprentice.completed).toBe(true);
+    expect(save.apprentice.finished).toBe(true);
     expect(save.apprentice.unlocked).toBe(APPRENTICE_CHAPTERS);
   });
 });

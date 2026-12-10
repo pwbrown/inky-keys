@@ -260,9 +260,10 @@ export function startBot(persona: Persona, seed: number, saved?: TypistState, pl
   };
 }
 
-/** A real keydown and keyup for `char`, with the code and Shift it takes on this layout. */
+/** A real keydown and keyup for `char`, with the code and Shift it takes on this layout ("\n" is Enter, for A few lines' line ends). */
 function sendKey(char: string, layout: KeyboardLayout): void {
-  let code = char === ' ' ? 'Space' : char === 'Backspace' ? 'Backspace' : '';
+  if (char === '\n') char = 'Enter';
+  let code = char === ' ' ? 'Space' : char === 'Backspace' || char === 'Enter' ? char : '';
   let shiftKey = false;
   if (!code) {
     for (const row of layout.rows) {

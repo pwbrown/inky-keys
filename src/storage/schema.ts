@@ -6,6 +6,7 @@
  * changes, so older saves (and exported backups) keep loading.
  */
 import { APPRENTICE_CHAPTERS, type GameMode } from '../core/campaign';
+import { LETTER_CHAPTERS } from '../content/layouts/pairs';
 import { migrateCourse } from './courseMigration';
 import { BOSS_KINDS, DEFAULT_DIFFICULTY, DEFAULT_KEYS, DIFFICULTIES, GAME_CONFIG, type BossKind, type Difficulty } from '../core/config';
 import { isStickerId } from '../core/stickers';
@@ -21,7 +22,7 @@ import { DEFAULT_LAYOUT_ID, isLayoutId } from '../content/layouts';
 import type { LayoutId } from '../content/layouts/types';
 import { DEFAULT_LANGUAGE, LANGUAGES, isLanguage, type Language } from '../core/languages';
 
-export const SAVE_VERSION = 27;
+export const SAVE_VERSION = 28;
 
 export interface KeyStat {
   /** Times typed correctly. */
@@ -78,8 +79,10 @@ export interface ApprenticeProgress {
   unlocked: number;
   /** Best stars (1–3) per page, keyed "chapter-page" (see starKey). */
   stars: Record<string, number>;
-  /** The last chapter has been finished at least once. */
+  /** The letters' last chapter (15, its Finale) has been finished at least once. */
   completed: boolean;
+  /** The whole course, part two included (chapter 25), has been finished at least once (added in version 28). */
+  finished: boolean;
   /** Best stars per accent chapter (up to 3 a page), by words language (added in version 16). Index = chapter (0-based); 0 = not yet played. */
   accentStars: Partial<Record<Language, number[]>>;
   /** Learn to Type's own level, set by the game and never picked by the player: relaxed or normal (added in version 23). */
@@ -300,7 +303,7 @@ export function defaultSave(): SaveData {
     records: { bestScore: {}, furthestChapter: {}, pageBest: {} },
     notebook: null,
     vocab: [],
-    apprentice: { unlocked: 1, stars: {}, completed: false, accentStars: {}, difficulty: 'relaxed' },
+    apprentice: { unlocked: 1, stars: {}, completed: false, finished: false, accentStars: {}, difficulty: 'relaxed' },
     profile: { ink: 0, cosmetics: { ...DEFAULT_COSMETICS } },
     tutorials: { enabled: true, seen: [] },
     powers: { passive: true, triggered: true },
@@ -415,6 +418,7 @@ function sanitizeApprentice(v: unknown): ApprenticeProgress {
     unlocked: Math.min(APPRENTICE_CHAPTERS, Math.max(1, count(a.unlocked) || 1)),
     stars,
     completed: a.completed === true,
+    finished: a.finished === true,
     accentStars,
     difficulty: a.difficulty === GAME_CONFIG.nudges.steady.upTo ? GAME_CONFIG.nudges.steady.upTo : 'relaxed',
   };
@@ -737,6 +741,14 @@ const MIGRATIONS: Record<number, (save: Json) => Json> = {
   // v27 rebuilt Learn to Type as 15 chapters of mirrored pairs (milestone 52): progress,
   // stars and A few lines visits carry over by the keys a player knows (courseMigration.ts).
   26: (save) => ({ ...migrateCourse(save), version: 27 }),
+  // v28 adds Learn to Type's part two, chapters 16 to 25 (milestone 53): a player who
+  // finished the letters finds chapter 16 open. Nobody has finished the whole course yet.
+  27: (save) => {
+    const a = isObject(save.apprentice) ? save.apprentice : {};
+    const unlocked = typeof a.unlocked === 'number' ? a.unlocked : 1;
+    const opened = a.completed === true ? Math.max(unlocked, LETTER_CHAPTERS + 1) : unlocked;
+    return { ...save, version: 28, apprentice: { ...a, unlocked: opened, finished: false } };
+  },
 };
 
 /** Load any supported save shape as the current version, or throw SaveFormatError. */

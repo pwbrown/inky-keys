@@ -4,6 +4,7 @@
  * is learned), so no word that needs an accent
  * (tú, río, está): Learn to Type doesn't teach accents. A phrase is used once
  * every letter in it has been learned (ñ only on layouts that have it).
+ * Part two's phrases (milestone 53c, at the end) bring capitals, numbers, quotes and colons.
  * Drafts waiting for a native speaker's review, like the other translations.
  */
 export const PHRASES: readonly string[] = [
@@ -168,4 +169,32 @@ export const PHRASES: readonly string[] = [
   'gracias, madre',
   'el sol sale, el gato duerme',
   'tengo pan, queso y leche',
+  // Part two (milestone 53c): every line starts with a capital once Shift is learned. These need
+  // capitals inside, numbers or marks, so they wait for part two's chapters. No ? or !: Spanish
+  // opens them with ¿ ¡, which Learn to Type doesn't teach.
+  'Ana tiene un gato',
+  'Luis come pan',
+  'Pepe juega en el parque',
+  'Sara lee un libro',
+  'Ana y Luis son amigos',
+  'Teo tiene un perro',
+  'tengo 4 gatos',
+  'hay 7 patos',
+  'Ana ve 8 ovejas',
+  'hay 3 gallinas',
+  '4 y 4 son 8',
+  'Teo tiene 7 y Ana 8',
+  'tiene 2 perros',
+  'veo 9 barcos',
+  'lee 10 libros',
+  'compra 12 huevos',
+  'el pastel tiene 20 fresas',
+  'son las 5',
+  'el bus 56 llega',
+  '100 peces nadan',
+  'damos 15 vueltas',
+  'dijo "hola"',
+  'Ana grita "ya voy"',
+  'necesito dos cosas: pan y leche',
+  'hay tres colores: rojo, verde y azul',
 ];
