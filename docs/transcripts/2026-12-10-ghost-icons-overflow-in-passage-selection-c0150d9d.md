@@ -191,3 +191,51 @@ Precedent exists (2.50.1). Now checks, build and transcript.
   ```
 
 </details>
+
+### 🤖 Claude
+
+Scanning the transcript changes for private details with generic patterns.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  f="docs/transcripts/2026-12-10-ghost-icons-overflow-in-passage-selection-c0150d9d.md"; { cat "$f"; git diff docs/transcripts; } | grep -nEo "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|/Users/[^ )\"']*|(sk|ghp|gho|xox[bp])[-_][A-Za-z0-9]{10,}|[A-Za-z0-9_-]{40,}" | sort | uniq -c | head -20
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The scan is clean: paths are already redacted, and the only other hits are the scan's own pattern and the attribution address. Committing and merging.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  git add -A && git commit -q -F - <<'EOF'
+  Keep passage list ghosts inside the popup (2.57.1)
+
+  - The passage list no longer grows past the panel when rows show a best
+    and a ghost button; long text in a row is cut short instead.
+  - Release 2.57.1 (bug fixes) and version bump.
+  - Transcripts updated.
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  EOF
+  git switch -q main && git merge --ff-only fix/passage-ghost-overflow | tail -1 && git branch -d fix/passage-ghost-overflow && npm run release:tag 2>&1 | tail -2 && git push origin main v2.57.1 2>&1 | tail -3
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The fix is released as **2.57.1** and pushed to GitHub: `main` is at `edd294c`, and tag `v2.57.1` is up, so the Release workflow will create the GitHub Release from it.
+
+- **Fix:** the ghost buttons on the passage list now stay inside the popup (the change in `src/ui/menu.css`).
+- **Release:** 2.57.1 is a bug-fix release with no notes of its own, so players will only see "Bug fixes and small improvements". The version in `package.json` is bumped to match.
+- **Checks:** `npm run check` (899 tests) and `npm run build` both passed before the commit.
+- **Transcript:** I exported it and scanned it for private details before committing; it was clean.
+- **Branch:** I worked on `fix/passage-ghost-overflow`, fast-forward merged it into `main`, then deleted it locally.

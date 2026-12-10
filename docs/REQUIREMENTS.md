@@ -556,6 +556,14 @@ Built in four parts:
 - **50c:** in the course flow: Enter on the chapter's last card brings the offer, and Write it, Skip or the page's **Next chapter** goes on to the next chapter's intro (the menu is still there from that intro). A page written counts a visit and earns ink for its stars (`inkPerStar`). The phrase lists grown to twenty per offered chapter, with a test that each has five different pages, and the visit count that rotates them (save version 26). The beginner-study bot writes each page, fixing mistakes as it goes, and the report lists them.
 - **50d:** the pencil button on Contents' finished chapters (a chapter is finished once the next is open, or the course is done), from the space chapter on, wherever five pages fit (`canPractiseFewLines`). From there the page's corner and card say **Back** and **Back to Contents**, and the visit count is the same as between chapters. Then release, docs and snapshots for the milestone.
 
+## Course review (milestone 51)
+
+Learn to Type teaches letters and space only: no Shift or capitals, period, comma, Enter, numbers or symbols. Before adding numbers and symbols, milestone 51 looks again at how the whole course is put together.
+- Research how popular typing courses order their lessons, QWERTY first: [course-review/README.md](course-review/README.md), with the decisions taken from it.
+- `npm run course:coverage` (`scripts/course-coverage.ts`) shows how many common words each chapter lets a player type, on every layout, next to a "coverage-first" order.
+- What it finds: other courses teach space at once, two keys a lesson, period and comma with the letters, then Shift, numbers and symbols. Learn to Type is slow to reach real words (under 20% of common words before chapter 18 on QWERTY), and AZERTY teaches `a` in chapter 25.
+- Decided: letter chapters teach **two keys each, mirrored** (the same finger on both hands), **space comes straight after f j**, and **each layout and words language gets its own letter order** (home-row pairs first, then pairs by the common words they unlock), and **period and comma come with the letters** (AZERTY's period waits for Shift). After the Finale come **Shift and capitals (one or two chapters), Enter, numbers two a chapter by finger, and sentence punctuation**; the rarer symbols stay in Free Play. The course is split into about six short **notebooks** (units), each with its own cover. **A few lines stays**, refactored to the new chapters, notebooks and keys (punctuation, then capitals and Enter at line ends). The review's "agreed shape" section lists it all, with what's still to settle while building.
+
 ## 14. Open Questions / TODO
 
 - [x] **Theme, art direction and audio.** See [DESIGN.md](DESIGN.md) (Inkwell direction). Name: **Inky Keys**.

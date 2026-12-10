@@ -45,3 +45,4 @@ Each file is exported from the session log with `npm run transcript` (see `scrip
 - [2026-12-08-make-transcript-export-keep-manual-redactions-ae69ba3d](2026-12-08-make-transcript-export-keep-manual-redactions-ae69ba3d.md)
 - [2026-12-08-next-milestone-0edfdf87](2026-12-08-next-milestone-0edfdf87.md)
 - [2026-12-10-ghost-icons-overflow-in-passage-selection-c0150d9d](2026-12-10-ghost-icons-overflow-in-passage-selection-c0150d9d.md)
+- [2026-12-10-next-milestone-88f31c45](2026-12-10-next-milestone-88f31c45.md)

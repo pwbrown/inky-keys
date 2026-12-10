@@ -23,6 +23,7 @@
     "snapshots": "node scripts/snapshots.ts",
     "release:tag": "node scripts/tag-release.ts",
     "beginner": "node scripts/beginner/career.ts",
+    "course:coverage": "node scripts/course-coverage.ts",
     "beginner:persona": "node scripts/beginner/persona.ts"
   },
   "dependencies": {
