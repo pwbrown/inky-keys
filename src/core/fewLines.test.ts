@@ -117,8 +117,10 @@ describe('few-lines pages (milestone 50)', () => {
           expect(pages.length, where).toBeGreaterThanOrEqual(R.pages);
           const all = pages.flat();
           expect(new Set(all).size, where).toBe(all.length);
-          for (let visit = 0; visit < pages.length * 2; visit++)
-            expect(fewLinesPhrases(pack.phrases, layout, chapter, visit)).toEqual(pages[visit % pages.length]);
+          // The first visits, the last page, and the wrap back round (checking every visit rebuilds the pages each time and timed out on CI).
+          const n = pages.length;
+          for (const visit of [0, 1, 2, n - 1, n, n + 1, 2 * n - 1])
+            expect(fewLinesPhrases(pack.phrases, layout, chapter, visit), `${where} visit ${visit}`).toEqual(pages[visit % n]);
         }
   });
 
