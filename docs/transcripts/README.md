@@ -47,5 +47,6 @@ Each file is exported from the session log with `npm run transcript` (see `scrip
 - [2026-12-10-ghost-icons-overflow-in-passage-selection-c0150d9d](2026-12-10-ghost-icons-overflow-in-passage-selection-c0150d9d.md)
 - [2026-12-10-hand-svg-reshaping-tool-eacaff9c](2026-12-10-hand-svg-reshaping-tool-eacaff9c.md)
 - [2026-12-10-milestone-52-36187d9d](2026-12-10-milestone-52-36187d9d.md)
+- [2026-12-10-milestone-54-2a17b731](2026-12-10-milestone-54-2a17b731.md)
 - [2026-12-10-next-milestone-88f31c45](2026-12-10-next-milestone-88f31c45.md)
 - [2026-12-10-scrawler-defeat-bug-in-typing-lesson-5b44ad68](2026-12-10-scrawler-defeat-bug-in-typing-lesson-5b44ad68.md)

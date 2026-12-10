@@ -77,8 +77,14 @@ describe('stickers', () => {
     const stars: Record<string, number> = {};
     for (let p = 0; p < apprenticePlan(0).length; p++) stars[starKey(0, p)] = 3;
     expect(earned(facts({ apprentice: { unlocked: 2, stars, completed: false } }))).toEqual(['starPupil']);
-    expect(earned(facts({ apprentice: { unlocked: S.halfwayChapter + 1, stars: {}, completed: false } }))).toEqual(['halfway']);
-    expect(earned(facts({ apprentice: { unlocked: 27, stars: {}, completed: true } }))).toEqual(['halfway', 'graduate']);
+    expect(earned(facts({ apprentice: { unlocked: 7, stars: {}, completed: false } }))).toEqual(['unitHomeRow']);
+    expect(earned(facts({ apprentice: { unlocked: S.halfwayChapter + 1, stars: {}, completed: false } }))).toEqual(['unitHomeRow', 'halfway']);
+    expect(earned(facts({ apprentice: { unlocked: 16, stars: {}, completed: true } }))).toEqual(['unitHomeRow', 'unitFirstReaches', 'halfway', 'graduate']);
+    expect(earned(facts({ apprentice: { unlocked: 23, stars: {}, completed: true } }))).toEqual(
+      expect.arrayContaining(['unitCapitals', 'unitNumbers']),
+    );
+    expect(earned(facts({ apprentice: { unlocked: 23, stars: {}, completed: true } }))).not.toContain('unitPunctuation');
+    expect(earned(facts({ apprentice: { unlocked: 25, stars: {}, completed: true, finished: true } }))).toContain('unitPunctuation');
     expect(earned(facts({ level: S.levels[1]! }))).toEqual(['scribe', 'calligrapher']);
   });
 

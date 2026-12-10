@@ -592,6 +592,19 @@ Built in parts:
 - **53c:** A few lines in part two. A page follows chapters 17, 19, 21 and 23 (every two from the Enter chapter, `fewLinesAfter`; not the review, which ends in the Finale), and Contents' pencils reach part two's finished chapters. From chapter 17 (`ENTER_CHAPTER`) each line ends with Enter, drawn ↵ with a red "Enter: next line" note when it's due (`fewLinesEnter`); a space there is a mistake. Chapter 17's card says so. Lines start with a capital once it's learned, and a line ending in ? or ! keeps it (`phraseFor`). New phrases in each language bring names, numbers, ? !, an apostrophe, quotes, a colon and hyphens (Spanish has no ? or !, which it opens with ¿ ¡). In part two a page puts first the phrases with the chapter's own new keys, then the chapter before's.
 - **53d:** release 2.59.0. A beginner study (`docs/beginner-study/2026-12-10-part-two`, 7 hours a run) left the tuning as it was: the average persona finishes all 25 chapters in about 4¼ hours, part two taking 75–80 minutes with one game over; A few lines with Enter is as accurate as before; quick players on Normal lose some number drip pages; kid and slow personas reach chapters 16–19. The study bot now presses Enter at line ends and plays on past the letters' Finale. How to play, the site pages and README describe 25 chapters; snapshots in `docs/progression/m53`.
 
+## Units (milestone 54)
+
+The course review's last piece ([course-review/README.md](course-review/README.md)): Learn to Type's 25 chapters split into six short units, so the course is a few goals instead of one long list. Decided 2026-12-10:
+- **Six units:** 1 Home row (chapters 1–6), 2 First reaches (7–10), 3 The rest of the letters (11–15, ending with the letters' Finale), 4 Capitals and Enter (16–17), 5 Numbers (18–22), 6 Punctuation (23–25, ending with the course's Finale). `src/core/units.ts`.
+- **Called units**, not notebooks: "notebook" keeps meaning a run (Free Write, New Notebook, `SaveData.notebook`).
+- **Contents lists the units:** each card has a small cover in the unit's colour, its chapters, stars and a progress bar; opening one lists its chapters (with A few lines' pencils), and Back or Escape returns to the units. The accents stay below the units.
+- **Finishing a unit:** a "Unit finished" card with its sticker and the unit that comes next, then that unit's first chapter, whose card is titled with the unit ("Unit 2: First reaches", with a line on what it teaches). Units 3 and 6 end on their Finale's own card instead. Each unit has a sticker (the letters' unit keeps Graduate); a save that's already past a unit earns its sticker on the next page. No save change.
+
+Built in parts:
+- **54a:** the units, Contents' unit list and unit screen, and the unit's title on its first chapter's card.
+- **54b:** the unit stickers and the "Unit finished" card.
+- **54c:** release, docs (How to play, the site pages, README) and snapshots.
+
 ## 14. Open Questions / TODO
 
 - [x] **Theme, art direction and audio.** See [DESIGN.md](DESIGN.md) (Inkwell direction). Name: **Inky Keys**.

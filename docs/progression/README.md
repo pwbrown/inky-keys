@@ -62,6 +62,13 @@ A note on the pictures: an auto-typer plays the pages, so the grades are all A+.
 | <img src="m12/chapter-intro.png" width="420" alt="M12 chapter card listing 8 home-row keys"> | <img src="latest/chapter-intro.png" width="420" alt="Latest chapter card with hands on a keyboard"> |
 | Chapter 1 of 10 teaches the whole home row at once, finger by finger. | Chapter 1 of 27 teaches just `f` and `j`, with a **hands guide**: the finger shaded, the key circled in red pen. |
 
+### Learn to Type's Contents
+
+| M12 | M54 |
+|---|---|
+| <img src="m12/contents.png" width="420" alt="M12 Contents: one list of chapters"> | <img src="m54/contents-units.png" width="420" alt="M54 Contents: six unit cards with small covers, stars and progress bars"> |
+| One list of chapters. | **Six units**, each opening to its chapters. |
+
 ### Settings and pause
 
 | M7 settings | Latest settings | M9 pause | Latest pause |
@@ -729,15 +736,28 @@ Stickers arrive the moment they're earned, with a toast in the corner that doesn
 
 **Changed:** the snapshot tour adds `contents-part-two`, `chapter-intro-capitals` and `few-lines-enter` (`-- <folder> partTwo` takes only these). The beginner-study bot presses Enter at line ends and plays past the letters' Finale; see `docs/beginner-study/2026-12-10-part-two/findings.md`. How to play, the site pages and README describe 25 chapters.
 
+### M54: Units (2.60.0)
+
+| Contents | A unit finished |
+|---|---|
+| <img src="m54/contents-units.png" width="420" alt="Learn to Type's Contents as six unit cards, each with a small coloured notebook cover and its number: 1 Home row, chapters 1 to 6, with 38 of 60 stars and its progress bar most of the way; 2 First reaches, 3 The rest of the letters, 4 Capitals and Enter, 5 Numbers and 6 Punctuation, locked"> | <img src="m54/unit-finished.png" width="420" alt="A card with a house sticker: Unit 1 finished! Home row: done. New sticker: Home Row. Next: unit 2, First reaches. A Go on button"> |
+| Six units instead of one long list. | A sticker and the unit that comes next. |
+
+**New:**
+- **Units:** Learn to Type's 25 chapters in six short units: Home row (1–6), First reaches (7–10), The rest of the letters (11–15), Capitals and Enter (16–17), Numbers (18–22) and Punctuation (23–25). Contents lists the units, each with a small cover, its chapters, stars and a progress bar; opening one shows its chapters. "Notebook" still means a run.
+- **Finishing a unit:** a card with the unit's sticker and the next unit, whose first chapter's card is titled with it. Five new stickers; the letters' unit keeps Graduate, and units 3 and 6 end on their Finale's card.
+
+**Changed:** the snapshot tour adds `contents-units`, `contents-unit` and `unit-finished` (`-- <folder> units` takes only the units shots), and its chapter shots open a unit first. `contents-part-two` is now the Capitals and Enter unit. How to play, the site pages and README mention the units.
+
 ## Keeping this up to date
 
 At the end of each milestone, run:
 
 ```bash
-npm run snapshots -- m53
+npm run snapshots -- m54
 ```
 
-That writes a standard set of shots to `docs/progression/m53/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, party-start, coop, coop-card, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, powers, wheel, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, speed-test-menu, speed-test-passages, free-play-snob, snob-toast, snob-game-over, few-lines-offer, contents-few-lines, few-lines, few-lines-card, contents-part-two, chapter-intro-capitals, few-lines-enter, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m53 holidays` takes only the holiday shots, `-- m53 fewLines` only A few lines, and `-- m53 partTwo` only part two. Then:
+That writes a standard set of shots to `docs/progression/m54/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, party-start, coop, coop-card, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, powers, wheel, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, speed-test-menu, speed-test-passages, free-play-snob, snob-toast, snob-game-over, few-lines-offer, contents-few-lines, few-lines, few-lines-card, contents-part-two, chapter-intro-capitals, few-lines-enter, contents-units, unit-finished, contents-unit, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m54 holidays` takes only the holiday shots, `-- m54 fewLines` only A few lines, `-- m54 partTwo` only part two, and `-- m54 units` only the units. Then:
 
 1. Run `npm run snapshots -- latest` too, so the "Latest" column matches.
 2. Add a section under **Milestone by milestone** with one or two shots and what's **New** or **Changed**.

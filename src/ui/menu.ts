@@ -13,6 +13,7 @@ import type { MechanicId } from '../core/mechanics';
 import { UNLOCKS, isUnlocked, type CosmeticSlot, type Cosmetics, type Unlock } from '../core/rewards';
 import { formatNumber, getLocale, t, tCount, type MessageKey } from '../i18n';
 import { LANGUAGE_NAMES } from '../core/languages';
+import { COURSE_UNITS, unitIndexOf, type UnitId } from '../core/units';
 import { BADGES, MAX_NAME_LENGTH, type Badge } from '../storage/profiles';
 import { iconSvg, type IconId } from './icons';
 import { scrollArrows } from './scrollArrows';
@@ -23,6 +24,7 @@ import { h } from './dom';
 export type MenuScreen =
   | 'title'
   | 'contents'
+  | 'unit'
   | 'newNotebook'
   | 'howToPlay'
   | 'pause'
@@ -71,14 +73,14 @@ export interface ChapterEntry {
   newKeys: string;
   /** Shown instead of the new keys for a chapter that's about something else: "Capitals, left hand", "Review" (milestone 53). */
   topic?: string;
-  /** In part two, after the letters (milestone 53): Contents puts a heading before the first. */
-  partTwo?: boolean;
   stars: { earned: number; max: number };
   locked: boolean;
   /** e.g. "best 1,240" at the selected difficulty, or null before any page is cleared. */
   best: string | null;
   /** Finished, with enough phrases for A few lines with its keys (milestone 50d): the card shows a pencil. */
   fewLines: boolean;
+  /** Cleared: the next chapter is open, or the letters or the course are finished. Counts towards its unit (milestone 54). */
+  done: boolean;
 }
 
 /** One chapter of the Contents page's "Accents" part. */
@@ -386,6 +388,9 @@ export class Menu {
         break;
       case 'contents':
         this.panel.replaceChildren(...this.contents());
+        break;
+      case 'unit':
+        this.panel.replaceChildren(...this.unit());
         break;
       case 'desk':
         this.panel.replaceChildren(...this.desk());
@@ -699,24 +704,87 @@ export class Menu {
     );
   }
 
-  /** The Apprentice notebook's table of contents: pick a chapter to play. */
+  /** Learn to Type's table of contents: its six units (milestone 54), then the accents. */
   private contents(): HTMLElement[] {
     const chapters = this.hooks.chapters();
     const nextOpen = [...chapters].reverse().find((c) => !c.locked);
+    const current = nextOpen ? unitIndexOf(nextOpen.chapter) : 0;
     return [
       h('h2', { id: 'menu-title' }, [t('contents.title')]),
-      h('p', { className: 'tc-intro' }, [t('contents.intro')]),
+      h('p', { className: 'tc-intro' }, [t('contents.unitsIntro')]),
+      h(
+        'ol',
+        { className: 'menu-chapters menu-units' },
+        COURSE_UNITS.map((unit, i) => {
+          const own = chapters.slice(unit.first, unit.last + 1);
+          const done = own.filter((c) => c.done).length;
+          const stars = own.reduce((sum, c) => ({ earned: sum.earned + c.stars.earned, max: sum.max + c.stars.max }), { earned: 0, max: 0 });
+          const locked = own[0]?.locked ?? true;
+          const finished = done === own.length;
+          const name = t(`unit.${unit.id}` as MessageKey);
+          return h('li', {}, [
+            h(
+              'button',
+              {
+                type: 'button',
+                className: `menu-btn menu-chapter menu-unit${finished ? ' menu-unit-done' : ''}`,
+                'data-id': `unit-${i}`,
+                'data-autofocus': i === current ? true : undefined,
+                disabled: locked,
+                'aria-label': locked
+                  ? t('contents.unitLockedLabel', { unit: i + 1, name })
+                  : t('contents.unitLabel', { unit: i + 1, name, done, total: own.length, earned: stars.earned, max: stars.max }),
+                onClick: () => this.openUnit(i),
+              },
+              [
+                this.unitCover(unit.id, i),
+                h('span', { className: 'menu-label' }, [name, finished ? '\u00a0✓' : '']),
+                h('span', { className: 'menu-detail' }, [
+                  t('contents.unitChapters', { unit: i + 1, first: unit.first + 1, last: unit.last + 1 }),
+                ]),
+                h('span', { className: 'menu-stars', 'aria-hidden': 'true' }, [locked ? '🔒' : `★ ${stars.earned}/${stars.max}`]),
+                h('span', { className: 'menu-unit-bar', 'aria-hidden': 'true' }, [
+                  h('span', { className: 'menu-unit-fill', style: `width: ${Math.round((100 * done) / own.length)}%` }),
+                ]),
+              ],
+            ),
+          ]);
+        }),
+      ),
+      ...[this.accentsPart()].filter((part): part is HTMLElement => part !== null),
+      h('div', { className: 'tc-actions' }, [
+        h('button', { type: 'button', className: 'tc-secondary', 'data-id': 'back', onClick: () => this.show('title') }, [t('menu.back')]),
+      ]),
+    ];
+  }
+
+  /** The unit Contents opened (0-based). */
+  private unitIndex = 0;
+
+  /** Show one unit's chapters. */
+  openUnit(index: number): void {
+    this.unitIndex = Math.max(0, Math.min(COURSE_UNITS.length - 1, index));
+    this.show('unit');
+  }
+
+  /** A unit's small cover: a notebook in its own colour with its number. */
+  private unitCover(id: UnitId, index: number): HTMLElement {
+    return h('span', { className: `menu-unit-cover menu-unit-${id}`, 'aria-hidden': 'true' }, [String(index + 1)]);
+  }
+
+  /** One unit's chapters: pick a chapter to play. */
+  private unit(): HTMLElement[] {
+    const unit = COURSE_UNITS[this.unitIndex]!;
+    const chapters = this.hooks.chapters().slice(unit.first, unit.last + 1);
+    const nextOpen = [...chapters].reverse().find((c) => !c.locked);
+    const name = t(`unit.${unit.id}` as MessageKey);
+    return [
+      h('h2', { id: 'menu-title', className: 'menu-unit-title' }, [this.unitCover(unit.id, this.unitIndex), t('contents.unit', { unit: this.unitIndex + 1, name })]),
+      h('p', { className: 'tc-intro' }, [t(`unit.${unit.id}.about` as MessageKey)]),
       h(
         'ol',
         { className: 'menu-chapters' },
-        chapters.flatMap((c, i) => [
-          // Part two's heading, across the grid, before its first chapter (milestone 53).
-          c.partTwo && !chapters[i - 1]?.partTwo
-            ? h('li', { className: 'menu-part-break' }, [
-                h('h3', { className: 'menu-part-title' }, [t('contents.partTwoTitle')]),
-                h('p', { className: 'tc-intro' }, [c.locked ? t('contents.partTwoLocked') : t('contents.partTwoIntro')]),
-              ])
-            : null,
+        chapters.map((c) =>
           h('li', { className: c.fewLines ? 'menu-has-lines' : undefined }, [
             h(
               'button',
@@ -747,11 +815,10 @@ export class Menu {
             // A sibling of the chapter's button, not inside it: a button can't hold another.
             c.fewLines ? this.fewLinesButton(c.chapter) : null,
           ]),
-        ]),
+        ),
       ),
-      ...[this.accentsPart()].filter((part): part is HTMLElement => part !== null),
       h('div', { className: 'tc-actions' }, [
-        h('button', { type: 'button', className: 'tc-secondary', 'data-id': 'back', onClick: () => this.show('title') }, [t('menu.back')]),
+        h('button', { type: 'button', className: 'tc-secondary', 'data-id': 'back', onClick: () => this.show('contents') }, [t('contents.backToUnits')]),
       ]),
     ];
   }
@@ -1641,6 +1708,7 @@ export class Menu {
         this.editing = null;
         this.show('players');
       } else if (this.current === 'passages') this.show('fairCopy');
+      else if (this.current === 'unit') this.show('contents');
       else if (this.current !== 'title') this.show('title');
       return;
     }

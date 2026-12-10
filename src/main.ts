@@ -50,7 +50,8 @@ import { meanFinish } from './core/finishDistance';
 import { snobChapter, snobRun, unlocksSnob, watchesForSnob, watchPage, type ChapterWatch } from './core/snob';
 import { accuracy, wpm } from './core/stats';
 import { addRun, localDay, type RunEnd, type RunEnding } from './core/runLog';
-import { APPRENTICE_CHAPTERS, LAST_LETTER_CHAPTER, NEW_KEY_WEIGHT, chapterTopic, type ChapterTopic, beginnerStars, lessonsFor, apprenticeKeys, apprenticePlan, chapterStars, newKeysFor, pageStars, starsForGrade, totalStars } from './core/campaign';
+import { COURSE_UNITS, endsUnit, unitIndexOf, unitOf } from './core/units';
+import { APPRENTICE_CHAPTERS, LAST_LETTER_CHAPTER, NEW_KEY_WEIGHT, isFinale, chapterTopic, type ChapterTopic, beginnerStars, lessonsFor, apprenticeKeys, apprenticePlan, chapterStars, newKeysFor, pageStars, starsForGrade, totalStars } from './core/campaign';
 
 /** Contents' line for a chapter about something other than its new keys (milestone 53). */
 const CHAPTER_TOPIC_LABELS: Partial<Record<ChapterTopic, MessageKey>> = {
@@ -127,7 +128,7 @@ import { openChoiceDialog, type Choice } from './ui/choiceDialog';
 import { startTogether } from './ui/partyStart';
 import { afterChapter, answered, courseStep, harderThan, nudgesFor, smoothRun, type NudgeKind } from './core/nudges';
 import { markKeyboardNoticeSeen, needsKeyboardNotice } from './ui/mobileNotice';
-import { STICKERS, type StickerFacts, type StickerGroup } from './core/stickers';
+import { STICKERS, UNIT_STICKERS, type StickerFacts, type StickerGroup } from './core/stickers';
 import { RELEASES, compareVersions, releasesToAnnounce, MAX_NEW_RELEASES_SHOWN, type Release } from './core/releases';
 import { APP_VERSION, loadSeenVersion, saveSeenVersion } from './version';
 import { activeSeason, isSeasonId, type SeasonId } from './core/seasons';
@@ -608,11 +609,16 @@ async function main(): Promise<void> {
     }
     // A Learn to Type chapter just ended: A few lines may come before the next one (milestone 50).
     if (game.phase === 'pageCleared' && game.mode === 'apprentice' && !game.coop && isLastPageOfChapter(game.page)) {
-      offerFewLines(game.page.chapter, () => {
-        confirm(game);
-        loop.reset();
-        syncMenu();
-      });
+      const chapter = game.page.chapter;
+      // A unit just finished for the first time (its sticker came with this page): its card follows (milestone 54).
+      const unitDone = endsUnit(chapter) && !isFinale('apprentice', chapter) && recentStickers.includes(UNIT_STICKERS[unitOf(chapter).id]);
+      offerFewLines(chapter, () =>
+        (unitDone ? showUnitFinished : (_: number, then: () => void) => then())(chapter, () => {
+          confirm(game);
+          loop.reset();
+          syncMenu();
+        }),
+      );
       return;
     }
     // Enter while playing is the ability wheel (pressEnter), never a power by itself.
@@ -1749,6 +1755,29 @@ async function main(): Promise<void> {
     });
   };
 
+  /**
+   * A Learn to Type unit's last chapter is cleared (milestone 54): a card with
+   * its sticker and the unit that comes next, before that unit's first chapter.
+   * The Finales' units end on the Finale's own card instead.
+   */
+  const showUnitFinished = (chapter: number, onDone: () => void) => {
+    const index = unitIndexOf(chapter);
+    const unit = COURSE_UNITS[index]!;
+    const next = COURSE_UNITS[index + 1];
+    const sticker = STICKERS.find((s) => s.id === UNIT_STICKERS[unit.id])!;
+    dialogOpen = true;
+    openChoiceDialog(document.body, {
+      emoji: sticker.emoji,
+      title: t('unit.finished.title', { unit: index + 1 }),
+      lines: [
+        t('unit.finished.sticker', { name: t(`unit.${unit.id}` as MessageKey), sticker: stickerName(sticker.id) }),
+        ...(next ? [t('unit.finished.next', { unit: index + 2, name: t(`unit.${next.id}` as MessageKey) })] : []),
+      ],
+      choices: [{ id: 'unit-next', label: t('unit.finished.go'), primary: true, onPick: onDone }],
+      onClose: () => (dialogOpen = false),
+    });
+  };
+
   const startFairCopy = (seconds: number | null, first?: Passage, firstWithGhost = false) => {
     fairCopy?.destroy();
     fairCopy = new FairCopySession(renderer.app, {
@@ -1822,26 +1851,29 @@ async function main(): Promise<void> {
         : t('menu.apprenticeDetail', { chapter: store.data.apprentice.unlocked, total: APPRENTICE_CHAPTERS, earned, max });
     },
     chapters: () =>
-      lessonsFor(layout()).map((lesson, chapter) => ({
-        chapter,
-        newKeys: lesson.newKeys.map(keyLabel).join(' '),
-        topic: CHAPTER_TOPIC_LABELS[chapterTopic(chapter)] ? t(CHAPTER_TOPIC_LABELS[chapterTopic(chapter)]!) : undefined,
-        partTwo: chapter > LAST_LETTER_CHAPTER,
-        stars: chapterStars(store.data.apprentice.stars, chapter),
-        locked: chapter >= store.data.apprentice.unlocked,
-        best: (() => {
-          const best = chapterBest(store.data, 'any', chapter, apprenticePlan(chapter).length);
-          return best === null ? null : t('contents.best', { score: formatNumber(best) });
-        })(),
-        // Finished (the next chapter is open, the letters are done, or the course is), with enough phrases.
-        fewLines:
-          (chapter + 1 < store.data.apprentice.unlocked ||
-            (store.data.apprentice.completed && chapter <= LAST_LETTER_CHAPTER) ||
-            store.data.apprentice.finished) &&
-          canPractiseFewLines(words().phrases, layout(), chapter),
-      })),
+      lessonsFor(layout()).map((lesson, chapter) => {
+        // Finished: the next chapter is open, the letters are done, or the course is.
+        const done =
+          chapter + 1 < store.data.apprentice.unlocked ||
+          (store.data.apprentice.completed && chapter <= LAST_LETTER_CHAPTER) ||
+          store.data.apprentice.finished;
+        return {
+          chapter,
+          newKeys: lesson.newKeys.map(keyLabel).join(' '),
+          topic: CHAPTER_TOPIC_LABELS[chapterTopic(chapter)] ? t(CHAPTER_TOPIC_LABELS[chapterTopic(chapter)]!) : undefined,
+          stars: chapterStars(store.data.apprentice.stars, chapter),
+          locked: chapter >= store.data.apprentice.unlocked,
+          best: (() => {
+            const best = chapterBest(store.data, 'any', chapter, apprenticePlan(chapter).length);
+            return best === null ? null : t('contents.best', { score: formatNumber(best) });
+          })(),
+          done,
+          // With enough phrases for A few lines with its keys.
+          fewLines: done && canPractiseFewLines(words().phrases, layout(), chapter),
+        };
+      }),
     onStartApprentice: (chapter) => after(() => startChapter(chapter)),
-    onFewLines: (chapter) => writeFewLines(chapter, true, () => menu.show('contents')),
+    onFewLines: (chapter) => writeFewLines(chapter, true, () => menu.openUnit(unitIndexOf(chapter))),
     accentChapters: () => {
       const lang = store.data.wordsLanguage;
       const stars = store.data.apprentice.accentStars[lang] ?? [];

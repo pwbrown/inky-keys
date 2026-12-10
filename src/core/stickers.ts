@@ -12,6 +12,7 @@ import { LANGUAGES } from './languages';
 import type { Grade } from './grade';
 import type { SeasonId } from './seasons';
 import { wpm, type Stats } from './stats';
+import { COURSE_UNITS, unitFinished, type UnitId } from './units';
 
 /** Which shelf of the sticker book a sticker sits on, and its color. */
 export type StickerGroup = 'pages' | 'speed' | 'bosses' | 'course' | 'daily' | 'fairCopy' | 'seasons' | 'secret';
@@ -59,7 +60,8 @@ export interface FairCopyFacts {
 /** Everything the rules look at. `page`, `daily` and `fairCopy` are only set right after those happen. */
 export interface StickerFacts {
   level: number;
-  apprentice: { unlocked: number; stars: Readonly<Record<string, number>>; completed: boolean };
+  /** `finished`: the whole course, part two included (milestone 53). */
+  apprentice: { unlocked: number; stars: Readonly<Record<string, number>>; completed: boolean; finished?: boolean };
   /** Boss kinds beaten so far (including on this page). */
   bossesBeaten: readonly BossKind[];
   /** Fair Copy passages copied out to the end so far (including just now). */
@@ -80,6 +82,7 @@ export interface Sticker {
 }
 
 const S = GAME_CONFIG.stickers;
+const unitDone = (f: StickerFacts, id: UnitId) => unitFinished(COURSE_UNITS.find((u) => u.id === id)!, f.apprentice);
 const isA = (grade: Grade) => grade === 'A+' || grade === 'A';
 const pageWpm = (p: PageFacts | undefined) => (p && p.stats.correct >= S.minKeys ? wpm(p.stats) : 0);
 /** Net speed of a Fair Copy with enough typed to count. */
@@ -123,8 +126,14 @@ export const STICKERS: readonly Sticker[] = [
         (c) => c.max > 0 && c.earned === c.max,
       ),
   },
+  // A sticker for each Learn to Type unit (milestone 54); the letters' unit keeps Graduate.
+  { id: 'unitHomeRow', group: 'course', emoji: '🏠', earned: (f) => unitDone(f, 'homeRow') },
+  { id: 'unitFirstReaches', group: 'course', emoji: '🧗', earned: (f) => unitDone(f, 'firstReaches') },
   { id: 'halfway', group: 'course', emoji: '🧭', earned: (f) => f.apprentice.unlocked > S.halfwayChapter || f.apprentice.completed },
   { id: 'graduate', group: 'course', emoji: '🎓', earned: (f) => f.apprentice.completed },
+  { id: 'unitCapitals', group: 'course', emoji: '🔠', earned: (f) => unitDone(f, 'capitals') },
+  { id: 'unitNumbers', group: 'course', emoji: '🔢', earned: (f) => unitDone(f, 'numbers') },
+  { id: 'unitPunctuation', group: 'course', emoji: '🏅', earned: (f) => unitDone(f, 'punctuation') },
   { id: 'scribe', group: 'course', emoji: '🖋️', earned: (f) => f.level >= S.levels[0]! },
   { id: 'calligrapher', group: 'course', emoji: '📜', earned: (f) => f.level >= S.levels[1]! },
   { id: 'master', group: 'course', emoji: '👑', earned: (f) => f.level >= S.levels[2]! },
@@ -194,3 +203,13 @@ export function isStickerId(value: unknown): value is string {
 export function newStickers(facts: StickerFacts, owned: Readonly<Record<string, unknown>>): Sticker[] {
   return STICKERS.filter((s) => owned[s.id] === undefined && s.earned(facts));
 }
+
+/** The sticker each Learn to Type unit earns when it's finished (milestone 54). */
+export const UNIT_STICKERS: Readonly<Record<UnitId, string>> = {
+  homeRow: 'unitHomeRow',
+  firstReaches: 'unitFirstReaches',
+  letters: 'graduate',
+  capitals: 'unitCapitals',
+  numbers: 'unitNumbers',
+  punctuation: 'unitPunctuation',
+};

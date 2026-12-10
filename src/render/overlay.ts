@@ -8,6 +8,7 @@ import { APPRENTICE_CHAPTERS, ENTER_CHAPTER, apprenticeKeys, chapterTopic, isGra
 import { oneKeyPowers, isActive } from '../core/abilities';
 import { lossReason, pageGrade, teacherNote, type Grade } from '../core/grade';
 import { retriesPage } from '../core/input';
+import { startsUnit, unitIndexOf, unitOf } from '../core/units';
 import { findKey, layoutById } from '../content/layouts';
 import { shiftHandFor } from '../content/layouts/partTwo';
 import type { KeyboardLayout, LayoutId } from '../content/layouts/types';
@@ -315,12 +316,17 @@ function phaseContent(world: World, context: OverlayContext): OverlayContent | n
     case 'intro': {
       const keys = newKeysFor(world.layout, world.page.chapter);
       const topic = chapterTopic(world.page.chapter);
-      const title = t('overlay.intro.title', { chapter, total: APPRENTICE_CHAPTERS });
+      // A unit's first chapter opens the unit (milestone 54): its card is titled with the unit.
+      const unit = startsUnit(world.page.chapter) ? unitOf(world.page.chapter) : null;
+      const title = unit
+        ? t('contents.unit', { unit: unitIndexOf(world.page.chapter) + 1, name: t(`unit.${unit.id}` as MessageKey) })
+        : t('overlay.intro.title', { chapter, total: APPRENTICE_CHAPTERS });
+      const unitLines = unit ? [t('overlay.intro.unitStart', { chapter, total: APPRENTICE_CHAPTERS, about: t(`unit.${unit.id}.about` as MessageKey) })] : [];
       // The review at the end of part two (milestone 53) has no new keys.
       if (topic === 'review') {
         return {
           title,
-          lines: [t('overlay.intro.review')],
+          lines: [...unitLines, t('overlay.intro.review')],
           buttons: [
             { id: 'confirm', label: t('overlay.button.begin'), icon: 'play' },
             { id: 'mainMenu', label: t('overlay.button.menuEsc'), icon: 'home' },
@@ -354,6 +360,7 @@ function phaseContent(world: World, context: OverlayContext): OverlayContent | n
       return {
         title,
         lines: [
+          ...unitLines,
           ...(capitals ? [t(topic === 'capitalsLeft' ? 'overlay.intro.capitalsLeft' : 'overlay.intro.capitalsRight')] : []),
           ...(fingers.length > 0 ? [fingers.join('   ·   ')] : []),
           // Enter is taught in A few lines (milestone 53c): its chapter's card names it.

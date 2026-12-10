@@ -58,7 +58,12 @@ function dialogChoice(screen: Screen, top: Screen['dialogs'][number], accepts: b
   // The title menu: a beginner wants to learn, but note what the menu offered them first.
   const learn = byId('apprentice');
   if (learn) return { action: click(learn), note: { menuPrimary: primary, focused: screen.focused } };
-  // Contents: the newest chapter open.
+  // Contents (milestone 54): the newest unit open, then in it the newest chapter open.
+  const units = top.buttons.filter((b) => /^unit-\d+$/.test(b.id ?? ''));
+  if (units.length) {
+    const newest = units.sort((a, b) => Number(b.id!.slice(5)) - Number(a.id!.slice(5)))[0]!;
+    return { action: click(newest), note: { unitChosen: Number(newest.id!.slice(5)) + 1 } };
+  }
   const chapters = top.buttons.filter((b) => /^chapter-\d+$/.test(b.id ?? ''));
   if (chapters.length) {
     const newest = chapters.sort((a, b) => Number(b.id!.slice(8)) - Number(a.id!.slice(8)))[0]!;

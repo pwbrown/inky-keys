@@ -233,7 +233,8 @@
 }
 
 /* Apprentice contents page. */
-.menu[data-screen='contents'] .menu-panel {
+.menu[data-screen='contents'] .menu-panel,
+.menu[data-screen='unit'] .menu-panel {
   width: min(640px, 100%);
 }
 
@@ -1419,4 +1420,75 @@
 .menu-accent-letters {
   font-size: 1.25em;
   letter-spacing: 0.08em;
+}
+
+/*
+ * Learn to Type's units (milestone 54): Contents lists six cards, each with
+ * a small notebook cover in its own colour, its chapters and a progress bar.
+ */
+.menu-units {
+  max-height: none;
+}
+
+.menu .menu-unit {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 12px;
+  padding-left: 12px;
+  padding-bottom: 16px;
+}
+
+.menu-unit .menu-unit-cover {
+  grid-row: 1 / span 2;
+}
+
+.menu-unit-cover {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 44px;
+  border-radius: 3px 7px 7px 3px;
+  border-left: 5px solid rgb(0 0 0 / 0.25);
+  color: #fffdf6;
+  font-weight: 700;
+  font-size: 18px;
+  box-shadow: 1px 2px 0 rgb(0 0 0 / 0.2);
+}
+
+.menu-unit-homeRow { background: #3f6fb0; }
+.menu-unit-firstReaches { background: #3d8a5a; }
+.menu-unit-letters { background: #b0503f; }
+.menu-unit-capitals { background: #7a55a8; }
+.menu-unit-numbers { background: #b07a1f; }
+.menu-unit-punctuation { background: #2f7f86; }
+
+.menu-unit-bar {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 7px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--tc-rule);
+  overflow: hidden;
+}
+
+.menu-unit-fill {
+  display: block;
+  height: 100%;
+  background: currentColor;
+}
+
+.menu-unit-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.menu-unit-title .menu-unit-cover {
+  width: 28px;
+  height: 36px;
+  font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  font-size: 16px;
 }

@@ -63,6 +63,13 @@ Each recipe lists the files that usually change. Every recipe also needs i18n ke
 - `src/core/mechanics.ts`: a `TIP_STYLE` entry.
 - `src/render/abilityWheel.ts`, `src/render/hud.ts`, `src/ui/icons.ts`.
 
+**Change Learn to Type's units** (milestone 54)
+- `src/core/units.ts`: `COURSE_UNITS` (first and last chapter of each; `src/core/units.test.ts` checks they cover every chapter).
+- `src/core/stickers.ts`: a unit's sticker in `STICKERS` and `UNIT_STICKERS`.
+- i18n: `unit.<id>` and `unit.<id>.about`, `sticker.<id>.name/how`.
+- `src/ui/menu.css`: the cover colour, `.menu-unit-<id>`.
+- Contents (`src/ui/menu.ts`), the unit's first chapter card (`src/render/overlay.ts`) and the "Unit finished" card (`showUnitFinished` in `src/main.ts`) follow by themselves.
+
 **New sticker or cosmetic**
 - `src/core/stickers.ts`: a `STICKERS` entry. New facts go in the `*Facts` types and are gathered in `src/main.ts`.
 - `src/core/config.ts`: thresholds in `GAME_CONFIG.stickers`.

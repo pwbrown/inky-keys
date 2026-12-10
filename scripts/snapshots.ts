@@ -527,14 +527,6 @@ const COURSE_OPEN = `(() => {
   return 'ok';
 })()`;
 
-/** Contents scrolled to part two's heading. */
-const SHOW_PART_TWO = `(() => {
-  const heading = document.querySelector('.menu-part-break');
-  if (!heading) return 'no part two heading';
-  heading.scrollIntoView({ block: 'start' });
-  return 'ok';
-})()`;
-
 /** A few lines after chapter 19 (numbers): its first line typed, so the "Enter: next line" note shows. */
 const FEW_LINES_ENTER = `(() => {
   const f = window.fairCopy;
@@ -544,10 +536,57 @@ const FEW_LINES_ENTER = `(() => {
   return 'ok';
 })()`;
 
+/** Units (M54): chapter 6 the newest open, a few stars, so Contents shows progress; then chapter 6 cleared page by page to its "Unit finished" card. */
+const UNITS_START = `(() => {
+  const i = window.inkling;
+  i.store.update((s) => {
+    s.apprentice.unlocked = 6;
+    s.notebook = null;
+    for (let c = 0; c < 5; c++) for (let p = 0; p < 4; p++) s.apprentice.stars[c + '-' + p] = 2 + (p % 2);
+    for (const id of Object.keys(s.stickers.earned)) if (id.startsWith('unit')) delete s.stickers.earned[id];
+  });
+  i.store.flush?.();
+  return 'ok';
+})()`;
+
+/** Play chapter 6 from Contents with every page cleared at once, through its cards, to the "Unit finished" card. */
+const UNIT_FINISH = `(async () => {
+  const i = window.inkling;
+  const w = i.world;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const chapter = document.querySelector('[data-id=chapter-5]');
+  if (!chapter) return 'no chapter 6';
+  chapter.click();
+  await sleep(600);
+  for (let n = 0; n < 40; n++) {
+    if (document.querySelector('[data-id=unit-next]')) return 'ok';
+    const skip = document.querySelector('[data-id=fewLines-skip]');
+    const dialog = document.querySelector('.dialog:not(.menu)');
+    if (skip) skip.click();
+    else if (dialog) {
+      const buttons = [...dialog.querySelectorAll('button')];
+      (buttons.find((b) => /keep going|got it|later/i.test(b.textContent)) ?? buttons.at(-1)).click();
+    } else if (w.phase === 'playing') {
+      w.page.spawned = w.page.params.size;
+      w.targets = [];
+      w.page.hasBoss = false;
+    } else window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true }));
+    await sleep(600);
+  }
+  return 'no unit card';
+})()`;
+
+/** Units (M54): Contents' unit list with some progress, and the card after a unit's last chapter. `-- <folder> units` takes only these. */
+const UNITS_TOUR: Step[] = [
+  { open: '?season=none' }, { eval: UNITS_START }, { wait: 600 }, { open: '?season=none' },
+  { click: '[data-id=apprentice]|Apprentice' }, { wait: 300 }, { shot: 'contents-units' },
+  { click: '[data-id=unit-0]' }, { wait: 300 }, { eval: UNIT_FINISH }, { wait: 800 }, { eval: CLEAR_TOASTS }, { shot: 'unit-finished' },
+];
+
 /** Part two (M53): Contents' part-two heading, the first capitals chapter's card, and A few lines with Enter at line ends. `-- <folder> partTwo` takes only these. */
 const PART_TWO_TOUR: Step[] = [
   { open: '?season=none' }, { eval: COURSE_OPEN }, { wait: 600 }, { open: '?season=none' },
-  { click: '[data-id=apprentice]|Apprentice' }, { eval: SHOW_PART_TWO }, { wait: 300 }, { shot: 'contents-part-two' },
+  { click: '[data-id=apprentice]|Apprentice' }, { click: '[data-id=unit-3]' }, { wait: 300 }, { shot: 'contents-part-two' },
   { click: '[data-id=chapter-15]' }, { wait: 800 }, { shot: 'chapter-intro-capitals' },
   { open: '?season=none&fewLines=19' }, { wait: 1500 }, { click: '[data-id=fewLines-write]|Write it' }, { wait: 800 }, { eval: FEW_LINES_ENTER }, { wait: 600 }, { eval: CLEAR_TOASTS }, { shot: 'few-lines-enter' },
 ];
@@ -555,7 +594,7 @@ const PART_TWO_TOUR: Step[] = [
 /** A few lines (M50): the offer between chapters, the pencils on Contents, a page with its line-end note, and its card. `-- <folder> fewLines` takes only these. */
 const FEW_LINES_TOUR: Step[] = [
   { open: '?season=none' }, { eval: CHAPTERS_DONE }, { wait: 600 }, { open: '?season=none&fewLines=10' }, { wait: 1500 }, { shot: 'few-lines-offer' },
-  { open: '?season=none' }, { click: '[data-id=apprentice]|Apprentice' }, { eval: SHOW_PENCILS }, { wait: 300 }, { shot: 'contents-few-lines' },
+  { open: '?season=none' }, { click: '[data-id=apprentice]|Apprentice' }, { click: '[data-id=unit-1]' }, { eval: SHOW_PENCILS }, { wait: 300 }, { shot: 'contents-few-lines' },
   { eval: FEW_LINES_FIRST }, { wait: 600 }, { eval: CLEAR_TOASTS }, { shot: 'few-lines' },
   { eval: FEW_LINES_FINISH }, { wait: 1500 }, { shot: 'few-lines-card' },
 ];
@@ -577,7 +616,7 @@ const MAIN_TOUR: Step[] = [
   // Another keyboard layout (M16): the Type Case and the first chapter card follow it.
   { click: 'Settings' }, { click: 'Dvorak' }, { eval: SHOW_LAYOUT }, { shot: 'settings-layout' }, { key: 'Escape' },
   { click: FREE_WRITE }, { click: 'Change keys' }, { shot: 'type-case-dvorak' }, { key: 'Escape' }, { key: 'Escape' },
-  { click: '[data-id=apprentice]|Apprentice' }, { click: 'Chapter 1' }, { shot: 'chapter-intro-dvorak' }, { key: 'Escape' }, { key: 'Escape' },
+  { click: '[data-id=apprentice]|Apprentice' }, { click: '[data-id=unit-0]' }, { click: 'Chapter 1' }, { shot: 'chapter-intro-dvorak' }, { key: 'Escape' }, { key: 'Escape' },
   // ISO keyboards (M32): AZERTY, with digits on Shift and the extra key left of W, and Spanish with ñ.
   { click: 'Settings' }, { click: 'French AZERTY' }, { key: 'Escape' },
   { click: FREE_WRITE }, { click: 'Change keys' }, { shot: 'type-case-azerty' }, { key: 'Escape' }, { key: 'Escape' },
@@ -634,6 +673,7 @@ const MAIN_TOUR: Step[] = [
   { eval: WHEEL_OPEN }, { wait: 400 }, { shot: 'wheel' }, { eval: WHEEL_CANCEL }, { wait: 300 },
   { key: 'Escape' }, { click: 'Quit to menu' },
   { click: '[data-id=apprentice]|Apprentice' }, { shot: 'contents' },
+  { click: '[data-id=unit-0]' }, { shot: 'contents-unit' },
   { click: 'Chapter 1' }, { shot: 'chapter-intro' }, { key: 'Enter' },
   { play: 8000, maxX: 700 }, { shot: 'play' },
   { key: 'Escape' }, { shot: 'pause' }, { key: 'Escape' },
@@ -655,6 +695,7 @@ const MAIN_TOUR: Step[] = [
   { eval: SNOB_LOSE }, { wait: 1500 }, { shot: 'snob-game-over' },
   ...FEW_LINES_TOUR,
   ...PART_TWO_TOUR,
+  ...UNITS_TOUR,
 ];
 
 
@@ -701,7 +742,7 @@ const SITE_TOUR: Step[] = [
 ];
 
 const TOUR: Step[] =
-  mode === 'holidays' ? HOLIDAY_TOUR : mode === 'social' ? SOCIAL_TOUR : mode === 'fewLines' ? FEW_LINES_TOUR : mode === 'partTwo' ? PART_TWO_TOUR : [...MAIN_TOUR, ...HOLIDAY_TOUR, ...SITE_TOUR];
+  mode === 'holidays' ? HOLIDAY_TOUR : mode === 'social' ? SOCIAL_TOUR : mode === 'fewLines' ? FEW_LINES_TOUR : mode === 'partTwo' ? PART_TWO_TOUR : mode === 'units' ? UNITS_TOUR : [...MAIN_TOUR, ...HOLIDAY_TOUR, ...SITE_TOUR];
 
 const server = await createServer({ root, logLevel: 'error', server: { port: 5199, strictPort: false } });
 await server.listen();

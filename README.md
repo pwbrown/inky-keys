@@ -40,7 +40,7 @@ The game builds everything from your keys: drips use them directly, and word pag
 
 ### Free Play, Learn to Type and Speed Test
 
-- **Learn to Type** is a typing course for beginners, 25 chapters long: the letters in 15, then part two.
+- **Learn to Type** is a typing course for beginners, 25 chapters long: the letters in 15, then part two, in six short units (home row, first reaches, the rest of the letters, capitals and Enter, numbers, punctuation). Contents lists the units, and finishing one earns its sticker.
   - Chapter 1 teaches just `f` and `j`, the keys with bumps, and chapter 2 space. Each later chapter adds **two** keys, the same finger on each hand: the rest of the home row (`d k`, `s l`, `a ;`, `g h`), then the other letters, with comma and period among them, in an order picked for each keyboard layout and words language (on US QWERTY with English: `e i`, `r u`, `c ,`, `x .`, `t y`, `b n`, `w o`, `v m`, `q p z`).
   - **Part two** (chapters 16–25): capitals with each hand's Shift, the numbers in pairs (`4 7`, `3 8`, `2 9`, `1 0`, `5 6`), `? !`, `' " : -`, and a review chapter ending in a second Finale. A few lines teaches Enter at the end of each line and brings numbers, capitals and `? !` into its phrases. Once numbers are keys, powers use Hold Enter.
   - **Pacing:** difficulty climbs about half as fast as in Free Play. The first 4 chapters are extra gentle, with slower, sparser creatures and shorter pages, easing off as you go.
