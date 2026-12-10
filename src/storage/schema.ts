@@ -6,6 +6,7 @@
  * changes, so older saves (and exported backups) keep loading.
  */
 import { APPRENTICE_CHAPTERS, type GameMode } from '../core/campaign';
+import { migrateCourse } from './courseMigration';
 import { BOSS_KINDS, DEFAULT_DIFFICULTY, DEFAULT_KEYS, DIFFICULTIES, GAME_CONFIG, type BossKind, type Difficulty } from '../core/config';
 import { isStickerId } from '../core/stickers';
 import type { PowerSwitches } from '../core/abilities';
@@ -20,7 +21,7 @@ import { DEFAULT_LAYOUT_ID, isLayoutId } from '../content/layouts';
 import type { LayoutId } from '../content/layouts/types';
 import { DEFAULT_LANGUAGE, LANGUAGES, isLanguage, type Language } from '../core/languages';
 
-export const SAVE_VERSION = 26;
+export const SAVE_VERSION = 27;
 
 export interface KeyStat {
   /** Times typed correctly. */
@@ -733,6 +734,9 @@ const MIGRATIONS: Record<number, (save: Json) => Json> = {
   24: (save) => ({ ...save, version: 25, typingCpm: 0 }),
   // v26 counts the A few lines pages written per chapter, so each visit brings new phrases.
   25: (save) => ({ ...save, version: 26, fewLines: {} }),
+  // v27 rebuilt Learn to Type as 15 chapters of mirrored pairs (milestone 52): progress,
+  // stars and A few lines visits carry over by the keys a player knows (courseMigration.ts).
+  26: (save) => ({ ...migrateCourse(save), version: 27 }),
 };
 
 /** Load any supported save shape as the current version, or throw SaveFormatError. */

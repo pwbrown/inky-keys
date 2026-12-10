@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { APPRENTICE_CHAPTERS, SPACE_CHAPTER } from '../../core/campaign';
+import { LANGUAGES } from '../../core/languages';
 import { COLEMAK, DVORAK, ES_ISO, FR_AZERTY, LAYOUTS, LAYOUT_IDS, US_QWERTY, deadKeyMark, findKey, findKeyLevel, forPlatform, isLayoutId, layoutById, suggestedLayout } from './index';
 import { KEY_LEVELS } from './types';
 import type { LayoutKey } from './types';
@@ -11,8 +12,8 @@ const codesOf = (rows: LayoutKey[][]) => rows.map((row) => row.map((k) => k.code
 describe('layouts', () => {
   it('are listed by unique id and found by id, falling back to US QWERTY', () => {
     expect(LAYOUT_IDS).toEqual(['us-qwerty', 'dvorak', 'colemak', 'fr-azerty', 'es-iso']);
-    expect(layoutById('dvorak')).toBe(DVORAK);
-    expect(layoutById('nope')).toBe(US_QWERTY);
+    expect(layoutById('dvorak')).toStrictEqual(DVORAK);
+    expect(layoutById('nope')).toStrictEqual(US_QWERTY);
     expect(isLayoutId('colemak')).toBe(true);
     expect(isLayoutId('azerty')).toBe(false);
   });
@@ -80,10 +81,14 @@ describe('layouts', () => {
       const taught = lessons.flat();
       const homeKeys = keysOf(layout.rows).filter((k) => k.home);
 
-      it(`has ${APPRENTICE_CHAPTERS} chapters, one new key each after the first`, () => {
-        expect(lessons).toHaveLength(APPRENTICE_CHAPTERS);
-        expect(lessons[0]).toHaveLength(2);
-        for (const keys of lessons.slice(1)) expect(keys).toHaveLength(1);
+      it(`has ${APPRENTICE_CHAPTERS} chapters, mostly two new keys each, in every words language`, () => {
+        for (const lang of LANGUAGES) {
+          const course = layoutById(layout.id, lang).lessons;
+          expect(course).toHaveLength(APPRENTICE_CHAPTERS);
+          expect(course.filter((keys) => keys.length === 2).length).toBeGreaterThanOrEqual(APPRENTICE_CHAPTERS - 3);
+          for (const keys of course) expect(keys.length).toBeLessThanOrEqual(3);
+          expect([...course.flat()].sort()).toEqual([...taught].sort());
+        }
       });
 
       it('starts with the two home keys under the index fingers', () => {
@@ -91,10 +96,21 @@ describe('layouts', () => {
         expect([...lessons[0]!].sort()).toEqual(index.sort());
       });
 
-      it('teaches the rest of the home row next, then space', () => {
-        const homeRow = layout.rows[2]!.slice(0, 10).map((k) => k.base);
-        expect([...lessons.slice(0, SPACE_CHAPTER).flat()].sort()).toEqual([...homeRow].sort());
+      it('teaches space next, then the rest of the home row in mirrored pairs', () => {
         expect(lessons[SPACE_CHAPTER]).toEqual([' ']);
+        const homeRow = layout.rows[2]!.filter((k) => k.home || ['KeyG', 'KeyH'].includes(k.code)).map((k) => k.base);
+        const firstHome = [...lessons.slice(0, 6).flat()].filter((k) => k !== ' ');
+        expect(firstHome.sort()).toEqual([...homeRow].sort());
+        for (const keys of lessons.slice(2, 6)) {
+          const [a, b] = keys.map((k) => findKey(layout, k)!);
+          expect(a!.finger).toBe(b!.finger);
+          expect(a!.hand).not.toBe(b!.hand);
+        }
+      });
+
+      it('teaches only keys typed plainly on a Mac too', () => {
+        const mac = forPlatform(layout, 'mac');
+        for (const key of taught) expect(findKeyLevel(mac, key)?.level, key).toBe('base');
       });
 
       it('teaches every letter, each key once, and only keys on the layout', () => {

@@ -5,6 +5,7 @@
  * keys (AZERTY, Spanish) say what each key types, including AltGr and dead keys.
  */
 import { SPACE, letterCodes, positions, type RowChars } from './ansi';
+import { courseLessons } from './pairs';
 import type { KeyLevel, KeyOverrides, KeyboardLayout, LayoutId, LayoutKey } from './types';
 
 /** The four typing rows, named by the US QWERTY characters on them. */
@@ -38,8 +39,8 @@ export interface IsoExtras {
  * the number, top, home and bottom rows, one per key, left to right; a space
  * in `shift` means the key has nothing on Shift.
  */
-export function isoLayout(id: LayoutId, rows: readonly RowChars[], lessons: KeyboardLayout['lessons'], extras: IsoExtras = {}): KeyboardLayout {
-  return {
+export function isoLayout(id: LayoutId, rows: readonly RowChars[], extras: IsoExtras = {}): KeyboardLayout {
+  const layout: KeyboardLayout = {
     id,
     rows: [
       ...ROWS.map((row, r) => {
@@ -63,11 +64,12 @@ export function isoLayout(id: LayoutId, rows: readonly RowChars[], lessons: Keyb
       }),
       [SPACE],
     ],
-    lessons,
+    lessons: [],
     physical: 'iso',
     compose: extras.compose ?? {},
     ...(extras.mac ? { mac: extras.mac } : {}),
   };
+  return { ...layout, lessons: courseLessons(layout, 'en') };
 }
 
 /** Compose table rows for one dead key: `marked('aeiou', 'áéíóú', '´')`, capitals included, and the mark itself after space. */

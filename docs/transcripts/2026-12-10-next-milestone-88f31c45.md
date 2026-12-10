@@ -1,6 +1,6 @@
 # Next milestone
 
-Claude Code session started 2026-12-10. 19 prompts.
+Claude Code session started 2026-12-10. 20 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -1081,12 +1081,90 @@ Shall I commit milestone 51 on `feat/m51-course-review`, with this session's tra
 
 > Yes, commit it
 
-<details><summary>1 tool call</summary>
+<details><summary>4 tool calls</summary>
 
 - **Shell:** Read scan notes and export the transcript
 
   ```bash
   sed 1,8d /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory/transcript-scan-no-secrets.md; npm run -s transcript 2>&1 | tail -5; git status --short
   ```
+- **Shell:** Scan the transcripts for emails, paths and tokens
+
+  ```bash
+  for f in docs/transcripts/2026-12-10-next-milestone-88f31c45.md docs/transcripts/2026-12-10-ghost-icons-overflow-in-passage-selection-c0150d9d.md; do echo "== $f"; grep -n -o -E "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}|/Users/[A-Za-z]+|ghp_[A-Za-z0-9]+|sk-[A-Za-z0-9-]{8,}|gh[ousr]_[A-Za-z0-9]{10,}|[0-9]{3}-[0-9]{3}-[0-9]{4}" "$f" | sort | uniq -c | head; done; git diff --stat docs/transcripts/
+  ```
+- **Shell:** Check the transcripts for the user's name without typing it
+
+  ```bash
+  n="$(git config user.name)"; first="${n%% *}"; for f in docs/transcripts/2026-12-10-next-milestone-88f31c45.md docs/transcripts/2026-12-10-ghost-icons-overflow-in-passage-selection-c0150d9d.md; do echo "$f: $(grep -c -i -F "$first" "$f") name hits, $(grep -c -i 'originSessionId\|tool-results/' "$f") internal-path hits"; done
+  ```
+- **Shell:** Show the internal-path lines in the new transcript
+
+  ```bash
+  grep -n -i 'originSessionId\|tool-results/' docs/transcripts/2026-12-10-next-milestone-88f31c45.md | cut -c1-300
+  ```
 
 </details>
+
+### 🤖 Claude
+
+The scan is clean: no emails, tokens or names, and home-folder paths are already redacted. Committing.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Commit milestone 51 on the feature branch
+
+  ```bash
+  git add docs/ARCHITECTURE.md docs/REQUIREMENTS.md docs/course-review package.json scripts/course-coverage.ts docs/transcripts && git commit -q -F - <<'EOF'
+  Review the Learn to Type course structure (milestone 51)
+
+  - docs/course-review/README.md: how TypingClub, Typing.com, Ratatype, AgileFingers, How To Type, GNU Typist, Typing.academy and keybr order their lessons, how Learn to Type compares, and the decisions taken (mirrored key pairs, space early, an order per layout and words language, period and comma with the letters, Shift, Enter, numbers and punctuation after the Finale, the course spl
+  … (393 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've committed milestone 51 as `3e990fb` on `feat/m51-course-review`. The working tree is clean. The commit holds:
+- the course review, [docs/course-review/README.md](docs/course-review/README.md), with the research, every decision and the agreed shape
+- the coverage script, run with `npm run course:coverage`
+- the updates to the requirements and architecture docs
+- the exported transcripts
+
+I checked the transcripts before committing and found no emails, tokens or names. Home-folder paths were already removed by the export. The export also added the latest part of another session's transcript, the passage-list one, as it normally does.
+
+Nothing a player sees has changed, so there's no release entry or version bump. Nothing is merged or pushed.
+
+Shall I fast-forward `main` to `feat/m51-course-review` and delete the branch?
+
+## 🧑 Prompt
+
+> Yes, merge it
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Fast-forward main to the branch and delete it
+
+  ```bash
+  git switch -q main && git merge --ff-only feat/m51-course-review | tail -2 && git branch -d feat/m51-course-review && git log --oneline -1 && git status -sb | head -1
+  ```
+- **Shell:** Note the merge in the milestone memory
+
+  ```bash
+  sed -i '' 's#(branch feat/m51-course-review)#(merged into main 2026-12-10 as 3e990fb, not pushed)#' /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory/course-review-m51.md && grep -c "merged into main" /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory/course-review-m51.md
+  ```
+
+</details>
+
+### 🤖 Claude
+
+`main` now includes milestone 51, merged as a fast-forward to `3e990fb`, and `feat/m51-course-review` is deleted. `main` is one commit ahead of `origin/main`; I haven't pushed it.
+
+The next step is milestone 52: building the agreed course shape from the review. The review lists what to settle first:
+- whether space shares chapter 1 with f j
+- a rule for keys with no partner on the other hand
+- where `;` and `-` go
+- whether every layout and words language pair gets its own order
+- the save migration
+- how the work splits across notebooks

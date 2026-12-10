@@ -700,15 +700,29 @@ Stickers arrive the moment they're earned, with a toast in the corner that doesn
 
 **Changed:** the snapshot tour adds `few-lines-offer`, `contents-few-lines`, `few-lines` and `few-lines-card`. The beginner-study bot writes the pages; see `docs/beginner-study/2026-12-08-few-lines/findings.md`.
 
+### M52: Letters in pairs (2.58.0)
+
+| Contents | A few lines, with periods |
+|---|---|
+| <img src="m52/contents-few-lines.png" width="420" alt="Learn to Type's Contents with chapters 5 to 14: a ;, g h, e i, r u, c comma, x period, t y, each chapter teaching the same finger's key on both hands, with pencils on finished chapters 6 to 10"> | <img src="m52/few-lines.png" width="420" alt="The A few lines page after chapter 10: her dad likes fish., her hair is red., a girl fed a seal., she is here., each line ending in a period"> |
+| 15 chapters, two keys each. | A period ends each line once it's learned. |
+
+**New:**
+- **Learn to Type in mirrored pairs:** 15 chapters instead of 27. F J, then space alone, then each chapter teaches the same finger's key on both hands: the rest of the home row, then the other letters with **comma and period** (by chapter 10). The order after the home row is picked for each **layout and words language** (15 orders, `src/content/layouts/courseOrders.ts`, from `npm run course:coverage -- --pairs --write`), so real words come sooner. On QWERTY with English: e i, r u, c ,, x ., t y, b n, w o, v m, q p z.
+- **A few lines** every 2 chapters, with commas once learned and a period at each line's end.
+- **Save version 27** carries players over by the keys they know: chapters, stars, A few lines visits and a Learn to Type key selection.
+
+**Changed:** pacing and the chapters that bring in powers, creatures and run-ons roughly halved for the shorter course. The beginner study (`docs/beginner-study/2026-12-10-letter-pairs/findings.md`) has the average persona finishing in about 3 hours. The snapshot tour's A few lines shots now use chapter 10. How to play, About and the site pages describe two keys a chapter.
+
 ## Keeping this up to date
 
 At the end of each milestone, run:
 
 ```bash
-npm run snapshots -- m50
+npm run snapshots -- m52
 ```
 
-That writes a standard set of shots to `docs/progression/m50/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, party-start, coop, coop-card, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, powers, wheel, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, speed-test-menu, speed-test-passages, free-play-snob, snob-toast, snob-game-over, few-lines-offer, contents-few-lines, few-lines, few-lines-card, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m50 holidays` takes only the holiday shots, and `-- m50 fewLines` only A few lines. Then:
+That writes a standard set of shots to `docs/progression/m52/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, party-start, coop, coop-card, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, powers, wheel, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, speed-test-menu, speed-test-passages, free-play-snob, snob-toast, snob-game-over, few-lines-offer, contents-few-lines, few-lines, few-lines-card, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m52 holidays` takes only the holiday shots, and `-- m52 fewLines` only A few lines. Then:
 
 1. Run `npm run snapshots -- latest` too, so the "Latest" column matches.
 2. Add a section under **Milestone by milestone** with one or two shots and what's **New** or **Changed**.

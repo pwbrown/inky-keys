@@ -240,7 +240,7 @@ export const GAME_CONFIG = {
    */
   sprinkles: {
     pageKinds: ['blotling'] as TargetKind[],
-    runon: { fromChapter: 3, fromApprenticeChapter: 10, start: 0.1, perChapter: 0.03, max: 0.2 },
+    runon: { fromChapter: 3, fromApprenticeChapter: 5, start: 0.1, perChapter: 0.03, max: 0.2 },
     /** Most sprinkled targets on one page, and on screen at once. */
     maxPerPage: 3,
     maxOnScreen: 1,
@@ -321,9 +321,9 @@ export const GAME_CONFIG = {
     points: 15,
     ink: { relaxed: 0, normal: 1, hard: 2, expert: 3, snob: 4 } as Record<Difficulty, number>,
     /** First Apprentice chapter (0-based) where mistakes cost ink. */
-    fromApprenticeChapter: 4,
+    fromApprenticeChapter: 3,
     /** Apprentice chapters over which the ink cost grows to its full amount. */
-    rampChapters: 6,
+    rampChapters: 3,
     minInk: 1,
   },
 
@@ -371,11 +371,12 @@ export const GAME_CONFIG = {
       cost: { relaxed: 2, normal: 2, hard: 3, expert: 3, snob: 3 } satisfies Record<Difficulty, number>,
       pointsShare: 0.5,
       /**
-       * Chapter 12, the second power to press. The persona walkthrough met three
-       * powers in its first 90 minutes and used none, so the active powers now come
-       * 5, 6 and 7 chapters apart, with the Paperweight (it only slows things) first.
+       * Chapter 7, the second power to press. The persona walkthrough met three
+       * powers in its first 90 minutes and used none, so the powers come one at a
+       * time, 2, 3 and 4 chapters apart (milestone 52's 15 chapters; 5, 6 and 7 in
+       * the old 27), with the Paperweight (it only slows things) first.
        */
-      fromChapter: 11,
+      fromChapter: 6,
       fromLevel: 9,
     },
     /**
@@ -383,13 +384,13 @@ export const GAME_CONFIG = {
      * grows with the chapter. For `graceMs` after it's used, more wrong keys
      * are quietly ignored: fast typists often hit a few before they notice.
      */
-    eraser: { keys: 40, keysPerChapter: 1, maxKeys: 70, fromChapter: 3, fromLevel: 3, graceMs: 1000 },
+    eraser: { keys: 40, keysPerChapter: 1, maxKeys: 70, fromChapter: 2, fromLevel: 3, graceMs: 1000 },
     /** Pins the page down: every creature crawls for a few seconds. */
-    paperweight: { cost: 1, durationMs: 5000, speedFactor: 0.35, fromChapter: 6, fromLevel: 5 },
+    paperweight: { cost: 1, durationMs: 5000, speedFactor: 0.35, fromChapter: 4, fromLevel: 5 },
     /** Shows ghost text and doubles points for a few seconds. */
-    highlighter: { cost: 1, durationMs: 6000, pointsFactor: 2, fromChapter: 17, fromLevel: 14 },
+    highlighter: { cost: 1, durationMs: 6000, pointsFactor: 2, fromChapter: 9, fromLevel: 14 },
     /** Passive: soaks up the next creature to reach the margin. Earned by a page with no leaks. */
-    blottingPaper: { fromChapter: 14, fromLevel: 11 },
+    blottingPaper: { fromChapter: 7, fromLevel: 11 },
     /**
      * Pen Pals (core/penPals.ts): for a few seconds, helpers type creatures
      * with you, each at `wpm`. They only go for creatures that have come at
@@ -397,7 +398,7 @@ export const GAME_CONFIG = {
      * they never snatch new arrivals, and never one you've started. Their
      * blots earn you no points; they never miss or earn charges.
      */
-    penPals: { cost: 2, durationMs: 8000, pals: 2, wpm: 32, jitter: 0.4, reachShare: 1 / 3, fromChapter: 24, fromLevel: 19 },
+    penPals: { cost: 2, durationMs: 8000, pals: 2, wpm: 32, jitter: 0.4, reachShare: 1 / 3, fromChapter: 13, fromLevel: 19 },
     /**
      * Hold Enter for the ability wheel (render/abilityWheel.ts): the game
      * runs at `timeScale` while it's open (not in co-op), and nothing can be
@@ -560,8 +561,13 @@ export const GAME_CONFIG = {
   },
 
   /**
-   * Apprentice pacing. `pace` scales chapters into the difficulty curve
-   * (0.25 = four Apprentice chapters per step). The first `easeChapters`
+   * Apprentice pacing. `pace` scales chapters after the space chapter into the
+   * difficulty curve (campaign.ts effectiveChapter; 0.47: no tougher variants in
+   * the first four chapters, and the Finale, chapter 15, sits where the old
+   * 27-chapter course's did).
+   * Milestone 52 halved the course (two keys a chapter), so chapter numbers
+   * here and in other `fromApprenticeChapter`-style settings were roughly
+   * halved, to be checked by a beginner study. The first `easeChapters`
    * chapters are gentler still, easing off gradually.
    */
   apprentice: {
@@ -595,9 +601,9 @@ export const GAME_CONFIG = {
      * no score, combo or points popups (campaign.ts showsStats). The persona walkthrough found a beginner couldn't tell
      * from those numbers whether they'd done well.
      */
-    statsFromChapter: 5,
-    pace: 0.25,
-    easeChapters: 8,
+    statsFromChapter: 3,
+    pace: 0.47,
+    easeChapters: 4,
     /** At chapter 1: 35% slower, 50% longer between spawns, 3 fewer on screen, 30% shorter pages. */
     easeSpeed: 0.35,
     easeInterval: 0.5,
@@ -608,7 +614,7 @@ export const GAME_CONFIG = {
      * chapters, page settings blend from Normal toward the chosen difficulty,
      * starting `profileEaseFloor` of the way there.
      */
-    profileEaseChapters: 10,
+    profileEaseChapters: 5,
     profileEaseFloor: 0.35,
     /**
      * Learn to Type keeps pace with the player (core/world.ts `paceEase`): each
@@ -648,12 +654,12 @@ export const GAME_CONFIG = {
      * sentences between chapters, typed like the Speed Test, made of handmade phrases that use
      * only the keys learned so far (content/<lang>/phrases.ts). Offered after
      * every `every`-th chapter from the one that teaches space, never after
-     * the last. A page shows `lines` phrases, one per line, the newest keys'
+     * the last (every 2 since milestone 52 halved the course; every 3 before). A page shows `lines` phrases, one per line, the newest keys'
      * first, and never more than `maxChars` letters. A chapter gets one only
      * if enough phrases fit its keys for `pages` different pages; each visit
      * shows the next page (SaveData.fewLines counts them).
      */
-    fewLines: { every: 3, lines: 4, pages: 5, maxChars: 140 },
+    fewLines: { every: 2, lines: 4, pages: 5, maxChars: 140 },
   },
 
   /**
@@ -685,7 +691,7 @@ export const GAME_CONFIG = {
     streak: [3, 7, 30],
     /** Levels for the rank stickers: Scribe, Calligrapher, Master. */
     levels: [5, 12, 23],
-    halfwayChapter: 14,
+    halfwayChapter: 7,
     /** A page finished from midnight up to this hour (local time) earns the secret Midnight Oil. */
     lateHour: 4,
     /** A page cleared in this chapter (0-based) or later on The Snob earns the secret Snob's Nod. */
@@ -742,7 +748,7 @@ export const GAME_CONFIG = {
     /** An accent chapter's pages (the Contents page's "Accents" part). */
     plan: ['drip', 'blotling', 'blotling'] as TargetKind[],
     /** Accent chapters are paced like this Apprentice chapter (a gentle one: the letters are new). */
-    paceChapter: 6,
+    paceChapter: 4,
     /** In an accent chapter, how much more often its new letters come up as drips. */
     newLetterWeight: 8,
     /** In an accent chapter, how strongly words lean towards ones with an accent. */
@@ -798,7 +804,7 @@ export const GAME_CONFIG = {
      * step up after them only to step down a few chapters later.
      * Hard and Expert stay a Free Play choice.
      */
-    steady: { chapters: 2, upTo: 'normal' as Difficulty, fromChapter: 5, leaksAllowed: 1 },
+    steady: { chapters: 2, upTo: 'normal' as Difficulty, fromChapter: 3, leaksAllowed: 1 },
   },
 
   /**

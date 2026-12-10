@@ -1,7 +1,9 @@
 /**
  * A few lines in Learn to Type (core/fewLines.ts, milestone 50): short,
- * plain phrases, like those in a first reading book. Lowercase letters and spaces only,
- * as Learn to Type doesn't teach Shift or punctuation. A phrase is used once
+ * plain phrases, like those in a first reading book. Lowercase letters and spaces,
+ * and sometimes a comma (no capitals: Learn to Type doesn't teach Shift). Commas
+ * show once the comma is learned, and a period ends each line once the period
+ * is (milestone 52, `phraseFor`). A phrase is used once
  * every letter in it has been learned, so there are phrases for the early
  * home-row keys, for layouts that teach `a` late (AZERTY), and for layouts
  * whose home row has most vowels (Dvorak, Colemak). en/pack.test.ts checks
@@ -120,4 +122,13 @@ export const PHRASES: readonly string[] = [
   'a flag falls',
   'dads ask',
   'a salad',
+  // With commas, shown once the comma is learned (milestone 52).
+  'hi, dad',
+  'oh, a red fish',
+  'red, green and blue',
+  'my sister, my dad and me',
+  'look, a big ship',
+  'cats, dogs and fish',
+  'well, he is here',
+  'first, wash your hands',
 ];

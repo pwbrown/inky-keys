@@ -5,6 +5,7 @@
  * notebook. Practice mode keeps the free key choice and endless chapters.
  */
 import type { KeyboardLayout } from '../content/layouts/types';
+import { LETTER_CHAPTERS } from '../content/layouts/pairs';
 import { US_QWERTY } from '../content/layouts/us-qwerty';
 import { pageGrade, type Grade } from './grade';
 import { accuracy, type Stats } from './stats';
@@ -24,15 +25,16 @@ export interface Lesson {
 /**
  * A layout's lessons (its `lessons` data). A beginner starts with the two
  * home keys under the index fingers (F and J on QWERTY, the keys with
- * bumps), then learns one key per chapter: the rest of the home row, space,
- * then the other letters in roughly the order typing courses teach them.
+ * bumps), then space, then two keys a chapter, the same finger on both hands:
+ * the rest of the home row, then the other letters (and period and comma) in
+ * an order for the layout and words language (content/layouts/pairs.ts).
  */
 export function lessonsFor(layout: KeyboardLayout): Lesson[] {
   return layout.lessons.map((keys) => ({ newKeys: [...keys] }));
 }
 
 /** Every layout has this many chapters (checked by tests). */
-export const APPRENTICE_CHAPTERS = US_QWERTY.lessons.length;
+export const APPRENTICE_CHAPTERS = LETTER_CHAPTERS;
 
 /** Every key learned by the end of `chapter` (0-based), in teaching order. */
 export function apprenticeKeys(layout: KeyboardLayout, chapter: number): string[] {
@@ -45,7 +47,7 @@ export function newKeysFor(layout: KeyboardLayout, chapter: number): string[] {
 }
 
 /** First chapter (0-based) where space is known, so phrases are possible (the same on every layout). */
-const SPACE_CHAPTER = US_QWERTY.lessons.findIndex((keys) => keys.includes(' '));
+const SPACE_CHAPTER = 1;
 
 /**
  * Pages in an Apprentice chapter. Every chapter opens with drips, where the
@@ -56,10 +58,11 @@ const SPACE_CHAPTER = US_QWERTY.lessons.findIndex((keys) => keys.includes(' '));
  * into Scrawler pages instead (GAME_CONFIG.sprinkles).
  */
 export function apprenticePlan(chapter: number): TargetKind[] {
-  // Every layout teaches the same number of keys per chapter.
+  // Counted on QWERTY's English course, so every layout and language has the
+  // same pages (stars line up): 2, 3, 5, 7… keys by chapter.
   const keys = apprenticeKeys(US_QWERTY, chapter).length;
   if (keys <= 8) return ['drip', 'drip', 'blotling'];
-  if (chapter < SPACE_CHAPTER + 6) return ['drip', 'blotling', 'drip', 'blotling'];
+  if (keys < 16) return ['drip', 'blotling', 'drip', 'blotling'];
   // With plenty of keys, words are the main wave: one drip page to warm up
   // on the new key, then Scrawlers. (Five pages, as before, so stars line up.)
   return ['drip', 'blotling', 'blotling', 'blotling', 'blotling'];
@@ -94,7 +97,8 @@ export function easeDifficulty(params: PageParams, normal: PageParams, chapter: 
  * variants follow this "effective" chapter rather than the real one.
  */
 export function effectiveChapter(chapter: number): number {
-  return Math.floor(chapter * GAME_CONFIG.apprentice.pace);
+  // The space chapter adds one key, so counting starts after it.
+  return Math.floor(Math.max(0, chapter - 1) * GAME_CONFIG.apprentice.pace);
 }
 
 /**

@@ -3,6 +3,7 @@
  * standard touch-typing fingering. Layouts that use these keys (US QWERTY,
  * Dvorak, Colemak) only say which characters each key types.
  */
+import { courseLessons } from './pairs';
 import { KEY_LEVELS, type Finger, type Hand, type KeyLevel, type KeyboardLayout, type LayoutId, type LayoutKey } from './types';
 
 const FINGERS: Record<string, Finger> = { p: 'pinky', r: 'ring', m: 'middle', i: 'index' };
@@ -50,8 +51,8 @@ export interface RowChars {
  * A layout on the ANSI keys. `rows` gives the characters of the number,
  * top, home and bottom rows, one per key, left to right.
  */
-export function ansiLayout(id: LayoutId, rows: readonly RowChars[], lessons: KeyboardLayout['lessons']): KeyboardLayout {
-  return {
+export function ansiLayout(id: LayoutId, rows: readonly RowChars[]): KeyboardLayout {
+  const layout: KeyboardLayout = {
     id,
     rows: [
       ...ROWS.map((row, r) => {
@@ -65,18 +66,11 @@ export function ansiLayout(id: LayoutId, rows: readonly RowChars[], lessons: Key
       }),
       [SPACE],
     ],
-    lessons,
+    lessons: [],
     physical: 'ansi',
     compose: {},
   };
-}
-
-/**
- * An Apprentice course: the two home index keys first, then one key per
- * chapter, the rest of the home row, space, then the other keys.
- */
-export function lessonPlan(first: string, home: string, rest: string): string[][] {
-  return [[...first], ...[...home, ' ', ...rest].map((key) => [key])];
+  return { ...layout, lessons: courseLessons(layout, 'en') };
 }
 
 /** The layout key that types `char` (plain or shifted), if any. */

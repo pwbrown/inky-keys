@@ -273,7 +273,7 @@ const FRENCH = `(() => {
   store.update((save) => {
     save.wordsLanguage = 'fr';
     save.layout = 'fr-azerty';
-    save.apprentice.unlocked = 27;
+    save.apprentice.unlocked = 15;
     save.apprentice.completed = true;
     save.apprentice.accentStars = { fr: [9, 8, 9] };
   });
@@ -293,7 +293,7 @@ const SPANISH = `(() => {
   store.update((save) => {
     save.wordsLanguage = 'es';
     save.layout = 'es-iso';
-    save.apprentice.unlocked = 27;
+    save.apprentice.unlocked = 15;
     save.apprentice.completed = true;
     save.apprentice.accentStars = { es: [9, 9, 8, 9] };
   });
@@ -448,25 +448,25 @@ const SNOB_UNLOCKED = `(() => {
   return 'ok';
 })()`;
 
-/** A few lines (M50): sixteen chapters finished, so Contents shows their pencils. */
+/** A few lines (M50): ten chapters finished, so Contents shows their pencils (15 chapters since M52). */
 const CHAPTERS_DONE = `(() => {
   const i = window.inkling;
   if (!i?.store.data.fewLines) return 'no A few lines';
-  i.store.update((s) => { s.apprentice.unlocked = 17; s.notebook = null; });
+  i.store.update((s) => { s.apprentice.unlocked = 11; s.notebook = null; });
   return 'ok';
 })()`;
 
-/** Contents scrolled to chapters 11 to 16, which have pencils. */
+/** Contents scrolled to chapters 7 to 10, which have pencils. */
 const SHOW_PENCILS = `(() => {
-  const card = document.querySelector('[data-id=chapter-12]');
-  if (!card) return 'no chapter 13';
+  const card = document.querySelector('[data-id=chapter-8]');
+  if (!card) return 'no chapter 9';
   card.scrollIntoView({ block: 'center' });
   return 'ok';
 })()`;
 
-/** Chapter 13's pencil, then its first line typed, so the "Space: next line" note shows. */
+/** Chapter 10's pencil (period and comma learned on QWERTY), then its first line typed, so the "Space: next line" note shows. */
 const FEW_LINES_FIRST = `(async () => {
-  const pencil = document.querySelector('[data-id=fewLines-12]');
+  const pencil = document.querySelector('[data-id=fewLines-9]');
   if (!pencil) return 'no pencil';
   pencil.click();
   await new Promise((r) => setTimeout(r, 400));
@@ -520,7 +520,7 @@ const SNOB_LOSE = `(async () => {
 
 /** A few lines (M50): the offer between chapters, the pencils on Contents, a page with its line-end note, and its card. `-- <folder> fewLines` takes only these. */
 const FEW_LINES_TOUR: Step[] = [
-  { open: '?season=none' }, { eval: CHAPTERS_DONE }, { wait: 600 }, { open: '?season=none&fewLines=13' }, { wait: 1500 }, { shot: 'few-lines-offer' },
+  { open: '?season=none' }, { eval: CHAPTERS_DONE }, { wait: 600 }, { open: '?season=none&fewLines=10' }, { wait: 1500 }, { shot: 'few-lines-offer' },
   { open: '?season=none' }, { click: '[data-id=apprentice]|Apprentice' }, { eval: SHOW_PENCILS }, { wait: 300 }, { shot: 'contents-few-lines' },
   { eval: FEW_LINES_FIRST }, { wait: 600 }, { eval: CLEAR_TOASTS }, { shot: 'few-lines' },
   { eval: FEW_LINES_FINISH }, { wait: 1500 }, { shot: 'few-lines-card' },

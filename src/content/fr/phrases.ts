@@ -1,8 +1,8 @@
 /**
  * A few lines in Learn to Type (core/fewLines.ts, milestone 50), in French.
- * Lowercase letters and spaces only, so no accents or apostrophes: Learn to
- * Type teaches neither. A phrase is used once every letter in it has been
- * learned; AZERTY teaches `a` last but two, so many phrases do without it.
+ * Lowercase letters, spaces and sometimes a comma, so no accents or
+ * apostrophes: Learn to Type teaches neither. A phrase is used once every
+ * letter in it has been learned (commas show once the comma is learned).
  * Drafts waiting for a native speaker's review, like the other translations.
  */
 export const PHRASES: readonly string[] = [
@@ -125,4 +125,17 @@ export const PHRASES: readonly string[] = [
   'les mules',
   'elle dit merci',
   'il fume',
+  // Milestone 52: the home row and e i r u (QWERTY with French words).
+  'il fera de la luge',
+  'le juge a ri',
+  'il a des figues',
+  'il aide sa fille',
+  'elle sera sage',
+  'il a fui hier',
+  // With commas, shown once the comma is learned (milestone 52).
+  'oui, il est ici',
+  'tiens, un chat',
+  'papa, maman et moi',
+  'regarde, il neige',
+  'merci, papa',
 ];

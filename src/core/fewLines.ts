@@ -3,8 +3,9 @@
  * page of real sentences made of handmade phrases, typed like the Speed Test.
  * The idea came from first reading books between lessons.
  * A phrase is used only once every letter in it has been learned, so which
- * phrases fit depends on the layout's lesson order (AZERTY teaches `a` late,
- * Dvorak gives most vowels early). Tuning: GAME_CONFIG.apprentice.fewLines.
+ * phrases fit depends on the course's order for the layout and words language
+ * (milestone 52). Its commas, and a period at the end of each line, come once
+ * those keys are learned (`phraseFor`). Tuning: GAME_CONFIG.apprentice.fewLines.
  */
 import type { KeyboardLayout } from '../content/layouts/types';
 import { APPRENTICE_CHAPTERS, SPACE_CHAPTER, apprenticeKeys, newKeysFor } from './campaign';
@@ -21,10 +22,25 @@ export function fewLinesAfter(chapter: number): boolean {
   return chapter >= SPACE_CHAPTER && chapter < APPRENTICE_CHAPTERS - 1 && (chapter - SPACE_CHAPTER) % every === 0;
 }
 
-/** The phrases that can be typed with `keys` (and space). */
+/** Marks a phrase may carry that a player may not know yet: they're left out until learned (milestone 52). */
+const MARKS = new Set([',', '.']);
+
+/** The phrases whose letters can all be typed with `keys` (and space); commas and periods don't count. */
 export function fittingPhrases(phrases: readonly string[], keys: readonly string[]): string[] {
   const known = new Set([...keys, ' ']);
-  return phrases.filter((phrase) => [...phrase].every((ch) => known.has(ch)));
+  return phrases.filter((phrase) => [...phrase].every((ch) => known.has(ch) || MARKS.has(ch)));
+}
+
+/**
+ * A phrase as the player types it with `keys`: its commas only once the comma
+ * is learned, and a period at the end once the period is (AZERTY's waits for
+ * Shift, so its lines have none).
+ */
+export function phraseFor(phrase: string, keys: readonly string[]): string {
+  const known = new Set(keys);
+  let out = known.has(',') ? phrase : phrase.replaceAll(',', '');
+  out = out.replace(/\.$/, '');
+  return known.has('.') ? `${out}.` : out;
 }
 
 /** Do enough phrases fit `chapter`'s keys for its few-lines pages (from the space chapter on)? */
@@ -33,9 +49,9 @@ function enoughFit(phrases: readonly string[], layout: KeyboardLayout, chapter: 
   return chapter >= SPACE_CHAPTER && fittingPhrases(phrases, apprenticeKeys(layout, chapter)).length >= lines * pages;
 }
 
-/** Does a few-lines page follow `chapter` in the course, on this layout, with these phrases? */
+/** Does a few-lines page follow `chapter` in the course, on this layout, with these phrases (all its pages)? */
 export function hasFewLines(phrases: readonly string[], layout: KeyboardLayout, chapter: number): boolean {
-  return fewLinesAfter(chapter) && enoughFit(phrases, layout, chapter);
+  return fewLinesAfter(chapter) && canPractiseFewLines(phrases, layout, chapter);
 }
 
 /**
@@ -65,7 +81,8 @@ export function fewLinesPages(phrases: readonly string[], layout: KeyboardLayout
   const { lines, maxChars } = GAME_CONFIG.apprentice.fewLines;
   const recent = new Set([chapter, chapter - 1, chapter - 2].flatMap((c) => (c >= 0 ? newKeysFor(layout, c) : [])));
   const random = seeded(0, 'fewLines', chapter, ...salt);
-  const scored = fittingPhrases(phrases, apprenticeKeys(layout, chapter)).map((phrase) => ({
+  const keys = apprenticeKeys(layout, chapter);
+  const scored = fittingPhrases(phrases, keys).map((raw) => phraseFor(raw, keys)).map((phrase) => ({
     phrase,
     score: new Set([...phrase].filter((ch) => recent.has(ch))).size,
     tie: random(),
@@ -81,7 +98,10 @@ export function fewLinesPages(phrases: readonly string[], layout: KeyboardLayout
       const add = charCount(phrase) + (page.length > 0 ? 1 : 0);
       if (length + add > maxChars) continue;
       // A page doesn't say "red" three times: skip a phrase repeating a word of three letters or more (the, and, les… may repeat).
-      const longWords = phrase.split(' ').filter((w) => charCount(w) >= 3 && !COMMON_WORDS.has(w));
+      const longWords = phrase
+        .replace(/[,.]/g, '')
+        .split(' ')
+        .filter((w) => charCount(w) >= 3 && !COMMON_WORDS.has(w));
       if (longWords.some((w) => used.has(w))) continue;
       for (const w of longWords) used.add(w);
       page.push(phrase);

@@ -154,8 +154,8 @@ describe('remapSelection', () => {
     expect(remapSelection(US_QWERTY, DVORAK, [...homeRowLesson(US_QWERTY), ' '], 1).sort()).toEqual([...'aoeuidhtns '].sort());
     expect(remapSelection(US_QWERTY, DVORAK, DEFAULT_KEYS, 1).sort()).toEqual([...DEFAULT_KEYS].sort());
     const qwertyApprentice = apprenticePreset(US_QWERTY, 3, '').chars;
-    expect(qwertyApprentice).toEqual([...'fjdk']);
-    expect(remapSelection(US_QWERTY, COLEMAK, qwertyApprentice, 3).sort()).toEqual([...'tnse'].sort());
+    expect(qwertyApprentice).toEqual([...'fj dk']);
+    expect(remapSelection(US_QWERTY, COLEMAK, qwertyApprentice, 3).sort()).toEqual([...'tn se'].sort());
     const allLetters = [...region('lowercase'), ' '];
     expect(remapSelection(US_QWERTY, DVORAK, allLetters, 1).sort()).toEqual([...allLetters].sort());
   });

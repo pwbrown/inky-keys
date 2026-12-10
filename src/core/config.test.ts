@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DIFFICULTIES, GAME_CONFIG, TARGET_KINDS, chapterPlan, pageParams, sprinkleChances } from './config';
+import { SPACE_CHAPTER } from './campaign';
 
 describe('chapterPlan', () => {
   it('uses the configured chapters, then repeats the last one', () => {
@@ -110,8 +111,10 @@ describe('pageParams', () => {
   });
 
   it('starts Apprentice sprinkles after space is learned', () => {
-    expect(sprinkleChances('blotling', 9, true).runon).toBe(0);
-    expect(sprinkleChances('blotling', 10, true).runon).toBeGreaterThan(0);
+    const from = GAME_CONFIG.sprinkles.runon.fromApprenticeChapter;
+    expect(from).toBeGreaterThan(SPACE_CHAPTER);
+    expect(sprinkleChances('blotling', from - 1, true).runon).toBe(0);
+    expect(sprinkleChances('blotling', from, true).runon).toBeGreaterThan(0);
   });
 
   it('keeps Relaxed playable: at least one target on screen and complexity ≥ 0', () => {

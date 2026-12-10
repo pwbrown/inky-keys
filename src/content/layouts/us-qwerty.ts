@@ -1,4 +1,4 @@
-import { ansiLayout, lessonPlan } from './ansi';
+import { ansiLayout } from './ansi';
 
 export { findKey } from './ansi';
 
@@ -11,7 +11,4 @@ export const US_QWERTY = ansiLayout(
     { base: "asdfghjkl;'", shift: 'ASDFGHJKL:"' },
     { base: 'zxcvbnm,./', shift: 'ZXCVBNM<>?' },
   ],
-  // F and J (the keys with bumps), the rest of the home row, space, then the
-  // letters in roughly the order typing courses teach them.
-  lessonPlan('fj', 'dksla;gh', 'eirutyownmcvbxpqz'),
 );

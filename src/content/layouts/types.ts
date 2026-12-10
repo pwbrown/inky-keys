@@ -56,8 +56,10 @@ export interface KeyboardLayout {
   rows: LayoutKey[][];
   /**
    * The Apprentice course (core/campaign.ts): the keys each chapter
-   * introduces, in teaching order. Every layout has the same number of
-   * chapters, so progress carries over when a player switches.
+   * introduces, in teaching order, in mirrored pairs (pairs.ts). It depends
+   * on the words language too: a layout from `layoutById(id, lang)` has that
+   * language's order; the exported layouts have English's. Every layout has
+   * the same number of chapters, so progress carries over when a player switches.
    */
   lessons: readonly (readonly string[])[];
   /** Physical keyboard: ANSI (US-style) or ISO (the extra key left of Z, a tall Enter). */

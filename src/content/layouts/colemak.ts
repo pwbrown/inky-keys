@@ -1,4 +1,4 @@
-import { ansiLayout, lessonPlan } from './ansi';
+import { ansiLayout } from './ansi';
 
 /** Colemak: QWERTY with the most common letters moved onto the home row. */
 export const COLEMAK = ansiLayout(
@@ -9,7 +9,4 @@ export const COLEMAK = ansiLayout(
     { base: "arstdhneio'", shift: 'ARSTDHNEIO"' },
     { base: 'zxcvbkm,./', shift: 'ZXCVBKM<>?' },
   ],
-  // T and N (under the index fingers), the rest of the home row, space, then
-  // the other letters, common ones first.
-  lessonPlan('tn', 'seriaodh', 'ulfpywgmcvbk;jxqz'),
 );

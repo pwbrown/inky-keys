@@ -1,6 +1,7 @@
 /**
  * A few lines in Learn to Type (core/fewLines.ts, milestone 50), in Spanish.
- * Lowercase letters, ñ and spaces only, so no word that needs an accent
+ * Lowercase letters, ñ, spaces and sometimes a comma (shown once the comma
+ * is learned), so no word that needs an accent
  * (tú, río, está): Learn to Type doesn't teach accents. A phrase is used once
  * every letter in it has been learned (ñ only on layouts that have it).
  * Drafts waiting for a native speaker's review, like the other translations.
@@ -146,4 +147,25 @@ export const PHRASES: readonly string[] = [
   'tres nidos',
   'el hijo',
   'yo juego',
+  // Milestone 52: Dvorak teaches l late, so phrases without it (u h e t o n a s i d c r p g k m).
+  'mi gato come',
+  'tengo un perro',
+  'mi madre canta',
+  'una casa con puerta',
+  'su padre toma agua',
+  'una mesa grande',
+  'comemos pan',
+  'mira mi casa',
+  'su hermano canta',
+  'nadie come carne',
+  'en mi cuarto',
+  'toma sopa',
+  'cuatro gatos',
+  'mi primo canta',
+  // With commas, shown once the comma is learned (milestone 52).
+  'mira, un gato',
+  'mira, ese perro corre',
+  'gracias, madre',
+  'el sol sale, el gato duerme',
+  'tengo pan, queso y leche',
 ];

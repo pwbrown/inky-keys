@@ -5,6 +5,7 @@ import { ES_ISO } from './es-iso';
 import { FR_AZERTY } from './fr-azerty';
 import type { KeyboardLayout, LayoutId, LayoutKey, Platform } from './types';
 import type { Language } from '../../core/languages';
+import { courseLessons } from './pairs';
 import { US_QWERTY } from './us-qwerty';
 
 export { charAt, deadKeyMark, findDeadKey, findKey, findKeyLevel, isDeadLevel } from './ansi';
@@ -65,13 +66,17 @@ export function setLayoutPlatform(next: Platform): void {
   cache.clear();
 }
 
-/** The layout with this id (for the player's kind of computer), or US QWERTY for an unknown one. */
-export function layoutById(id: string): KeyboardLayout {
+/**
+ * The layout with this id (for the player's kind of computer), or US QWERTY
+ * for an unknown one, with Learn to Type's course for the words language.
+ */
+export function layoutById(id: string, lang: Language = 'en'): KeyboardLayout {
   const layout = LAYOUTS.find((l) => l.id === id) ?? US_QWERTY;
-  let out = cache.get(layout.id);
+  const key = `${layout.id}:${lang}`;
+  let out = cache.get(key);
   if (!out) {
-    out = forPlatform(layout, platform);
-    cache.set(layout.id, out);
+    out = { ...forPlatform(layout, platform), lessons: courseLessons(layout, lang) };
+    cache.set(key, out);
   }
   return out;
 }

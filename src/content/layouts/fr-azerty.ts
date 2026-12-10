@@ -1,4 +1,3 @@
-import { lessonPlan } from './ansi';
 import { isoLayout, marked } from './iso';
 
 /**
@@ -14,10 +13,6 @@ export const FR_AZERTY = isoLayout(
     { base: 'qsdfghjklmù*', shift: 'QSDFGHJKLM%µ' },
     { base: '<wxcvbn,;:!', shift: '>WXCVBN?./§' },
   ],
-  // F and J (the keys with bumps), the rest of the home row, space, then the
-  // letters, common ones first. The home row is all letters, so the comma
-  // takes the place QWERTY gives the semicolon.
-  lessonPlan('fj', 'dkslqmgh', 'eirutyon,cvbxpazw'),
   {
     altGr: {
       Digit2: ['~'],

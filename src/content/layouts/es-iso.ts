@@ -1,4 +1,3 @@
-import { lessonPlan } from './ansi';
 import { isoLayout, marked } from './iso';
 
 /**
@@ -14,9 +13,6 @@ export const ES_ISO = isoLayout(
     { base: 'asdfghjklñ´ç', shift: 'ASDFGHJKLÑ¨Ç' },
     { base: '<zxcvbnm,.-', shift: '>ZXCVBNM;:_' },
   ],
-  // The letters sit where US QWERTY has them, so the course is the same, with
-  // ñ where QWERTY has the semicolon.
-  lessonPlan('fj', 'dkslañgh', 'eirutyownmcvbxpqz'),
   {
     altGr: {
       Backquote: ['\\'],

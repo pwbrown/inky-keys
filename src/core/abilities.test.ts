@@ -53,7 +53,7 @@ describe('unlocking', () => {
     const pressed = ABILITIES.filter((id) => ACTIVE_ABILITIES.includes(id as never)).map((id) => A[id].fromChapter);
     const gaps = pressed.slice(1).map((c, i) => c - pressed[i]!);
     expect(gaps.every((g, i) => i === 0 || g > gaps[i - 1]!)).toBe(true);
-    expect(gaps[0]).toBeGreaterThanOrEqual(5);
+    expect(gaps[0]).toBeGreaterThanOrEqual(2);
     expect(abilityUnlockedAt(A.eraser.fromChapter)).toBe('eraser');
     expect(abilityUnlockedAt(0)).toBeNull();
   });

@@ -306,7 +306,8 @@ function phaseContent(world: World, context: OverlayContext): OverlayContent | n
         return k.finger === 'thumb'
           ? t('overlay.intro.thumb', { key: keyLabel(key) })
           : t('overlay.intro.finger', {
-              key: keyLabel(key),
+              // Period and comma are named: ",: right middle finger" is hard to read.
+              key: key === ',' ? t('overlay.intro.comma') : key === '.' ? t('overlay.intro.period') : keyLabel(key),
               hand: t(`hand.${k.hand}` as MessageKey),
               finger: t(`finger.${k.finger}` as MessageKey),
             });

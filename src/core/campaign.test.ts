@@ -27,12 +27,14 @@ import { pageGrade } from './grade';
 import { createPage, createWorld, spawnTarget, type World } from './world';
 
 describe('lessons', () => {
-  it('teach every letter exactly once, starting with F and J, then one key at a time', () => {
+  it('teach every letter exactly once, starting with F and J, then space, then two keys at a time', () => {
     const all = US_QWERTY.lessons.flat();
     expect(new Set(all).size).toBe(all.length);
     for (const letter of 'abcdefghijklmnopqrstuvwxyz') expect(all).toContain(letter);
     expect(newKeysFor(US_QWERTY, 0)).toEqual(['f', 'j']);
-    for (let c = 1; c < APPRENTICE_CHAPTERS; c++) expect(newKeysFor(US_QWERTY, c)).toHaveLength(1);
+    expect(newKeysFor(US_QWERTY, 1)).toEqual([' ']);
+    for (let c = 2; c < APPRENTICE_CHAPTERS - 1; c++) expect(newKeysFor(US_QWERTY, c)).toHaveLength(2);
+    expect(newKeysFor(US_QWERTY, APPRENTICE_CHAPTERS - 1)).toEqual(['q', 'p', 'z']);
   });
 
   it('start with drips only while there are few keys', () => {
@@ -251,7 +253,7 @@ describe('Apprentice pacing', () => {
   });
 
   it('keeps violets back until late in the course', () => {
-    for (let c = 0; c < 16; c++) {
+    for (let c = 0; c < 10; c++) {
       expect(createPage('expert', c, 0, undefined, 'apprentice').params.variants.violet).toBe(0);
     }
     expect(createPage('normal', APPRENTICE_CHAPTERS - 1, 0, undefined, 'apprentice').params.variants.violet).toBeGreaterThan(0);

@@ -102,7 +102,7 @@ Each recipe lists the files that usually change. Every recipe also needs i18n ke
 - Add an opener in `src/main.ts` that guards `dialogOpen`.
 
 **New keyboard layout**
-- `src/content/layouts/<id>.ts` built with `ansiLayout` or `isoLayout`, with as many lesson chapters as the others.
+- `src/content/layouts/<id>.ts` built with `ansiLayout` or `isoLayout`. Its Learn to Type chapters come from mirrored pairs (`src/content/layouts/pairs.ts`): run `npm run course:coverage -- --pairs --write` to add its orders to `src/content/layouts/courseOrders.ts` (it must still come to `LETTER_CHAPTERS`).
 - `LayoutId` in `src/content/layouts/types.ts`, and `LAYOUTS` (and `HOME_LAYOUTS`) in `src/content/layouts/index.ts`.
 - `layout.<id>` strings.
 - `src/content/layouts/layouts.test.ts`.
@@ -133,7 +133,7 @@ Each recipe lists the files that usually change. Every recipe also needs i18n ke
 - Dev-only `?finish` (development builds): a corner readout of finish distance per page (`src/core/finishDistance.ts`); every page's mean is also in `inkling.finishLog`, for scripts.
 - `scripts/lib/cdp.ts`: headless Chrome over the DevTools Protocol (`launchChrome`: evaluate, press, click, screenshot), shared by the scripts that drive the game.
 - `scripts/beginner/` (`npm run beginner`, `npm run beginner:persona`): the beginner study. A simulated first-time typist plays Learn to Type, using the dev-only `?speed=N` clock in `src/main.ts`. `scripts/beginner/typist.ts` is the learning model, `scripts/beginner/bot.ts` types in the page and logs events, `scripts/beginner/driver.ts` handles the screens in between, `scripts/beginner/career.ts` is the scripted run, `scripts/beginner/persona.ts` hands new screens to a Claude persona, and `scripts/beginner/report.ts` writes the summary. See `docs/beginner-study/README.md`.
-- `scripts/course-coverage.ts` (`npm run course:coverage`): for each layout, the share of common words typeable after each Learn to Type chapter, next to a coverage-first order (milestone 51, `docs/course-review/`).
+- `scripts/course-coverage.ts` (`npm run course:coverage`): for each layout, the share of common words typeable after each Learn to Type chapter, next to a coverage-first order (milestone 51, `docs/course-review/`). With `--pairs` it ranks the mirrored pairs of `src/content/layouts/pairs.ts` for every layout and words language (milestone 52), and `--pairs --write` rewrites `src/content/layouts/courseOrders.ts`.
 - `scripts/tag-release.ts` (`npm run release:tag`): makes the annotated release tag. It never pushes.
 - `scripts/site-pages.ts`: a Vite plugin that builds the static website pages from `site/<locale>/`.
 - `scripts/make-icons.py` (`npm run icons`): draws the app icons.

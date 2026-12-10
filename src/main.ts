@@ -139,7 +139,8 @@ async function main(): Promise<void> {
   registerOffline();
 
   /** The active player's keyboard layout (it lives in their save). */
-  const layout = () => layoutById(store.data.layout);
+  // Learn to Type's letter order depends on the words language too (milestone 52).
+  const layout = () => layoutById(store.data.layout, store.data.wordsLanguage);
   /** The words language's accented letters this player can type on their keyboard (core/accents.ts). */
   const typeableAccents = () => accentedLetters(store.data.wordsLanguage).filter((ch) => howToType(ch, layout(), settings.keyboardKind));
   const presets = () => builtInPresets(layout(), typeableAccents());
@@ -1107,7 +1108,7 @@ async function main(): Promise<void> {
   const setLayout = (id: LayoutId) => {
     if (id === store.data.layout) return;
     const from = layout();
-    const to = layoutById(id);
+    const to = layoutById(id, store.data.wordsLanguage);
     store.update((save) => {
       save.keys = remapSelection(from, to, save.keys, save.apprentice.unlocked, typeableAccents());
       save.layout = id;
@@ -1118,7 +1119,11 @@ async function main(): Promise<void> {
   /** Switch the player's words language; the new words start on the next page. */
   const setWordsLanguage = (lang: Language) => {
     if (lang === store.data.wordsLanguage) return;
+    // The course's letter order changes with the language, so a Learn to Type selection follows it.
+    const from = layout();
+    const to = layoutById(store.data.layout, lang);
     store.update((save) => {
+      save.keys = remapSelection(from, to, save.keys, save.apprentice.unlocked, typeableAccents());
       save.wordsLanguage = lang;
     });
     applySave();

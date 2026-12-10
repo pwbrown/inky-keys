@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_KEYS } from '../core/config';
+import { APPRENTICE_CHAPTERS } from '../core/campaign';
 import { SAVE_VERSION, SaveFormatError, defaultSave, fromExport, migrate, toExport } from './schema';
 
 describe('save schema', () => {
@@ -43,8 +44,8 @@ describe('save schema', () => {
   });
 
   it('keeps valid Apprentice progress and drops bad entries', () => {
-    const save = migrate({ version: 5, apprentice: { unlocked: 99, stars: { '0-1': 3, '2-0': 7, bad: 2 }, completed: true } });
-    expect(save.apprentice).toEqual({ unlocked: 27, stars: { '0-1': 3 }, completed: true, accentStars: {}, difficulty: 'relaxed' });
+    const save = migrate({ version: SAVE_VERSION, apprentice: { unlocked: 99, stars: { '0-1': 3, '2-0': 7, bad: 2 }, completed: true } });
+    expect(save.apprentice).toEqual({ unlocked: APPRENTICE_CHAPTERS, stars: { '0-1': 3 }, completed: true, accentStars: {}, difficulty: 'relaxed' });
   });
 
   it('upgrades version 3 saves with no ink and default cosmetics', () => {
@@ -204,7 +205,8 @@ describe('save schema', () => {
     const save = migrate(old);
     expect(save.wordsLanguage).toBe('en');
     expect(save.accents).toEqual({ forgiving: false, seen: [] });
-    expect(save.apprentice).toEqual({ unlocked: 4, stars: { '0-0': 3 }, completed: false, accentStars: {}, difficulty: 'relaxed' });
+    // (Its chapters then move onto the v27 course: courseMigration.test.ts.)
+    expect(save.apprentice).toMatchObject({ completed: false, accentStars: {}, difficulty: 'relaxed' });
   });
 
   it('checks the words language, accent options and accent stars', () => {
@@ -343,13 +345,14 @@ describe("Learn to Type's slowdown (version 22)", () => {
 });
 
 describe("Learn to Type's own level (version 23)", () => {
-  it('starts at relaxed, and the migration resets everyone, including a Learn to Type notebook', () => {
+  it('starts at relaxed, and the migration resets everyone', () => {
     expect(defaultSave().apprentice.difficulty).toBe('relaxed');
     const old = defaultSave();
     const notebook = { ...old.notebook, mode: 'apprentice', difficulty: 'hard', chapter: 4, page: 2, ink: 0, score: 0, correct: 0, errors: 0, destroyed: 0, bestCombo: 0, playMs: 0, charges: 0, eraser: false, shield: false, savedAt: new Date(0).toISOString() };
     const save = migrate({ ...old, version: 22, difficulty: 'expert', apprentice: { ...old.apprentice, difficulty: undefined }, notebook });
     expect(save.apprentice.difficulty).toBe('relaxed');
-    expect(save.notebook?.difficulty).toBe('relaxed');
+    // v27 then drops a Learn to Type notebook, as the course was rebuilt.
+    expect(save.notebook).toBeNull();
     expect(save.difficulty).toBe('expert');
   });
 
