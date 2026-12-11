@@ -749,15 +749,28 @@ Stickers arrive the moment they're earned, with a toast in the corner that doesn
 
 **Changed:** the snapshot tour adds `contents-units`, `contents-unit` and `unit-finished` (`-- <folder> units` takes only the units shots), and its chapter shots open a unit first. `contents-part-two` is now the Capitals and Enter unit. How to play, the site pages and README mention the units.
 
+### M55: Pacing check-up (2.61.0)
+
+| Contents | Another chapter opened |
+|---|---|
+| <img src="m55/contents-resume.png" width="420" alt="Unit 2, First reaches: Chapter 7 says New keys: e i · page 3 of 4 and has the focus; Chapter 8 is open; Chapters 9 and 10 are locked"> | <img src="m55/chapter-in-progress.png" width="420" alt="A card: Chapter 7 isn't finished. You were on page 3. Buttons: Carry on chapter 7, Start chapter 8, and Back"> |
+| The chapter in progress shows its page and has the focus. | Opening a different chapter asks first. |
+
+**New:**
+- **Learn to Type keeps your place:** opening the chapter in progress from Contents carries on from its page, as Continue does. Opening another chapter while one is in progress asks first.
+- **Word pages grow with comfort:** a word page cleared with three stars and no leaks lets the next one run a little faster (up to five steps); a leak or a lost page takes a step back.
+
+**Changed:** a resumed Learn to Type page now starts with a full ink well (it started with whatever ink the last page left). The snapshot tour adds `contents-resume` and `chapter-in-progress` (`-- <folder> resume` takes only these).
+
 ## Keeping this up to date
 
 At the end of each milestone, run:
 
 ```bash
-npm run snapshots -- m54
+npm run snapshots -- m55
 ```
 
-That writes a standard set of shots to `docs/progression/m54/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, party-start, coop, coop-card, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, powers, wheel, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, speed-test-menu, speed-test-passages, free-play-snob, snob-toast, snob-game-over, few-lines-offer, contents-few-lines, few-lines, few-lines-card, contents-part-two, chapter-intro-capitals, few-lines-enter, contents-units, unit-finished, contents-unit, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m54 holidays` takes only the holiday shots, `-- m54 fewLines` only A few lines, `-- m54 partTwo` only part two, and `-- m54 units` only the units. Then:
+That writes a standard set of shots to `docs/progression/m55/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, party-start, coop, coop-card, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, powers, wheel, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, speed-test-menu, speed-test-passages, free-play-snob, snob-toast, snob-game-over, few-lines-offer, contents-few-lines, few-lines, few-lines-card, contents-part-two, chapter-intro-capitals, few-lines-enter, contents-units, unit-finished, contents-unit, contents-resume, chapter-in-progress, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m55 holidays` takes only the holiday shots, `-- m55 fewLines` only A few lines, `-- m55 partTwo` only part two, `-- m55 units` only the units, and `-- m55 resume` only the chapter in progress. Then:
 
 1. Run `npm run snapshots -- latest` too, so the "Latest" column matches.
 2. Add a section under **Milestone by milestone** with one or two shots and what's **New** or **Changed**.

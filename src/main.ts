@@ -85,6 +85,7 @@ import { TEXT_SCALE, loadSettings, reducedMotion, saveSettings, type Settings } 
 import {
   chapterBest,
   continueNotebook,
+  resumesChapter,
   currentStreak,
   keyWeights,
   pageBestKey,
@@ -865,6 +866,30 @@ async function main(): Promise<void> {
     applySave();
     renderer.rebuild();
     menu.show('title');
+  };
+
+  /**
+   * A chapter picked in Contents (milestone 55): the chapter in progress carries
+   * on from its saved page, as Continue does. Another chapter, while one is in
+   * progress past its first page, asks first, since starting it ends that notebook.
+   */
+  const openChapter = (chapter: number) => {
+    const saved = store.data.notebook;
+    if (resumesChapter(saved, chapter)) return continueSaved();
+    if (saved?.mode !== 'apprentice' || saved.page === 0 || dialogOpen) return startChapter(chapter);
+    dialogOpen = true;
+    openChoiceDialog(document.body, {
+      emoji: '🔖',
+      title: t('contents.inProgress.title', { chapter: saved.chapter + 1 }),
+      lines: [t('contents.inProgress.body', { page: saved.page + 1 })],
+      choices: [
+        { id: 'inProgress-continue', label: t('contents.inProgress.continue', { chapter: saved.chapter + 1 }), primary: true, onPick: () => continueSaved() },
+        { id: 'inProgress-start', label: t('contents.inProgress.start', { chapter: chapter + 1 }), onPick: () => startChapter(chapter) },
+      ],
+      footer: { id: 'inProgress-back', label: t('menu.back'), onPick: () => {} },
+      escapeId: 'inProgress-back',
+      onClose: () => (dialogOpen = false),
+    });
   };
 
   const continueSaved = withWords(() => {
@@ -1868,11 +1893,15 @@ async function main(): Promise<void> {
             return best === null ? null : t('contents.best', { score: formatNumber(best) });
           })(),
           done,
+          // Where the notebook in progress left off, so the player sees their place is kept (milestone 55).
+          atPage: store.data.notebook && resumesChapter(store.data.notebook, chapter) && store.data.notebook.page > 0
+            ? { page: store.data.notebook.page + 1, pages: apprenticePlan(chapter).length }
+            : null,
           // With enough phrases for A few lines with its keys.
           fewLines: done && canPractiseFewLines(words().phrases, layout(), chapter),
         };
       }),
-    onStartApprentice: (chapter) => after(() => startChapter(chapter)),
+    onStartApprentice: (chapter) => after(() => openChapter(chapter)),
     onFewLines: (chapter) => writeFewLines(chapter, true, () => menu.openUnit(unitIndexOf(chapter))),
     accentChapters: () => {
       const lang = store.data.wordsLanguage;
@@ -2419,6 +2448,7 @@ async function main(): Promise<void> {
           game.paceLosses = store.data.paceLosses;
           // So is its measure of the player's typing speed, which word pages keep to (core/wordPace.ts).
           game.typingCpm = store.data.typingCpm;
+          game.wordComfort = store.data.wordComfort;
         }
         if (lastPhase !== 'paused' && game.mode !== 'daily' && game.mode !== 'accents') {
           if (lastPhase === 'ready') newBest = false;
@@ -2443,6 +2473,7 @@ async function main(): Promise<void> {
           if (game.mode === 'apprentice') {
             save.paceLosses = game.paceLosses;
             save.typingCpm = game.typingCpm;
+            save.wordComfort = game.wordComfort;
           }
           const before = structuredClone(save.keyStats);
           mergeKeyStats(save, game.pageStats);
@@ -2561,6 +2592,7 @@ async function main(): Promise<void> {
           if (game.mode === 'apprentice') {
             save.paceLosses = game.paceLosses;
             save.typingCpm = game.typingCpm;
+            save.wordComfort = game.wordComfort;
           }
           newBest = recordResult(save, game.difficulty, game.stats.score, game.page.chapter + 1);
           save.notebook = null;

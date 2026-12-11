@@ -81,7 +81,7 @@ function dialogChoice(screen: Screen, top: Screen['dialogs'][number], accepts: b
     if (pick) return { action: click(pick), note: { suggestion: top.text.slice(0, 200), accepted: pick === yes } };
   }
   // The obvious button first; if pressing it left the same screen up, try the others in turn.
-  const obvious = byText(/^(next|got it|ok|okay|continue|start|begin|play|done|close)\b/i) ?? top.buttons.find((b) => b.primary);
+  const obvious = byText(/^(carry on|next|got it|ok|okay|continue|start|begin|play|done|close)\b/i) ?? top.buttons.find((b) => b.primary);
   const order = [...new Set([obvious, ...top.buttons.filter((b) => b.label && !/^(back|main menu)/i.test(b.label))])].filter((b) => b !== undefined);
   const next = order[repeats % Math.max(1, order.length)];
   if (next) return { action: click(next), note: repeats ? { retry: repeats } : undefined };

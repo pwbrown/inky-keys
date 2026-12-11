@@ -7,6 +7,7 @@ import { DIFFICULTIES, GAME_CONFIG, type BossKind, type Difficulty } from '../co
 import type { Stats } from '../core/stats';
 import {
   beginPage,
+  fillsInkEachPage,
   pageFor,
   isLastPageOfChapter,
   markPageStart,
@@ -100,13 +101,24 @@ export function savedBossLosses(save: SaveData, world: World): number {
   return saved && world.page.hasBoss && saved.mode === world.mode && saved.chapter === world.page.chapter ? saved.losses : 0;
 }
 
+/**
+ * Whether opening Learn to Type's `chapter` (0-based) from Contents should carry
+ * on the saved notebook instead of starting it again (milestone 55).
+ */
+export function resumesChapter(saved: SavedNotebook | null, chapter: number): boolean {
+  return saved?.mode === 'apprentice' && saved.chapter === chapter;
+}
+
 /** Resume a saved notebook at the start of its page. */
 export function continueNotebook(world: World, saved: SavedNotebook): void {
   resetWorld(world, saved.difficulty);
   world.mode = saved.mode;
   if (saved.mode === 'apprentice') useApprenticeKeys(world, saved.chapter);
   world.page = pageFor(world, saved.chapter, saved.page);
-  world.ink = Math.min(world.maxInk, Math.max(1, saved.ink));
+  // Learn to Type starts every page with a full ink well, a resumed one too: a notebook saved
+  // as a page was cleared holds the ink left on that page (milestone 55 found boss pages
+  // resumed nearly empty and lost again and again).
+  world.ink = fillsInkEachPage(world) ? world.maxInk : Math.min(world.maxInk, Math.max(1, saved.ink));
   Object.assign(world.stats, {
     score: saved.score,
     correct: saved.correct,

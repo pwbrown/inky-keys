@@ -29,7 +29,7 @@ import { ABILITIES, abilityCost, type AbilityId, type ActiveAbility } from './ab
 import { guidedSpawn, pendingBriefings, pendingNote, type MechanicId } from './mechanics';
 import { heldBack } from './pushBack';
 import { seeded } from './rng';
-import { demandCpm, meanWordChars, nextTypingCpm, wordPaceScale } from './wordPace';
+import { demandCpm, meanWordChars, nextComfort, nextTypingCpm, wordPaceScale } from './wordPace';
 import { createStats, type Stats } from './stats';
 import { charAt } from './text';
 import { breakTeamCombos, byPlayers, coopPlayers, resetTeam, stepCoop, teamChance, type Coop, type PlayerState } from './coop';
@@ -388,6 +388,11 @@ export interface World {
    * (`wordPace`). src/main.ts keeps it in the save.
    */
   typingCpm: number;
+  /**
+   * Learn to Type: steps of extra headroom on word pages, earned by clearing
+   * them comfortably (core/wordPace.ts `nextComfort`, milestone 55). src/main.ts keeps it in the save.
+   */
+  wordComfort: number;
   /** Time left on Pen Pals (core/penPals.ts), and the helpers typing meanwhile. */
   palsMs: number;
   pals: Pal[];
@@ -598,6 +603,7 @@ export function createWorld(options: WorldOptions = {}): World {
     paceLosses: 0,
     streakLosses: 0,
     typingCpm: 0,
+    wordComfort: 0,
     palsMs: 0,
     pals: [],
     palTurn: null,
@@ -1217,7 +1223,7 @@ export function stepWorld(world: World, realStepMs: number): void {
 
   if (world.ink <= 0) {
     world.lockedId = null;
-    noteTypingSpeed(world);
+    noteTypingSpeed(world, false);
     if (world.page.hasBoss) world.bossLosses++;
     else if (keepsPace(world)) {
       world.paceLosses++;
@@ -1247,7 +1253,7 @@ export function stepWorld(world: World, realStepMs: number): void {
     endPals(world);
     if (world.page.hasBoss) world.bossLosses = 0;
     world.streakLosses = 0;
-    noteTypingSpeed(world);
+    noteTypingSpeed(world, true);
     if (keepsPace(world) && isLastPageOfChapter(world.page)) {
       world.paceLosses = Math.max(0, world.paceLosses - GAME_CONFIG.apprentice.paceEase.recoverPerChapter);
     }
@@ -1285,7 +1291,7 @@ function pacesWords(world: World, page: PageState): boolean {
 /** How fast this page runs for the player's typing speed (`wordPaceScale`): 1 except on Learn to Type word pages. */
 export function wordPace(world: World): number {
   const demand = world.page.demandCpm;
-  return demand === undefined ? 1 : wordPaceScale(world.typingCpm, demand);
+  return demand === undefined ? 1 : wordPaceScale(world.typingCpm, demand, world.wordComfort);
 }
 
 /**
@@ -1299,10 +1305,14 @@ function typingBusy(world: World): boolean {
   return world.targets.filter((t) => !t.bottle).length >= 2;
 }
 
-/** A word page has ended, won or lost: blend what it showed of the player's speed into `typingCpm`. */
-function noteTypingSpeed(world: World): void {
+/**
+ * A word page has ended, won or lost: blend what it showed of the player's
+ * speed into `typingCpm`, and step their comfort up or down.
+ */
+function noteTypingSpeed(world: World, cleared: boolean): void {
   if (world.page.demandCpm === undefined) return;
   world.typingCpm = nextTypingCpm(world.typingCpm, world.pageStats.correct, world.page.busyMs ?? 0);
+  world.wordComfort = nextComfort(world.wordComfort, cleared, world.pageStats);
 }
 
 /**

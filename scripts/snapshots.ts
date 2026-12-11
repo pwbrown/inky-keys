@@ -583,6 +583,26 @@ const UNITS_TOUR: Step[] = [
   { click: '[data-id=unit-0]' }, { wait: 300 }, { eval: UNIT_FINISH }, { wait: 800 }, { eval: CLEAR_TOASTS }, { shot: 'unit-finished' },
 ];
 
+/** Resume (M55): chapter 7 left on its third page, so Contents shows "page 3 of 4" and opening chapter 8 asks first. */
+const RESUME_START = `(() => {
+  const i = window.inkling;
+  i.store.update((s) => {
+    s.apprentice.unlocked = 8;
+    for (const key of Object.keys(s.apprentice.stars)) if (Number(key.split('-')[0]) >= 6) delete s.apprentice.stars[key];
+    s.fewLines = {};
+    s.notebook = { mode: 'apprentice', difficulty: s.difficulty, chapter: 6, page: 2, ink: 100, score: 0, correct: 0, errors: 0, destroyed: 0, bestCombo: 0, playMs: 0, charges: 0, eraser: false, shield: false, savedAt: new Date().toISOString() };
+  });
+  i.store.flush?.();
+  return 'ok';
+})()`;
+
+/** Resume (M55): the chapter in progress on Contents, and the card when another chapter is opened. `-- <folder> resume` takes only these. */
+const RESUME_TOUR: Step[] = [
+  { open: '?season=none' }, { eval: RESUME_START }, { wait: 600 }, { open: '?season=none' },
+  { click: '[data-id=apprentice]|Apprentice' }, { click: '[data-id=unit-1]' }, { wait: 300 }, { shot: 'contents-resume' },
+  { click: '[data-id=chapter-7]' }, { wait: 500 }, { shot: 'chapter-in-progress' }, { key: 'Escape' },
+];
+
 /** Part two (M53): Contents' part-two heading, the first capitals chapter's card, and A few lines with Enter at line ends. `-- <folder> partTwo` takes only these. */
 const PART_TWO_TOUR: Step[] = [
   { open: '?season=none' }, { eval: COURSE_OPEN }, { wait: 600 }, { open: '?season=none' },
@@ -696,6 +716,7 @@ const MAIN_TOUR: Step[] = [
   ...FEW_LINES_TOUR,
   ...PART_TWO_TOUR,
   ...UNITS_TOUR,
+  ...RESUME_TOUR,
 ];
 
 
@@ -742,7 +763,7 @@ const SITE_TOUR: Step[] = [
 ];
 
 const TOUR: Step[] =
-  mode === 'holidays' ? HOLIDAY_TOUR : mode === 'social' ? SOCIAL_TOUR : mode === 'fewLines' ? FEW_LINES_TOUR : mode === 'partTwo' ? PART_TWO_TOUR : mode === 'units' ? UNITS_TOUR : [...MAIN_TOUR, ...HOLIDAY_TOUR, ...SITE_TOUR];
+  mode === 'holidays' ? HOLIDAY_TOUR : mode === 'social' ? SOCIAL_TOUR : mode === 'fewLines' ? FEW_LINES_TOUR : mode === 'partTwo' ? PART_TWO_TOUR : mode === 'units' ? UNITS_TOUR : mode === 'resume' ? RESUME_TOUR : [...MAIN_TOUR, ...HOLIDAY_TOUR, ...SITE_TOUR];
 
 const server = await createServer({ root, logLevel: 'error', server: { port: 5199, strictPort: false } });
 await server.listen();

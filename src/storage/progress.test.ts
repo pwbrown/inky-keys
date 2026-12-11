@@ -24,6 +24,7 @@ import {
   mergeKeyStats,
   nextPagePosition,
   recordResult,
+  resumesChapter,
   snapshotNotebook,
 } from './progress';
 import { defaultSave } from './schema';
@@ -139,6 +140,27 @@ describe('continuing an Apprentice notebook', () => {
     expect(resumed.mode).toBe('apprentice');
     expect(resumed.page.chapter).toBe(4);
     expect(resumed.keys).toEqual(apprenticeKeys(US_QWERTY, 4));
+  });
+
+  it('starts the resumed page with a full ink well, whatever was left when it was saved', () => {
+    const played = createWorld({ makeContent: (keys) => createContentSource({ keys }) });
+    played.mode = 'apprentice';
+    played.page = createPage('normal', 4, 1, played.content, 'apprentice');
+    played.ink = 10;
+    const resumed = createWorld({ makeContent: (keys) => createContentSource({ keys }) });
+    continueNotebook(resumed, snapshotNotebook(played));
+    expect(resumed.ink).toBe(resumed.maxInk);
+    expect(resumed.pageStart.ink).toBe(resumed.maxInk);
+  });
+});
+
+describe('resumesChapter', () => {
+  const saved = (mode: 'apprentice' | 'practice', chapter: number) => ({ ...snapshotNotebook(createWorld({ makeContent: (keys) => createContentSource({ keys }) })), mode, chapter });
+  it('carries on only the Learn to Type chapter in progress', () => {
+    expect(resumesChapter(saved('apprentice', 6), 6)).toBe(true);
+    expect(resumesChapter(saved('apprentice', 6), 4)).toBe(false);
+    expect(resumesChapter(saved('practice', 6), 6)).toBe(false);
+    expect(resumesChapter(null, 0)).toBe(false);
   });
 });
 

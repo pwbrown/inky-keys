@@ -657,8 +657,13 @@ export const GAME_CONFIG = {
      * 2026-12-07-full-ink study found the slow learner (7–9 wpm) losing four in five
      * first tries at word pages that sent about 25 words a minute. `sampleWords`
      * words are drawn (with their own seed) to estimate a page's word length.
+     * Comfort (milestone 55): each word page cleared with three stars and no
+     * leaks adds `comfortStep` to the headroom, up to `comfortSteps` steps; a
+     * leak or a lost word page takes a step off, never below `headroom`. A
+     * player who clears word pages easily gets more to type; one who struggles
+     * is back at 1.1 (1.3 for everyone cost slow learners in milestone 49).
      */
-    wordPace: { headroom: 1.1, minScale: 0.3, weight: 0.4, minKeys: 30, sampleWords: 24 },
+    wordPace: { headroom: 1.1, minScale: 0.3, weight: 0.4, minKeys: 30, sampleWords: 24, comfortStep: 0.05, comfortSteps: 5 },
     /**
      * A few lines (core/fewLines.ts, milestone 50): a short page of real
      * sentences between chapters, typed like the Speed Test, made of handmade phrases that use

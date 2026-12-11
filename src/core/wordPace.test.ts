@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createContentSource } from '../content/contentSource';
 import { GAME_CONFIG } from './config';
-import { demandCpm, meanWordChars, nextTypingCpm, wordPaceScale } from './wordPace';
+import { comfortHeadroom, demandCpm, meanWordChars, nextComfort, nextTypingCpm, wordPaceScale } from './wordPace';
 import { createPage, createWorld, pageFor, stepWorld, wordPace, type World } from './world';
 
 const W = GAME_CONFIG.apprentice.wordPace;
@@ -31,6 +31,27 @@ describe('word pages keep to the player (wordPace)', () => {
     expect(nextTypingCpm(0, 60, 60_000)).toBe(60);
     expect(nextTypingCpm(60, 120, 60_000)).toBeCloseTo(60 * (1 - W.weight) + 120 * W.weight, 1);
     expect(nextTypingCpm(60, 120, 0)).toBe(60);
+  });
+});
+
+describe('comfort grows the headroom (milestone 55)', () => {
+  const clean = { correct: 95, errors: 5, leaks: 0 };
+  it('steps up after a clean three-star page, to a ceiling', () => {
+    expect(nextComfort(0, true, clean)).toBe(1);
+    expect(nextComfort(W.comfortSteps, true, clean)).toBe(W.comfortSteps);
+  });
+  it('steps down after a leak or a lost page, never below none', () => {
+    expect(nextComfort(3, true, { ...clean, leaks: 1 })).toBe(2);
+    expect(nextComfort(3, false, clean)).toBe(2);
+    expect(nextComfort(0, false, clean)).toBe(0);
+  });
+  it('holds after a clean page below three stars', () => {
+    expect(nextComfort(2, true, { correct: 60, errors: 40, leaks: 0 })).toBe(2);
+  });
+  it('lets a comfortable player have more to type', () => {
+    expect(comfortHeadroom(0)).toBe(W.headroom);
+    expect(comfortHeadroom(99)).toBeCloseTo(W.headroom + W.comfortStep * W.comfortSteps, 5);
+    expect(wordPaceScale(50, 150, 2)).toBeGreaterThan(wordPaceScale(50, 150, 0));
   });
 });
 

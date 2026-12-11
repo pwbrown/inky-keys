@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { GAME_CONFIG } from '../core/config';
 import { DEFAULT_KEYS } from '../core/config';
 import { APPRENTICE_CHAPTERS } from '../core/campaign';
 import { SAVE_VERSION, SaveFormatError, defaultSave, fromExport, migrate, toExport } from './schema';
@@ -412,5 +413,14 @@ describe('Learn to Type part two (version 28)', () => {
     expect(done).toMatchObject({ unlocked: 16, completed: true, finished: false });
     expect(migrate(v27({ unlocked: 9, stars: {}, completed: false })).apprentice).toMatchObject({ unlocked: 9, finished: false });
     expect(migrate({ ...defaultSave(), apprentice: { ...defaultSave().apprentice, finished: 'yes' } }).apprentice.finished).toBe(false);
+  });
+});
+
+describe('word-page comfort (version 29)', () => {
+  it('starts everyone at the old headroom and keeps a saved comfort in range', () => {
+    expect(migrate({ ...defaultSave(), version: 28, wordComfort: undefined }).wordComfort).toBe(0);
+    expect(migrate({ ...defaultSave(), wordComfort: 3 }).wordComfort).toBe(3);
+    expect(migrate({ ...defaultSave(), wordComfort: 99 }).wordComfort).toBe(GAME_CONFIG.apprentice.wordPace.comfortSteps);
+    expect(migrate({ ...defaultSave(), wordComfort: 1.5 }).wordComfort).toBe(0);
   });
 });

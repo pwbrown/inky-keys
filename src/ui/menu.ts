@@ -81,6 +81,8 @@ export interface ChapterEntry {
   fewLines: boolean;
   /** Cleared: the next chapter is open, or the letters or the course are finished. Counts towards its unit (milestone 54). */
   done: boolean;
+  /** The Learn to Type notebook in progress is on this chapter, past its first page (1-based page; milestone 55). */
+  atPage?: { page: number; pages: number } | null;
 }
 
 /** One chapter of the Contents page's "Accents" part. */
@@ -707,7 +709,8 @@ export class Menu {
   /** Learn to Type's table of contents: its six units (milestone 54), then the accents. */
   private contents(): HTMLElement[] {
     const chapters = this.hooks.chapters();
-    const nextOpen = [...chapters].reverse().find((c) => !c.locked);
+    // Focus starts on the chapter in progress (milestone 55), else the newest open one.
+    const nextOpen = chapters.find((c) => c.atPage) ?? [...chapters].reverse().find((c) => !c.locked);
     const current = nextOpen ? unitIndexOf(nextOpen.chapter) : 0;
     return [
       h('h2', { id: 'menu-title' }, [t('contents.title')]),
@@ -798,7 +801,8 @@ export class Menu {
                   ? t('contents.lockedLabel', { chapter: c.chapter + 1 })
                   : c.topic
                     ? t('contents.chapterTopicLabel', { chapter: c.chapter + 1, topic: c.topic, earned: c.stars.earned, max: c.stars.max })
-                    : t('contents.chapterLabel', { chapter: c.chapter + 1, keys: c.newKeys, earned: c.stars.earned, max: c.stars.max }),
+                    : t('contents.chapterLabel', { chapter: c.chapter + 1, keys: c.newKeys, earned: c.stars.earned, max: c.stars.max }) +
+                      (c.atPage ? `, ${t('contents.atPage', c.atPage)}` : ''),
                 onClick: () => this.hooks.onStartApprentice(c.chapter),
               },
               [
@@ -806,6 +810,7 @@ export class Menu {
                 h('span', { className: 'menu-detail' }, [
                   c.locked ? t('contents.locked') : (c.topic ?? t('contents.keys', { keys: c.newKeys })),
                   !c.locked && c.best ? ` · ${c.best}` : '',
+                  c.atPage ? ` · ${t('contents.atPage', c.atPage)}` : '',
                 ]),
                 h('span', { className: 'menu-stars', 'aria-hidden': 'true' }, [
                   c.locked ? '🔒' : `★ ${c.stars.earned}/${c.stars.max}`,

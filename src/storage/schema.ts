@@ -22,7 +22,7 @@ import { DEFAULT_LAYOUT_ID, isLayoutId } from '../content/layouts';
 import type { LayoutId } from '../content/layouts/types';
 import { DEFAULT_LANGUAGE, LANGUAGES, isLanguage, type Language } from '../core/languages';
 
-export const SAVE_VERSION = 28;
+export const SAVE_VERSION = 29;
 
 export interface KeyStat {
   /** Times typed correctly. */
@@ -231,6 +231,8 @@ export interface SaveData {
   paceLosses: number;
   /** Learn to Type's measure of how fast the player types on word pages, in keys per minute; 0 before the first (added in version 25; core/wordPace.ts). */
   typingCpm: number;
+  /** Learn to Type's steps of extra word-page headroom, earned by clearing word pages comfortably (added in version 29; core/wordPace.ts `nextComfort`). */
+  wordComfort: number;
   /** The Snob, the hidden difficulty above Expert (added in version 24; core/snob.ts). */
   snob: SnobProgress;
   /**
@@ -319,6 +321,7 @@ export function defaultSave(): SaveData {
     bossLosses: null,
     paceLosses: 0,
     typingCpm: 0,
+    wordComfort: 0,
     snob: { unlocked: false, run: 0 },
     fewLines: {},
   };
@@ -483,6 +486,7 @@ function sanitize(v: Json): SaveData {
     bossLosses: sanitizeBossLosses(v.bossLosses),
     paceLosses: Math.min(count(v.paceLosses), 1000),
     typingCpm: typeof v.typingCpm === 'number' && Number.isFinite(v.typingCpm) ? Math.min(Math.max(0, v.typingCpm), 2000) : 0,
+    wordComfort: Number.isInteger(v.wordComfort) ? Math.min(Math.max(0, v.wordComfort as number), GAME_CONFIG.apprentice.wordPace.comfortSteps) : 0,
     snob: {
       unlocked: isObject(v.snob) && v.snob.unlocked === true,
       run: isObject(v.snob) ? Math.min(count(v.snob.run), 1000) : 0,
@@ -749,6 +753,8 @@ const MIGRATIONS: Record<number, (save: Json) => Json> = {
     const opened = a.completed === true ? Math.max(unlocked, LETTER_CHAPTERS + 1) : unlocked;
     return { ...save, version: 28, apprentice: { ...a, unlocked: opened, finished: false } };
   },
+  // v29 adds Learn to Type's word-page comfort (milestone 55): everyone starts at the old headroom.
+  28: (save) => ({ ...save, version: 29, wordComfort: 0 }),
 };
 
 /** Load any supported save shape as the current version, or throw SaveFormatError. */
