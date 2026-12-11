@@ -1277,6 +1277,10 @@ export const en = {
   'mismatch.keep': 'Keep {picked}',
   'mismatch.switched.title': 'Keyboard: {computer}',
   'mismatch.switched.body': 'Change it any time in Settings.',
+  'discovery.powersOff.line': 'Want a plainer game? Powers can be turned off.',
+  'discovery.powersOff.button': 'Settings (S)',
+  'discovery.anotherLayout.line': 'Know your keys by heart? Try learning another layout.',
+  'discovery.anotherLayout.button': 'Show me (S)',
 
   // Accents (milestone 33): the key-steps card, help card and accent chapters.
   'accent.stepsLabel': 'To type {char}: {steps}',

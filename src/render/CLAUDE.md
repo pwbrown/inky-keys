@@ -8,7 +8,7 @@ Rendering reads `World` and never changes game state; clicks become intents that
   - It also draws the Nib, shots, smudges, squid and dark-boss effects, and builds `portraitTarget` (the creatures on tutorial cards; Carbon Copy's card draws its word and a blank copy side by side).
   - Other exports: `DisplayOptions`, `drawPage(paperStyle)`, `splatterColor`.
 - `hud.ts`: `Hud`, which shows the ink well, score, combo, page progress and the pause button.
-- `overlay.ts`: `Overlay`, the cards drawn in the canvas (page graded, chapter complete, game over). Also exports `overlayContent`, `themedHandsArt` and `difficultyLabel`.
+- `overlay.ts`: `Overlay`, the cards drawn in the canvas (page graded, chapter complete, game over). Also exports `overlayContent`, `themedHandsArt` and `difficultyLabel`. A chapter's end card can name a hidden feature (`OverlayContext.discovery`, milestone 57b): a chip and a `discovery` button.
 - `effects.ts`: `Effects`, short-lived visuals (splatters, popups, rings, banners, margin stains).
 - `shots.ts`: `InkShots`, the drops the Nib flicks. `aim.ts`: `intercept()`, the lead-aim maths for those shots.
 - `manuscript.ts`: the faint handwriting on the page (`Manuscript`), plus pure helpers `buildManuscript`, `revealWords` and `blotSpot`.

@@ -633,7 +633,7 @@ Good features go unused because nobody finds them: turning powers off sits in Se
 
 Built in parts:
 - **57a:** the layout request link and issue template; the mismatch note.
-- **57b:** `discoveries.ts`, the save field (save version 30) and the chapter card's note.
+- **57b:** `discoveries.ts`, the save field (save version 30, `SaveData.discoveries`: features named, features used, and whether the player ever changed layout) and the chapter card's note: a highlighter chip and a button, S on the keyboard. Powers off opens Settings › Help & hints over the card, and switching a power off there (or any time) counts as found; another layout goes to the menu with Settings › Language & keyboard open (the next page is already saved), until 57c's card. No note alongside "Ready for more?", so the card asks one thing.
 - **57c:** the main menu's "Did you know?" line and the "learn another layout" card with Make a player for it.
 - **57d:** release, docs and snapshots.
 

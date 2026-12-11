@@ -1,6 +1,6 @@
 # Next Milestone
 
-Claude Code session started 2026-12-11. 3 prompts.
+Claude Code session started 2026-12-11. 5 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -609,6 +609,438 @@ Shall I commit 57a?
 
   ```bash
   npm run transcript 2>&1 | tail -5 && git status --short docs/transcripts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Scanning the changed transcripts for private details using generic patterns.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  F="docs/transcripts/2026-12-11-next-milestone-980f3d6d.md docs/transcripts/2026-12-11-next-milestone-a3ec8269.md docs/transcripts/README.md"; grep -nEo "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" $F | grep -v noreply | head; grep -nEc "/Users/|/private/tmp" $F; grep -nEo "(sk-|ghp_|gho_|github_pat_|AKIA)[A-Za-z0-9_]{8,}" $F | head; grep -n "tool-results" $F | head -3
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/transcripts && for f in 2026-12-11-next-milestone-980f3d6d.md 2026-12-11-next-milestone-a3ec8269.md README.md; do echo "== $f"; grep -Eo "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" "$f" | grep -v noreply | sort -u | head; grep -Ec "/Users/|/private/tmp" "$f"; grep -Eo "(sk-|ghp_|gho_|github_pat_|AKIA)[A-Za-z0-9_]{8,}" "$f" | head; done
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -nE "/Users/|/private/tmp" 2026-12-11-next-milestone-980f3d6d.md 2026-12-11-next-milestone-a3ec8269.md | cut -c1-220
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The paths already show the username as `[removed]`, and there are no emails or tokens. Committing, leaving out `hands-edit.svg`, which isn't part of this work.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && git add docs src .github/ISSUE_TEMPLATE/layout_request.yml && git commit -q -F - <<'EOF'
+  Hidden features 57a: layout request link and keyboard mismatch note
+
+  - Milestone 57 (Hidden features) planned in REQUIREMENTS.md, in four parts
+  - "My layout isn't here" under Settings' and the welcome's layout lists opens
+    a pre-filled GitHub issue (new layout_request.yml template); a link only
+  - core/layoutMismatch.ts spots a computer typing another layout than the
+    player's, from the physical key of each character, with tests
+  - In solo play the note pauses th
+  … (311 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I committed 57a as `fc6b536` on `feat/m57-hidden-features`. Nothing is pushed.
+
+The commit includes the milestone 57 plan in REQUIREMENTS.md, the layout request link and issue template, the mismatch note and its tests, the strings, the folder maps, and the updated `docs/transcripts/`. Before committing I scanned the transcripts: no emails or tokens, and the home paths show the username as `[removed]`.
+
+I left `hands-edit.svg` out because it isn't part of this work. It's still untracked in the repo root.
+
+Next is 57b: the note on the chapter card, and the save change to version 30.
+
+## 🧑 Prompt
+
+> Start 57b
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  cat src/render/CLAUDE.md | grep -n "overlay" ; grep -n "onLink\|links\b\|CardLink\|linkId" src/render/overlay.ts | head -40
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 100,200p src/render/overlay.ts && grep -n "OverlayLinkId\|buttons.push\|id: '" src/render/overlay.ts | head -50
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 212,300p src/render/overlay.ts && sed -n 60,75p src/render/overlay.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "export function layoutButtons" -A30 src/render/cardButton.ts | head -40; grep -n "chips" src/render/overlay.ts | head -20; grep -n "IconId =" -A5 src/ui/icons.ts | head
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "'overlay.gameOver.mainMenu'\|'overlay.button.nextChapter'" src/i18n/en.ts; grep -n "| '" src/ui/icons.ts | tr -d ' \n'; echo; grep -n "pageBest = \|let pageBest" src/main.ts | head; sed -n 1200,1215p src/main.ts; grep -n "mode === 'practice'\|mode === 'free" src/main.ts | head -3
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Still reading main.ts, now how the page-cleared card gets its lines, so the note can be picked once per chapter card.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 2465,2560p src/main.ts; sed -n 2620,2635p src/main.ts; sed -n 1215,1300p src/main.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the save schema: I'm checking how a small per-player field like `nudges` is defined and migrated.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "nudges\|28:\|29:\|SAVE_VERSION\|snob" src/storage/schema.ts | head -40
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 225,260p src/storage/schema.ts; sed -n 318,335p src/storage/schema.ts; sed -n 485,510p src/storage/schema.ts; sed -n 750,762p src/storage/schema.ts; grep -n "29" src/storage/*.test.ts | head; grep -n "snob\|wordComfort" src/storage/transfer.ts src/storage/profiles.ts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I have what I need. Writing `src/core/discoveries.ts` and its tests.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -rn "export type GameMode" src/core; grep -n "finished\b\|finished:" src/storage/schema.ts | head -5; sed -n 419,440p src/storage/schema.test.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  cat > src/core/discoveries.ts <<'EOF'
+  /**
+   * Hidden features the game points out (milestone 57): which there are, and
+   * when each fits. A note on a chapter's end card names one that fits the
+   * moment, at most one a chapter, each only once; the main menu's "Did you
+   * know?" line (57c) names one not yet named or used. Both stay quiet while
+   * the player has tips turned off. Rules only: `src/main.ts` gathers the facts,
+   * shows the note and keeps `DiscoveryState` in the save.
+   */
+  import type { GameMode } from './campaign';
+  import type { Difficulty } from './config';
+
+  /** In the order they're o
+  … (4635 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The rules pass their tests. Next, the save field and the version 30 migration.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/storage/schema.ts'
+  s=open(p).read()
+  def rep(a,b):
+      global s
+      assert s.count(a)==1, a
+      s=s.replace(a,b)
+  rep("import { DEFAULT_NUDGES, type NudgeState } from '../core/nudges';","import { DEFAULT_NUDGES, type NudgeState } from '../core/nudges';\nimport { DEFAULT_DISCOVERIES, isDiscoveryId, type DiscoveryState } from '../core/discoveries';")
+  rep("export const SAVE_VERSION = 29;","export const SAVE_VERSION = 30;")
+  rep("""  fewLines: Record<string, number>;
+  }
+  ""","""  fewLines: Record<string, number>;
+    /** Hidden features named to this player or used by them (added
+  … (1889 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Save field done, migration tests pass. Next, the card itself in `src/render/overlay.ts`. First I'm checking how chips handle a longer line.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 745,790p src/render/overlay.ts; grep -n "note\b\|content.note\|noteText" src/render/overlay.ts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Chips shrink long text to fit, so a short line works as a chip. Editing the overlay.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/render/overlay.ts'
+  s=open(p).read()
+  def rep(a,b):
+      global s
+      assert s.count(a)==1, a
+      s=s.replace(a,b)
+  rep("export type OverlayLinkId = 'retry' | 'mainMenu';","/** `discovery`: the chapter card's note on a hidden feature opens its setting (milestone 57b). */\nexport type OverlayLinkId = 'retry' | 'mainMenu' | 'discovery';")
+  rep("""  /** Extra lines for a screen, e.g. best score or "New best score!". */
+    extraLines(world: World): string[];
+  }""","""  /** Extra lines for a screen, e.g. best score or "New best score!". */
+    extraLines(world: World): string[];
+    /
+  … (1077 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "actions.onLink = \|actions\.onLink =" -A20 src/main.ts | head -30; sed -n 2436,2450p src/main.ts; grep -n "const showNudge\|function showNudge" -A6 src/main.ts | head; grep -n "game.coop\b\|const solo\|isSolo" src/main.ts | head -5; grep -n "apprentice.finished" src/main.ts | head -3
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 2286,2290p src/main.ts && grep -n "awardPageStickers();" src/main.ts | head -3 && grep -n "if (game.phase === 'pageCleared') {" -A3 src/main.ts | head
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/main.ts'
+  s=open(p).read()
+  def rep(a,b):
+      global s
+      assert s.count(a)==1, a
+      s=s.replace(a,b)
+  rep("import { noteKey, suspectedLayout, type MismatchVotes } from './core/layoutMismatch';",
+  "import { noteKey, suspectedLayout, type MismatchVotes } from './core/layoutMismatch';\nimport { cardDiscovery, markNamed, markUsed, type DiscoveryId } from './core/discoveries';")
+  rep("""  let pageBest: { previous: number; isNew: boolean; score: number } | null = null;""",
+  """  let pageBest: { previous: number; isNew: boolean; score: number } | null = null;
+    /** The hidden fe
+  … (5452 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Typecheck passes. Updating the folder maps, then running the full check.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "schema.ts" src/storage/CLAUDE.md | head -3 && python3 - <<'EOF'
+  p='src/core/CLAUDE.md'
+  s=open(p).read()
+  a="- `layoutMismatch.ts`:"
+  s=s.replace(a,"- `discoveries.ts`: hidden features the game points out (milestone 57): `DISCOVERIES` (powers off, another layout, a layout request), `DiscoveryState` (named, used, `changedLayout`; kept as `SaveData.discoveries`), `cardDiscovery` (the one a chapter's end card names: fits the moment, not named or used, tips on, solo), `markNamed`, `markUsed`. `src/main.ts` picks it when a chapter's last page clears and the card shows it (`OverlayContext.disc
+  … (519 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Check passes (1032 tests). Now the browser. I'm looking for a dev shortcut to reach a chapter's end card quickly.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "params.get('\|searchParams.get('\|params.has('" src/main.ts | cut -c1-160 | head -30
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 3252,3290p src/main.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "export function setPhase" -A8 src/core/world.ts; grep -n "export function isLastPageOfChapter" -A4 src/core/*.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I'll start Free Play on Hard in the browser. Then I'll force the chapter's last page to clear from the console, to see the card.
+
+<details><summary>2 tool calls</summary>
+
+- **preview_start** `{"name":"inky-keys-fair-copy"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r=>setTimeout(r,1500)); [inkling.store.data.version, JSON.stringify(inkling.store.data.discoveries), inkling.store.data.layout, [...document.querySelectorAll('[data-id]')].map(e=>e.dataset.id).slice(0,30)]"}`
+
+</details>
+
+### 🤖 Claude
+
+The earlier save moved to version 30 with no features named yet. Opening Free Play.
+
+<details><summary>4 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"document.querySelector('[data-id=practice]').click(); await new Promise(r=>setTimeout(r,400)); [...document.querySelectorAll('[data-id]')].map(e=>e.dataset.id+':'+e.textContent.slice(0,25))"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"document.querySelector('[data-id=difficulty-hard]').click(); await new Promise(r=>setTimeout(r,200)); document.querySelector('[data-id=start]').click(); await new Promise(r=>setTimeout(r,1500)); const w=inkling.world; [w.phase, w.mode, w.difficulty, w.page.index, 
+… (19 more characters)`
+- **javascript_tool** `{"action":"javascript_exec","text":"document.querySelector('.dialog .tc-primary, .dialog button[type=submit]')?.click(); await new Promise(r=>setTimeout(r,600)); const w=inkling.world; w.page.index = w.page.pageCount-1; w.targets.length=0; w.phase='pageCleared'; w.events.push({type:'phase',phase:'pa
+… (174 more characters)`
+- **computer** `{"action":"screenshot"}`
+
+</details>
+
+### 🤖 Claude
+
+The note was picked and saved, but the briefing card my shortcut skipped is still on top. Closing it to see the chapter card.
+
+<details><summary>4 tool calls</summary>
+
+- **computer** `{"action":"left_click","coordinate":[581,371],"action_summary":"Closes the briefing card"}`
+- **computer** `{"action":"screenshot"}`
+- **computer** `{"action":"left_click","coordinate":[581,371],"action_summary":"Closes the second briefing card"}`
+- **computer** `{"action":"screenshot"}`
+
+</details>
+
+### 🤖 Claude
+
+My shortcut ran while the briefing was still up, and closing it moved the game on to chapter 2. Trying again from a clean page, with the saved note reset.
+
+<details><summary>2 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"inkling.store.update(s=>{s.discoveries={named:[],used:[],changedLayout:false}}); const w=inkling.world; w.page.index = w.page.pageCount-1; w.targets.length=0; w.phase='pageCleared'; w.events.push({type:'phase',phase:'pageCleared'}); await new Promise(r=>setTimeout
+… (129 more characters)`
+- **computer** `{"action":"screenshot"}`
+
+</details>
+
+### 🤖 Claude
+
+The card shows the note and a Settings (S) button. Pressing S, then turning a power off in Settings.
+
+<details><summary>3 tool calls</summary>
+
+- **computer** `{"action":"key","text":"s","action_summary":"Presses S on the chapter card"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r=>setTimeout(r,400)); const sel=document.querySelector('.dialog [aria-selected=true]')?.textContent; const box=document.querySelector('[data-id=powers-triggered]'); box.click(); await new Promise(r=>setTimeout(r,200)); [sel, inkling.world.phase,
+… (77 more characters)`
+- **computer** `{"action":"screenshot","scale":0.6}`
+
+</details>
+
+### 🤖 Claude
+
+S opens Settings › Help & hints over the card, and turning a power off counts as found. Next I'm closing Settings and testing the other note ("another layout") on Expert.
+
+<details><summary>2 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"[...document.querySelectorAll('.dialog button')].find(b=>b.textContent==='Done').click(); await new Promise(r=>setTimeout(r,300)); const w=inkling.world; const after1=w.phase; w.difficulty='expert'; w.phase='playing'; w.events.push({type:'phase',phase:'playing'});
+… (278 more characters)`
+- **computer** `{"action":"screenshot","scale":0.6}`
+
+</details>
+
+### 🤖 Claude
+
+On Expert the card names another layout, and it wraps neatly onto two rows. Clicking "Show me".
+
+<details><summary>5 tool calls</summary>
+
+- **computer** `{"action":"left_click","coordinate":[465,359],"action_summary":"Clicks the card's Show me button"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r=>setTimeout(r,500)); [inkling.world.phase, document.querySelector('.dialog [aria-selected=true]')?.textContent, !!document.querySelector('input[value=dvorak]'), !!document.querySelector('[data-id=layout-request]')]"}`
+- **read_console_messages** `{"onlyErrors":true}`
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='docs/REQUIREMENTS.md'
+  s=open(p).read()
+  a="- **57b:** `discoveries.ts`, the save field (save version 30) and the chapter card's note."
+  assert a in s
+  s=s.replace(a,"- **57b:** `discoveries.ts`, the save field (save version 30, `SaveData.discoveries`: features named, features used, and whether the player ever changed layout) and the chapter card's note: a highlighter chip and a button, S on the keyboard. Powers off opens Settings › Help & hints over the card, and switching a power off there (or any time) counts as found; another layout goes to the menu with Settings › Languag
+  … (373 more characters)
+  ```
+- **preview_stop** `{"serverId":"f89e98bf-93c0-4657-8787-e6ab03dc7cde"}`
+
+</details>
+
+### 🤖 Claude
+
+57b is built on `feat/m57-hidden-features`, not committed yet. `npm run check` (1032 tests) and `npm run build` pass, and I tried both notes in the browser.
+
+**When a note shows** (rules in [discoveries.ts](src/core/discoveries.ts), with tests):
+- At most one note, only when a chapter's last page clears.
+- Only in solo play, and only with "Show a tip" on.
+- Each feature is named once per player, and never if the player has already used it.
+- **Powers off:** after a Free Play chapter on Hard or Expert, while powers are on.
+- **Another layout:** after a Free Play chapter on Expert, or any chapter once Learn to Type is finished.
+- There's no note on a card that's already showing "Ready for more?", so the card only asks one thing.
+
+**On the card**, the note is a yellow chip ("Want a plainer game? Powers can be turned off.") with a button next to Next chapter. **S** on the keyboard does the same as the button:
+- **Settings (S)** opens Settings › Help & hints over the card. Switching a power off, there or any other time, counts as found.
+- **Show me (S)** goes back to the menu with Settings open on Language & keyboard. The next page is already saved. Layouts can't change while a page's card is up. 57c replaces this with the "learn another layout" card.
+
+**Save version 30:** the new `discoveries` field holds which features were named, which were used, and whether the player ever changed layout. That last part is for 57c's menu line, so 57c needs no further save change. My Dvorak save from earlier testing moved to version 30 with nothing named.
+
+One detail in the screenshots: "Know your keys by heart? Try learning another layout." is long enough that the chip shrinks its text a little. It's readable, but a shorter line would avoid that.
+
+The new French and Spanish lines are drafts, like 57a's.
+
+Shall I commit 57b?
+
+## 🧑 Prompt
+
+> Commit 57b
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  npm run transcript >/dev/null 2>&1; git status --short docs/transcripts; cd docs/transcripts && for f in $(git status --short . | awk '{print $2}' | sed 's|docs/transcripts/||'); do echo "== $f"; grep -Eo "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" "$f" | grep -v noreply | sort -u | head; grep -E "/Users/[a-z]" "$f" | grep -v "\[removed\]" | head -3; grep -Eo "(sk-|ghp_|gho_|github_pat_|AKIA)[A-Za-z0-9_]{8,}" "$f" | head; done
   ```
 
 </details>

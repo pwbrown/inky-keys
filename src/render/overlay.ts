@@ -62,7 +62,8 @@ export function themedHandsArt(layout: KeyboardLayout, keys: readonly string[], 
   }, options);
 }
 const PAD = 32;
-export type OverlayLinkId = 'retry' | 'mainMenu';
+/** `discovery`: the chapter card's note on a hidden feature opens its setting (milestone 57b). */
+export type OverlayLinkId = 'retry' | 'mainMenu' | 'discovery';
 
 /** A button on the card (M44). `confirm` is the Enter action. */
 export interface OverlayButton {
@@ -138,6 +139,11 @@ export interface StatTile {
 export interface OverlayContext {
   /** Extra lines for a screen, e.g. best score or "New best score!". */
   extraLines(world: World): string[];
+  /**
+   * A hidden feature to name on a chapter's end card (core/discoveries.ts):
+   * its one line, as a chip, and the label of the button that opens it.
+   */
+  discovery?(world: World): { line: string; button: string } | null;
 }
 
 /** Click handlers and lookups the overlay needs from the app. */
@@ -229,6 +235,8 @@ function phaseContent(world: World, context: OverlayContext): OverlayContent | n
       if (lastPage && world.inkRefilled > 0) chips.push(t('overlay.chapterCleared.refill', { ink: world.inkRefilled }));
       if (world.shieldEarned) chips.push(t('overlay.shieldEarned'));
       chips.push(...extra);
+      const found = lastPage ? (context.discovery?.(world) ?? null) : null;
+      if (found) chips.push(found.line);
       const daily = world.mode === 'daily' && world.daily;
       // Co-op: the first box is the team's score; the rest are this player's, and everyone gets a row.
       const team = teamRows(world, true);
@@ -256,6 +264,7 @@ function phaseContent(world: World, context: OverlayContext): OverlayContent | n
             : lastPage
               ? { id: 'confirm', label: t('overlay.button.nextChapter', { next: chapter + 1 }), icon: 'next' }
               : { id: 'confirm', label: t('overlay.button.nextPage'), icon: 'next' },
+          ...(found ? [{ id: 'discovery', label: found.button, icon: 'settings' } as const] : []),
           mainMenu(),
         ],
       };

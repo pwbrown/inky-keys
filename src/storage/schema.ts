@@ -17,12 +17,13 @@ import { isMechanic } from '../core/mechanics';
 import { readRunLog, type RunEnd } from '../core/runLog';
 import type { Grade } from '../core/grade';
 import { DEFAULT_NUDGES, type NudgeState } from '../core/nudges';
+import { DEFAULT_DISCOVERIES, isDiscoveryId, type DiscoveryState } from '../core/discoveries';
 import { DEFAULT_COSMETICS, UNLOCKS, type Cosmetics } from '../core/rewards';
 import { DEFAULT_LAYOUT_ID, isLayoutId } from '../content/layouts';
 import type { LayoutId } from '../content/layouts/types';
 import { DEFAULT_LANGUAGE, LANGUAGES, isLanguage, type Language } from '../core/languages';
 
-export const SAVE_VERSION = 29;
+export const SAVE_VERSION = 30;
 
 export interface KeyStat {
   /** Times typed correctly. */
@@ -240,6 +241,8 @@ export interface SaveData {
    * visit shows the next phrases (added in version 26; core/fewLines.ts).
    */
   fewLines: Record<string, number>;
+  /** Hidden features named to this player or used by them (added in version 30; core/discoveries.ts). */
+  discoveries: DiscoveryState;
 }
 
 /** The Snob's unlock: whether it's offered, and good Expert chapters in a row towards it. */
@@ -324,6 +327,7 @@ export function defaultSave(): SaveData {
     wordComfort: 0,
     snob: { unlocked: false, run: 0 },
     fewLines: {},
+    discoveries: structuredClone(DEFAULT_DISCOVERIES),
   };
 }
 
@@ -492,7 +496,15 @@ function sanitize(v: Json): SaveData {
       run: isObject(v.snob) ? Math.min(count(v.snob.run), 1000) : 0,
     },
     fewLines: sanitizeFewLines(v.fewLines),
+    discoveries: sanitizeDiscoveries(v.discoveries),
   };
+}
+
+/** Known feature ids, each once; anything else is dropped. */
+function sanitizeDiscoveries(v: unknown): DiscoveryState {
+  if (!isObject(v)) return structuredClone(DEFAULT_DISCOVERIES);
+  const ids = (list: unknown) => (Array.isArray(list) ? [...new Set(list.filter(isDiscoveryId))] : []);
+  return { named: ids(v.named), used: ids(v.used), changedLayout: v.changedLayout === true };
 }
 
 /** `fewLinesKey` strings to visit counts; anything else is dropped. */
@@ -755,6 +767,8 @@ const MIGRATIONS: Record<number, (save: Json) => Json> = {
   },
   // v29 adds Learn to Type's word-page comfort (milestone 55): everyone starts at the old headroom.
   28: (save) => ({ ...save, version: 29, wordComfort: 0 }),
+  // v30 adds the hidden features named or used (milestone 57): none yet for anyone.
+  29: (save) => ({ ...save, version: 30, discoveries: structuredClone(DEFAULT_DISCOVERIES) }),
 };
 
 /** Load any supported save shape as the current version, or throw SaveFormatError. */

@@ -16,6 +16,7 @@ import { openAccentIntro } from './ui/accentIntro';
 import type { Dictionary } from './content/vocabApi';
 import { LAYOUT_IDS, deadKeyMark, isLayoutId, layoutById, setLayoutPlatform } from './content/layouts';
 import { noteKey, suspectedLayout, type MismatchVotes } from './core/layoutMismatch';
+import { cardDiscovery, markNamed, markUsed, type DiscoveryId } from './core/discoveries';
 import type { LayoutId } from './content/layouts/types';
 import {
   autoPause,
@@ -227,6 +228,8 @@ async function main(): Promise<void> {
   let newlyMastered: string[] = [];
   /** How the page just finished compares with its best score, for the graded page. */
   let pageBest: { previous: number; isNew: boolean; score: number } | null = null;
+  /** The hidden feature named on this chapter's end card (core/discoveries.ts, milestone 57b), or null. */
+  let cardNote: DiscoveryId | null = null;
   /** Grades of the Daily Page's pages so far. */
   let dailyGrades: Grade[] = [];
   /** The Daily Page result just recorded, for its last card. */
@@ -333,6 +336,10 @@ async function main(): Promise<void> {
       onLink: (id) => actions.onLink(id),
       onPause: () => actions.pause(),
       extraLines: (w) => [...cardLines(w), ...stickerLines(w)],
+      discovery: (w) =>
+        cardNote && w.phase === 'pageCleared'
+          ? { line: t(`discovery.${cardNote}.line` as MessageKey), button: t(`discovery.${cardNote}.button` as MessageKey) }
+          : null,
     }, () => ({
       textScale: TEXT_SCALE[settings.textSize],
       reducedMotion: reducedMotion(settings, prefersReducedMotion()),
@@ -1155,6 +1162,7 @@ async function main(): Promise<void> {
     store.update((save) => {
       save.keys = remapSelection(from, to, save.keys, save.apprentice.unlocked, typeableAccents());
       save.layout = id;
+      save.discoveries = { ...save.discoveries, changedLayout: true };
     });
     applySave();
   };
@@ -1204,8 +1212,10 @@ async function main(): Promise<void> {
     });
   };
 
-  const openSettingsDialog = (tab?: SettingsTab) => {
-    if (dialogOpen || (game.phase !== 'ready' && game.phase !== 'paused')) return;
+  /** `overCard`: opened from a chapter card's note (milestone 57b), so the page-cleared card is fine too. */
+  const openSettingsDialog = (tab?: SettingsTab, overCard = false) => {
+    const phaseOk = game.phase === 'ready' || game.phase === 'paused' || (overCard && game.phase === 'pageCleared');
+    if (dialogOpen || !phaseOk) return;
     dialogOpen = true;
     openSettings(document.body, {
       settings,
@@ -1244,6 +1254,8 @@ async function main(): Promise<void> {
         onToggle: (kind, on) => {
           store.update((save) => {
             save.powers[kind] = on;
+            // Found by the player: never named to them after this (core/discoveries.ts).
+            if (!on) save.discoveries = markUsed(save.discoveries, 'powersOff');
           });
           refreshAbilities();
         },
@@ -1464,9 +1476,27 @@ async function main(): Promise<void> {
     });
 
   // Game-over card links.
+  /**
+   * The chapter card's note on a hidden feature (milestone 57b): powers are
+   * switched over the card; a layout is picked from the menu (the next page is
+   * already saved), since a page's keys can't change under it.
+   */
+  const openDiscovery = () => {
+    const id = cardNote;
+    if (!id || game.phase !== 'pageCleared') return;
+    if (id === 'powersOff') {
+      openSettingsDialog('help', true);
+    } else {
+      goToMenu();
+      openSettingsDialog('language');
+    }
+  };
+
   actions.onLink = (id) =>
     after(() => {
-      if (id === 'retry') {
+      if (id === 'discovery') {
+        openDiscovery();
+      } else if (id === 'retry') {
         retryAfterLoss(game);
         loop.reset();
       } else {
@@ -2467,6 +2497,7 @@ async function main(): Promise<void> {
         }
         break;
       case 'pageCleared':
+        cardNote = null;
         // A chapter got past: its game overs no longer count as being stuck.
         if (isLastPageOfChapter(game.page)) stuck.losses = 0;
         store.update((save) => {
@@ -2551,6 +2582,23 @@ async function main(): Promise<void> {
           recordResult(save, game.difficulty, game.stats.score, game.page.chapter + 1);
           save.notebook = snapshotNotebook(game, nextPagePosition(game.page));
         });
+        // A hidden feature that fits the end of this chapter, named once (core/discoveries.ts).
+        // Not alongside "Ready for more?", so the card asks one thing.
+        if (isLastPageOfChapter(game.page) && !pendingNudge) {
+          cardNote = cardDiscovery(
+            {
+              mode: game.mode,
+              difficulty: game.difficulty,
+              solo: !game.coop && !hosting,
+              tips: store.data.tutorials.enabled,
+              powersOn: store.data.powers.passive || store.data.powers.triggered,
+              courseFinished: store.data.apprentice.finished,
+            },
+            store.data.discoveries,
+          );
+          const named = cardNote;
+          if (named) store.update((save) => (save.discoveries = markNamed(save.discoveries, named)));
+        }
         awardPageStickers();
         showUnlocks();
         showNudge();
@@ -2813,6 +2861,8 @@ async function main(): Promise<void> {
         // On the page-cleared card, M goes to the menu (the next page is already saved).
         if (game.phase === 'pageCleared') {
           if (char.toLowerCase() === 'm') actions.onLink('mainMenu');
+          // S opens the hidden feature the chapter card names (milestone 57b).
+          if (char.toLowerCase() === 's' && cardNote) actions.onLink('discovery');
           return;
         }
         // With the wheel open, a number key picks its power (by physical key, so AZERTY's work

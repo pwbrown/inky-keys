@@ -424,3 +424,11 @@ describe('word-page comfort (version 29)', () => {
     expect(migrate({ ...defaultSave(), wordComfort: 1.5 }).wordComfort).toBe(0);
   });
 });
+
+describe('hidden features (version 30)', () => {
+  it('starts everyone with none named or used, and keeps only known ids once', () => {
+    expect(migrate({ ...defaultSave(), version: 29, discoveries: undefined }).discoveries).toEqual({ named: [], used: [], changedLayout: false });
+    const kept = migrate({ ...defaultSave(), discoveries: { named: ['powersOff', 'powersOff', 'nope'], used: ['anotherLayout', 3], changedLayout: true } });
+    expect(kept.discoveries).toEqual({ named: ['powersOff'], used: ['anotherLayout'], changedLayout: true });
+  });
+});
