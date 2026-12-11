@@ -637,6 +637,25 @@ Built in parts:
 - **57c:** the main menu's "Did you know?" line and the "learn another layout" card with Make a player for it. The line sits under the tiles, in highlighter: powers off once the player has played Hard or Expert (with powers on), another layout once they've played Expert or finished the course, the layout request once they've changed layout; **Show me** opens it and a quiet **×** puts it away, both counting it as named. The card offers every other layout (Dvorak and Colemak first), the steps for the player's kind of computer and the request link; the new player ("Sam · Dvorak", the name giving way to fit 20 characters) keeps the words language, tips seen and power switches, and a corner note says to switch the computer's keyboard. A chapter card's "Show me" now opens this card from the menu.
 - **57d:** release 2.63.0 (four notes: the hints, another layout, the mismatch note, the layout request). How to play (and its French and Spanish pages) says powers can be turned off and how to learn or ask for a layout; snapshots in `docs/progression/m57`, with a `hidden` tour.
 
+## Player feedback (milestone 58)
+
+Today the only way to tell us anything is About's "Ideas and bugs", which needs a GitHub account most players don't have, and there's nowhere to review the game. Decided 2026-12-11:
+- **The game still sends nothing.** Every route is a link the player opens in their browser, so `index.html`'s CSP doesn't change. `PRIVACY.md` gets a "Telling us what you think" section naming each place a link goes and whose privacy policy applies there.
+- **Two routes for players without GitHub: a form and an email.** The form is a hosted form service (Tally to start, to confirm: free, no account needed to answer, fields can be prefilled from the link). Email goes to an address on `inkykeys.com` forwarded with Cloudflare Email Routing, so no personal address is published. Both are prefilled from the game: game version, keyboard layout, words language, Mac or PC. Nothing else: no player name, no progress. GitHub stays the route for bugs and ideas from people who have an account.
+- **Reviews on itch.io.** An itch.io page for Inky Keys, where players rate and comment. The game and the site only link to it.
+- **A feedback card in the game.** About's "Ideas and bugs" becomes **Tell us what you think**, which opens a short card: **Fill in a form**, **Send an email**, **Review on itch.io**, and **Report a bug on GitHub** (the issue chooser, as today). One line under them says the game sends nothing itself. **Copy my runs** sits there too, for testers who want to paste them in.
+- **A feedback page on the website** (`site/<locale>/feedback.html`), written for grown-ups: what we'd like to hear, the same four routes, and a note that children's feedback is best sent by a parent or teacher. Linked from Parents and teachers and from GitHub's issue chooser (`.github/ISSUE_TEMPLATE/config.yml`).
+- **A gentle ask, twice at most.** One line, "What do you think of Inky Keys?", with **Tell us** and a quiet **×**; each moment asks once, and once answered or put away, that moment never asks again. Off with "Show a tip". Never mid-play, never in a L-Ink party, and never on a card that already has a note or "Ready for more?" (it waits for the next fitting card or visit instead).
+  - **Course finished:** on the card after Learn to Type's last Finale. Learn to Type speaks to a grown-up: "Ask a grown-up to tell us what you think", and **Tell us** opens the website's feedback page rather than the card.
+  - **After a week of play:** on the main menu, in the "Did you know?" line's place, once the player has played on 7 different days. When both would fit, the feedback line waits for the next visit.
+  - Rules in `src/core/feedbackAsk.ts`, pure and unit tested. The save keeps the days played (a count and the last day, not a list of dates) and which asks were shown or answered (save version 31).
+
+Built in parts:
+- **58a:** set-up outside the code (the owner's to do): the Tally form with its prefill fields, the email address and forwarding in Cloudflare, the itch.io page. Their URLs go in one place in the code.
+- **58b:** the feedback card, About's link, the website's feedback page (en, then fr and es drafts), the issue chooser link and `PRIVACY.md`.
+- **58c:** `feedbackAsk.ts`, the save fields (version 31) and the two asks.
+- **58d:** release 2.64.0, How to play and Parents and teachers mention the feedback page, snapshots in `docs/progression/m58`.
+
 ## 14. Open Questions / TODO
 
 - [x] **Theme, art direction and audio.** See [DESIGN.md](DESIGN.md) (Inkwell direction). Name: **Inky Keys**.

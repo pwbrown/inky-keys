@@ -45,6 +45,13 @@ Sur l'écran du **défi du jour**, tu peux copier ton résultat. Il est fabriqu�
 
 Le jeu garde une courte liste des endroits où tes dernières parties se sont arrêtées (les 50 dernières) : le jour, la version du jeu, le mode, la difficulté, le chapitre et la page, si tu as manqué d'encre, quitté ou fini, tes mots par minute et ta précision, et le nombre de touches en jeu. Pas de nom ni d'heure. Elle reste dans ta sauvegarde sur cet appareil et n'est pas incluse dans les liens de transfert. **Copier mes parties** dans **Gérer les sauvegardes** la met dans ton presse-papiers en texte simple : si tu aides à tester le jeu, tu peux la coller toi-même dans un message. Rien n'est jamais envoyé automatiquement.
 
-## Liens vers GitHub
+## Nous donner ton avis
 
-L'écran **À propos** a des liens vers le code source d'Inky Keys et vers un formulaire pour proposer des idées ou signaler des bogues, tous deux sur GitHub. Ce sont des liens ordinaires : le jeu n'envoie rien, et GitHub n'entend parler de toi que si tu cliques sur l'un d'eux, dans un nouvel onglet, sous la [déclaration de confidentialité de GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+L'écran **À propos** a un lien vers le code source d'Inky Keys sur GitHub et **Donne-nous ton avis**, une carte avec les endroits où nous écrire. Ce sont tous des liens ordinaires qui s'ouvrent dans ton navigateur ou ton application de messagerie : le jeu n'envoie rien, et chaque endroit n'entend parler de toi que si tu l'utilises, sous sa propre politique de confidentialité.
+
+- **Un court formulaire** sur [Tally](https://tally.so/privacy-policy). Le lien remplit la version du jeu, ta disposition de clavier, la langue des mots et si tu es sur Mac ou PC, pour qu'on sache ce que tu utilises. Rien d'autre : ni nom, ni progression. Tu peux modifier ou effacer ces champs avant d'envoyer.
+- **Un e-mail**, à une adresse en inkykeys.com. Ta messagerie s'ouvre avec les mêmes informations sous ton message ; efface-les si tu veux. Ton adresse ne sert qu'à te répondre.
+- **Un avis** sur [itch.io](https://itch.io/docs/legal/privacy-policy), où tu peux noter le jeu.
+- **GitHub**, pour signaler des bogues et proposer des idées si tu as un compte, sous la [déclaration de confidentialité de GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). **Ma disposition n'est pas là**, sous les listes de claviers, ouvre le formulaire de GitHub avec ta disposition déjà remplie.
+
+**Copier mes parties**, sur la même carte, met dans ton presse-papiers où tes dernières parties se sont arrêtées (voir **Aider à tester le jeu**), pour que tu le colles toi-même.

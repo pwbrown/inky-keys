@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { SITE_URL, loadAllPages, loadPages, markdownToHtml, pagePath, renderPage, sitemap } from '../scripts/site-pages.ts';
+import { SITE_URL, feedbackRoutesHtml, loadAllPages, loadPages, markdownToHtml, pagePath, renderPage, sitemap } from '../scripts/site-pages.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -8,7 +8,7 @@ describe('website pages (scripts/site-pages.ts)', () => {
   const pages = loadPages(root);
 
   it('has the guide, parents, privacy and 404 pages, each with a title and a search-sized description', () => {
-    expect(pages.map((p) => p.slug).sort()).toEqual(['404', 'how-to-play', 'parents-and-teachers', 'privacy']);
+    expect(pages.map((p) => p.slug).sort()).toEqual(['404', 'feedback', 'how-to-play', 'parents-and-teachers', 'privacy']);
     for (const page of pages) {
       expect(page.title, page.slug).toBeTruthy();
       expect(page.description.length, page.slug).toBeGreaterThan(20);
@@ -42,7 +42,7 @@ describe('website pages (scripts/site-pages.ts)', () => {
 
   it('has French pages under /fr/, with the accent help page, linked to the English ones', () => {
     const fr = loadPages(root, 'fr');
-    expect(fr.map((p) => p.slug).sort()).toEqual(['accents', 'how-to-play', 'parents-and-teachers', 'privacy']);
+    expect(fr.map((p) => p.slug).sort()).toEqual(['accents', 'feedback', 'how-to-play', 'parents-and-teachers', 'privacy']);
     const all = loadAllPages(root);
     for (const page of fr) {
       expect(page.description.length, page.slug).toBeLessThanOrEqual(170);
@@ -68,7 +68,7 @@ describe('website pages (scripts/site-pages.ts)', () => {
 
   it('has Spanish pages under /es/, linked to the English and French ones', () => {
     const es = loadPages(root, 'es');
-    expect(es.map((p) => p.slug).sort()).toEqual(['accents', 'how-to-play', 'parents-and-teachers', 'privacy']);
+    expect(es.map((p) => p.slug).sort()).toEqual(['accents', 'feedback', 'how-to-play', 'parents-and-teachers', 'privacy']);
     const all = loadAllPages(root);
     for (const page of es) {
       expect(page.description.length, page.slug).toBeLessThanOrEqual(170);
@@ -102,5 +102,18 @@ describe('website pages (scripts/site-pages.ts)', () => {
     expect(xml).toContain(`<loc>${SITE_URL}/fr/privacy/</loc>`);
     expect(xml).toContain(`<loc>${SITE_URL}/es/accents/</loc>`);
     expect(xml).toContain(`<loc>${SITE_URL}/es/how-to-play/</loc>`);
+  });
+});
+
+describe('the feedback page (milestone 58)', () => {
+  it('fills in its list of places, leaving out any not set up yet', () => {
+    for (const page of loadAllPages(root).filter((p) => p.slug === 'feedback')) {
+      expect(page.body, page.locale).not.toContain('data-feedback-routes');
+      expect(page.body, page.locale).toContain('https://github.com/pwbrown/inky-keys/issues/new/choose');
+    }
+    expect(feedbackRoutesHtml('en', { form: null, email: null, itch: null }).match(/<li>/g)).toHaveLength(1);
+    const all = feedbackRoutesHtml('en', { form: 'https://tally.so/r/x', email: 'hi@example.com', itch: 'https://example.itch.io/inky-keys' });
+    expect(all.match(/<li>/g)).toHaveLength(4);
+    expect(all).toContain('href="mailto:hi@example.com"');
   });
 });

@@ -153,3 +153,29 @@
   font-size: 0.95em;
   cursor: pointer;
 }
+
+/* "Tell us what you think" (milestone 58): the places, one per line, the first filled. */
+.feedback .feedback-links {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.feedback .feedback-link {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  color: var(--tc-ink);
+}
+
+.feedback .feedback-runs .linkish {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--tc-ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--tc-margin);
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}

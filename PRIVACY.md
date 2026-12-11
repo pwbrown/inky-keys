@@ -45,6 +45,13 @@ On the **Daily Challenge** screen you can copy your result. It's made on your de
 
 The game keeps a short list of where your recent runs ended (the last 50): the day, the game version, the mode, difficulty, chapter and page, whether you ran out of ink, left or finished, your words per minute and accuracy, and how many keys were in play. No names and no time of day. It stays in your save on this device and isn't included in transfer links. **Copy my runs** in **Manage saves** puts it on your clipboard as plain text, so if you're helping test the game you can paste it into a message yourself. Nothing is ever sent automatically.
 
-## Links to GitHub
+## Telling us what you think
 
-The **About** screen links to Inky Keys' source code and to a form for suggesting ideas or reporting bugs, both on GitHub. These are ordinary links: the game sends nothing, and GitHub only hears from you if you click one, in a new tab, under [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+The **About** screen links to Inky Keys' source code on GitHub and has **Tell us what you think**, a card of places to send feedback. They're all ordinary links that open in your browser or mail app: the game sends nothing, and each place only hears from you if you use it, under its own privacy policy.
+
+- **A short form** on [Tally](https://tally.so/privacy-policy). The link fills in the game's version, your keyboard layout, your words language and whether you're on a Mac or a PC, so we know what you're using. Nothing else: no name and no progress. You can change or clear those fields before you send it.
+- **Email**, to an address on inkykeys.com. Your mail app opens with the same facts under your message; delete them if you like. We only use your email to reply.
+- **A review** on [itch.io](https://itch.io/docs/legal/privacy-policy), where you can rate the game.
+- **GitHub**, for reporting bugs and suggesting ideas if you have an account, under [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). **My layout isn't here**, under the keyboard lists, opens GitHub's form with your layout filled in.
+
+**Copy my runs**, on the same card, puts where your recent runs ended on your clipboard (see **Helping test the game**), for you to paste in yourself.

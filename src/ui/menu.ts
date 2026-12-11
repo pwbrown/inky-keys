@@ -15,6 +15,7 @@ import { formatNumber, getLocale, t, tCount, type MessageKey } from '../i18n';
 import { LANGUAGE_NAMES } from '../core/languages';
 import { COURSE_UNITS, unitIndexOf, type UnitId } from '../core/units';
 import type { DiscoveryId } from '../core/discoveries';
+import { REPO_URL } from '../core/feedbackLinks';
 import { BADGES, MAX_NAME_LENGTH, type Badge } from '../storage/profiles';
 import { iconSvg, type IconId } from './icons';
 import { scrollArrows } from './scrollArrows';
@@ -40,9 +41,8 @@ export type MenuScreen =
   | 'challenge'
   | 'transfer';
 
-/** Inky Keys' source code and issue forms. */
-export const REPO_URL = 'https://github.com/pwbrown/inky-keys';
-export const ISSUES_URL = `${REPO_URL}/issues/new/choose`;
+/** Inky Keys' source code (core/feedbackLinks.ts keeps it with the other places to write to us). */
+export { REPO_URL };
 
 export interface PlayerEntry {
   id: string;
@@ -246,6 +246,8 @@ export interface MenuHooks {
   appVersion(): string;
   /** Open the release notes. */
   onWhatsNew(): void;
+  /** About's "Tell us what you think" (milestone 58): the feedback card. */
+  onFeedback(): void;
   daily(): DailyView;
   /** e.g. "#3 · not played yet" for the title screen. */
   dailyDetail(): string;
@@ -1720,14 +1722,14 @@ export class Menu {
       h('nav', { className: 'menu-tiles' }, [
         news,
         link('source', REPO_URL, t('about.source'), GITHUB_SVG),
-        link('suggest', ISSUES_URL, t('about.suggest'), iconSvg('words')),
+        this.tile('feedback', 'third', t('about.feedback'), () => this.hooks.onFeedback(), { icon: 'words', key: t('menu.key.feedback') }),
       ]),
       h('p', { className: 'menu-best' }, [t('about.why')]),
       // The website's plain pages (scripts/site-pages.ts), in a new tab so the game stays open.
       h(
         'p',
         { className: 'menu-best about-pages' },
-        (['how-to-play', 'parents-and-teachers', 'privacy'] as const).flatMap((slug, i) => [
+        (['how-to-play', 'parents-and-teachers', 'feedback', 'privacy'] as const).flatMap((slug, i) => [
           i > 0 ? ' · ' : '',
           h('a', { href: `${import.meta.env.BASE_URL}${slug}/`, target: '_blank', rel: 'noopener', 'data-id': `page-${slug}` }, [
             t(`about.page.${slug}` as MessageKey),

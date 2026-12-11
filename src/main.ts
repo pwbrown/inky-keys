@@ -18,6 +18,7 @@ import { LAYOUT_IDS, deadKeyMark, isLayoutId, layoutById, setLayoutPlatform } fr
 import { noteKey, suspectedLayout, type MismatchVotes } from './core/layoutMismatch';
 import { cardDiscovery, markNamed, markUsed, menuDiscovery, type DiscoveryId } from './core/discoveries';
 import { openAnotherLayout } from './ui/anotherLayout';
+import { openFeedback } from './ui/feedbackDialog';
 import type { LayoutId } from './content/layouts/types';
 import {
   autoPause,
@@ -52,7 +53,7 @@ import { improvedKeys } from './core/mastery';
 import { meanFinish } from './core/finishDistance';
 import { snobChapter, snobRun, unlocksSnob, watchesForSnob, watchPage, type ChapterWatch } from './core/snob';
 import { accuracy, wpm } from './core/stats';
-import { addRun, localDay, type RunEnd, type RunEnding } from './core/runLog';
+import { addRun, localDay, type RunEnd, type RunEnding, runLogText } from './core/runLog';
 import { COURSE_UNITS, endsUnit, unitIndexOf, unitOf } from './core/units';
 import { APPRENTICE_CHAPTERS, LAST_LETTER_CHAPTER, NEW_KEY_WEIGHT, isFinale, chapterTopic, type ChapterTopic, beginnerStars, lessonsFor, apprenticeKeys, apprenticePlan, chapterStars, newKeysFor, pageStars, starsForGrade, totalStars } from './core/campaign';
 
@@ -1495,6 +1496,20 @@ async function main(): Promise<void> {
     }
   };
 
+  /** "Tell us what you think" (milestone 58): from About. Only links; the game sends nothing. */
+  const openFeedbackCard = () => {
+    if (dialogOpen || game.phase !== 'ready') return;
+    dialogOpen = true;
+    openFeedback(document.body, {
+      facts: { version: APP_VERSION, layout: store.data.layout, lang: store.data.wordsLanguage, platform: settings.keyboardKind },
+      runsText: () => (store.data.runLog.length > 0 ? runLogText(store.data.runLog, APP_VERSION) : null),
+      onClose: () => {
+        dialogOpen = false;
+        menu.refresh();
+      },
+    });
+  };
+
   /** "Learn another layout" (milestone 57c): pick one and make a player for it. Only from the menu. */
   const openAnotherLayoutCard = () => {
     if (dialogOpen || game.phase !== 'ready') return;
@@ -2269,6 +2284,7 @@ async function main(): Promise<void> {
       const released = RELEASES.filter((r) => compareVersions(r.version, APP_VERSION) <= 0);
       openWhatsNew(released.slice(0, 1), released.slice(1), false);
     },
+    onFeedback: () => openFeedbackCard(),
   });
   // With more than one player, ask who's writing first.
   if (players.list.players.length > 1) menu.show('players');

@@ -20,6 +20,7 @@ import { ACCENT_CHAPTERS, howToType, type KeyStep } from '../src/core/accents';
 import { ES_ISO, FR_AZERTY, US_QWERTY, forPlatform } from '../src/content/layouts';
 import { LANGUAGE_NAMES } from '../src/core/languages';
 import type { KeyboardLayout, Platform } from '../src/content/layouts/types';
+import { FEEDBACK_LINKS, ISSUES_URL } from '../src/core/feedbackLinks';
 
 export const SITE_URL = 'https://inkykeys.com';
 
@@ -85,10 +86,47 @@ export function markdownToHtml(markdown: string): string {
   return out.join('\n');
 }
 
+/** The feedback page's list of places (milestone 58), per locale; a place not set up yet is left out. */
+const FEEDBACK_ROUTES: Record<SiteLocale, { form: string; email: string; review: string; bug: string }> = {
+  en: {
+    form: '<strong>A short form</strong>, no account needed',
+    email: '<strong>Email</strong> us at',
+    review: '<strong>A review</strong> on itch.io, where you can rate the game',
+    bug: '<strong>GitHub</strong>, if you have an account: report a bug or suggest an idea',
+  },
+  fr: {
+    form: '<strong>Un court formulaire</strong>, sans compte',
+    email: '<strong>Un e-mail</strong> à',
+    review: '<strong>Un avis</strong> sur itch.io, où vous pouvez noter le jeu',
+    bug: '<strong>GitHub</strong>, si vous avez un compte\u202f: signaler un bogue ou proposer une idée',
+  },
+  es: {
+    form: '<strong>Un formulario corto</strong>, sin cuenta',
+    email: '<strong>Un correo</strong> a',
+    review: '<strong>Una reseña</strong> en itch.io, donde puedes puntuar el juego',
+    bug: '<strong>GitHub</strong>, si tienes una cuenta: informar de un error o proponer una idea',
+  },
+};
+
+/** The `<ul data-feedback-routes></ul>` placeholder in site/<locale>/feedback.html, filled from src/core/feedbackLinks.ts. */
+export function feedbackRoutesHtml(locale: SiteLocale, links = FEEDBACK_LINKS): string {
+  const words = FEEDBACK_ROUTES[locale];
+  const items = [
+    links.form ? `<a href="${escapeHtml(links.form)}">${words.form}</a>` : null,
+    links.email ? `${words.email} <a href="mailto:${escapeHtml(links.email)}">${escapeHtml(links.email)}</a>` : null,
+    links.itch ? `<a href="${escapeHtml(links.itch)}">${words.review}</a>` : null,
+    `<a href="${ISSUES_URL}">${words.bug}</a>`,
+  ].filter(Boolean);
+  return `<ul class="feedback-routes">\n${items.map((item) => `  <li>${item}</li>`).join('\n')}\n</ul>`;
+}
+
 /** A page body file: `<!-- title: … -->` and `<!-- description: … -->`, then HTML. */
 function parsePage(slug: string, locale: SiteLocale, source: string): SitePage {
   const field = (name: string) => new RegExp(`<!--\\s*${name}:\\s*([\\s\\S]*?)\\s*-->`).exec(source)?.[1] ?? '';
-  const body = source.replace(/<!--[\s\S]*?-->\s*/g, '').trim();
+  const body = source
+    .replace(/<!--[\s\S]*?-->\s*/g, '')
+    .replace('<ul data-feedback-routes></ul>', () => feedbackRoutesHtml(locale))
+    .trim();
   return { slug, locale, title: field('title'), description: field('description'), body };
 }
 
@@ -98,6 +136,7 @@ const CHROME: Record<SiteLocale, { nav: [string, string][]; navLabel: string; pl
     nav: [
       ['how-to-play', 'How to play'],
       ['parents-and-teachers', 'For parents and teachers'],
+      ['feedback', 'Feedback'],
       ['privacy', 'Privacy'],
     ],
     navLabel: 'Inky Keys pages',
@@ -112,6 +151,7 @@ const CHROME: Record<SiteLocale, { nav: [string, string][]; navLabel: string; pl
       ['how-to-play', 'Comment jouer'],
       ['parents-and-teachers', 'Pour les parents et les enseignants'],
       ['accents', 'Taper les accents'],
+      ['feedback', 'Ton avis'],
       ['privacy', 'Confidentialité'],
     ],
     navLabel: 'Les pages d’Inky Keys',
@@ -126,6 +166,7 @@ const CHROME: Record<SiteLocale, { nav: [string, string][]; navLabel: string; pl
       ['how-to-play', 'Cómo jugar'],
       ['parents-and-teachers', 'Para familias y docentes'],
       ['accents', 'Escribir acentos'],
+      ['feedback', 'Tu opinión'],
       ['privacy', 'Privacidad'],
     ],
     navLabel: 'Páginas de Inky Keys',

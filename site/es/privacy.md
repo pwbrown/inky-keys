@@ -45,6 +45,13 @@ En la pantalla del **Reto diario** puedes copiar tu resultado. Se crea en tu dis
 
 El juego guarda una lista corta de dónde terminaron tus últimas partidas (las 50 últimas): el día, la versión del juego, el modo, la dificultad, el capítulo y la página, si te quedaste sin tinta, saliste o terminaste, tus palabras por minuto y tu precisión, y cuántas teclas había en juego. Sin nombres ni hora del día. Se queda en tus datos guardados en este dispositivo y no va en los enlaces de transferencia. **Copiar mis partidas** en **Gestionar datos guardados** la copia al portapapeles como texto, así que si ayudas a probar el juego puedes pegarla tú en un mensaje. Nunca se envía nada automáticamente.
 
-## Enlaces a GitHub
+## Darnos tu opinión
 
-La pantalla **Acerca de** tiene enlaces al código fuente de Inky Keys y a un formulario para proponer ideas o informar de errores, ambos en GitHub. Son enlaces normales: el juego no envía nada, y GitHub solo sabe de ti si haces clic en uno, en una pestaña nueva, según la [declaración de privacidad de GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+La pantalla **Acerca de** tiene un enlace al código fuente de Inky Keys en GitHub y **Danos tu opinión**, una tarjeta con los sitios donde escribirnos. Todos son enlaces normales que se abren en tu navegador o tu aplicación de correo: el juego no envía nada, y cada sitio solo sabe de ti si lo usas, según su propia política de privacidad.
+
+- **Un formulario corto** en [Tally](https://tally.so/privacy-policy). El enlace rellena la versión del juego, tu distribución de teclado, el idioma de las palabras y si usas Mac o PC, para que sepamos qué usas. Nada más: ni nombre ni progreso. Puedes cambiar o borrar esos campos antes de enviarlo.
+- **Un correo**, a una dirección de inkykeys.com. Tu aplicación de correo se abre con los mismos datos bajo tu mensaje; bórralos si quieres. Solo usamos tu dirección para responderte.
+- **Una reseña** en [itch.io](https://itch.io/docs/legal/privacy-policy), donde puedes puntuar el juego.
+- **GitHub**, para informar de errores y proponer ideas si tienes una cuenta, según la [declaración de privacidad de GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). **Mi distribución no está**, bajo las listas de teclados, abre el formulario de GitHub con tu distribución ya rellenada.
+
+**Copiar mis partidas**, en la misma tarjeta, copia al portapapeles dónde terminaron tus últimas partidas (ver **Ayudar a probar el juego**), para que lo pegues tú.

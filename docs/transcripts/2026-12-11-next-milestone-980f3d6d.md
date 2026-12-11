@@ -1,6 +1,6 @@
 # Next Milestone
 
-Claude Code session started 2026-12-11. 9 prompts.
+Claude Code session started 2026-12-11. 10 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -1835,3 +1835,137 @@ Shall I commit 57d and merge the branch into `main`?
   ```
 
 </details>
+
+### 🤖 Claude
+
+The transcript is clean. Committing 57d.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  git add docs src scripts site package.json package-lock.json && git commit -q -F - <<'EOF'
+  Hidden features: release 2.63.0 (milestone 57)
+
+  - Release notes for 2.63.0: the hints, learning another layout as a new
+    player, the keyboard mismatch note, and "My layout isn't here"
+  - How to play (en, fr, es site pages): powers can be turned off; learning
+    or asking for a layout
+  - Snapshot tour gains a "hidden" part; m57 shots and latest refreshed, with
+    an M57 section in docs/progression
+  - The menu's Show me and x stay on one line
+  - REQUIREMENTS updated; session transcript exported
+
+  Co-Authored-By:
+  … (85 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  git switch -q main && git merge --ff-only feat/m57-hidden-features 2>&1 | tail -2 && git branch -d feat/m57-hidden-features && npm run release:tag 2>&1 | tail -5 && git tag -l v2.63.0 && git log --oneline -1
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The tag script refuses because the tree isn't clean. That's only your untracked `hands-edit.svg`. I'll stash that one file, tag, and put it straight back.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  git stash push -q -u -m "hands-edit.svg while tagging" -- hands-edit.svg && npm run release:tag 2>&1 | tail -3; git stash pop -q && ls -la hands-edit.svg && git status --short && git tag -l v2.63.0 && git stash list | head -2
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Tagged, and `hands-edit.svg` is back, the same size as before. Updating memory.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory && python3 - <<'EOF'
+  p='hidden-features-m57.md'
+  s=open(p).read()
+  s=s.replace("description: Milestone 57 \"Hidden features\" (picked 2026-12-11), spec in REQUIREMENTS.md on feat/m57-hidden-features",
+  "description: Milestone 57 \"Hidden features\" released as 2.63.0 (merged to main and tagged 2026-12-11, not pushed)")
+  s=s.replace("The spec (parts 57a–d) is in docs/REQUIREMENTS.md, \"Hidden features (milestone 57)\", on branch feat/m57-hidden-features.",
+  "Built in four parts (57a–d, see docs/REQUIREMENTS.md \"Hidd
+  … (723 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory && sed -i '' 's/— being built as milestone 57 (see hidden-features-m57)/— done as milestone 57, 2.63.0 (see hidden-features-m57)/' MEMORY.md && grep -n "promote" MEMORY.md
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I committed 57d, fast-forwarded `main` to it (`a833747`) and deleted the `feat/m57-hidden-features` branch. Milestone 57 is complete as 2.63.0, tagged `v2.63.0` with `npm run release:tag`. Nothing is pushed: `main` and the tag are both local.
+
+The tag script refuses to run while anything in the tree is uncommitted. The only thing there was your `hands-edit.svg`, so I stashed that one file, made the tag and restored it right away. It's back in the repo root and still untracked, and the stash list is empty.
+
+Before or soon after you push, two things are still unchecked:
+- **Keyboard-switching steps:** the Mac and Windows menu paths on the learn-another-layout card were written from memory and need a look on real machines.
+- **The issue template:** the layout-request link opens GitHub's new-issue page, and its template only works there once `main` is pushed.
+
+The French and Spanish strings are drafts waiting for a native speaker, like earlier ones. Memory is updated with all of this.
+
+Push `main` and the `v2.63.0` tag to origin?
+
+## 🧑 Prompt
+
+> Push both
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  git push origin main 2>&1 | tail -3 && git push origin v2.63.0 2>&1 | tail -3 && git status -sb | head -1
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory && sed -i '' 's/merged into main and tagged v2.63.0 on 2026-12-11; main and the tag are not pushed yet./merged into main, tagged v2.63.0 and pushed (main and tag) on 2026-12-11./; s/description: Milestone 57 "Hidden features" released as 2.63.0 (merged to main and tagged 2026-12-11, not pushed)/description: Milestone 57 "Hidden features" released as 2.63.0 (merged, tagged and pushed 2026-12-11)/' hidden-features-m57.md && sed -i '' 's/released as 2.63.0 (merged and tagged 2026-12-11, not pushed)/released as 2.6
+  … (107 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  head -4 /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory/hidden-features-m57.md; grep -n "pushed" /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory/hidden-features-m57.md
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory && python3 - <<'EOF'
+  p='hidden-features-m57.md'
+  s=open(p).read()
+  s=s.replace('description: "Milestone 57 \\"Hidden features\\" (picked 2026-12-11), spec in REQUIREMENTS.md on feat/m57-hidden-features"','description: "Milestone 57 \\"Hidden features\\" released as 2.63.0 (merged, tagged and pushed 2026-12-11)"')
+  open(p,'w').write(s)
+  EOF
+  sed -n 3p hidden-features-m57.md
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I pushed `main` (now at `a833747`, up from `4c6303e`) and the `v2.63.0` tag to GitHub, and local `main` matches `origin/main`. The tag should start the Release workflow, which turns it into a GitHub Release with the 2.63.0 notes. I haven't checked that it ran.
+
+The "A keyboard layout" issue template is on GitHub now, so the "My layout isn't here" link opens a filled-in form.
+
+Still unchecked:
+- **Keyboard-switching steps:** the Mac and Windows menu paths on the learn-another-layout card were written from memory and need checking on real machines.
+- **Translations:** the French and Spanish strings are drafts waiting for a native speaker.
+
+Memory now records 2.63.0 as merged, tagged and pushed.
