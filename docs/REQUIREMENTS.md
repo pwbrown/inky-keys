@@ -622,6 +622,21 @@ The two things milestone 55's kid persona walkthrough (`docs/beginner-study/2026
 
 Built in one part, then release 2.62.0 (no save change).
 
+## Hidden features (milestone 57)
+
+Good features go unused because nobody finds them: turning powers off sits in Settings › Help & hints, the layout picker in Settings › Language & keyboard, and a player whose layout isn't there has no way to ask for it but About's "Ideas and bugs". Decided 2026-12-11:
+- **Two gentle places, both off with "Show a tip".** A **note on the chapter's end card**, at most one a chapter, one line naming a feature that fits the moment, with a button that opens the right setting. And a **"Did you know?" line on the main menu**, under the tiles, that opens it too. Each feature is named once on a chapter card; the menu line shows one not yet named or used, and goes once there are none. Which features, and when each fits, live in `src/core/discoveries.ts`, rules only. Kept per player in the save (which features were named or used).
+- **The features**, a short list to start: **powers off** (fits after a Free Play chapter on Hard or Expert); **learn another layout** (fits once Learn to Type's course is finished, or after a Free Play chapter on Expert); **a layout that isn't listed** (the menu line only, for a player who changed layout at least once). The Snob stays a secret: it shows once unlocked, as today.
+- **Learning another layout for fun** opens a short card: pick the layout, a line saying the computer's keyboard must be switched to it too (with How to play's steps for Mac and Windows), and **Make a player for it** ("Sam · Dvorak"), so Learn to Type starts at chapter 1 and the player's own progress stays as it is. No change to how switching layout works for a player.
+- **The computer doesn't match the layout.** The game reads the characters that arrive. When several in a row are what another known layout puts on that physical key (judged from `KeyboardEvent.code`) and not what the picked layout does, a note says once a visit: "Your computer is typing QWERTY. Switch it to Dvorak too, or pick QWERTY", with both choices. Pure rules in `src/core/` (`layoutMismatch`), so it can be unit tested.
+- **My layout isn't here.** Under the layout picker (Settings and the welcome's keyboard list), a quiet link opens GitHub's new-issue page with a new "A keyboard layout" template, its title and fields filled in from the game: the layout the player is using, the words language, Mac or PC. Only a link the player opens in their browser: the game sends nothing (no change to `PRIVACY.md`'s rules). Players without GitHub are a later milestone (player feedback).
+
+Built in parts:
+- **57a:** the layout request link and issue template; the mismatch note.
+- **57b:** `discoveries.ts`, the save field (save version 30) and the chapter card's note.
+- **57c:** the main menu's "Did you know?" line and the "learn another layout" card with Make a player for it.
+- **57d:** release, docs and snapshots.
+
 ## 14. Open Questions / TODO
 
 - [x] **Theme, art direction and audio.** See [DESIGN.md](DESIGN.md) (Inkwell direction). Name: **Inky Keys**.

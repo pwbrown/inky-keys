@@ -1270,6 +1270,13 @@ export const en = {
   'settings.tab.help': 'Help & hints',
   'settings.layoutHint': 'Typing in {language}? Many keyboards for it use {layout}.',
   'settings.layoutHint.switch': 'Switch to {layout}',
+  'layoutRequest.link': 'My layout isn’t here',
+  'mismatch.title': 'Your computer is typing {computer}',
+  'mismatch.line': 'Inky Keys is set to {picked}. Switch your computer’s keyboard to {picked}, or play with {computer}.',
+  'mismatch.use': 'Play with {computer}',
+  'mismatch.keep': 'Keep {picked}',
+  'mismatch.switched.title': 'Keyboard: {computer}',
+  'mismatch.switched.body': 'Change it any time in Settings.',
 
   // Accents (milestone 33): the key-steps card, help card and accent chapters.
   'accent.stepsLabel': 'To type {char}: {steps}',

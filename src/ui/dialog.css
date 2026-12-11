@@ -764,6 +764,13 @@
   color: var(--tc-ink-light);
 }
 
+/* "My layout isn't here" (ui/layoutRequest.ts): a quiet link, in the ink colour with a margin-red underline. */
+.layout-request a {
+  color: var(--tc-ink);
+  text-decoration-color: var(--tc-margin);
+  text-underline-offset: 0.15em;
+}
+
 /* Dialogs follow the game's color theme (REQUIREMENTS §10). */
 :root[data-theme='contrast'] :is(.dialog, .sticker-toast) {
   --tc-paper: #ffffff;

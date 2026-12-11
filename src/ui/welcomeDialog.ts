@@ -10,7 +10,8 @@
 import './dialog.css';
 import './welcome.css';
 import { LAYOUT_IDS } from '../content/layouts';
-import type { LayoutId } from '../content/layouts/types';
+import { layoutRequestLink } from './layoutRequest';
+import type { LayoutId, Platform } from '../content/layouts/types';
 import { LANGUAGES, LANGUAGE_NAMES, type Language } from '../core/languages';
 import { EXPERIENCES, type Experience } from '../core/onboarding';
 import { t, type MessageKey } from '../i18n';
@@ -32,6 +33,8 @@ export interface WelcomeOptions {
   badge: Badge;
   layout: LayoutId;
   wordsLanguage: Language;
+  /** Mac or PC (Settings' keyboard kind), for the layout request link. */
+  platform: Platform;
   /** The keys the first Learn to Type chapter teaches on a layout, for the "I'm new" answer (e.g. "F and J"). */
   firstKeys(layout: LayoutId): string;
   /** A player just added from the menu: they've picked a name and ink already, so start at the keyboard. */
@@ -173,6 +176,7 @@ export function openWelcomeDialog(host: HTMLElement, options: WelcomeOptions): {
           radios(t('settings.wordsLanguage'), LANGUAGES, chosen.wordsLanguage, (lang) => LANGUAGE_NAMES[lang], (lang) => {
             chosen.wordsLanguage = lang;
           }),
+          layoutRequestLink(() => ({ layout: chosen.layout, lang: chosen.wordsLanguage, platform: options.platform })),
         ]
       : [guessLine()]),
     h('div', { className: 'tc-actions' }, [

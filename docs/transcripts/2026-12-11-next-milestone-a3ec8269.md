@@ -1,6 +1,6 @@
 # Next Milestone
 
-Claude Code session started 2026-12-11. 3 prompts.
+Claude Code session started 2026-12-11. 4 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -819,3 +819,101 @@ I'll merge and tag as soon as the snapshot run ends. The transcript export and c
   ```
 
 </details>
+
+### 🤖 Claude
+
+Snapshots finished cleanly. Scanning the transcript changes for private details, using generic patterns only.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Scan transcripts for emails, paths and tokens
+
+  ```bash
+  for f in docs/transcripts/2026-12-11-next-milestone-a3ec8269.md docs/transcripts/2026-12-11-next-milestone-31f19999.md; do echo "== $f"; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" "$f" | sort -u | head; grep -cE "/Users/[a-z]" "$f"; grep -oE "(sk-|ghp_|gho_|xox[bp]-|AKIA)[A-Za-z0-9_-]{8,}" "$f" | head -3; grep -ciE "password|api[_-]?key|bearer " "$f"; done
+  ```
+- **Shell:** Look at the one flagged line
+
+  ```bash
+  grep -niE "password|api[_-]?key|bearer " docs/transcripts/2026-12-11-next-milestone-31f19999.md | cut -c1-200
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Clean: the one hit is an earlier scan command, and personal paths are already redacted. Committing.
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Commit the milestone on the branch
+
+  ```bash
+  git add docs/REQUIREMENTS.md docs/progression docs/transcripts eslint.config.js package.json package-lock.json scripts/snapshots.ts src && git status --short | grep -v "^M \|^A " ; git commit -q -F - <<'EOF'
+  Course loose ends: locked chapters say what opens them (milestone 56, 2.62.0)
+
+  - The first locked chapter, and the unit it starts, say "Finish chapter N first" (and so do their spoken labels)
+  - Carbon Copy's card shows the word and a blank copy side by side, and says a copy "has only lines"
+  - A briefing card with Carbon Copy gives every picture the wider column so the text lines up
+  - Strin
+  … (381 more characters)
+  ```
+- **Shell:** Fast-forward main and delete the branch
+
+  ```bash
+  git switch -q main && git merge --ff-only feat/m56-loose-ends | tail -1 && git branch -d feat/m56-loose-ends && git log --oneline -1
+  ```
+- **Shell:** Make the v2.62.0 release tag
+
+  ```bash
+  npm run release:tag 2>&1 | tail -6; git tag --list 'v2.62*'
+  ```
+- **Shell:** Set the stray file aside, tag, then restore it
+
+  ```bash
+  git stash push -q -u -m "hands-edit.svg while tagging" -- hands-edit.svg && npm run release:tag 2>&1 | tail -3; git stash pop -q && ls hands-edit.svg && git status --short && git tag -n3 v2.62.0
+  ```
+- **Shell:** Note the release in memory
+
+  ```bash
+  cd ~/.claude/projects/-Users-[removed]-projects-inky-keys/memory && sed -i '' 's/^Built on branch `feat\/m56-loose-ends`, not yet committed or released (plan: 2.62.0, no save change):/Released as 2.62.0: merged to main and tagged v2.62.0 on 2026-12-11, not pushed yet (no save change):/' loose-ends-m56.md && sed -i '' 's/on feat\/m56-loose-ends$/released as 2.62.0 (merged and tagged 2026-12-11, not pushed)/' MEMORY.md && grep -n "m56" MEMORY.md
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Milestone 56 is merged into `main` as 2.62.0 and tagged `v2.62.0`. Nothing has been pushed yet.
+
+- **Commit:** `4c6303e`, fast-forwarded onto `main`. The `feat/m56-loose-ends` branch is deleted.
+- **What players see:** two "What's new" lines. A locked chapter now tells you which chapter to finish first, and Carbon Copy's tip shows a word next to its blank copy.
+- **Snapshots:** there's a new `m56` folder, and the full `latest` set was retaken. The progression notes have an M56 section and a new column in the Contents comparison.
+- **Checks:** `npm run check` (1,019 tests) and `npm run build` both pass. I checked the transcript export for emails, personal paths and tokens and found none.
+
+One more change since you last looked: Carbon Copy's picture got a wider column, which pushed its text out of line with the other tips on the same card. Now, whenever Carbon Copy is on the card, every tip's picture uses the wider column, so all the text lines up.
+
+The tag script won't run with untracked files around, and `hands-edit.svg` (not mine) was in the folder. I stashed just that file while making the tag and restored it straight after, so it's back where it was.
+
+Shall I push `main` and the `v2.62.0` tag to GitHub?
+
+## 🧑 Prompt
+
+> Yes, push both
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Push main and the release tag
+
+  ```bash
+  git push origin main 2>&1 | tail -2 && git push origin v2.62.0 2>&1 | tail -2
+  ```
+- **Shell:** Note the push in memory
+
+  ```bash
+  cd ~/.claude/projects/-Users-[removed]-projects-inky-keys/memory && sed -i '' 's/(merged and tagged 2026-12-11, not pushed)/(merged, tagged and pushed 2026-12-11)/' MEMORY.md && sed -i '' 's/tagged v2.62.0 on 2026-12-11, not pushed yet/tagged v2.62.0 and pushed on 2026-12-11/' loose-ends-m56.md
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I pushed both to GitHub: `main` moved from `e2e7a8e` to `4c6303e`, and the `v2.62.0` tag is up. The tag starts the Release workflow, which should make the GitHub Release with the same two notes. I didn't watch it run, so I haven't confirmed that.

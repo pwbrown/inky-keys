@@ -14,7 +14,8 @@ import { stepText } from './ui/keySteps';
 import { openAccentHelp } from './ui/accentHelp';
 import { openAccentIntro } from './ui/accentIntro';
 import type { Dictionary } from './content/vocabApi';
-import { deadKeyMark, isLayoutId, layoutById, setLayoutPlatform } from './content/layouts';
+import { LAYOUT_IDS, deadKeyMark, isLayoutId, layoutById, setLayoutPlatform } from './content/layouts';
+import { noteKey, suspectedLayout, type MismatchVotes } from './core/layoutMismatch';
 import type { LayoutId } from './content/layouts/types';
 import {
   autoPause,
@@ -2736,6 +2737,55 @@ async function main(): Promise<void> {
     return true;
   };
 
+  /**
+   * The computer typing another layout than the player's (milestone 57a,
+   * core/layoutMismatch.ts): votes from keys typed in solo play, and a note
+   * once a visit that pauses the page and offers to play with that layout.
+   */
+  let mismatchVotes: MismatchVotes = {};
+  let mismatchNoted = false;
+  const watchLayout = (char: string, code: string | undefined): boolean => {
+    if (mismatchNoted || !code || game.phase !== 'playing' || game.coop || hosting || dialogOpen) return false;
+    const picked = layout();
+    const others = LAYOUT_IDS.filter((id) => id !== picked.id).map((id) => layoutById(id, store.data.wordsLanguage));
+    mismatchVotes = noteKey(mismatchVotes, picked, others, char, code);
+    const computer = suspectedLayout(mismatchVotes);
+    if (computer) showLayoutMismatch(picked.id, computer);
+    return computer !== null;
+  };
+  const showLayoutMismatch = (picked: LayoutId, computer: LayoutId) => {
+    mismatchNoted = true;
+    togglePause(game);
+    dialogOpen = true;
+    const names = { picked: t(`layout.${picked}` as MessageKey), computer: t(`layout.${computer}` as MessageKey) };
+    let resume = true;
+    openChoiceDialog(document.body, {
+      emoji: '⌨️',
+      title: t('mismatch.title', names),
+      lines: [t('mismatch.line', names)],
+      choices: [
+        {
+          id: 'mismatch-use',
+          label: t('mismatch.use', names),
+          primary: true,
+          onPick: () => {
+            resume = false;
+            goToMenu();
+            setLayout(computer);
+            showNoteToast(document.body, t('mismatch.switched.title', names), t('mismatch.switched.body'));
+          },
+        },
+        { id: 'mismatch-keep', label: t('mismatch.keep', names), onPick: () => {} },
+      ],
+      escapeId: 'mismatch-keep',
+      onClose: () => {
+        dialogOpen = false;
+        if (resume && game.phase === 'paused') togglePause(game);
+        loop.reset();
+      },
+    });
+  };
+
   // ⌘. or Ctrl+. works as Escape everywhere, for keyboards without one (M44).
   listenForCancelShortcut(window);
   bindKeyboard(
@@ -2788,6 +2838,8 @@ async function main(): Promise<void> {
           }
           return;
         }
+        // The key that brings the mismatch note isn't typed: the page is paused under it.
+        if (watchLayout(char, code)) return;
         typeChar(game, char);
       },
       // Only the host moves a co-op game on.
@@ -2976,6 +3028,7 @@ async function main(): Promise<void> {
       firstKeys: (id) => formatList(newKeysFor(layoutById(id), 0).map((key) => key.toUpperCase())),
       layout: guess.layout,
       wordsLanguage: guess.wordsLanguage,
+      platform: settings.keyboardKind,
       ...(added ? { skipName: true } : {}),
       // A backup opened over the welcome; once it's in, the welcome isn't needed.
       onBringProgress: () =>

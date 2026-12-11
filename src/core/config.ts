@@ -1083,6 +1083,14 @@ export const GAME_CONFIG = {
     /** Names and new words must appear at least this often (one mention is often a passing reference). */
     newMinCount: 2,
   },
+  /** The computer types another layout than the one picked (core/layoutMismatch.ts, milestone 57a). */
+  layoutMismatch: {
+    /**
+     * Keys in a row that another layout explains and the picked one doesn't,
+     * before the note. A key only the picked layout explains starts the count again.
+     */
+    keys: 6,
+  },
 };
 
 /** Page types for chapter `chapter` (0-based). */

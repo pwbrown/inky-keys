@@ -11,6 +11,7 @@ import { THEMES } from '../render/theme';
 import { HOLIDAY_LOOKS, KEYBOARD_KINDS, MOTION_SETTINGS, PAGE_WRITING, SCREEN_EFFECTS, TEXT_SIZES, type Settings } from '../settings';
 import { h, trapFocus } from './dom';
 import { iconSvg } from './icons';
+import { layoutRequestLink } from './layoutRequest';
 import { LANGUAGES, LANGUAGE_NAMES, type Language } from '../core/languages';
 
 export const SETTINGS_TABS = ['language', 'look', 'help'] as const;
@@ -238,6 +239,14 @@ export function openSettings(host: HTMLElement, options: SettingsDialogOptions):
       : null,
     layoutGroup,
     layoutHint,
+    // "My layout isn't here": a pre-filled request on GitHub (milestone 57a).
+    layoutGroup && currentLayout
+      ? layoutRequestLink(() => ({
+          layout: currentLayout ?? 'us-qwerty',
+          lang: options.wordsLanguage?.current ?? settings.menuLanguage,
+          platform: settings.keyboardKind,
+        }))
+      : null,
     radioGroup(
       t('settings.keyboardKind'),
       t('settings.keyboardKind.help'),

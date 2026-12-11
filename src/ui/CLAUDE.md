@@ -12,11 +12,12 @@ Plain DOM for accessibility. The UI holds no game state: the menu calls `MenuHoo
 - `partyStart.ts`: `startTogether`, which starts a party game or waits for busy guests.
 - `joinPrompt.ts`: `showJoinPrompt`, the "Race starting. Join?" prompt.
 - `welcomeDialog.ts`: `openWelcomeDialog`, the three-step first-run welcome. The name is optional (it says so), and the keyboard step shows its guess in one line until "Not right? Change it" opens the lists.
+- `layoutRequest.ts`: `layoutRequestLink`/`layoutRequestUrl`, the quiet "My layout isn't here" link under Settings' and the welcome's layout lists (milestone 57a): GitHub's new-issue page with `.github/ISSUE_TEMPLATE/layout_request.yml`, its `using` field filled in. A link only; the game sends nothing.
 - `briefingDialog.ts`: `openBriefingDialog`, the "New on this page" card (and `backspaceKeyboardSvg`, the Run-ons card's keyboard). Copy this file's pattern for new dialogs.
 - `accentIntro.ts`: `openAccentIntro`. `accentHelp.ts`: `openAccentHelp`. `keySteps.ts`: `keyStepsView`, the numbered keycap steps.
 - `unlockDialog.ts`: `openUnlockDialog`, the level-up unlocks. "Use it now" shows the change for `menu.equipShowMs` ("Using it ✓", the picture hops), then moves on to the next item, or closes the card after the last (`nextAfterEquip`); `src/main.ts` then calls `Renderer.showOff`.
 - `whatsNewDialog.ts`: `openWhatsNewDialog`, the release notes.
-- `choiceDialog.ts`: `openChoiceDialog`, a generic card with buttons and an optional quiet footer link, which Escape can pick (used for the mobile notice, Free Write's nudge, the few-lines page's offer and the "Unit finished" card).
+- `choiceDialog.ts`: `openChoiceDialog`, a generic card with buttons and an optional quiet footer link, which Escape can pick (used for the mobile notice, the keyboard mismatch note, Free Write's nudge, the few-lines page's offer and the "Unit finished" card).
 - `mobileNotice.ts`: `needsKeyboardNotice`, `isTouchOnly` and `markKeyboardNoticeSeen` (kept in localStorage).
 - `stickerToast.ts`: `showStickerToast` and `stickerArt`. `tipToast.ts`: `showTipToast`, `showNoteToast` and `tipBody` (the one-key power tips in Learn to Type). `wordsNote.ts`: `showWordsNote`/`hideWordsNote`, shown while the word pack loads.
 - `scrollArrows.ts`: the "there's more" chevrons.

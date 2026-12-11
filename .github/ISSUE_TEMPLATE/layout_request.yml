@@ -1,0 +1,35 @@
+name: A keyboard layout
+description: Ask for a keyboard layout Inky Keys doesn't have yet.
+title: "Layout: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for asking! Please don't include personal details like your full name, email or where you live.
+  - type: input
+    id: layout
+    attributes:
+      label: Which layout?
+      description: Its name, and the country or language it's for. A link to a picture of it helps.
+      placeholder: UK QWERTY, German QWERTZ, Latin American Spanish…
+    validations:
+      required: true
+  - type: input
+    id: using
+    attributes:
+      label: What you use in Inky Keys now
+      description: Filled in by the game when you come from it.
+      placeholder: us-qwerty, words in en, PC
+  - type: dropdown
+    id: why
+    attributes:
+      label: What would you use it for?
+      options:
+        - It's the keyboard I have
+        - I want to learn it
+        - Something else
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else?
