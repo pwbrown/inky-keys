@@ -775,15 +775,36 @@ Stickers arrive the moment they're earned, with a toast in the corner that doesn
 
 The snapshot tour adds `contents-locked-unit`, `contents-locked-chapter` and `briefing-carbon` (`-- <folder> looseEnds` takes only these). Both changes answer questions from milestone 55's kid persona walkthrough.
 
+### M57: Hidden features (2.63.0)
+
+| The menu's "Did you know?" | A chapter card's note |
+|---|---|
+| <img src="m57/menu-did-you-know.png" width="420" alt="The main menu; under the tiles a yellow line: Did you know? You can learn another keyboard layout, just for fun. Show me, and a small ×"> | <img src="m57/chapter-card-discovery.png" width="420" alt="Chapter 1 complete card with a yellow chip: Want a plainer game? Powers can be turned off. Buttons: Chapter 2 (Enter), Settings (S), Main menu (M)"> |
+| One hidden feature, from what the player has done. | The end of a Hard or Expert chapter names one, once. |
+
+| Learn another layout | The keyboard doesn't match |
+|---|---|
+| <img src="m57/another-layout.png" width="420" alt="Learn another layout: Dvorak picked, with Colemak, French AZERTY and Spanish; It gets a player of its own: Player 1 · Dvorak; steps to switch a Mac to it; My layout isn't here; buttons Make a player for it and Not now"> | <img src="m57/layout-mismatch.png" width="420" alt="Your computer is typing Dvorak. Inky Keys is set to US QWERTY. Switch your computer's keyboard to US QWERTY, or play with Dvorak. Buttons: Play with Dvorak, Keep US QWERTY"> |
+| A player of its own, starting at chapter 1. | Spotted from the physical keys, once a visit. |
+
+**New:**
+- **"Did you know?"** under the main menu's tiles: turning powers off (after playing Hard or Expert), learning another layout (after Expert or the whole course), asking for a missing layout (after changing layout). Show me opens it; × puts it away.
+- **A note on a chapter's end card**, at most one, each feature once: powers off after a Free Play chapter on Hard or Expert (Settings over the card), another layout after Expert or once the course is finished. S on the keyboard.
+- **Learn another layout:** pick one, see how to switch the computer, and make a player for it ("Player 1 · Dvorak"), so the course starts again and the player's own progress stays.
+- **The keyboard doesn't match:** six keys in a row that another layout explains pause the page and offer to play with it.
+- **My layout isn't here,** under the layout lists in Settings, the welcome and the new card, opens a filled-in GitHub issue (a link only).
+
+The snapshot tour adds `menu-did-you-know`, `another-layout`, `chapter-card-discovery` and `layout-mismatch` (`-- <folder> hidden` takes only these).
+
 ## Keeping this up to date
 
 At the end of each milestone, run:
 
 ```bash
-npm run snapshots -- m56
+npm run snapshots -- m57
 ```
 
-That writes a standard set of shots to `docs/progression/m56/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, party-start, coop, coop-card, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, powers, wheel, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, speed-test-menu, speed-test-passages, free-play-snob, snob-toast, snob-game-over, few-lines-offer, contents-few-lines, few-lines, few-lines-card, contents-part-two, chapter-intro-capitals, few-lines-enter, contents-units, unit-finished, contents-unit, contents-resume, chapter-in-progress, contents-locked-unit, contents-locked-chapter, briefing-carbon, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m56 holidays` takes only the holiday shots, `-- m56 fewLines` only A few lines, `-- m56 partTwo` only part two, `-- m56 units` only the units, `-- m56 resume` only the chapter in progress, and `-- m56 looseEnds` only the locked hints and Carbon Copy's card. Then:
+That writes a standard set of shots to `docs/progression/m57/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, party-start, coop, coop-card, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, powers, wheel, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, speed-test-menu, speed-test-passages, free-play-snob, snob-toast, snob-game-over, few-lines-offer, contents-few-lines, few-lines, few-lines-card, contents-part-two, chapter-intro-capitals, few-lines-enter, contents-units, unit-finished, contents-unit, contents-resume, chapter-in-progress, contents-locked-unit, contents-locked-chapter, briefing-carbon, menu-did-you-know, another-layout, chapter-card-discovery, layout-mismatch, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m57 holidays` takes only the holiday shots, `-- m57 fewLines` only A few lines, `-- m57 partTwo` only part two, `-- m57 units` only the units, `-- m57 resume` only the chapter in progress, `-- m57 looseEnds` only the locked hints and Carbon Copy's card, and `-- m57 hidden` only the hidden features. Then:
 
 1. Run `npm run snapshots -- latest` too, so the "Latest" column matches.
 2. Add a section under **Milestone by milestone** with one or two shots and what's **New** or **Changed**.

@@ -1,6 +1,6 @@
 # Next Milestone
 
-Claude Code session started 2026-12-11. 7 prompts.
+Claude Code session started 2026-12-11. 9 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -1460,6 +1460,378 @@ Shall I commit 57c?
 
   ```bash
   npm run transcript >/dev/null 2>&1; git status --short docs/transcripts; for f in $(git status --short docs/transcripts | awk '{print $2}'); do echo "== $f"; grep -Eo "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" "$f" | grep -v noreply | sort -u | head; grep -E "/Users/[a-z]" "$f" | grep -v "\[removed\]" | head -3; grep -Eo "(sk-|ghp_|gho_|github_pat_|AKIA)[A-Za-z0-9_]{8,}" "$f" | head; done
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The transcript is clean. Committing.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  git add docs src && git commit -q -F - <<'EOF'
+  Hidden features 57c: "Did you know?" line and learn another layout
+
+  - The main menu names one hidden feature under the tiles, from what the
+    player has done (core/discoveries.ts menuDiscovery, with tests); Show me
+    opens it and a quiet x puts it away
+  - "Learn another layout" card (ui/anotherLayout.ts): pick a layout, steps to
+    switch the computer to it, the layout request link, and Make a player for
+    it ("Sam · Dvorak", storage/profiles.ts layoutPlayerName)
+  - The new player starts Learn to Type at chapter 1 and keeps the words
+    language, tips
+  … (332 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I committed 57c as `aa63bed` on `feat/m57-hidden-features`. The branch now holds 57a, 57b and 57c, and nothing is pushed.
+
+The commit includes the updated transcript. I checked it first: no emails, tokens or home paths. `hands-edit.svg` is still left out.
+
+57d is what's left:
+- The release entry and version bump to 2.63.0.
+- Updates to the player-facing docs: How to play and the site pages.
+- The milestone 57 snapshots.
+- Merging into `main`.
+
+Shall I start 57d?
+
+## 🧑 Prompt
+
+> Start 57d
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  cat docs/RELEASING.md; sed -n 1,40p src/core/releases.ts; grep -n "version" package.json | head -2; grep -n "release.2.62" src/i18n/en.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/core/releases.ts'
+  s=open(p).read()
+  a="""export const RELEASES: readonly Release[] = [
+  """
+  s=s.replace(a,a+"""  {
+      version: '2.63.0',
+      date: '2026-12-11',
+      notes: ['release.2.63.0.didYouKnow', 'release.2.63.0.anotherLayout', 'release.2.63.0.mismatch', 'release.2.63.0.request'],
+      fixes: true,
+    },
+  """,1)
+  open(p,'w').write(s)
+  p='src/i18n/en.ts'
+  s=open(p).read()
+  a="  'release.2.62.0.locked':"
+  s=s.replace(a,"""  'release.2.63.0.didYouKnow': 'Now and then, the menu or a chapter’s card points out something you might not have found, like turning powers off.',
+    're
+  … (563 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Release entry and version 2.63.0 are in. Now checking what How to play and the site pages say about layouts, powers and players.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n -i "layout\|dvorak\|power\|player" site/en/how-to-play.html site/en/parents-and-teachers.html | cut -c1-260; grep -n "'how\.\(powers\|settings\|layout\|players\)" src/i18n/en.ts | head
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 76,115p site/en/how-to-play.html; ls site; grep -n "Dvorak\|disposition\|distribución" site/fr/how-to-play.html site/es/how-to-play.html 2>/dev/null | cut -c1-200
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I'm adding two lines to How to play in all three languages: powers can be turned off, and learning a layout for fun (plus asking for a missing one).
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 112,125p site/fr/how-to-play.html; sed -n 113,126p site/es/how-to-play.html; grep -n "Eraser\|Gomme\|Borrador\|<h2>Pouvoirs\|<h2>Poderes" site/fr/how-to-play.html site/es/how-to-play.html
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 87,95p site/fr/how-to-play.html; sed -n 88,96p site/es/how-to-play.html
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  import re
+  edits = {
+  'site/en/how-to-play.html': [
+  ("  <li><strong>The Eraser</strong> forgives a wrong key, and a second of quick slips after it.</li>\n</ul>",
+   "  <li><strong>The Eraser</strong> forgives a wrong key, and a second of quick slips after it.</li>\n  <li>Want a plainer game? Powers can be turned off in <strong>Settings › Help &amp; hints</strong>.</li>\n</ul>"),
+  ("  text, high-contrast and night colors, reduced motion and sound controls.\n</p>",
+   "  text, high-contrast and night colors, reduced motion and sound controls.\n</p>\n<p>\n  Know your keyboard by heart?
+  … (2681 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -i '' 's/Réglages › Aide et astuces/Réglages › Aide et conseils/' site/fr/how-to-play.html && sed -i '' 's/Ajustes › Ayuda y pistas/Ajustes › Ayuda y consejos/' site/es/how-to-play.html && grep -c "Aide et conseils" site/fr/how-to-play.html; grep -c "Ayuda y consejos" site/es/how-to-play.html; sed -n '/## How to take/,$p' docs/progression/README.md | head -60; tail -40 docs/progression/README.md | head -5
+  ```
+
+</details>
+
+### 🤖 Claude
+
+How to play is updated in all three languages, using the game's own tab names. Now the snapshot steps from the progression README.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "^## \|^### " docs/progression/README.md | tail -12
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 765,820p docs/progression/README.md; ls docs/progression/m56 | head; grep -n "m56\|'m5[0-9]'\|extra" scripts/snapshots.ts | head -30
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I'll add tour steps for the new screens, so every later milestone captures them too. Reading how the 56 steps are written.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "looseEnds\|contents-locked-unit\|briefing-carbon" scripts/snapshots.ts | head; wc -l scripts/snapshots.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 560,640p scripts/snapshots.ts; grep -n "type Step\|interface Step" -A25 scripts/snapshots.ts | head -45; grep -n "LOOSE_ENDS_TOUR" scripts/snapshots.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='scripts/snapshots.ts'
+  s=open(p).read()
+  a="/** Part two (M53): Contents' part-two heading"
+  new='''/** Hidden features (M57): a player who has played Expert, powers on, nothing named yet but powers off. */
+  const HIDDEN_START = `(() => {
+    const i = window.inkling;
+    i.store.update((s) => {
+      s.layout = 'us-qwerty';
+      s.notebook = null;
+      s.powers = { passive: true, triggered: true };
+      s.tutorials.enabled = true;
+      s.records.furthestChapter.expert = Math.max(s.records.furthestChapter.expert ?? 0, 3);
+      s.discoveries = { named: ['powersOff'], used: [], changedLayo
+  … (3060 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Tour steps written. Running just the new part first: `npm run snapshots -- m57 hidden`.
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  timeout 300 npm run snapshots -- m57 hidden 2>&1 | grep -v "file extension\|VITE_CONFIG" | tail -15; ls docs/progression/m57 2>/dev/null
+  ```
+- **Read** `docs/progression/m57/menu-did-you-know.png`
+- **Read** `docs/progression/m57/chapter-card-discovery.png`
+- **Read** `docs/progression/m57/layout-mismatch.png`
+- **Read** `docs/progression/m57/another-layout.png`
+
+</details>
+
+### 🤖 Claude
+
+All four shots look right. One small thing: the menu line's × drops onto its own line, so I'm keeping it with "Show me", then retaking.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/ui/menu.ts'
+  s=open(p).read()
+  a="""      h('button', { type: 'button', className: 'linkish', 'data-id': 'discovery-open', onClick: () => this.hooks.onDiscovery(id) }, [t('discovery.menu.open')]),
+        h(
+          'button',
+          { type: 'button', className: 'menu-discovery-close', 'data-id': 'discovery-dismiss', 'aria-label': t('discovery.menu.dismiss'), onClick: () => this.hooks.onDismissDiscovery(id) },
+          ['×'],
+        ),
+      ]);"""
+  assert a in s
+  s=s.replace(a,"""      // Show me and × stay together on one line.
+        h('span', { className: 'menu-discovery-acti
+  … (761 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 -c "
+  from PIL import Image; im=Image.open('docs/progression/m57/menu-did-you-know.png'); im.crop((380,640,900,740)).save('/tmp/claude-501/s/280683662005/scratchpad/line.png')" 2>&1 | tail -2
+  ```
+- **Read** `docs/progression/m57/menu-did-you-know.png`
+
+</details>
+
+### 🤖 Claude
+
+"Show me" and × now stay together. Now the full tours, `-- m57` and `-- latest`, in the background since they take a while.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  (npm run snapshots -- m57 && npm run snapshots -- latest) > /tmp/claude-501/s/280683662005/scratchpad/snapshots.log 2>&1; echo exit=$?; grep -c "\.png" /tmp/claude-501/s/280683662005/scratchpad/snapshots.log; grep -iE "error|fail|timed out" /tmp/claude-501/s/280683662005/scratchpad/snapshots.log | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+While those run, I'm writing the M57 section of the progression README and updating its snapshot list.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='docs/progression/README.md'
+  s=open(p).read()
+  a="## Keeping this up to date"
+  sec='''### M57: Hidden features (2.63.0)
+
+  | The menu's "Did you know?" | A chapter card's note |
+  |---|---|
+  | <img src="m57/menu-did-you-know.png" width="420" alt="The main menu; under the tiles a yellow line: Did you know? You can learn another keyboard layout, just for fun. Show me, and a small ×"> | <img src="m57/chapter-card-discovery.png" width="420" alt="Chapter 1 complete card with a yellow chip: Want a plainer game? Powers can be turned off. Buttons: Chapter 2 (Enter), Settings (S), Main men
+  … (3187 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The milestone section is in. The menu only shows the new line to some players, so I'm leaving the Side by side table alone. Running check while the snapshots finish.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  npm run check >/tmp/claude-501/s/280683662005/scratchpad/check.log 2>&1; echo check=$?; grep -E "Tests +[0-9]|✖|error TS" /tmp/claude-501/s/280683662005/scratchpad/check.log | head -5
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='docs/REQUIREMENTS.md'
+  s=open(p).read()
+  a="- **57d:** release, docs and snapshots."
+  assert a in s
+  s=s.replace(a,"- **57d:** release 2.63.0 (four notes: the hints, another layout, the mismatch note, the layout request). How to play (and its French and Spanish pages) says powers can be turned off and how to learn or ask for a layout; snapshots in `docs/progression/m57`, with a `hidden` tour.")
+  open(p,'w').write(s)
+  EOF
+  echo ok
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Check passes (1036 tests), and REQUIREMENTS records 57d. Waiting for the full snapshot run to finish.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  cat <temp file> cd /Users/[removed]/projects/inky-keys && git status --short | head -30; ls docs/progression/m57 | wc -l
+  ```
+- **Read** `docs/progression/m57/chapter-card-discovery.png`
+- **Read** `docs/progression/m57/menu-did-you-know.png`
+
+</details>
+
+### 🤖 Claude
+
+The full-tour shots match the quick ones. Removing the unused shots from `m57/`, then running the final build and transcript.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/progression/m57 && ls | grep -v -E "^(menu-did-you-know|another-layout|chapter-card-discovery|layout-mismatch)\.png$" | xargs rm -f && ls && cd /Users/[removed]/projects/inky-keys && git status --short docs/progression/latest | grep -c . && npm run build >/dev/null 2>&1; echo build=$?
+  ```
+
+</details>
+
+### 🤖 Claude
+
+57d is ready on `feat/m57-hidden-features`, not committed yet. `npm run check` (1036 tests) and `npm run build` pass.
+
+- **Release 2.63.0:** a new entry in `src/core/releases.ts` with four player notes:
+  - the "Did you know?" hints
+  - learning another layout as a new player
+  - the mismatch note
+  - "My layout isn't here"
+
+  `package.json` and `package-lock.json` are bumped to 2.63.0.
+- **How to play** (English, French and Spanish site pages): one line saying powers can be turned off in Settings › Help & hints, and a short paragraph on learning a layout for fun, matching the computer's keyboard, and asking for a missing layout. The French and Spanish lines are drafts, like the others.
+- **Snapshots:**
+  - The tour has a new `hidden` part, so later milestones capture the four new screens: the menu line, the learn-another-layout card, the chapter card's note and the mismatch note.
+  - The full `m57` run and the `latest` run both finished cleanly. I kept only the four shots the progression README uses in `docs/progression/m57/`, and `latest/` is refreshed (51 files).
+  - The README has an M57 section, and its instructions now say `m57`.
+  - Side by side has no new column, since the menu line only shows for some players.
+- **Small fix from the snapshots:** on the menu line, "Show me" and × now stay together instead of × dropping onto its own line.
+
+Still to do, each when you ask: commit (with the transcript), fast-forward merge into `main`, delete the branch, and run `npm run release:tag` on `main`. Nothing gets pushed.
+
+Shall I commit 57d and merge the branch into `main`?
+
+## 🧑 Prompt
+
+> Commit and merge
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  npm run transcript >/dev/null 2>&1; for f in $(git status --short docs/transcripts | awk '{print $2}'); do echo "== $f"; grep -Eo "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" "$f" | grep -v noreply | sort -u | head; grep -E "/Users/[a-z]" "$f" | grep -v "\[removed\]" | head -3; grep -Eo "(sk-|ghp_|gho_|github_pat_|AKIA)[A-Za-z0-9_]{8,}" "$f" | head; done
   ```
 
 </details>

@@ -623,6 +623,67 @@ const LOOSE_ENDS_TOUR: Step[] = [
   { open: '?season=none&boss=carbon' }, { wait: 1500 }, { shot: 'briefing-carbon' }, { key: 'Enter' },
 ];
 
+/** Hidden features (M57): a player who has played Expert, powers on, nothing named yet but powers off. */
+const HIDDEN_START = `(() => {
+  const i = window.inkling;
+  i.store.update((s) => {
+    s.layout = 'us-qwerty';
+    s.notebook = null;
+    s.powers = { passive: true, triggered: true };
+    s.tutorials.enabled = true;
+    s.records.furthestChapter.expert = Math.max(s.records.furthestChapter.expert ?? 0, 3);
+    s.discoveries = { named: ['powersOff'], used: [], changedLayout: false };
+  });
+  i.store.flush?.();
+  return 'ok';
+})()`;
+
+/** Past the briefings into play, then the chapter's last page cleared (so its card shows). */
+const HIDDEN_CHAPTER_END = `(async () => {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const w = window.inkling.world;
+  window.inkling.store.update((s) => { s.discoveries = { named: [], used: [], changedLayout: false }; });
+  for (let n = 0; n < 20 && w.phase !== 'playing'; n++) {
+    const dialog = document.querySelector('.dialog:not(.menu)');
+    if (dialog) [...dialog.querySelectorAll('button')].at(-1).click();
+    else window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true }));
+    await sleep(500);
+  }
+  w.page.index = w.page.pageCount - 1;
+  w.targets = [];
+  w.phase = 'pageCleared';
+  w.events.push({ type: 'phase', phase: 'pageCleared' });
+  return 'ok';
+})()`;
+
+/** Into the next page, then six keys as a Dvorak computer types f (the key US QWERTY calls Y). */
+const HIDDEN_MISMATCH = `(async () => {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const w = window.inkling.world;
+  for (let n = 0; n < 20 && w.phase !== 'playing'; n++) {
+    const dialog = document.querySelector('.dialog:not(.menu)');
+    if (dialog) [...dialog.querySelectorAll('button')].at(-1).click();
+    else window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true }));
+    await sleep(500);
+  }
+  for (let n = 0; n < 6; n++) {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', code: 'KeyY', bubbles: true }));
+    window.dispatchEvent(new KeyboardEvent('keyup', { key: 'f', code: 'KeyY', bubbles: true }));
+    await sleep(80);
+  }
+  return 'ok';
+})()`;
+
+/** Hidden features (M57): the menu's "Did you know?" line, the learn-another-layout card, a chapter card's note and the mismatch note. `-- <folder> hidden` takes only these. */
+const HIDDEN_TOUR: Step[] = [
+  { open: '?season=none' }, { eval: HIDDEN_START }, { wait: 600 }, { open: '?season=none' },
+  { eval: `document.querySelector('.menu-discovery')?.scrollIntoView({ block: 'center' })` }, { wait: 300 }, { shot: 'menu-did-you-know' },
+  { click: '[data-id=discovery-open]' }, { wait: 400 }, { shot: 'another-layout' }, { key: 'Escape' },
+  { click: '[data-id=practice]|Free Play' }, { click: '[data-id=difficulty-hard]' }, { click: '[data-id=start]' }, { wait: 1200 },
+  { eval: HIDDEN_CHAPTER_END }, { wait: 1200 }, { eval: CLEAR_TOASTS }, { shot: 'chapter-card-discovery' },
+  { key: 'Enter' }, { wait: 800 }, { eval: HIDDEN_MISMATCH }, { wait: 600 }, { eval: CLEAR_TOASTS }, { shot: 'layout-mismatch' }, { key: 'Escape' },
+];
+
 /** Part two (M53): Contents' part-two heading, the first capitals chapter's card, and A few lines with Enter at line ends. `-- <folder> partTwo` takes only these. */
 const PART_TWO_TOUR: Step[] = [
   { open: '?season=none' }, { eval: COURSE_OPEN }, { wait: 600 }, { open: '?season=none' },
@@ -738,6 +799,7 @@ const MAIN_TOUR: Step[] = [
   ...UNITS_TOUR,
   ...RESUME_TOUR,
   ...LOOSE_ENDS_TOUR,
+  ...HIDDEN_TOUR,
 ];
 
 
@@ -784,7 +846,7 @@ const SITE_TOUR: Step[] = [
 ];
 
 const TOUR: Step[] =
-  mode === 'holidays' ? HOLIDAY_TOUR : mode === 'social' ? SOCIAL_TOUR : mode === 'fewLines' ? FEW_LINES_TOUR : mode === 'partTwo' ? PART_TWO_TOUR : mode === 'units' ? UNITS_TOUR : mode === 'resume' ? RESUME_TOUR : mode === 'looseEnds' ? LOOSE_ENDS_TOUR : [...MAIN_TOUR, ...HOLIDAY_TOUR, ...SITE_TOUR];
+  mode === 'holidays' ? HOLIDAY_TOUR : mode === 'social' ? SOCIAL_TOUR : mode === 'fewLines' ? FEW_LINES_TOUR : mode === 'partTwo' ? PART_TWO_TOUR : mode === 'units' ? UNITS_TOUR : mode === 'resume' ? RESUME_TOUR : mode === 'looseEnds' ? LOOSE_ENDS_TOUR : mode === 'hidden' ? HIDDEN_TOUR : [...MAIN_TOUR, ...HOLIDAY_TOUR, ...SITE_TOUR];
 
 const server = await createServer({ root, logLevel: 'error', server: { port: 5199, strictPort: false } });
 await server.listen();

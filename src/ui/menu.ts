@@ -604,12 +604,15 @@ export class Menu {
       ' ',
       t(`discovery.${id}.menu` as MessageKey),
       ' ',
-      h('button', { type: 'button', className: 'linkish', 'data-id': 'discovery-open', onClick: () => this.hooks.onDiscovery(id) }, [t('discovery.menu.open')]),
-      h(
-        'button',
-        { type: 'button', className: 'menu-discovery-close', 'data-id': 'discovery-dismiss', 'aria-label': t('discovery.menu.dismiss'), onClick: () => this.hooks.onDismissDiscovery(id) },
-        ['×'],
-      ),
+      // Show me and × stay together on one line.
+      h('span', { className: 'menu-discovery-actions' }, [
+        h('button', { type: 'button', className: 'linkish', 'data-id': 'discovery-open', onClick: () => this.hooks.onDiscovery(id) }, [t('discovery.menu.open')]),
+        h(
+          'button',
+          { type: 'button', className: 'menu-discovery-close', 'data-id': 'discovery-dismiss', 'aria-label': t('discovery.menu.dismiss'), onClick: () => this.hooks.onDismissDiscovery(id) },
+          ['×'],
+        ),
+      ]),
     ]);
   }
 
