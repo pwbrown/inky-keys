@@ -14,6 +14,7 @@ import { UNLOCKS, isUnlocked, type CosmeticSlot, type Cosmetics, type Unlock } f
 import { formatNumber, getLocale, t, tCount, type MessageKey } from '../i18n';
 import { LANGUAGE_NAMES } from '../core/languages';
 import { COURSE_UNITS, unitIndexOf, type UnitId } from '../core/units';
+import type { DiscoveryId } from '../core/discoveries';
 import { BADGES, MAX_NAME_LENGTH, type Badge } from '../storage/profiles';
 import { iconSvg, type IconId } from './icons';
 import { scrollArrows } from './scrollArrows';
@@ -170,6 +171,12 @@ export interface DailyView {
 export interface MenuHooks {
   /** Saved notebook to continue, if any. */
   continueDetail(): string | null;
+  /** The hidden feature for the "Did you know?" line under the tiles (core/discoveries.ts menuDiscovery), or null. */
+  discovery(): DiscoveryId | null;
+  /** "Show me" on that line: opens the feature (and counts it as named). */
+  onDiscovery(id: DiscoveryId): void;
+  /** Its quiet ×: put away without opening (counts it as named). */
+  onDismissDiscovery(id: DiscoveryId): void;
   /** e.g. "Home row · 10 keys". */
   keysSummary(): string;
   /** A picture of the creature for a mechanic, as an image URL (shared with the briefing cards). */
@@ -520,6 +527,7 @@ export class Menu {
     const cont = this.hooks.continueDetail();
     const best = this.hooks.bestLine(this.hooks.selectedDifficulty());
     const player = this.hooks.activePlayer();
+    const discovery = this.discoveryLine();
     const globe = h('span', { className: 'menu-language-globe', 'aria-hidden': 'true' });
     globe.innerHTML = iconSvg('globe');
     return [
@@ -582,8 +590,27 @@ export class Menu {
         this.tile('saves', 'small', t('menu.saveData'), () => this.hooks.onSaveData(), { key: t('menu.key.saveData') }),
         this.tile('about', 'small', t('menu.about'), () => this.show('about'), { key: t('menu.key.about') }),
       ]),
+      ...(discovery ? [discovery] : []),
       h('p', { className: 'menu-best' }, [this.hooks.rankLine(), best ? h('br') : null, best]),
     ];
+  }
+
+  /** "Did you know?": one hidden feature, a Show me button and a quiet × (milestone 57c). */
+  private discoveryLine(): HTMLElement | null {
+    const id = this.hooks.discovery();
+    if (!id) return null;
+    return h('p', { className: 'menu-discovery', 'data-id': `discovery-${id}` }, [
+      h('span', { className: 'menu-discovery-label' }, [t('discovery.menu.title')]),
+      ' ',
+      t(`discovery.${id}.menu` as MessageKey),
+      ' ',
+      h('button', { type: 'button', className: 'linkish', 'data-id': 'discovery-open', onClick: () => this.hooks.onDiscovery(id) }, [t('discovery.menu.open')]),
+      h(
+        'button',
+        { type: 'button', className: 'menu-discovery-close', 'data-id': 'discovery-dismiss', 'aria-label': t('discovery.menu.dismiss'), onClick: () => this.hooks.onDismissDiscovery(id) },
+        ['×'],
+      ),
+    ]);
   }
 
   /** L-Ink's top-bar button, with a badge counting the other players while this tab is in a party. */

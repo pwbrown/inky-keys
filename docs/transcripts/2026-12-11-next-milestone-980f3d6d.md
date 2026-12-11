@@ -1,6 +1,6 @@
 # Next Milestone
 
-Claude Code session started 2026-12-11. 5 prompts.
+Claude Code session started 2026-12-11. 7 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -1041,6 +1041,425 @@ Shall I commit 57b?
 
   ```bash
   npm run transcript >/dev/null 2>&1; git status --short docs/transcripts; cd docs/transcripts && for f in $(git status --short . | awk '{print $2}' | sed 's|docs/transcripts/||'); do echo "== $f"; grep -Eo "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" "$f" | grep -v noreply | sort -u | head; grep -E "/Users/[a-z]" "$f" | grep -v "\[removed\]" | head -3; grep -Eo "(sk-|ghp_|gho_|github_pat_|AKIA)[A-Za-z0-9_]{8,}" "$f" | head; done
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The transcript is clean: no emails, tokens or home paths. Committing.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys && git add docs src && git commit -q -F - <<'EOF'
+  Hidden features 57b: a note on the chapter card
+
+  - core/discoveries.ts: which hidden features there are, when each fits the
+    end of a chapter, and which were named or used, with tests
+  - Save version 30 adds SaveData.discoveries (named, used, changedLayout)
+  - A chapter's end card names one fitting feature once, as a chip with a
+    button (S on the keyboard); not in parties, with tips off, or beside
+    "Ready for more?"
+  - Powers off opens Settings > Help & hints over the card; switching a power
+    off counts
+  … (302 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I committed 57b as `0e0af23` on `feat/m57-hidden-features`, after 57a. Nothing is pushed.
+
+The commit includes the updated transcript. I checked it first: no emails, tokens or home paths. `hands-edit.svg` is still left out.
+
+Next is 57c: the "Did you know?" line on the main menu, and the "learn another layout" card with "Make a player for it".
+
+## 🧑 Prompt
+
+> Start 57c
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -rn "Input Sources\|Input sources\|Time & language\|Time & Language" src/i18n/en.ts site/en 2>/dev/null | cut -c1-220 | head; grep -n "addPlayer\|createPlayer\|onAddPlayer\|newPlayer" src/main.ts src/storage/profiles.ts | head -20
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 1288,1298p src/i18n/en.ts; grep -n "export" src/storage/profiles.ts | head -30; grep -n "onAddPlayer\|addProfile\|createProfile\|players\.add\|onPlayerAdd" src/main.ts src/ui/menu.ts | head
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 1395,1440p src/main.ts; grep -n "switchPlayer\|const switchTo\|async function switchPlayer" src/main.ts | head -5; sed -n 95,160p src/storage/profiles.ts | grep -n "async\|add(" 
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 130,145p src/storage/profiles.ts; sed -n 1380,1397p src/main.ts; sed -n 46,62p src/storage/profiles.ts; grep -n "case 'title'" -A5 src/ui/menu.ts | head; grep -n "private title()" -A70 src/ui/menu.ts | grep -n "menu-tiles\|return \[\|h('nav'\|menu-footer\|lInk\|promo" | head
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 515,600p src/ui/menu.ts; grep -n "interface MenuHooks" -A6 src/ui/menu.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "export function recordResult" -A12 src/storage/progress.ts; grep -n "  best\|records\|bests:" src/storage/schema.ts | head -8
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Free Play records keep the furthest chapter for each difficulty, so that's my signal. Adding `menuDiscovery` to the core rules.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  cat >> src/core/discoveries.ts <<'EOF'
+
+  /** What the main menu knows about the player, for `menuDiscovery` (milestone 57c). */
+  export interface MenuFacts {
+    tips: boolean;
+    powersOn: boolean;
+    courseFinished: boolean;
+    /** Has played Free Play on Hard or Expert. */
+    playedHard: boolean;
+    /** Has played Free Play on Expert. */
+    playedExpert: boolean;
+  }
+
+  /** Whether a feature fits the main menu's "Did you know?" line, from what the player has done. */
+  function fitsMenu(id: DiscoveryId, f: MenuFacts, state: DiscoveryState): boolean {
+    switch (id) {
+      case 'powersOff':
+        return f.pow
+  … (2509 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Rules pass. Building the card, `src/ui/anotherLayout.ts`, in the style of the existing dialogs.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 50,90p src/ui/choiceDialog.ts; sed -n 60,100p src/ui/settingsDialog.ts
+  ```
+- **Wrote** `src/ui/anotherLayout.ts`
+
+</details>
+
+### 🤖 Claude
+
+Card written. Now the menu line: three new menu hooks, and a line under the tiles.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 170,180p src/ui/menu.ts && grep -n "rankLine()" src/ui/menu.ts | head -3 && grep -n "^\.menu-best" -A8 src/ui/menu.css
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/ui/menu.ts'
+  s=open(p).read()
+  def rep(a,b):
+      global s
+      assert s.count(a)==1, a
+      s=s.replace(a,b)
+  rep("""export interface MenuHooks {
+    /** Saved notebook to continue, if any. */
+    continueDetail(): string | null;""","""export interface MenuHooks {
+    /** Saved notebook to continue, if any. */
+    continueDetail(): string | null;
+    /** The hidden feature for the "Did you know?" line under the tiles (core/discoveries.ts menuDiscovery), or null. */
+    discovery(): DiscoveryId | null;
+    /** "Show me" on that line: opens the feature (and counts it as named). */
+    onDisc
+  … (2509 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -o "\-\-tc-[a-z-]*:" src/ui/dialog.css | sort -u
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "\-\-tc-highlight:" src/ui/dialog.css | head -3; sed -i '' 's/  background: color-mix(in srgb, var(--tc-highlighter, #f6e27a) 45%, transparent);/  background: var(--tc-highlight);/' src/ui/menu.css; grep -n "tc-highlight" src/ui/menu.css | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The menu line is done (it uses the theme's highlight colour). Adding a small helper for the new player's name, "Sam · Dvorak", so the layout name survives the 20-character limit.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/storage/profiles.ts'
+  s=open(p).read()
+  a="export function defaultPlayers("
+  s=s.replace(a,"""/**
+   * A player made for learning another layout (milestone 57c): "Sam · Dvorak".
+   * The player's name gives way first, so the layout always shows in full.
+   */
+  export function layoutPlayerName(name: string, layout: string, taken: readonly string[]): string {
+    const tail = ` · ${cleanName(layout)}`;
+    const room = Math.max(1, MAX_NAME_LENGTH - [...tail].length);
+    const head = [...cleanName(name)].slice(0, room).join('').trimEnd();
+    return uniqueName(`${head}${tail}`, taken);
+  }
+
+  … (550 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -i '' "s/import { FIRST_PLAYER_ID, MAX_NAME_LENGTH, PROFILES_KEY, PlayerStore, sanitizePlayers, saveKeyFor, uniqueName } from '.\/profiles';/import { FIRST_PLAYER_ID, MAX_NAME_LENGTH, PROFILES_KEY, PlayerStore, layoutPlayerName, sanitizePlayers, saveKeyFor, uniqueName } from '.\/profiles';/; s/toBe('Alexandria F · Colemak')/toBe('Alexandria · Colemak')/; s/toBe('Sam · Dvor (2)')/toBe('Sam · Dvorak (2)')/" src/storage/profiles.test.ts && npx vitest run src/storage/profiles.test.ts 2>&1 | grep -E "Tests|×|Expected|Received"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Helper passes. Now wiring the menu line and the card into `src/main.ts`.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  grep -n "continueDetail: \|continueDetail()" src/main.ts | head -3; grep -n "import.*profiles'" src/main.ts; grep -n "players.canAdd\|canAdd" src/main.ts src/storage/profiles.ts | head -3
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 1876,1884p src/main.ts; grep -n "players.list.players" src/main.ts | head -3; grep -n "const refreshTips\|const refreshAbilities" src/main.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/main.ts'
+  s=open(p).read()
+  def rep(a,b):
+      global s
+      assert s.count(a)==1, a
+      s=s.replace(a,b)
+  rep("import { cardDiscovery, markNamed, markUsed, type DiscoveryId } from './core/discoveries';",
+  "import { cardDiscovery, markNamed, markUsed, menuDiscovery, type DiscoveryId } from './core/discoveries';\nimport { openAnotherLayout } from './ui/anotherLayout';")
+  rep("import { PlayerStore, cleanName, saveKeyFor, uniqueName, type Player } from './storage/profiles';",
+  "import { PlayerStore, cleanName, layoutPlayerName, saveKeyFor, uniqueName, type Player } from './storag
+  … (4457 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Only the missing strings remain. Adding them in all three languages.
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  add={
+  'en':"""  'discovery.menu.title': 'Did you know?',
+    'discovery.menu.open': 'Show me',
+    'discovery.menu.dismiss': 'Not now',
+    'discovery.powersOff.menu': 'Powers can be turned off, for a plainer game.',
+    'discovery.anotherLayout.menu': 'You can learn another keyboard layout, just for fun.',
+    'discovery.layoutRequest.menu': 'If your keyboard layout isn’t listed, you can ask for it.',
+    'anotherLayout.title': 'Learn another layout',
+    'anotherLayout.intro': 'Learn to Type starts again at chapter 1 on the new layout. Your own progress stays as it is.',
+    'anotherLayout
+  … (4491 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -n 586,595p src/ui/menu.ts; grep -n "  private title(): HTMLElement\[\]" src/ui/menu.ts
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='src/ui/menu.ts'
+  s=open(p).read()
+  s=s.replace("""      this.discoveryLine(),
+        h('p', { className: 'menu-best' }, [this.hooks.rankLine(), best ? h('br') : null, best]),
+      ];""","""      ...(discovery ? [discovery] : []),
+        h('p', { className: 'menu-best' }, [this.hooks.rankLine(), best ? h('br') : null, best]),
+      ];""",1)
+  s=s.replace("""    const player = this.hooks.activePlayer();
+      const globe = h('span', { className: 'menu-language-globe', 'aria-hidden': 'true' });""","""    const player = this.hooks.activePlayer();
+      const discovery = this.discoveryLine(
+  … (243 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  grep -rln "MenuHooks\|new Menu(" src scripts | head; python3 - <<'EOF'
+  p='src/core/CLAUDE.md'
+  s=open(p).read()
+  a="`cardDiscovery` (the one a chapter's end card names: fits the moment, not named or used, tips on, solo), `markNamed`, `markUsed`."
+  assert a in s
+  s=s.replace(a,"`cardDiscovery` (the one a chapter's end card names: fits the moment, not named or used, tips on, solo), `menuDiscovery` (the main menu's \"Did you know?\" line, from what the player has done: Hard or Expert played, the course finished, a layout ever changed; 57c), `markNamed`, `markUsed`.")
+  open(p,'w').write(s)
+  p='src/ui/CL
+  … (803 more characters)
+  ```
+- **Shell:** Ran a command
+
+  ```bash
+  sed -i '' 's/`saveKeyFor(id)` gives `main` or `save:<id>`./`saveKeyFor(id)` gives `main` or `save:<id>`. `layoutPlayerName` names a player made for learning another layout ("Sam · Dvorak", milestone 57c)./' src/storage/CLAUDE.md && npm run check > /tmp/claude-501/s/280683662005/scratchpad/check.log 2>&1; echo check=$?; grep -E "Tests +[0-9]|error|✖|warning" /tmp/claude-501/s/280683662005/scratchpad/check.log | grep -v "VITE\|file extension" | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Check passes (1036 tests). Now the browser: the menu line, then the card and making a player.
+
+<details><summary>3 tool calls</summary>
+
+- **preview_start** `{"name":"inky-keys-fair-copy"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r=>setTimeout(r,1500)); inkling.store.update(s=>{s.discoveries={named:[],used:[],changedLayout:true}; s.powers={passive:true,triggered:true}; s.records.furthestChapter.expert=3;}); inkling.menu.refresh(); await new Promise(r=>setTimeout(r,200)); 
+… (85 more characters)`
+- **computer** `{"action":"screenshot"}`
+
+</details>
+
+### 🤖 Claude
+
+The line is there, below the tiles. Scrolling down to look at it.
+
+<details><summary>2 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"document.querySelector('.menu-discovery').scrollIntoView({block:'center'}); true"}`
+- **computer** `{"action":"screenshot"}`
+
+</details>
+
+### 🤖 Claude
+
+That looks right. Putting it away with ×, which should bring up the next one, "another layout".
+
+<details><summary>3 tool calls</summary>
+
+- **computer** `{"action":"left_click","coordinate":[572,529],"action_summary":"Puts away the Did you know? line"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r=>setTimeout(r,200)); const line=document.querySelector('.menu-discovery')?.textContent; document.querySelector('[data-id=discovery-open]').click(); await new Promise(r=>setTimeout(r,300)); [line, JSON.stringify(inkling.store.data.discoveries), 
+… (63 more characters)`
+- **computer** `{"action":"screenshot"}`
+
+</details>
+
+### 🤖 Claude
+
+The card works: this player is on Dvorak, so Colemak comes first. Making a player for it.
+
+<details><summary>3 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const before=inkling.store.data; const oldDisc=JSON.stringify(before.discoveries); document.querySelector('[data-id=another-layout-make]').click(); await new Promise(r=>setTimeout(r,1200)); const d=inkling.store.data; [oldDisc, document.querySelector('.menu-player
+… (201 more characters)`
+- **read_console_messages** `{"onlyErrors":true}`
+- **computer** `{"action":"screenshot"}`
+
+</details>
+
+### 🤖 Claude
+
+The new player "Player 1 · Colemak" is made, on Colemak, at chapter 1, with the same powers and words language. Checking that the original player's save only noted the feature as used.
+
+<details><summary>1 tool call</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"document.querySelector('[data-id=player]').click(); await new Promise(r=>setTimeout(r,300)); const btns=[...document.querySelectorAll('.menu button')].filter(b=>b.textContent.includes('Player 1') && !b.textContent.includes('Colemak')); btns[0]?.click(); await new 
+… (179 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The original player is untouched apart from the note, and the line has moved on to the layout request. Last check: its "Show me".
+
+<details><summary>3 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"document.querySelector('[data-id=discovery-open]').click(); await new Promise(r=>setTimeout(r,300)); [document.querySelector('.dialog [aria-selected=true]')?.textContent, !!document.querySelector('[data-id=layout-request]')]"}`
+- **Shell:** Ran a command
+
+  ```bash
+  python3 - <<'EOF'
+  p='docs/REQUIREMENTS.md'
+  s=open(p).read()
+  a="- **57c:** the main menu's \"Did you know?\" line and the \"learn another layout\" card with Make a player for it."
+  assert a in s
+  s=s.replace(a,"- **57c:** the main menu's \"Did you know?\" line and the \"learn another layout\" card with Make a player for it. The line sits under the tiles, in highlighter: powers off once the player has played Hard or Expert (with powers on), another layout once they've played Expert or finished the course, the layout request once they've changed layout; **Show me** opens it and a quiet **×** puts i
+  … (577 more characters)
+  ```
+- **preview_stop** `{"serverId":"22d738f2-1c02-4b1b-a3aa-e42bb0aeecd5"}`
+
+</details>
+
+### 🤖 Claude
+
+57c is built on `feat/m57-hidden-features`, not committed yet. `npm run check` (1036 tests) and `npm run build` pass, and I went through all of it in the browser. There's no save change: 57b's field already covers it.
+
+**"Did you know?" line on the main menu**
+- It's one highlighted line under the tiles, with **Show me** and a quiet **×**. Either one counts the feature as named, so the line moves on to the next.
+- What it names, depending on what the player has done (`menuDiscovery`, with tests):
+  - **Powers off:** once they've played Hard or Expert with powers on. Show me opens Settings › Help & hints.
+  - **Another layout:** once they've played Expert or finished the course. Show me opens the new card.
+  - **Layout request:** once they've changed layout. Show me opens Settings › Language & keyboard, where the link is.
+- In the browser, × on "powers off" brought up "another layout", and that one's Show me opened the card. Once that was used, the line moved on to the layout request.
+
+**"Learn another layout" card** (`src/ui/anotherLayout.ts`)
+- It offers every other layout, with Dvorak and Colemak first, and says which player it will make.
+- It shows how to switch the computer's keyboard: the Mac steps on a Mac, Windows and Chromebook steps otherwise. The layout request link is there too.
+- **Make a player for it** made "Player 1 · Colemak". The new player is on Colemak, starts Learn to Type at chapter 1, and keeps the words language, tips already seen and power switches. A corner note says to switch the computer's keyboard. The name gets shortened before the layout does, to fit 20 characters.
+- The original player was left on Dvorak with their progress as it was. Only the feature was noted as used.
+- The chapter card's "Show me" (from 57b) now opens this card from the menu.
+
+**Before you rely on it:**
+- I wrote the menu paths for switching keyboards from memory: macOS System Settings › Keyboard › Text Input, Windows › Time & language. Neither was checked against a real machine, so they're worth a glance.
+- The French and Spanish strings are drafts, like before.
+
+Shall I commit 57c?
+
+## 🧑 Prompt
+
+> Commit the working tree changes with a sensible message.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Ran a command
+
+  ```bash
+  npm run transcript >/dev/null 2>&1; git status --short docs/transcripts; for f in $(git status --short docs/transcripts | awk '{print $2}'); do echo "== $f"; grep -Eo "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" "$f" | grep -v noreply | sort -u | head; grep -E "/Users/[a-z]" "$f" | grep -v "\[removed\]" | head -3; grep -Eo "(sk-|ghp_|gho_|github_pat_|AKIA)[A-Za-z0-9_]{8,}" "$f" | head; done
   ```
 
 </details>

@@ -16,7 +16,8 @@ import { openAccentIntro } from './ui/accentIntro';
 import type { Dictionary } from './content/vocabApi';
 import { LAYOUT_IDS, deadKeyMark, isLayoutId, layoutById, setLayoutPlatform } from './content/layouts';
 import { noteKey, suspectedLayout, type MismatchVotes } from './core/layoutMismatch';
-import { cardDiscovery, markNamed, markUsed, type DiscoveryId } from './core/discoveries';
+import { cardDiscovery, markNamed, markUsed, menuDiscovery, type DiscoveryId } from './core/discoveries';
+import { openAnotherLayout } from './ui/anotherLayout';
 import type { LayoutId } from './content/layouts/types';
 import {
   autoPause,
@@ -70,7 +71,7 @@ import { formatList, formatNumber, getLocale, setLocale, t, type MessageKey } fr
 import { NOTEBOOK_BONUS, UNLOCKS, type Cosmetics, inkForPage, levelForInk, levelProgress, newUnlocks, rankForLevel, stickerUnlocks } from './core/rewards';
 import { SaveFormatError, defaultSave, fairCopyKey, migrate, type SaveData } from './storage/schema';
 import { MAX_TRANSFER_LENGTH, canTransfer, decodeTransfer, encodeTransfer, hasTransfer, type Transfer } from './storage/transfer';
-import { PlayerStore, cleanName, saveKeyFor, uniqueName, type Player } from './storage/profiles';
+import { PlayerStore, cleanName, layoutPlayerName, saveKeyFor, uniqueName, type Player } from './storage/profiles';
 import { bindKeyboard, setKeyboardPlatform, setTypingFieldLabel, type SpecialKey } from './input/keyboard';
 import { listenForCancelShortcut } from './input/cancelShortcut';
 import { PASSAGES, PassageDeck, chainPassages, type Passage } from './core/fairCopy';
@@ -1294,6 +1295,8 @@ async function main(): Promise<void> {
           : undefined,
       onClose: () => {
         dialogOpen = false;
+        // A power switched off there counts as found, so the menu's "Did you know?" line may change.
+        if (game.phase === 'ready') menu.refresh();
       },
     });
   };
@@ -1488,8 +1491,63 @@ async function main(): Promise<void> {
       openSettingsDialog('help', true);
     } else {
       goToMenu();
-      openSettingsDialog('language');
+      openAnotherLayoutCard();
     }
+  };
+
+  /** "Learn another layout" (milestone 57c): pick one and make a player for it. Only from the menu. */
+  const openAnotherLayoutCard = () => {
+    if (dialogOpen || game.phase !== 'ready') return;
+    dialogOpen = true;
+    const taken = players.list.players.map((p) => p.name);
+    openAnotherLayout(document.body, {
+      current: store.data.layout,
+      lang: store.data.wordsLanguage,
+      platform: settings.keyboardKind,
+      playerName: (id) => layoutPlayerName(players.active.name, t(`layout.${id}` as MessageKey), taken),
+      onMake: (id) => void makeLayoutPlayer(id),
+      onClose: () => {
+        dialogOpen = false;
+        menu.refresh();
+      },
+    });
+  };
+
+  /**
+   * A player for learning `layoutId`: "Sam · Dvorak", with the same words
+   * language, tips seen and power switches, starting Learn to Type at chapter 1.
+   * The player's own save is left as it is (it only notes the feature as used).
+   */
+  const makeLayoutPlayer = async (layoutId: LayoutId) => {
+    const layoutName = t(`layout.${layoutId}` as MessageKey);
+    const name = layoutPlayerName(players.active.name, layoutName, players.list.players.map((p) => p.name));
+    store.update((save) => {
+      save.discoveries = markUsed(save.discoveries, 'anotherLayout');
+    });
+    const carry = {
+      wordsLanguage: store.data.wordsLanguage,
+      tutorials: structuredClone(store.data.tutorials),
+      powers: { ...store.data.powers },
+    };
+    const added = await players.add(name, players.active.badge);
+    if (!added) {
+      showNoteToast(document.body, t('anotherLayout.full.title'), t('anotherLayout.full.body'));
+      menu.refresh();
+      return;
+    }
+    await switchPlayer(added.id);
+    store.update((save) => {
+      save.wordsLanguage = carry.wordsLanguage;
+      save.tutorials = carry.tutorials;
+      save.powers = carry.powers;
+      save.discoveries = markUsed(save.discoveries, 'anotherLayout');
+    });
+    applySave();
+    // The keys follow to the new layout the way a switch in Settings does.
+    setLayout(layoutId);
+    menu.refresh();
+    void refreshPlayerDetails();
+    showNoteToast(document.body, t('anotherLayout.made.title', { name }), t('anotherLayout.made.body', { layout: layoutName }));
   };
 
   actions.onLink = (id) =>
@@ -1879,6 +1937,35 @@ async function main(): Promise<void> {
   };
 
   const menu = new Menu(document.body, {
+    discovery: () => {
+      if (game.phase !== 'ready') return null;
+      const reached = store.data.records.furthestChapter;
+      return menuDiscovery(
+        {
+          tips: store.data.tutorials.enabled,
+          powersOn: store.data.powers.passive || store.data.powers.triggered,
+          courseFinished: store.data.apprentice.finished,
+          playedHard: (reached.hard ?? 0) > 0 || (reached.expert ?? 0) > 0,
+          playedExpert: (reached.expert ?? 0) > 0,
+        },
+        store.data.discoveries,
+      );
+    },
+    onDiscovery: (id) => {
+      store.update((save) => {
+        save.discoveries = markNamed(save.discoveries, id);
+      });
+      menu.refresh();
+      if (id === 'powersOff') openSettingsDialog('help');
+      else if (id === 'anotherLayout') openAnotherLayoutCard();
+      else openSettingsDialog('language');
+    },
+    onDismissDiscovery: (id) => {
+      store.update((save) => {
+        save.discoveries = markNamed(save.discoveries, id);
+      });
+      menu.refresh();
+    },
     continueDetail: () => {
       const saved = store.data.notebook;
       if (!saved) return null;

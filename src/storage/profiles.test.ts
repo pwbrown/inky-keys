@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FIRST_PLAYER_ID, MAX_NAME_LENGTH, PROFILES_KEY, PlayerStore, sanitizePlayers, saveKeyFor, uniqueName } from './profiles';
+import { FIRST_PLAYER_ID, MAX_NAME_LENGTH, PROFILES_KEY, PlayerStore, layoutPlayerName, sanitizePlayers, saveKeyFor, uniqueName } from './profiles';
 import { MemoryBackend, SAVE_KEY, SaveStore } from './store';
 
 describe('sanitizePlayers', () => {
@@ -105,5 +105,13 @@ describe('a brand-new browser', () => {
     await store.flush();
     expect((await PlayerStore.open(backend, 'Player 1')).hadList).toBe(true);
     expect((await SaveStore.open(backend)).hadSave).toBe(true);
+  });
+});
+
+describe('layoutPlayerName', () => {
+  it('names the player and the layout, the name giving way first', () => {
+    expect(layoutPlayerName('Sam', 'Dvorak', [])).toBe('Sam · Dvorak');
+    expect(layoutPlayerName('Alexandria Featherstone', 'Colemak', [])).toBe('Alexandria · Colemak');
+    expect(layoutPlayerName('Sam', 'Dvorak', ['Sam · Dvorak'])).toBe('Sam · Dvorak (2)');
   });
 });

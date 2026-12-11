@@ -59,6 +59,17 @@ export function uniqueName(name: string, taken: readonly string[]): string {
   }
 }
 
+/**
+ * A player made for learning another layout (milestone 57c): "Sam · Dvorak".
+ * The player's name gives way first, so the layout always shows in full.
+ */
+export function layoutPlayerName(name: string, layout: string, taken: readonly string[]): string {
+  const tail = ` · ${cleanName(layout)}`;
+  const room = Math.max(1, MAX_NAME_LENGTH - [...tail].length);
+  const head = [...cleanName(name)].slice(0, room).join('').trimEnd();
+  return uniqueName(`${head}${tail}`, taken);
+}
+
 export function defaultPlayers(firstName: string, now = new Date()): PlayerList {
   return {
     version: PROFILES_VERSION,
