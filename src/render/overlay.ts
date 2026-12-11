@@ -62,8 +62,11 @@ export function themedHandsArt(layout: KeyboardLayout, keys: readonly string[], 
   }, options);
 }
 const PAD = 32;
-/** `discovery`: the chapter card's note on a hidden feature opens its setting (milestone 57b). */
-export type OverlayLinkId = 'retry' | 'mainMenu' | 'discovery';
+/**
+ * `discovery`: the chapter card's note on a hidden feature opens its setting (milestone 57b).
+ * `feedback`: the course's last card asks a grown-up what they think (milestone 58).
+ */
+export type OverlayLinkId = 'retry' | 'mainMenu' | 'discovery' | 'feedback';
 
 /** A button on the card (M44). `confirm` is the Enter action. */
 export interface OverlayButton {
@@ -144,6 +147,8 @@ export interface OverlayContext {
    * its one line, as a chip, and the label of the button that opens it.
    */
   discovery?(world: World): { line: string; button: string } | null;
+  /** The course's last card asks once what a grown-up thinks (core/feedbackAsk.ts): its line and button. */
+  feedbackAsk?(world: World): { line: string; button: string } | null;
 }
 
 /** Click handlers and lookups the overlay needs from the app. */
@@ -407,13 +412,19 @@ function phaseContent(world: World, context: OverlayContext): OverlayContent | n
         };
       }
       // Two Finales: the letters' (chapter 15) and the whole course's (25).
-      return {
-        title: t('overlay.complete.title'),
-        lines: [t(world.page.chapter >= APPRENTICE_CHAPTERS - 1 ? 'overlay.complete.bodyAll' : 'overlay.complete.body')],
-        tiles: statTiles(world.stats).slice(0, 3),
-        chips: extra,
-        buttons: [{ id: 'confirm', label: t('overlay.button.menuEnter'), icon: 'home' }],
-      };
+      {
+        const ask = context.feedbackAsk?.(world) ?? null;
+        return {
+          title: t('overlay.complete.title'),
+          lines: [t(world.page.chapter >= APPRENTICE_CHAPTERS - 1 ? 'overlay.complete.bodyAll' : 'overlay.complete.body')],
+          tiles: statTiles(world.stats).slice(0, 3),
+          chips: ask ? [...extra, ask.line] : extra,
+          buttons: [
+            { id: 'confirm', label: t('overlay.button.menuEnter'), icon: 'home' },
+            ...(ask ? [{ id: 'feedback', label: ask.button, icon: 'words' } as const] : []),
+          ],
+        };
+      }
     // (The briefing is a DOM dialog, ui/briefingDialog.ts, so screen readers can read it.)
     case 'ready':
     case 'paused':

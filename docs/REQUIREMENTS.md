@@ -648,6 +648,7 @@ Today the only way to tell us anything is About's "Ideas and bugs", which needs 
 - **A gentle ask, twice at most.** One line, "What do you think of Inky Keys?", with **Tell us** and a quiet **×**; each moment asks once, and once answered or put away, that moment never asks again. Off with "Show a tip". Never mid-play, never in a L-Ink party, and never on a card that already has a note or "Ready for more?" (it waits for the next fitting card or visit instead).
   - **Course finished:** on the card after Learn to Type's last Finale. Learn to Type speaks to a grown-up: "Ask a grown-up to tell us what you think", and **Tell us** opens the website's feedback page rather than the card.
   - **After a week of play:** on the main menu, in the "Did you know?" line's place, once the player has played on 7 different days. When both would fit, the feedback line waits for the next visit.
+  - A player who opens the card from About has found it: the menu never asks them.
   - Rules in `src/core/feedbackAsk.ts`, pure and unit tested. The save keeps the days played (a count and the last day, not a list of dates) and which asks were shown or answered (save version 31).
 
 Built in parts:

@@ -173,6 +173,12 @@ export interface MenuHooks {
   continueDetail(): string | null;
   /** The hidden feature for the "Did you know?" line under the tiles (core/discoveries.ts menuDiscovery), or null. */
   discovery(): DiscoveryId | null;
+  /** The menu's "What do you think?" line (core/feedbackAsk.ts menuAsk), in place of a "Did you know?" line. */
+  feedbackAsk(): boolean;
+  /** "Tell us" on that line: the feedback card. */
+  onFeedbackAsk(): void;
+  /** Its ×: never asked again. */
+  onDismissFeedbackAsk(): void;
   /** "Show me" on that line: opens the feature (and counts it as named). */
   onDiscovery(id: DiscoveryId): void;
   /** Its quiet ×: put away without opening (counts it as named). */
@@ -600,7 +606,7 @@ export class Menu {
   /** "Did you know?": one hidden feature, a Show me button and a quiet × (milestone 57c). */
   private discoveryLine(): HTMLElement | null {
     const id = this.hooks.discovery();
-    if (!id) return null;
+    if (!id) return this.feedbackLine();
     return h('p', { className: 'menu-discovery', 'data-id': `discovery-${id}` }, [
       h('span', { className: 'menu-discovery-label' }, [t('discovery.menu.title')]),
       ' ',
@@ -612,6 +618,25 @@ export class Menu {
         h(
           'button',
           { type: 'button', className: 'menu-discovery-close', 'data-id': 'discovery-dismiss', 'aria-label': t('discovery.menu.dismiss'), onClick: () => this.hooks.onDismissDiscovery(id) },
+          ['×'],
+        ),
+      ]),
+    ]);
+  }
+
+  /** "What do you think of Inky Keys?" once, after a week of play (milestone 58): Tell us and a quiet ×. */
+  private feedbackLine(): HTMLElement | null {
+    if (!this.hooks.feedbackAsk()) return null;
+    return h('p', { className: 'menu-discovery', 'data-id': 'feedback-ask' }, [
+      h('span', { className: 'menu-discovery-label' }, [t('feedbackAsk.menu.title')]),
+      ' ',
+      t('feedbackAsk.menu.line'),
+      ' ',
+      h('span', { className: 'menu-discovery-actions' }, [
+        h('button', { type: 'button', className: 'linkish', 'data-id': 'feedback-ask-open', onClick: () => this.hooks.onFeedbackAsk() }, [t('feedbackAsk.menu.open')]),
+        h(
+          'button',
+          { type: 'button', className: 'menu-discovery-close', 'data-id': 'feedback-ask-dismiss', 'aria-label': t('discovery.menu.dismiss'), onClick: () => this.hooks.onDismissFeedbackAsk() },
           ['×'],
         ),
       ]),

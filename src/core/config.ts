@@ -1091,6 +1091,11 @@ export const GAME_CONFIG = {
      */
     keys: 6,
   },
+  /** The gentle "What do you think of Inky Keys?" (milestone 58, core/feedbackAsk.ts). */
+  feedbackAsk: {
+    /** Different days a player has played before the main menu asks once. */
+    days: 7,
+  },
 };
 
 /** Page types for chapter `chapter` (0-based). */

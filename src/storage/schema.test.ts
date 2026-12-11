@@ -432,3 +432,13 @@ describe('hidden features (version 30)', () => {
     expect(kept.discoveries).toEqual({ named: ['powersOff'], used: ['anotherLayout'], changedLayout: true });
   });
 });
+
+describe('feedback asks (version 31)', () => {
+  it('starts counting days from now, and keeps only sound values', () => {
+    expect(migrate({ ...defaultSave(), version: 30, feedbackAsk: undefined }).feedbackAsk).toEqual({ days: 0, lastDay: null, asked: [] });
+    const kept = migrate({ ...defaultSave(), feedbackAsk: { days: 4.7, lastDay: '2026-12-11', asked: ['week', 'week', 'nope'] } });
+    expect(kept.feedbackAsk).toEqual({ days: 4, lastDay: '2026-12-11', asked: ['week'] });
+    const odd = migrate({ ...defaultSave(), feedbackAsk: { days: -2, lastDay: 'yesterday', asked: 'week' } });
+    expect(odd.feedbackAsk).toEqual({ days: 0, lastDay: null, asked: [] });
+  });
+});

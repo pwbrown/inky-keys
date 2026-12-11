@@ -18,12 +18,13 @@ import { readRunLog, type RunEnd } from '../core/runLog';
 import type { Grade } from '../core/grade';
 import { DEFAULT_NUDGES, type NudgeState } from '../core/nudges';
 import { DEFAULT_DISCOVERIES, isDiscoveryId, type DiscoveryState } from '../core/discoveries';
+import { DEFAULT_FEEDBACK_ASK, isFeedbackAskId, type FeedbackAskState } from '../core/feedbackAsk';
 import { DEFAULT_COSMETICS, UNLOCKS, type Cosmetics } from '../core/rewards';
 import { DEFAULT_LAYOUT_ID, isLayoutId } from '../content/layouts';
 import type { LayoutId } from '../content/layouts/types';
 import { DEFAULT_LANGUAGE, LANGUAGES, isLanguage, type Language } from '../core/languages';
 
-export const SAVE_VERSION = 30;
+export const SAVE_VERSION = 31;
 
 export interface KeyStat {
   /** Times typed correctly. */
@@ -243,6 +244,8 @@ export interface SaveData {
   fewLines: Record<string, number>;
   /** Hidden features named to this player or used by them (added in version 30; core/discoveries.ts). */
   discoveries: DiscoveryState;
+  /** Days played and which "What do you think?" asks were shown (added in version 31; core/feedbackAsk.ts). */
+  feedbackAsk: FeedbackAskState;
 }
 
 /** The Snob's unlock: whether it's offered, and good Expert chapters in a row towards it. */
@@ -328,6 +331,7 @@ export function defaultSave(): SaveData {
     snob: { unlocked: false, run: 0 },
     fewLines: {},
     discoveries: structuredClone(DEFAULT_DISCOVERIES),
+    feedbackAsk: structuredClone(DEFAULT_FEEDBACK_ASK),
   };
 }
 
@@ -497,6 +501,7 @@ function sanitize(v: Json): SaveData {
     },
     fewLines: sanitizeFewLines(v.fewLines),
     discoveries: sanitizeDiscoveries(v.discoveries),
+    feedbackAsk: sanitizeFeedbackAsk(v.feedbackAsk),
   };
 }
 
@@ -505,6 +510,13 @@ function sanitizeDiscoveries(v: unknown): DiscoveryState {
   if (!isObject(v)) return structuredClone(DEFAULT_DISCOVERIES);
   const ids = (list: unknown) => (Array.isArray(list) ? [...new Set(list.filter(isDiscoveryId))] : []);
   return { named: ids(v.named), used: ids(v.used), changedLayout: v.changedLayout === true };
+}
+
+function sanitizeFeedbackAsk(v: unknown): FeedbackAskState {
+  if (!isObject(v)) return structuredClone(DEFAULT_FEEDBACK_ASK);
+  const lastDay = typeof v.lastDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.lastDay) ? v.lastDay : null;
+  const asked = Array.isArray(v.asked) ? [...new Set(v.asked.filter(isFeedbackAskId))] : [];
+  return { days: Math.min(count(v.days), 100000), lastDay, asked };
 }
 
 /** `fewLinesKey` strings to visit counts; anything else is dropped. */
@@ -769,6 +781,8 @@ const MIGRATIONS: Record<number, (save: Json) => Json> = {
   28: (save) => ({ ...save, version: 29, wordComfort: 0 }),
   // v30 adds the hidden features named or used (milestone 57): none yet for anyone.
   29: (save) => ({ ...save, version: 30, discoveries: structuredClone(DEFAULT_DISCOVERIES) }),
+  // v31 adds the days played and the feedback asks (milestone 58): counting starts now, nothing asked yet.
+  30: (save) => ({ ...save, version: 31, feedbackAsk: structuredClone(DEFAULT_FEEDBACK_ASK) }),
 };
 
 /** Load any supported save shape as the current version, or throw SaveFormatError. */

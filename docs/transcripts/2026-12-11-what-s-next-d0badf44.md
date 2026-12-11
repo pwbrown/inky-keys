@@ -1,6 +1,6 @@
 # What's next
 
-Claude Code session started 2026-12-11. 12 prompts.
+Claude Code session started 2026-12-11. 13 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -1156,12 +1156,574 @@ Shall I commit the three links and start 58c?
 
 Committing the three links first, then starting on the two asks.
 
-<details><summary>1 tool call</summary>
+<details><summary>6 tool calls</summary>
 
 - **Shell:** Export the transcript and scan it before committing
 
   ```bash
   cd /Users/[removed]/projects/inky-keys; npm run transcript >/dev/null 2>&1; F=docs/transcripts/2026-12-11-what-s-next-d0badf44.md; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" $F | sort -u; grep -cE "(gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})" $F; grep -oE "/Users/[^/ ]+" $F | sort | uniq -c; git status --short
+  ```
+- **Shell:** Commit the three feedback links
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; git add -A && git commit -q -F - <<'EOF'
+  Player feedback 58a: the form, email and itch.io links
+
+  - FEEDBACK_LINKS now points at the Tally form (hidden fields version,
+    layout, language, computer), [email removed] and the itch.io
+    page, so the feedback card and website page offer all four places.
+  - Transcripts exported.
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  EOF
+  git log --oneline -1
+  ```
+- **Shell:** Find course-end card and menu line wiring
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "showUnitFinished\|apprentice.finished\|menuDiscovery\|discovery()\|onDismissDiscovery\|onDiscovery" src/main.ts | head -30; echo ----; sed -n 80,140p src/core/discoveries.ts
+  ```
+- **Shell:** Read the unit-finished card and menu discovery hooks
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 600,640p src/main.ts; echo -----; sed -n 1885,1995p src/main.ts
+  ```
+- **Shell:** Find where the course is marked finished and its card
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "finished = true\|\.finished =\|courseDone\|courseFinished\|notebookComplete" src/main.ts src/storage/progress.ts src/render/overlay.ts | head -20; grep -n "discovery" src/render/overlay.ts | head
+  ```
+- **Shell:** Read the chapter card's note wiring
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 2680,2730p src/main.ts; sed -n 225,275p src/render/overlay.ts; sed -n 385,400p src/render/overlay.ts; grep -n "'discovery'" src/main.ts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Short update: I've found where the course ends and how the chapter card shows its note. Reading the course's last card now.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Read the notebook-complete card and its link handling
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 400,440p src/render/overlay.ts; sed -n 1560,1590p src/main.ts; sed -n 2730,2760p src/main.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The course's last card has room for one more line and button, and it never shows a feature note, so the ask fits there without clashing. Now the menu line and where runs are logged.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Read run logging, menu line and card keys
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "const logRun" -A25 src/main.ts | head -40; grep -n "menu-discovery\|discovery()" src/ui/menu.ts | head; sed -n 2955,2975p src/main.ts
+  ```
+- **Shell:** Read the menu line markup and its strings
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 595,625p src/ui/menu.ts; grep -n "discovery\.menu\|discovery\.card\|'discovery\.\(powersOff\|anotherLayout\)" src/i18n/en.ts | head; grep -n "discovery:" src/main.ts | head -3; grep -n "OverlayContext = \|discovery: (w" src/main.ts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I have what I need. Writing the rules module now.
+
+<details><summary>5 tool calls</summary>
+
+- **Shell:** Find the config tail and the local day helper
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "layoutMismatch:" -A6 src/core/config.ts; grep -n "export function localDay" -A5 src/core/runLog.ts
+  ```
+- **Shell:** Add the feedback-ask tuning to the config
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  p='src/core/config.ts'; s=open(p).read()
+  old="""    keys: 6,
+    },
+  """
+  assert s.count(old)==1
+  s=s.replace(old, old+"""  /** The gentle "What do you think of Inky Keys?" (milestone 58, core/feedbackAsk.ts). */
+    feedbackAsk: {
+      /** Different days a player has played before the main menu asks once. */
+      days: 7,
+    },
+  """)
+  open(p,'w').write(s)
+  EOF
+  sed -n 1085,1102p src/core/config.ts
+  ```
+- **Wrote** `src/core/feedbackAsk.ts`
+- **Wrote** `src/core/feedbackAsk.test.ts`
+- **Shell:** Run the new tests and find the save field pattern
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; npx vitest run src/core/feedbackAsk.test.ts 2>&1 | grep -E "Tests |FAIL"; grep -n "discoveries" src/storage/schema.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Rules pass their tests. Adding the save field (version 31) next.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Read the save field pattern and its tests
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "function sanitizeDiscoveries" -A12 src/storage/schema.ts; sed -n 240,250p src/storage/schema.ts; sed -n 765,775p src/storage/schema.ts; grep -n "discoveries\|SAVE_VERSION\|version: 30\|30" src/storage/*.test.ts | head; grep -n "discoveries" src/storage/transfer.ts
+  ```
+- **Shell:** Add the feedbackAsk save field and migration
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -rn "discoveries" src/storage/schema.test.ts | head -5; python3 - <<'EOF'
+  p='src/storage/schema.ts'; s=open(p).read()
+  def rep(a,b):
+    global s
+    assert s.count(a)==1, a
+    s=s.replace(a,b)
+  rep("export const SAVE_VERSION = 30;","export const SAVE_VERSION = 31;")
+  rep("import { DEFAULT_DISCOVERIES, isDiscoveryId, type DiscoveryState } from '../core/discoveries';\n",
+      "import { DEFAULT_DISCOVERIES, isDiscoveryId, type DiscoveryState } from '../core/discoveries';\nimport { DEFAULT_FEEDBACK_ASK, isFeedbackAskId, type FeedbackAskState } from '../core/f
+  … (1637 more characters)
+  ```
+- **Shell:** Read the discoveries save test to copy
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 425,436p src/storage/schema.test.ts
+  ```
+- **Shell:** Add a save test and run storage tests
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; cat >> src/storage/schema.test.ts <<'EOF'
+
+  describe('feedback asks (version 31)', () => {
+    it('starts counting days from now, and keeps only sound values', () => {
+      expect(migrate({ ...defaultSave(), version: 30, feedbackAsk: undefined }).feedbackAsk).toEqual({ days: 0, lastDay: null, asked: [] });
+      const kept = migrate({ ...defaultSave(), feedbackAsk: { days: 4.7, lastDay: '2026-12-11', asked: ['week', 'week', 'nope'] } });
+      expect(kept.feedbackAsk).toEqual({ days: 4, lastDay: '2026-12-11', asked: ['week'] });
+      const odd = migrate({ ...de
+  … (236 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Save field done, with tests. Now wiring the two asks into the game.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Read overlay context wiring and card state
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 330,350p src/main.ts; sed -n 140,150p src/render/overlay.ts; grep -n "let cardNote" src/main.ts; grep -n "cardNote = null" src/main.ts | head -3; grep -n "notebookComplete" src/main.ts | sed -n 1,20p; sed -n 2940,2950p src/main.ts; grep -n "case 'notebookComplete'" src/main.ts
+  ```
+- **Shell:** Read phase handler spots to hook into
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 2556,2570p src/main.ts; sed -n 2598,2608p src/main.ts; sed -n 2711,2735p src/main.ts; grep -n "APPRENTICE_CHAPTERS" src/main.ts | head -3; grep -n "hosting" src/main.ts | head -3
+  ```
+- **Shell:** List the card button icons
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "icon: '" src/render/overlay.ts | sed 's/.*icon: //' | sort | uniq -c | head -20; grep -n "type OverlayIcon\|OverlayButtonIcon\|icon:" src/render/overlay.ts | head -5
+  ```
+- **Shell:** Add the ask line and button to the course's last card
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "IconId" src/render/overlay.ts | head -2; python3 - <<'EOF'
+  p='src/render/overlay.ts'; s=open(p).read()
+  def rep(a,b):
+    global s
+    assert s.count(a)==1, a
+    s=s.replace(a,b)
+  rep("""/** `discovery`: the chapter card's note on a hidden feature opens its setting (milestone 57b). */
+  export type OverlayLinkId = 'retry' | 'mainMenu' | 'discovery';""","""/**
+   * `discovery`: the chapter card's note on a hidden feature opens its setting (milestone 57b).
+   * `feedback`: the course's last card asks a grown-up what they think (milestone 58).
+   */
+  export type
+  … (1579 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Card side done. Now the game logic in `main.ts`.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Wire the asks into the game
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  p='src/main.ts'; s=open(p).read()
+  def rep(a,b,n=1):
+    global s
+    assert s.count(a)==n, (a, s.count(a))
+    s=s.replace(a,b)
+  rep("import { cardDiscovery, markNamed, markUsed, menuDiscovery, type DiscoveryId } from './core/discoveries';\n",
+      "import { cardDiscovery, markNamed, markUsed, menuDiscovery, type DiscoveryId } from './core/discoveries';\nimport { courseEndAsk, markAsked, menuAsk, notePlayDay } from './core/feedbackAsk';\n")
+  rep("  let cardNote: DiscoveryId | null = null;\n",
+      "  let cardNote: DiscoveryId | null = null;\n  
+  … (4020 more characters)
+  ```
+- **Shell:** Move the menu discovery check into its own function
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  p='src/main.ts'; s=open(p).read()
+  start=s.index("    __unused: () => {")
+  end=s.index("    onDiscovery: (id) => {", start)
+  body=s[start:end]
+  s=s[:start]+s[end:]
+  fn=body.replace("    __unused: () => {","  /** The main menu's \"Did you know?\" feature, if one fits now (core/discoveries.ts). */\n  const menuDiscoveryNow = (): DiscoveryId | null => {",1)
+  # dedent by 2 spaces
+  lines=fn.rstrip('\n').split('\n')
+  out=[lines[0]]+[l[2:] if l.startswith('  ') else l for l in lines[1:]]
+  fn='\n'.join(out)
+  fn=fn.rstrip(',')+';\n\n'
+  s=s.replace("  con
+  … (211 more characters)
+  ```
+- **Shell:** Fix indentation and check for a formatter
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -i '' 's/^const menuDiscoveryNow = /  const menuDiscoveryNow = /' src/main.ts; sed -n 1966,1970p src/main.ts; grep -n '"format\|"lint\|prettier' package.json
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Now the menu line itself.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Add the menu line, its hooks and strings; typecheck and lint
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  p='src/main.ts'; s=open(p).read()
+  a="""    onFeedbackAsk: () => {
+        menu.refresh();
+        openFeedbackCard();
+        menu.refresh();
+      },"""
+  assert s.count(a)==1
+  s=s.replace(a,"""    onFeedbackAsk: () => {
+        openFeedbackCard();
+        menu.refresh();
+      },""")
+  open(p,'w').write(s)
+  p='src/ui/menu.ts'; s=open(p).read()
+  def rep(a,b):
+    global s
+    assert s.count(a)==1, a
+    s=s.replace(a,b)
+  rep("""  discovery(): DiscoveryId | null;
+  ""","""  discovery(): DiscoveryId | null;
+    /** The menu's "What do you think?" line (core/feedbackA
+  … (2836 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Typecheck and lint pass. Running all checks, then trying both asks in the browser.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Run checks and find dev helpers for testing
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; npm run check 2>&1 | grep -E "Tests |error|FAIL" | head; grep -n "import.meta.env.DEV) (window" src/main.ts | head; grep -n "?course\|courseDone\|'?finish\|searchParams.get(" src/main.ts | head -20
+  ```
+- **Shell:** Add feedbackAsk to the core map and look for dev URL options
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  p='src/core/CLAUDE.md'; s=open(p).read()
+  a="- `layoutMismatch.ts`:"
+  s=s.replace(a,"- `feedbackAsk.ts`: the gentle \"What do you think of Inky Keys?\" (milestone 58): `FeedbackAskState` (days played as a count and the last day, asks shown; kept as `SaveData.feedbackAsk`), `notePlayDay` (`src/main.ts` calls it when a page ends), `courseEndAsk` (the card after Learn to Type's last Finale asks a grown-up), `menuAsk` (the main menu, after `GAME_CONFIG.feedbackAsk.days` days, in place of a \"Did you know?\" line), `markAsked`. Each ask once
+  … (551 more characters)
+  ```
+- **Shell:** See how the snapshot tour sets up saves
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "unit-finished\|'menu-did-you-know'\|did-you-know" scripts/snapshots.ts | head; grep -n "const seed\|function seed\|seedSave\|withSave" scripts/snapshots.ts | head
+  ```
+- **Shell:** Read the snapshot steps for the menu line and unit card
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 660,682p scripts/snapshots.ts; grep -n "const UNIT_FINISH" -A12 scripts/snapshots.ts
+  ```
+
+</details>
+
+---
+
+*The conversation grew too long here, so Claude Code summarized the earlier part and carried on from the summary.*
+
+---
+
+### 🤖 Claude
+
+The asks are wired in. Running all the checks, then trying both asks in the game.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Run typecheck, lint and tests
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; npm run check 2>&1 | grep -E "Tests |error|FAIL" | head; git diff --stat
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Checks pass (1,050 tests). Now I'll try both asks in the game.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Find the dev server config and save key
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; cat .claude/launch.json | head -20; grep -rn "localStorage.setItem\|STORAGE_KEY =" src/storage/*.ts | head -5; grep -n "window.inkling\|inkling =" src/main.ts | head -5
+  ```
+- **preview_start** `{"name":"inky-keys-dev"}`
+- **javascript_tool** `{"action":"javascript_exec","text":"await new Promise(r=>setTimeout(r,1500)); const s = window.inkling.store; [s.data.version, JSON.stringify(s.data.feedbackAsk), s.data.tutorials.enabled, !!document.querySelector('.menu-discovery'), document.querySelector('.dialog:not(.menu)')?.className]"}`
+
+</details>
+
+### 🤖 Claude
+
+The saved game moved to version 31 with a fresh day count. Now pretending a week has passed:
+
+<details><summary>3 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const i = window.inkling; i.store.update(s => { s.feedbackAsk = { days: 7, lastDay: '2026-12-10', asked: [] }; }); i.menu.refresh(); await new Promise(r=>setTimeout(r,300)); const el = document.querySelector('[data-id=feedback-ask]'); el?.scrollIntoView({block:'ce
+… (26 more characters)`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"screenshot","scale":0.6}},{"name":"computer","input":{"action":"left_click","ref":"[data-id=feedback-ask-open]","action_summary":"Opens Tell us on the menu line"}}]}`
+- **computer** `{"action":"screenshot"}`
+
+</details>
+
+### 🤖 Claude
+
+The menu line shows up in the same spot as a "Did you know?" line. Clicking Tell us:
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"left_click","coordinate":[516,529],"action_summary":"Clicks Tell us on the menu line"}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"await new Promise(r=>setTimeout(r,400)); [document.querySelector('.feedback')?.textContent.s
+… (388 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Tell us opens the feedback card, counts the menu ask as done, and the line stays gone after closing. Now the course's last card. Checking for a dev shortcut to the end of a chapter:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Read the dev finish shortcut
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 3125,3150p src/main.ts; grep -n "apprentice=\|'chapter')" src/main.ts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I'll put the game straight onto the course's last card by setting the world's state and its phase event.
+
+<details><summary>2 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"const i = window.inkling, w = i.world; i.menu.hide(); w.mode = 'apprentice'; w.page = { ...w.page, chapter: 24, index: w.page.pageCount - 1 }; w.phase = 'notebookComplete'; w.events.push({ type: 'phase', phase: 'notebookComplete' }); await new Promise(r=>setTimeou
+… (54 more characters)`
+- **computer** `{"action":"screenshot"}`
+
+</details>
+
+### 🤖 Claude
+
+The day was counted and the course-end ask was recorded. A level-up card came first, so I'll close it to see the course card underneath.
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"computer","input":{"action":"left_click","coordinate":[549,444],"action_summary":"Clicks Keep going on the unlock card"}},{"name":"computer","input":{"action":"wait","duration":1}},{"name":"computer","input":{"action":"screenshot"}}]}`
+
+</details>
+
+### 🤖 Claude
+
+The course's last card shows the line for a grown-up and a "Tell us (T)" button. Checking that T opens the feedback page:
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"javascript_tool","input":{"action":"javascript_exec","text":"window.__opened = []; window.open = (u, ...a) => { window.__opened.push([u, ...a]); return null; }; 'stubbed'"}},{"name":"computer","input":{"action":"key","text":"t","action_summary":"Presses T on the course's last ca
+… (153 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+T opens `/feedback/` in a new tab. But a French or Spanish player should get their own page, so I'm checking how the game links to the website elsewhere.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Find how the game links to website pages
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -rn "parents-and-teachers\|sitePath\|BASE_URL}" src --include=*.ts | grep -v test | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+About links to the English pages the same way, so I've kept them consistent. Next: putting the test save back and running the build.
+
+<details><summary>2 tool calls</summary>
+
+- **javascript_tool** `{"action":"javascript_exec","text":"window.inkling.store.update(s => { s.feedbackAsk = { days: 0, lastDay: null, asked: [] }; }); location.reload(); 'reset'"}`
+- **Shell:** Run the production build
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; npm run build 2>&1 | tail -3
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Build passes. Last step: the docs (the save version, the architecture map and the requirements).
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Find doc spots to update
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "feedbackLinks\|discoveries.ts\|SAVE_VERSION\|version 30\|v30" docs/ARCHITECTURE.md | head; grep -n "58c" docs/REQUIREMENTS.md
+  ```
+- **Shell:** Read the m58 requirements and architecture mentions
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 640,665p docs/REQUIREMENTS.md; grep -n "Did you know\|discover" docs/ARCHITECTURE.md | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The ask works as planned. I added one rule: opening the feedback card from About also counts as the week's ask answered. I'm writing that into the requirements.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Note the About rule and find architecture mentions
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  p='docs/REQUIREMENTS.md'; s=open(p).read()
+  a="  - Rules in `src/core/feedbackAsk.ts`, pure and unit tested."
+  assert s.count(a)==1
+  s=s.replace(a,"  - A player who opens the card from About has found it: the menu never asks them.\n"+a)
+  open(p,'w').write(s)
+  EOF
+  grep -n "feedbackDialog\|feedback" docs/ARCHITECTURE.md | head
+  ```
+- **Shell:** Find other map mentions of the card note
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "discovery" src/render/CLAUDE.md docs/ARCHITECTURE.md CLAUDE.md src/storage/CLAUDE.md 2>/dev/null | head
+  ```
+- **Shell:** Update the folder maps and rerun checks
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  def rep(p,a,b):
+    s=open(p).read(); assert s.count(a)==1,(p,a); open(p,'w').write(s.replace(a,b))
+  rep('src/render/CLAUDE.md',"a chip and a `discovery` button.","a chip and a `discovery` button. The course's last card can ask a grown-up what they think (`OverlayContext.feedbackAsk`, milestone 58): a chip and a `feedback` button (T) that opens the website's feedback page.")
+  rep('src/ui/CLAUDE.md',"`onDismissDiscovery`; milestone 57c).","`onDismissDiscovery`; milestone 57c). With no feature to name, the same line can ask \"Enjoying Inky 
+  … (205 more characters)
+  ```
+- **preview_stop** `{"serverId":"073422fd-3305-406c-9012-8fe92f065d95"}`
+- **Shell:** Read the m58 memory note
+
+  ```bash
+  cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory; cat player-feedback-m58.md
+  ```
+- **Shell:** Update the m58 memory note
+
+  ```bash
+  cd /Users/[removed]/.claude/projects/-Users-[removed]-projects-inky-keys/memory; python3 - <<'EOF'
+  p='player-feedback-m58.md'; s=open(p).read()
+  s=s.replace("Plan is in docs/REQUIREMENTS.md","Status 2026-12-11: 58a and 58b committed. The links are set (Tally form EqP14X, [email removed], pwbrown.itch.io/inky-keys). The itch.io page is still a draft the user reviews and makes public before 2.64.0. 58c (the asks, save v31) is built but not yet committed. 58d (release) is next.\n\nPlan is in docs/REQUIREMENTS.md")
+  open(p,'w').write(s)
+  s=open('MEMORY.md').read()
+  s=s.replace("form + email 
+  … (257 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+58c is built: the game now asks players for feedback at two moments, once each. `npm run check` and `npm run build` pass, and I tried both asks in the browser. First I committed the three feedback links (`ae8e34c`). The 58c work itself isn't committed yet.
+
+**The two asks**
+- **Course finished:** the card after Learn to Type's last Finale gets the line "Ask a grown-up to tell us what you think!" and a **Tell us (T)** button. The button opens the website's feedback page, which is written for grown-ups.
+- **After a week of play:** once a player has played on 7 different days, the main menu shows "**Enjoying Inky Keys?** We'd love to hear what you think. **Tell us** ×". It sits where the "Did you know?" line goes, and a "Did you know?" line takes the spot first when both would fit. Tell us opens the feedback card.
+- Each ask shows once. Neither shows with tips turned off or in a L-Ink party.
+- I added one rule of my own: a player who opens the feedback card from About has already found it, so the menu never asks them. I've written that into `docs/REQUIREMENTS.md`.
+
+**In the browser**
+- Your existing save moved to version 31 with no days counted.
+- With 7 days set, the menu line appeared. Tell us opened the card, and after closing it the line stayed gone.
+- On the course's last card, the line and button showed under the level-up chips, and T opened `/feedback/` in a new tab.
+- I put your test save's day count back to zero afterwards.
+
+**Under the hood**
+- The rules are in [src/core/feedbackAsk.ts](src/core/feedbackAsk.ts), with tests.
+- The save is now version 31. It stores the number of days played and the last day, not a list of dates, plus which asks were shown. There's a migration and a test for it.
+- The number of days (7) is in `config.ts`.
+
+**Worth knowing**
+- **The link always opens the English feedback page.** About's website links already work that way, so I kept them the same. Sending French and Spanish players to their own pages would be a small change if you want it.
+- **The French and Spanish strings are drafts.**
+- **Days count when a page ends** (cleared or lost), not when the game is merely opened.
+
+That leaves 58d: the 2.64.0 release, mentions on How to play and Parents and teachers, and snapshots. The itch.io page needs to be public before that ships.
+
+Shall I commit 58c?
+
+## 🧑 Prompt
+
+> Yes, commit 58c
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Export the transcript and scan it for private details
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; npm run transcript >/dev/null 2>&1; for F in $(git status --short docs/transcripts | awk '{print $2}'); do echo "== $F"; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" $F | sort -u; grep -cE "(gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})" $F; grep -oE "/Users/[A-Za-z0-9_-]+" $F | sort | uniq -c; done
   ```
 
 </details>

@@ -17,6 +17,7 @@ import type { Dictionary } from './content/vocabApi';
 import { LAYOUT_IDS, deadKeyMark, isLayoutId, layoutById, setLayoutPlatform } from './content/layouts';
 import { noteKey, suspectedLayout, type MismatchVotes } from './core/layoutMismatch';
 import { cardDiscovery, markNamed, markUsed, menuDiscovery, type DiscoveryId } from './core/discoveries';
+import { courseEndAsk, markAsked, menuAsk, notePlayDay } from './core/feedbackAsk';
 import { openAnotherLayout } from './ui/anotherLayout';
 import { openFeedback } from './ui/feedbackDialog';
 import type { LayoutId } from './content/layouts/types';
@@ -232,6 +233,8 @@ async function main(): Promise<void> {
   let pageBest: { previous: number; isNew: boolean; score: number } | null = null;
   /** The hidden feature named on this chapter's end card (core/discoveries.ts, milestone 57b), or null. */
   let cardNote: DiscoveryId | null = null;
+  /** The course's last card asks a grown-up what they think (core/feedbackAsk.ts, milestone 58). */
+  let courseAsk = false;
   /** Grades of the Daily Page's pages so far. */
   let dailyGrades: Grade[] = [];
   /** The Daily Page result just recorded, for its last card. */
@@ -342,6 +345,8 @@ async function main(): Promise<void> {
         cardNote && w.phase === 'pageCleared'
           ? { line: t(`discovery.${cardNote}.line` as MessageKey), button: t(`discovery.${cardNote}.button` as MessageKey) }
           : null,
+      feedbackAsk: (w) =>
+        courseAsk && w.phase === 'notebookComplete' ? { line: t('feedbackAsk.course.line'), button: t('feedbackAsk.course.button') } : null,
     }, () => ({
       textScale: TEXT_SCALE[settings.textSize],
       reducedMotion: reducedMotion(settings, prefersReducedMotion()),
@@ -1500,6 +1505,8 @@ async function main(): Promise<void> {
   const openFeedbackCard = () => {
     if (dialogOpen || game.phase !== 'ready') return;
     dialogOpen = true;
+    // Found it: the menu never needs to ask (core/feedbackAsk.ts).
+    store.update((save) => (save.feedbackAsk = markAsked(save.feedbackAsk, 'week')));
     openFeedback(document.body, {
       facts: { version: APP_VERSION, layout: store.data.layout, lang: store.data.wordsLanguage, platform: settings.keyboardKind },
       runsText: () => (store.data.runLog.length > 0 ? runLogText(store.data.runLog, APP_VERSION) : null),
@@ -1508,6 +1515,11 @@ async function main(): Promise<void> {
         menu.refresh();
       },
     });
+  };
+
+  /** The website's feedback page, written for grown-ups (the course's last card asks a grown-up). */
+  const openFeedbackPage = () => {
+    window.open(`${import.meta.env.BASE_URL}feedback/`, '_blank', 'noopener');
   };
 
   /** "Learn another layout" (milestone 57c): pick one and make a player for it. Only from the menu. */
@@ -1569,6 +1581,8 @@ async function main(): Promise<void> {
     after(() => {
       if (id === 'discovery') {
         openDiscovery();
+      } else if (id === 'feedback') {
+        openFeedbackPage();
       } else if (id === 'retry') {
         retryAfterLoss(game);
         loop.reset();
@@ -1951,20 +1965,34 @@ async function main(): Promise<void> {
     if (import.meta.env.DEV) (window as unknown as { fairCopy: unknown }).fairCopy = fairCopy.devHelpers();
   };
 
+  /** The main menu's "Did you know?" feature, if one fits now (core/discoveries.ts). */
+  const menuDiscoveryNow = (): DiscoveryId | null => {
+    if (game.phase !== 'ready') return null;
+    const reached = store.data.records.furthestChapter;
+    return menuDiscovery(
+      {
+        tips: store.data.tutorials.enabled,
+        powersOn: store.data.powers.passive || store.data.powers.triggered,
+        courseFinished: store.data.apprentice.finished,
+        playedHard: (reached.hard ?? 0) > 0 || (reached.expert ?? 0) > 0,
+        playedExpert: (reached.expert ?? 0) > 0,
+      },
+      store.data.discoveries,
+    );
+  };
+
   const menu = new Menu(document.body, {
-    discovery: () => {
-      if (game.phase !== 'ready') return null;
-      const reached = store.data.records.furthestChapter;
-      return menuDiscovery(
-        {
-          tips: store.data.tutorials.enabled,
-          powersOn: store.data.powers.passive || store.data.powers.triggered,
-          courseFinished: store.data.apprentice.finished,
-          playedHard: (reached.hard ?? 0) > 0 || (reached.expert ?? 0) > 0,
-          playedExpert: (reached.expert ?? 0) > 0,
-        },
-        store.data.discoveries,
-      );
+    discovery: () => menuDiscoveryNow(),
+    feedbackAsk: () =>
+      game.phase === 'ready' &&
+      menuAsk({ tips: store.data.tutorials.enabled, solo: !hosting && !following, otherLine: menuDiscoveryNow() !== null }, store.data.feedbackAsk),
+    onFeedbackAsk: () => {
+      openFeedbackCard();
+      menu.refresh();
+    },
+    onDismissFeedbackAsk: () => {
+      store.update((save) => (save.feedbackAsk = markAsked(save.feedbackAsk, 'week')));
+      menu.refresh();
     },
     onDiscovery: (id) => {
       store.update((save) => {
@@ -2557,6 +2585,11 @@ async function main(): Promise<void> {
     // Co-op Free Play (M45b) is a party game: only this player's own key stats and ink (XP) are saved.
     // Their solo notebook (Continue), best scores, stickers, nudges and run log are left as they were.
     if (game.coop) return onCoopPhase(phase);
+    // A day the player played on counts towards the menu's feedback ask (core/feedbackAsk.ts).
+    if (phase === 'pageCleared' || phase === 'gameOver' || phase === 'notebookComplete') {
+      store.update((save) => (save.feedbackAsk = notePlayDay(save.feedbackAsk, localDay(new Date()))));
+    }
+    if (phase !== 'notebookComplete') courseAsk = false;
     if (phase === 'gameOver') logRun('ink');
     // The Snob was just unlocked (core/snob.ts): one line, once the cards are out of the way.
     if (snobUnlocked && (phase === 'playing' || phase === 'ready') && !dialogOpen) {
@@ -2729,6 +2762,16 @@ async function main(): Promise<void> {
           save.notebook = null;
           reward = earnInk(save, NOTEBOOK_BONUS);
         });
+        // The whole course is done: its card asks a grown-up, once (milestone 58).
+        courseAsk = courseEndAsk(
+          {
+            tips: store.data.tutorials.enabled,
+            solo: !hosting,
+            courseEnd: game.mode === 'apprentice' && game.page.chapter >= APPRENTICE_CHAPTERS - 1,
+          },
+          store.data.feedbackAsk,
+        );
+        if (courseAsk) store.update((save) => (save.feedbackAsk = markAsked(save.feedbackAsk, 'courseEnd')));
         giveStickers();
         showUnlocks();
         break;
@@ -2959,6 +3002,11 @@ async function main(): Promise<void> {
         if (game.phase === 'gameOver') {
           const lower = char.toLowerCase();
           if (lower === 'r' || lower === 'm') actions.onLink(lower === 'r' ? 'retry' : 'mainMenu');
+          return;
+        }
+        // On the course's last card, T opens the feedback page when it asks (milestone 58).
+        if (game.phase === 'notebookComplete' && courseAsk && char.toLowerCase() === 't') {
+          actions.onLink('feedback');
           return;
         }
         // On the page-cleared card, M goes to the menu (the next page is already saved).
