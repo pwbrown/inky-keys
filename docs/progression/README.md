@@ -796,15 +796,34 @@ The snapshot tour adds `contents-locked-unit`, `contents-locked-chapter` and `br
 
 The snapshot tour adds `menu-did-you-know`, `another-layout`, `chapter-card-discovery` and `layout-mismatch` (`-- <folder> hidden` takes only these).
 
+### M58: Player feedback (2.64.0)
+
+| The menu asks, after a week | The course's last card |
+|---|---|
+| <img src="m58/menu-feedback-ask.png" width="420" alt="The main menu; under the tiles a yellow line: Enjoying Inky Keys? We'd love to hear what you think. Tell us, and a small ×"> | <img src="m58/course-end-ask.png" width="420" alt="Notebook complete! You've learned the whole keyboard. A yellow chip: Ask a grown-up to tell us what you think! Buttons: Main menu (Enter) and Tell us (T)"> |
+| Once, after seven different days of play. | Learn to Type's end asks a grown-up. |
+
+| Tell us what you think | The feedback page |
+|---|---|
+| <img src="m58/feedback-card.png" width="420" alt="Tell us what you think: Fill in a short form, Send us an email, Write a review on itch.io, Report a bug on GitHub. These open in your browser. The game itself sends nothing."> | <img src="m58/site-feedback.png" width="420" alt="The website's feedback page, for grown-ups, listing the same places"> |
+| About's tile, and the menu's Tell us. | The website's page, written for grown-ups. |
+
+**New:**
+- **Tell us what you think** in About (it replaces "Ideas and bugs"): a short form, an email, a review on itch.io, or a bug on GitHub. All links: the game itself sends nothing.
+- **A feedback page on the website**, linked from Parents and teachers, How to play and GitHub's issue chooser.
+- **A gentle ask, twice at most:** on the course's last card (to a grown-up, opening the website's page) and on the main menu after seven different days of play, in the "Did you know?" line's place. Each asks once; none with tips off or in a L-Ink party.
+
+The snapshot tour adds `menu-feedback-ask`, `feedback-card`, `course-end-ask` and `site-feedback` (`-- <folder> feedback` takes only these).
+
 ## Keeping this up to date
 
 At the end of each milestone, run:
 
 ```bash
-npm run snapshots -- m57
+npm run snapshots -- m58
 ```
 
-That writes a standard set of shots to `docs/progression/m57/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, party-start, coop, coop-card, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, powers, wheel, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, speed-test-menu, speed-test-passages, free-play-snob, snob-toast, snob-game-over, few-lines-offer, contents-few-lines, few-lines, few-lines-card, contents-part-two, chapter-intro-capitals, few-lines-enter, contents-units, unit-finished, contents-unit, contents-resume, chapter-in-progress, contents-locked-unit, contents-locked-chapter, briefing-carbon, menu-did-you-know, another-layout, chapter-card-discovery, layout-mismatch, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-fr-accents and site-es-accents). `npm run snapshots -- m57 holidays` takes only the holiday shots, `-- m57 fewLines` only A few lines, `-- m57 partTwo` only part two, `-- m57 units` only the units, `-- m57 resume` only the chapter in progress, `-- m57 looseEnds` only the locked hints and Carbon Copy's card, and `-- m57 hidden` only the hidden features. Then:
+That writes a standard set of shots to `docs/progression/m58/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, party-start, coop, coop-card, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, powers, wheel, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, speed-test-menu, speed-test-passages, free-play-snob, snob-toast, snob-game-over, few-lines-offer, contents-few-lines, few-lines, few-lines-card, contents-part-two, chapter-intro-capitals, few-lines-enter, contents-units, unit-finished, contents-unit, contents-resume, chapter-in-progress, contents-locked-unit, contents-locked-chapter, briefing-carbon, menu-did-you-know, another-layout, chapter-card-discovery, layout-mismatch, menu-feedback-ask, feedback-card, course-end-ask, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-feedback, site-fr-accents and site-es-accents). `npm run snapshots -- m58 holidays` takes only the holiday shots, `-- m58 fewLines` only A few lines, `-- m58 partTwo` only part two, `-- m58 units` only the units, `-- m58 resume` only the chapter in progress, `-- m58 looseEnds` only the locked hints and Carbon Copy's card, `-- m58 hidden` only the hidden features, and `-- m58 feedback` only the feedback asks. Then:
 
 1. Run `npm run snapshots -- latest` too, so the "Latest" column matches.
 2. Add a section under **Milestone by milestone** with one or two shots and what's **New** or **Changed**.

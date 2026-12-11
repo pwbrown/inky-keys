@@ -684,6 +684,50 @@ const HIDDEN_TOUR: Step[] = [
   { key: 'Enter' }, { wait: 800 }, { eval: HIDDEN_MISMATCH }, { wait: 600 }, { eval: CLEAR_TOASTS }, { shot: 'layout-mismatch' }, { key: 'Escape' },
 ];
 
+/** Player feedback (M58): a week of play, tips on, every hidden feature already named (so no "Did you know?" line). */
+const FEEDBACK_START = `(() => {
+  const i = window.inkling;
+  i.store.update((s) => {
+    s.layout = 'us-qwerty';
+    s.notebook = null;
+    s.tutorials.enabled = true;
+    s.discoveries = { named: ['powersOff', 'anotherLayout', 'layoutRequest'], used: [], changedLayout: false };
+    s.feedbackAsk = { days: 7, lastDay: '2000-01-01', asked: [] };
+  });
+  i.store.flush?.();
+  return 'ok';
+})()`;
+
+/** Learn to Type's last Finale just finished: the course's last card, past any level-up card. */
+const FEEDBACK_COURSE_END = `(async () => {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const i = window.inkling;
+  const w = i.world;
+  i.store.update((s) => { s.feedbackAsk = { days: 0, lastDay: null, asked: [] }; });
+  i.menu.hide();
+  w.mode = 'apprentice';
+  w.page = { ...w.page, chapter: 24, index: w.page.pageCount - 1 };
+  w.targets = [];
+  w.phase = 'notebookComplete';
+  w.events.push({ type: 'phase', phase: 'notebookComplete' });
+  await sleep(1200);
+  for (let n = 0; n < 5; n++) {
+    const dialog = document.querySelector('.dialog:not(.menu)');
+    if (!dialog) break;
+    [...dialog.querySelectorAll('button')].at(-1).click();
+    await sleep(500);
+  }
+  return 'ok';
+})()`;
+
+/** Player feedback (M58): the menu's ask after a week, the feedback card, and the course's last card asking a grown-up. `-- <folder> feedback` takes only these. */
+const FEEDBACK_TOUR: Step[] = [
+  { open: '?season=none' }, { eval: FEEDBACK_START }, { wait: 600 }, { open: '?season=none' },
+  { eval: `document.querySelector('[data-id=feedback-ask]')?.scrollIntoView({ block: 'center' })` }, { wait: 300 }, { shot: 'menu-feedback-ask' },
+  { click: '[data-id=feedback-ask-open]' }, { wait: 400 }, { shot: 'feedback-card' }, { key: 'Escape' },
+  { eval: FEEDBACK_COURSE_END }, { wait: 800 }, { eval: CLEAR_TOASTS }, { shot: 'course-end-ask' },
+];
+
 /** Part two (M53): Contents' part-two heading, the first capitals chapter's card, and A few lines with Enter at line ends. `-- <folder> partTwo` takes only these. */
 const PART_TWO_TOUR: Step[] = [
   { open: '?season=none' }, { eval: COURSE_OPEN }, { wait: 600 }, { open: '?season=none' },
@@ -800,6 +844,7 @@ const MAIN_TOUR: Step[] = [
   ...RESUME_TOUR,
   ...LOOSE_ENDS_TOUR,
   ...HIDDEN_TOUR,
+  ...FEEDBACK_TOUR,
 ];
 
 
@@ -839,6 +884,8 @@ const SOCIAL_TOUR: Step[] = [
 /** The website's plain pages (M27): a path, not a query, so `open` doesn't wait for the game. */
 const SITE_TOUR: Step[] = [
   { open: 'parents-and-teachers/' }, { shot: 'site-parents' }, { open: 'how-to-play/' }, { shot: 'site-how-to-play' },
+  // The feedback page, for grown-ups (M58).
+  { open: 'feedback/' }, { shot: 'site-feedback' },
   // French pages (M33), with the accent help page.
   { open: 'fr/accents/' }, { shot: 'site-fr-accents' },
   // Spanish pages (M34), with the accent help page.
@@ -846,7 +893,7 @@ const SITE_TOUR: Step[] = [
 ];
 
 const TOUR: Step[] =
-  mode === 'holidays' ? HOLIDAY_TOUR : mode === 'social' ? SOCIAL_TOUR : mode === 'fewLines' ? FEW_LINES_TOUR : mode === 'partTwo' ? PART_TWO_TOUR : mode === 'units' ? UNITS_TOUR : mode === 'resume' ? RESUME_TOUR : mode === 'looseEnds' ? LOOSE_ENDS_TOUR : mode === 'hidden' ? HIDDEN_TOUR : [...MAIN_TOUR, ...HOLIDAY_TOUR, ...SITE_TOUR];
+  mode === 'holidays' ? HOLIDAY_TOUR : mode === 'social' ? SOCIAL_TOUR : mode === 'fewLines' ? FEW_LINES_TOUR : mode === 'partTwo' ? PART_TWO_TOUR : mode === 'units' ? UNITS_TOUR : mode === 'resume' ? RESUME_TOUR : mode === 'looseEnds' ? LOOSE_ENDS_TOUR : mode === 'hidden' ? HIDDEN_TOUR : mode === 'feedback' ? FEEDBACK_TOUR : [...MAIN_TOUR, ...HOLIDAY_TOUR, ...SITE_TOUR];
 
 const server = await createServer({ root, logLevel: 'error', server: { port: 5199, strictPort: false } });
 await server.listen();

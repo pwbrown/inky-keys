@@ -1,6 +1,6 @@
 # What's next
 
-Claude Code session started 2026-12-11. 13 prompts.
+Claude Code session started 2026-12-11. 16 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -1720,6 +1720,302 @@ Shall I commit 58c?
 
 <details><summary>1 tool call</summary>
 
+- **Shell:** Export the transcript and scan it for private details
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; npm run transcript >/dev/null 2>&1; for F in $(git status --short docs/transcripts | awk '{print $2}'); do echo "== $F"; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" $F | sort -u; grep -cE "(gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})" $F; grep -oE "/Users/[A-Za-z0-9_-]+" $F | sort | uniq -c; done
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The transcript scan is clean: the only email is the commit-attribution address, with no tokens and no personal paths.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Commit 58c
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; git add -A && git commit -q -F - <<'EOF'
+  Player feedback 58c: two gentle asks
+
+  - src/core/feedbackAsk.ts: days played (a count and the last day), which
+    asks were shown, courseEndAsk and menuAsk; each asks once, off with tips
+    and in a L-Ink party. Tuning in GAME_CONFIG.feedbackAsk (7 days).
+  - Course finished: the card after Learn to Type's last Finale asks a
+    grown-up, with Tell us (T) opening the website's feedback page.
+  - After a week of play: "Enjoying Inky Keys?" on the main menu in the
+    "Did you know?" line's place; Tell us opens the feedback
+  … (352 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've committed 58c as `86962e3` ("Player feedback 58c: two gentle asks") on `feat/m58-feedback`, with nothing left uncommitted. Before committing I exported the transcript and checked it: no private emails, tokens or personal paths.
+
+Next is 58d: the 2.64.0 release, mentions of the feedback page on How to play and Parents and teachers, and the m58 snapshots. Before it ships, you need to make the itch.io page public (Edit game → Visibility → Public).
+
+Shall I start 58d?
+
+## 🧑 Prompt
+
+> Yes, start 58d
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Read the release steps and recent release notes
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; cat docs/RELEASING.md | head -60; echo ======; sed -n 1,60p src/core/releases.ts
+  ```
+- **Shell:** Find release strings and existing page mentions
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "release.2.63.0" src/i18n/*.ts; grep -n "feedback\|Tell us" site/en/how-to-play.html site/en/parents-and-teachers.html | head; grep -n "about\.\|feedback" src/ui/menu.ts | grep -in "howToPlay\|howto" | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Release notes only need English strings. Parents and teachers already links to feedback, so How to play is the only page left. Reading the end of it in each language:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Read the end of each How to play page
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; for l in en fr es; do echo "== $l"; tail -12 site/$l/how-to-play.html; done; grep -n "Tell us what you think\|tell us\|Danos\|avis" site/fr/parents-and-teachers.html site/es/parents-and-teachers.html | head -4
+  ```
+
+</details>
+
+## 🧑 Sent while Claude was working
+
+> And I just made the itch.io page public
+
+### 🤖 Claude
+
+Thanks. That was the last outside step before release. I'll check the page loads publicly while I add the How to play mentions.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Check the itch page is public and add How to play mentions
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; curl -s -o /dev/null -w "%{http_code}\n" https://pwbrown.itch.io/inky-keys; curl -s https://pwbrown.itch.io/inky-keys | grep -o "<title>[^<]*</title>\|Draft\|draft_notice" | head -3
+  python3 - <<'EOF'
+  add={
+  'en':"""<p>
+    Ideas, bugs or kind words? <strong>Tell us what you think</strong>, in About, or the
+    <a href="/feedback/">feedback page</a>: a short form or an email, no account needed. The game itself sends nothing.
+  </p>
+  """,
+  'fr':"""<p>
+    Une idée, un bug, un mot gentil ? <strong>Donne-nous ton avis</strong>, dans À propos, ou la
+    <a href="/fr/fee
+  … (542 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The itch.io page loads publicly with no draft notice. The tile names match what the game calls them. Now the release notes and the version bump:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Add the 2.64.0 release notes and bump the version
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  p='src/core/releases.ts'; s=open(p).read()
+  a="export const RELEASES: readonly Release[] = [\n"
+  s=s.replace(a,a+"""  {
+      version: '2.64.0',
+      date: '2026-12-11',
+      notes: ['release.2.64.0.tellUs', 'release.2.64.0.review'],
+      fixes: true,
+    },
+  """,1)
+  open(p,'w').write(s)
+  p='src/i18n/en.ts'; s=open(p).read()
+  a="  'release.2.63.0.didYouKnow':"
+  s=s.replace(a,"""  'release.2.64.0.tellUs': 'Tell us what you think: About has a short form and an email, no account needed.',
+    'release.2.64.0.review': 'Like Inky Keys? You can now leave a
+  … (203 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Release notes are in and the version is 2.64.0. Next, the snapshot steps:
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Read the progression steps and snapshot tour options
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; awk '/^## /{h=$0} {print}' docs/progression/README.md | tail -60; grep -n "HIDDEN_TOUR\|-- <folder> hidden\|only\b" scripts/snapshots.ts | head
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The tour needs feedback shots, so I'm reading how the hidden-features tour is set up and registered.
+
+<details><summary>3 tool calls</summary>
+
+- **Shell:** Read the hidden-features tour and step types
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 630,700p scripts/snapshots.ts; grep -n "HIDDEN_TOUR\|looseEnds\|site-parents\|'hidden'" scripts/snapshots.ts | head -20; grep -n "interface Step\|type Step" -A20 scripts/snapshots.ts | head -30
+  ```
+- **Shell:** Read the tour list, site tour and helpers
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 795,850p scripts/snapshots.ts; sed -n 1,30p scripts/snapshots.ts | grep -n "hidden\|looseEnds"; grep -n "CLEAR_TOASTS =" -A6 scripts/snapshots.ts
+  ```
+- **Shell:** Read the hidden tour's start and the script header
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -n 618,630p scripts/snapshots.ts; sed -n 1,20p scripts/snapshots.ts
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Adding a feedback tour with four shots: the menu line, the feedback card, the course's last card and the website's feedback page.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** Add the feedback snapshot tour and run it
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  p='scripts/snapshots.ts'; s=open(p).read()
+  def rep(a,b):
+    global s
+    assert s.count(a)==1,a
+    s=s.replace(a,b)
+  rep("""/** Part two (M53): Contents' part-two heading""","""/** Player feedback (M58): a week of play, tips on, every hidden feature already named (so no "Did you know?" line). */
+  const FEEDBACK_START = `(() => {
+    const i = window.inkling;
+    i.store.update((s) => {
+      s.layout = 'us-qwerty';
+      s.notebook = null;
+      s.tutorials.enabled = true;
+      s.discoveries = { named: ['powersOff', 'anotherLayout', 'layoutRequest'], 
+  … (2207 more characters)
+  ```
+- **Read** `docs/progression/m58/menu-feedback-ask.png`
+- **Read** `docs/progression/m58/feedback-card.png`
+- **Read** `docs/progression/m58/course-end-ask.png`
+
+</details>
+
+### 🤖 Claude
+
+All three shots look right. Running the full m58 and latest sets now. They take a few minutes, so they run in the background.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Take the full m58 and latest snapshot sets
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; npm run snapshots -- m58 > <temp file> 2>&1; npm run snapshots -- latest > <temp file> 2>&1; tail -3 <temp file> <temp file>
+  ```
+
+</details>
+
+### 🤖 Claude
+
+While those run, I'm writing the progression README section.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Add the M58 section to the progression README
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; python3 - <<'EOF'
+  p='docs/progression/README.md'; s=open(p).read()
+  def rep(a,b):
+    global s
+    assert s.count(a)==1,a
+    s=s.replace(a,b)
+  rep("""## Keeping this up to date""","""### M58: Player feedback (2.64.0)
+
+  | The menu asks, after a week | The course's last card |
+  |---|---|
+  | <img src="m58/menu-feedback-ask.png" width="420" alt="The main menu; under the tiles a yellow line: Enjoying Inky Keys? We'd love to hear what you think. Tell us, and a small ×"> | <img src="m58/course-end-ask.png" width="420" alt="Notebook complete! You've learned the whole ke
+  … (2215 more characters)
+  ```
+- **Shell:** Fix the last m57 mention and check the side-by-side table
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -i '' 's/`npm run snapshots -- m57 holidays`/`npm run snapshots -- m58 holidays`/' docs/progression/README.md; grep -c "m57 " docs/progression/README.md; grep -n "Side by side" docs/progression/README.md | head -3; grep -n "about\b\|about.png" docs/progression/README.md | head -5
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The side-by-side table doesn't change. While the snapshots finish, I'm running the checks and the build.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Run checks and the production build
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; npm run check 2>&1 | grep -E "Tests |error|FAIL"; npm run build 2>&1 | grep -iE "error|built in" | head -3; ls dist/feedback dist/es/feedback
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Checks pass (1,050 tests) and the build works, including the feedback pages. The full m58 and latest snapshot sets are still running in the background. When they finish, I'll look over the new shots and tell you what's ready to commit.
+
+## 🧑 Prompt
+
+> when that finishes just ship it
+
+### 🤖 Claude
+
+Will do. When the snapshots finish, I'll commit, merge into `main`, tag v2.64.0 and push.
+
+### 🤖 Claude
+
+The snapshots finished. Checking the logs and the website shot before shipping:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Check snapshot logs and changed files
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; S=<temp file> grep -iE "error|fail|missing|timed out" $S/snap-m58.log $S/snap-latest.log | head; tail -2 $S/snap-m58.log; ls docs/progression/m58 | wc -l; git status --short docs/progression | awk '{print $1}' | sort | uniq -c; git status --short docs/progression/latest | head -5
+  ```
+- **Read** `docs/progression/m58/site-feedback.png`
+
+</details>
+
+### 🤖 Claude
+
+The page looks right (the headless browser was in dark mode). Keeping the four m58 shots the README uses, plus the refreshed latest set:
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Remove unused m58 shots
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; cd docs/progression/m58 && ls | grep -vxE "menu-feedback-ask.png|feedback-card.png|course-end-ask.png|site-feedback.png" | xargs rm; ls; cd ../../..; git status --short docs/progression | grep "??"
+  ```
 - **Shell:** Export the transcript and scan it for private details
 
   ```bash

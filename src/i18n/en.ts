@@ -763,6 +763,8 @@ export const en = {
   'release.2.44.0.carets': 'See where everyone is: teammates’ carets glide through the passage in their ink colour.',
   'release.2.45.0.coop': 'Free Play together: with a L-Ink party, everyone defends the same page and shares the ink.',
   'release.2.45.0.team': 'Team creatures carry a word for each player. Type yours, and your team’s best score is kept.',
+  'release.2.64.0.tellUs': 'Tell us what you think: About has a short form and an email, no account needed.',
+  'release.2.64.0.review': 'Like Inky Keys? You can now leave a review on itch.io.',
   'release.2.63.0.didYouKnow': 'Now and then, the menu or a chapter’s card points out something you might not have found, like turning powers off.',
   'release.2.63.0.anotherLayout': 'Learn another keyboard layout for fun: make a player for it and start again at chapter 1.',
   'release.2.63.0.mismatch': 'If your computer types a different layout from the one you picked, the game tells you.',
