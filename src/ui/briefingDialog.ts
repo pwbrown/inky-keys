@@ -73,8 +73,10 @@ export function openBriefingDialog(host: HTMLElement, options: BriefingDialogOpt
 
   const card = (id: MechanicId) => {
     const picture = options.portrait(id);
+    // Carbon Copy's picture is a pair (milestone 56), so it may be wider.
+    const pair = id === 'carbon';
     return h('li', { className: 'bf-card' }, [
-      picture ? h('img', { className: 'bf-art', src: picture, alt: '' }) : h('div', { className: 'bf-art bf-art-none', 'aria-hidden': 'true' }, ['✎']),
+      picture ? h('img', { className: pair ? 'bf-art bf-art-pair' : 'bf-art', src: picture, alt: '' }) : h('div', { className: 'bf-art bf-art-none', 'aria-hidden': 'true' }, ['✎']),
       h('div', { className: 'bf-text' }, [
         h('strong', { className: 'bf-name' }, [t(`tutorial.${id}.title` as MessageKey)]),
         h('p', {}, [tipBody(id, options.oneKey)]),
@@ -86,7 +88,8 @@ export function openBriefingDialog(host: HTMLElement, options: BriefingDialogOpt
   const noMore = h('input', { type: 'checkbox' });
   const panel = h('div', { className: 'tc-panel ul-panel bf-panel' }, [
     h('h2', { id: 'bf-title' }, [t('tutorial.title')]),
-    h('ul', { className: 'bf-cards' }, options.mechanics.map(card)),
+    // With Carbon Copy's pair on the card, every picture gets its wider column, so the text lines up.
+    h('ul', { className: options.mechanics.includes('carbon') ? 'bf-cards bf-cards-wide' : 'bf-cards' }, options.mechanics.map(card)),
     h('div', { className: 'tc-actions bf-actions' }, [
       h('label', { className: 'st-option bf-off' }, [noMore, h('span', {}, [t('tutorial.off')])]),
       h('button', { type: 'button', className: 'tc-primary', 'data-id': 'start', onClick: () => close() }, [t('tutorial.start')]),

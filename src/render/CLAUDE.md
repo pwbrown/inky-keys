@@ -5,7 +5,7 @@ Rendering reads `World` and never changes game state; clicks become intents that
 ## Files
 - `renderer.ts`: `createRenderer(host, actions, display)` returns a `Renderer` with these methods:
   - `sync(world, alpha, frameMs)`, `rebuild({keepCard})`, `portrait(id)`, `setWheel`, `setCoach`, `showOff` (the Nib shows off a new look after "Use it now").
-  - It also draws the Nib, shots, smudges, squid and dark-boss effects, and builds `portraitTarget` (the creatures on tutorial cards).
+  - It also draws the Nib, shots, smudges, squid and dark-boss effects, and builds `portraitTarget` (the creatures on tutorial cards; Carbon Copy's card draws its word and a blank copy side by side).
   - Other exports: `DisplayOptions`, `drawPage(paperStyle)`, `splatterColor`.
 - `hud.ts`: `Hud`, which shows the ink well, score, combo, page progress and the pause button.
 - `overlay.ts`: `Overlay`, the cards drawn in the canvas (page graded, chapter complete, game over). Also exports `overlayContent`, `themedHandsArt` and `difficultyLabel`.

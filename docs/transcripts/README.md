@@ -52,3 +52,4 @@ Each file is exported from the session log with `npm run transcript` (see `scrip
 - [2026-12-10-next-milestone-88f31c45](2026-12-10-next-milestone-88f31c45.md)
 - [2026-12-10-scrawler-defeat-bug-in-typing-lesson-5b44ad68](2026-12-10-scrawler-defeat-bug-in-typing-lesson-5b44ad68.md)
 - [2026-12-11-next-milestone-31f19999](2026-12-11-next-milestone-31f19999.md)
+- [2026-12-11-next-milestone-a3ec8269](2026-12-11-next-milestone-a3ec8269.md)

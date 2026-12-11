@@ -614,6 +614,14 @@ A look at how the finished 25-chapter, six-unit course plays, after milestone 54
 - **Studies:** a Layer 1 baseline on 2.60.0 with the bot fix, then one with the new headroom, compared with `2026-12-10-part-two`; and one kid persona walkthrough (Layer 2) of the unit screens and cards, compared with `2026-12-07-persona-cards`.
 - **Results** (`docs/beginner-study/2026-12-11-resume` and `2026-12-11-comfort`, findings in each): every persona now finishes the course within 7 hours (quick about 2¾ h, average 3¾, kid 5½, slow 6½; before, kid and slow stopped at chapters 16–19), and no run loses more than 4 pages in a row. Comfort reaches quick players (all five steps) and average players (one to three) and never kid or slow players; its effect is small, so the step (0.05) and ceiling (five steps, 1.35) stay. The kid persona walkthrough (`2026-12-11-persona`) understood or partly understood all 31 new screens, read "page 5 of 5" and picked that chapter to finish it, and asked for a grown-up on 9 (before: 16); it went back in through the main menu's Continue. Left for later: a locked chapter could say what opens it, and Carbon Copy's tip ("a word with no letters") still puzzles a child.
 
+## Course loose ends (milestone 56)
+
+The two things milestone 55's kid persona walkthrough (`docs/beginner-study/2026-12-11-persona`) left for later. Decided 2026-12-11:
+- **A locked chapter says what opens it.** In a unit's chapter list, the first locked chapter says "Finish chapter 9 first" in place of "Locked" (and its spoken label says so too); the ones after it stay "Locked", so the list doesn't repeat itself. On Contents' unit list, the first locked unit says the same about the chapter that opens it. The accents keep their own line ("Opens once you've learned every letter…"). The child asked "How do I open chapter 10?" with chapter 9 at page 5 of 5.
+- **Carbon Copy's card shows it.** The card's picture is the word and a blank copy of it side by side ("copy", then four lines), as the boss draws them, and the words follow the picture: "The same word comes again and again. When a copy has only lines, type the word again!" The child asked "How can a word have no letters?"
+
+Built in one part, then release 2.62.0 (no save change).
+
 ## 14. Open Questions / TODO
 
 - [x] **Theme, art direction and audio.** See [DESIGN.md](DESIGN.md) (Inkwell direction). Name: **Inky Keys**.

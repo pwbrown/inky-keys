@@ -1434,11 +1434,22 @@ export async function createRenderer(
       const target = portraitTarget(id);
       if (!target) return null;
       try {
-        const view = createCreature(target, 1.3);
-        view.update(target, { timeMs: 0, dtMs: 0, locked: false, lookX: -500, lookY: 0, reducedMotion: true });
-        const canvas = app.renderer.extract.canvas({ target: view.root, resolution: 2, antialias: true }) as HTMLCanvasElement;
+        // Carbon Copy shows its word and a blank copy side by side (milestone 56): a child
+        // asked how a word could have no letters, so the card shows one.
+        const targets = id === 'carbon' ? [target, { ...target, id: -2, memory: true }] : [target];
+        const root = new Container();
+        let x = 0;
+        for (const one of targets) {
+          const view = createCreature(one, 1.3);
+          view.update(one, { timeMs: 0, dtMs: 0, locked: false, lookX: -500, lookY: 0, reducedMotion: true });
+          const bounds = view.root.getLocalBounds();
+          view.root.x = x - bounds.x;
+          x += bounds.width + 24;
+          root.addChild(view.root);
+        }
+        const canvas = app.renderer.extract.canvas({ target: root, resolution: 2, antialias: true }) as HTMLCanvasElement;
         const url = canvas.toDataURL('image/png');
-        view.root.destroy({ children: true });
+        root.destroy({ children: true });
         return url;
       } catch {
         // The picture is a helper; the card still explains the creature in words.

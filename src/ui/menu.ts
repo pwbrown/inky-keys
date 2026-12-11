@@ -712,6 +712,8 @@ export class Menu {
     // Focus starts on the chapter in progress (milestone 55), else the newest open one.
     const nextOpen = chapters.find((c) => c.atPage) ?? [...chapters].reverse().find((c) => !c.locked);
     const current = nextOpen ? unitIndexOf(nextOpen.chapter) : 0;
+    // The first locked chapter says what opens it (milestone 56); a unit that starts with it does too.
+    const firstLocked = chapters.find((c) => c.locked);
     return [
       h('h2', { id: 'menu-title' }, [t('contents.title')]),
       h('p', { className: 'tc-intro' }, [t('contents.unitsIntro')]),
@@ -725,6 +727,7 @@ export class Menu {
           const locked = own[0]?.locked ?? true;
           const finished = done === own.length;
           const name = t(`unit.${unit.id}` as MessageKey);
+          const opensNext = locked && firstLocked !== undefined && own[0] === firstLocked && firstLocked.chapter > 0;
           return h('li', {}, [
             h(
               'button',
@@ -734,16 +737,20 @@ export class Menu {
                 'data-id': `unit-${i}`,
                 'data-autofocus': i === current ? true : undefined,
                 disabled: locked,
-                'aria-label': locked
-                  ? t('contents.unitLockedLabel', { unit: i + 1, name })
-                  : t('contents.unitLabel', { unit: i + 1, name, done, total: own.length, earned: stars.earned, max: stars.max }),
+                'aria-label': opensNext
+                  ? t('contents.unitOpensLabel', { unit: i + 1, name, previous: unit.first })
+                  : locked
+                    ? t('contents.unitLockedLabel', { unit: i + 1, name })
+                    : t('contents.unitLabel', { unit: i + 1, name, done, total: own.length, earned: stars.earned, max: stars.max }),
                 onClick: () => this.openUnit(i),
               },
               [
                 this.unitCover(unit.id, i),
                 h('span', { className: 'menu-label' }, [name, finished ? '\u00a0✓' : '']),
                 h('span', { className: 'menu-detail' }, [
-                  t('contents.unitChapters', { unit: i + 1, first: unit.first + 1, last: unit.last + 1 }),
+                  opensNext
+                    ? t('contents.opens', { previous: unit.first })
+                    : t('contents.unitChapters', { unit: i + 1, first: unit.first + 1, last: unit.last + 1 }),
                 ]),
                 h('span', { className: 'menu-stars', 'aria-hidden': 'true' }, [locked ? '🔒' : `★ ${stars.earned}/${stars.max}`]),
                 h('span', { className: 'menu-unit-bar', 'aria-hidden': 'true' }, [
@@ -778,8 +785,12 @@ export class Menu {
   /** One unit's chapters: pick a chapter to play. */
   private unit(): HTMLElement[] {
     const unit = COURSE_UNITS[this.unitIndex]!;
-    const chapters = this.hooks.chapters().slice(unit.first, unit.last + 1);
+    const all = this.hooks.chapters();
+    const chapters = all.slice(unit.first, unit.last + 1);
     const nextOpen = [...chapters].reverse().find((c) => !c.locked);
+    // Only the first locked chapter says what opens it (milestone 56), so the list doesn't repeat itself.
+    const firstLocked = all.find((c) => c.locked);
+    const opens = (c: ChapterEntry) => c === firstLocked && c.chapter > 0;
     const name = t(`unit.${unit.id}` as MessageKey);
     return [
       h('h2', { id: 'menu-title', className: 'menu-unit-title' }, [this.unitCover(unit.id, this.unitIndex), t('contents.unit', { unit: this.unitIndex + 1, name })]),
@@ -797,18 +808,24 @@ export class Menu {
                 'data-id': `chapter-${c.chapter}`,
                 'data-autofocus': c === nextOpen ? true : undefined,
                 disabled: c.locked,
-                'aria-label': c.locked
-                  ? t('contents.lockedLabel', { chapter: c.chapter + 1 })
-                  : c.topic
-                    ? t('contents.chapterTopicLabel', { chapter: c.chapter + 1, topic: c.topic, earned: c.stars.earned, max: c.stars.max })
-                    : t('contents.chapterLabel', { chapter: c.chapter + 1, keys: c.newKeys, earned: c.stars.earned, max: c.stars.max }) +
-                      (c.atPage ? `, ${t('contents.atPage', c.atPage)}` : ''),
+                'aria-label': opens(c)
+                  ? t('contents.opensLabel', { chapter: c.chapter + 1, previous: c.chapter })
+                  : c.locked
+                    ? t('contents.lockedLabel', { chapter: c.chapter + 1 })
+                    : c.topic
+                      ? t('contents.chapterTopicLabel', { chapter: c.chapter + 1, topic: c.topic, earned: c.stars.earned, max: c.stars.max })
+                      : t('contents.chapterLabel', { chapter: c.chapter + 1, keys: c.newKeys, earned: c.stars.earned, max: c.stars.max }) +
+                        (c.atPage ? `, ${t('contents.atPage', c.atPage)}` : ''),
                 onClick: () => this.hooks.onStartApprentice(c.chapter),
               },
               [
                 h('span', { className: 'menu-label' }, [t('contents.chapter', { chapter: c.chapter + 1 })]),
                 h('span', { className: 'menu-detail' }, [
-                  c.locked ? t('contents.locked') : (c.topic ?? t('contents.keys', { keys: c.newKeys })),
+                  opens(c)
+                    ? t('contents.opens', { previous: c.chapter })
+                    : c.locked
+                      ? t('contents.locked')
+                      : (c.topic ?? t('contents.keys', { keys: c.newKeys })),
                   !c.locked && c.best ? ` · ${c.best}` : '',
                   c.atPage ? ` · ${t('contents.atPage', c.atPage)}` : '',
                 ]),

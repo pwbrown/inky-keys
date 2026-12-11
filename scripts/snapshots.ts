@@ -603,6 +603,26 @@ const RESUME_TOUR: Step[] = [
   { click: '[data-id=chapter-7]' }, { wait: 500 }, { shot: 'chapter-in-progress' }, { key: 'Escape' },
 ];
 
+/** Loose ends (M56): chapter 10 just cleared, so unit 3 and chapter 11 say what opens them; Carbon Copy's tips not yet seen. */
+const LOOSE_ENDS_START = `(() => {
+  const i = window.inkling;
+  i.store.update((s) => {
+    s.apprentice.unlocked = 10;
+    s.notebook = null;
+    s.tutorials = { enabled: true, seen: s.tutorials.seen.filter((id) => id !== 'carbon') };
+  });
+  i.store.flush?.();
+  return 'ok';
+})()`;
+
+/** Loose ends (M56): locked units and chapters say what opens them, and Carbon Copy's card shows a blank copy. `-- <folder> looseEnds` takes only these. */
+const LOOSE_ENDS_TOUR: Step[] = [
+  { open: '?season=none' }, { eval: LOOSE_ENDS_START }, { wait: 600 }, { open: '?season=none' },
+  { click: '[data-id=apprentice]|Apprentice' }, { wait: 300 }, { shot: 'contents-locked-unit' },
+  { eval: `(() => { window.inkling.store.update((s) => { s.apprentice.unlocked = 9; }); window.inkling.menu.openUnit(1); return 'ok'; })()` }, { wait: 300 }, { shot: 'contents-locked-chapter' },
+  { open: '?season=none&boss=carbon' }, { wait: 1500 }, { shot: 'briefing-carbon' }, { key: 'Enter' },
+];
+
 /** Part two (M53): Contents' part-two heading, the first capitals chapter's card, and A few lines with Enter at line ends. `-- <folder> partTwo` takes only these. */
 const PART_TWO_TOUR: Step[] = [
   { open: '?season=none' }, { eval: COURSE_OPEN }, { wait: 600 }, { open: '?season=none' },
@@ -717,6 +737,7 @@ const MAIN_TOUR: Step[] = [
   ...PART_TWO_TOUR,
   ...UNITS_TOUR,
   ...RESUME_TOUR,
+  ...LOOSE_ENDS_TOUR,
 ];
 
 
@@ -763,7 +784,7 @@ const SITE_TOUR: Step[] = [
 ];
 
 const TOUR: Step[] =
-  mode === 'holidays' ? HOLIDAY_TOUR : mode === 'social' ? SOCIAL_TOUR : mode === 'fewLines' ? FEW_LINES_TOUR : mode === 'partTwo' ? PART_TWO_TOUR : mode === 'units' ? UNITS_TOUR : mode === 'resume' ? RESUME_TOUR : [...MAIN_TOUR, ...HOLIDAY_TOUR, ...SITE_TOUR];
+  mode === 'holidays' ? HOLIDAY_TOUR : mode === 'social' ? SOCIAL_TOUR : mode === 'fewLines' ? FEW_LINES_TOUR : mode === 'partTwo' ? PART_TWO_TOUR : mode === 'units' ? UNITS_TOUR : mode === 'resume' ? RESUME_TOUR : mode === 'looseEnds' ? LOOSE_ENDS_TOUR : [...MAIN_TOUR, ...HOLIDAY_TOUR, ...SITE_TOUR];
 
 const server = await createServer({ root, logLevel: 'error', server: { port: 5199, strictPort: false } });
 await server.listen();

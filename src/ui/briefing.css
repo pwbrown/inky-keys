@@ -40,6 +40,15 @@
   margin: 0 auto;
 }
 
+/* Carbon Copy's picture is two creatures, the word and its blank copy (milestone 56). */
+.bf-cards-wide .bf-card {
+  grid-template-columns: 200px 1fr;
+}
+
+.bf-art-pair {
+  max-width: 200px;
+}
+
 .bf-art-none {
   font-size: 44px;
   line-height: 1;
@@ -109,7 +118,8 @@
 }
 
 @media (max-width: 520px) {
-  .bf-card {
+  .bf-card,
+  .bf-cards-wide .bf-card {
     grid-template-columns: 1fr;
     text-align: center;
   }
