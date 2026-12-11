@@ -1,6 +1,6 @@
 # What's next
 
-Claude Code session started 2026-12-11. 4 prompts.
+Claude Code session started 2026-12-11. 12 prompts.
 
 Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.
 
@@ -579,12 +579,589 @@ Shall I commit 58b?
 
 > Commit the working tree changes with a sensible message.
 
-<details><summary>1 tool call</summary>
+<details><summary>3 tool calls</summary>
 
 - **Shell:** Export the session transcript
 
   ```bash
   cd /Users/[removed]/projects/inky-keys; npm run transcript 2>&1 | tail -5; git status --short docs/transcripts | head
+  ```
+- **Shell:** Scan the transcript for emails, paths and tokens
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; F="docs/transcripts/2026-12-11-what-s-next-d0badf44.md"; git diff docs/transcripts/2026-12-11-next-milestone-980f3d6d.md > <temp file> for f in "$F" <temp file> do echo "== $f"; grep -noE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" "$f" | sort -u -t: -k2 | head; grep -cE "/Users/|/private/tmp" "$f"; grep -noE "(gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|eyJ[A-Za-z0-9_-]{20,})" "$f" | head; done
+  ```
+- **Shell:** Summarize which local paths appear
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; F="docs/transcripts/2026-12-11-what-s-next-d0badf44.md"; grep -oE "(/Users/[^ \`\")]*|/private/tmp[^ \`\")]*)" "$F" | sed -E 's#(/Users/[^/]+|/private/tmp/[^/]+/[^/]+/[^/]+).*#\1#' | sort | uniq -c; grep -lE "/Users/" docs/transcripts/*.md | wc -l; ls docs/transcripts | wc -l
+  ```
+
+</details>
+
+### 🤖 Claude
+
+The export already hides the home folder name, and there are no email addresses or tokens in it. Committing.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Commit milestone 58b
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; git add -A && git commit -q -F - <<'EOF'
+  Player feedback 58b: "Tell us what you think" card and feedback page
+
+  - About's "Ideas and bugs" becomes "Tell us what you think" (T), a card
+    with a form, an email, an itch.io review and GitHub; links only, the
+    game sends nothing. Copy my runs sits there for testers.
+  - src/core/feedbackLinks.ts keeps the places in one spot (null until set
+    up in 58a) and fills the form and email with version, layout, words
+    language and Mac or PC.
+  - Website feedback page in en, fr and es, its list of places built from
+    th
+  … (355 more characters)
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I committed 58b on `feat/m58-feedback` as `a3421eb` ("Player feedback 58b: 'Tell us what you think' card and feedback page"). Nothing is left uncommitted. The commit also includes the milestone 58 plan in `docs/REQUIREMENTS.md`, which wasn't committed before.
+
+As the project rules ask, the commit includes the updated build transcripts. I checked this session's export before committing: it has no email addresses or tokens, and the exporter had already hidden your home folder's name. The branch is local and hasn't been pushed.
+
+Next is 58c: the two gentle asks (when the course is finished, and after a week of play) and the save change they need.
+
+## 🧑 Prompt
+
+> Wait so what is next?
+
+### 🤖 Claude
+
+Two things, one of them yours.
+
+**For you (58a): set up the three places the card links to.** Until they exist, the card and the website page only show GitHub.
+- **A Tally form** with hidden fields named `version`, `layout`, `language` and `computer`, so the game can fill them in.
+- **An email address on inkykeys.com**, such as `feedback@`, forwarded to you with Cloudflare Email Routing. Your DNS is already on Cloudflare, so it's a few clicks.
+- **An itch.io page** for Inky Keys, where players can rate and review it.
+
+Send me the three links when you have them, and I'll put them in [src/core/feedbackLinks.ts](src/core/feedbackLinks.ts).
+
+**For me (58c): the two gentle asks.** This doesn't need your links, so I can do it now:
+- **Course finished:** on the card after Learn to Type's last Finale. It says "Ask a grown-up to tell us what you think" and opens the website's feedback page.
+- **After a week of play:** a line on the main menu once the player has played on 7 different days. It opens the feedback card.
+- Each ask shows once, has a quiet × to put it away, and is switched off with "Show a tip". It never appears in a party or on a card that already has a note.
+- The game needs to count the days played, which means a save change (save version 31).
+
+After that comes 58d: release 2.64.0, the How to play mention and snapshots. It needs your three links first, because the privacy page names Tally, the email and itch.io.
+
+Shall I start 58c?
+
+## 🧑 Prompt
+
+> Guide me through those 58a setup steps
+
+### 🤖 Claude
+
+Here are the three set-ups. Each takes about 10–15 minutes, and they're all free. These sites change their menus now and then, so the button names may differ slightly from what I've written.
+
+## 1. Email address (Cloudflare Email Routing)
+
+1. In the Cloudflare dashboard, open **inkykeys.com**, then **Email → Email Routing**, and click **Get started** (or **Enable**).
+2. Cloudflare will offer to add its own MX and TXT records. Let it. These records are only for email and don't touch the records GitHub Pages uses, so the site stays as it is ("DNS only").
+3. **Create an address:** custom address `feedback`, action **Send to an email**, destination your own inbox.
+4. Cloudflare emails your inbox a verification link. Click it.
+5. **Test it:** from a different account, send a message to `[email removed]` and check it arrives.
+
+**One privacy catch:** Cloudflare only forwards mail that comes in. When you reply from Gmail, the player will see your personal address. If you don't want that, reply from a separate address you keep for the project.
+
+## 2. Feedback form (Tally)
+
+1. Sign up at tally.so and create a new form called **Inky Keys feedback**.
+2. Add a few questions. I'd keep it to these:
+   - **What do you think?** Long answer, required.
+   - **What's it about?** Multiple choice, optional: Something I liked · Something was hard · A bug · An idea · Other.
+   - **Who's playing?** Multiple choice, optional: Me · My child · My class.
+   - **Your email, if you'd like a reply.** Email field, optional.
+3. **Add the hidden fields:** type `/hidden` to insert a Hidden fields block, then add four fields spelled exactly `version`, `layout`, `language` and `computer`. The game fills these in from the link.
+4. Put a line at the top such as "For grown-ups: if a child wants to tell us something, please send it for them." That matches the website page.
+5. **Publish** it and copy the share link (it looks like `https://tally.so/r/abc123`).
+6. **Test it:** open the link with `?version=test&computer=Mac` on the end, send a test answer, and check the hidden values show up next to it.
+
+## 3. Review page (itch.io)
+
+1. Sign up at itch.io, then go to **Dashboard → Create new project**.
+2. Fill in the basics:
+   - **Title:** Inky Keys. **Project URL:** `inky-keys`.
+   - **Classification:** Games. **Kind of project:** see the choice below.
+   - **Pricing:** No payments, or "$0 or donate" if you'd like tips.
+   - **Genre** Educational, with tags like `typing`, `educational` and `kids`.
+3. **Description and pictures:** reuse the "For parents and teachers" text, the snapshots in `docs/progression/m57/` and `public/social-card.png`.
+4. Under **Community**, choose **Comments**. Set **Release status** to Released and **Visibility** to Public once you're happy with it.
+
+**The choice to make:** your page can either link out to inkykeys.com, or have the game playable on itch itself.
+- **Linking out** is simplest and keeps one copy of the game. The catch: I believe itch may only let people rate a game after they've played or downloaded it there, so a link-only page might get comments but no star ratings. I'm not sure of that rule, so check it while you set up.
+- **Playing on itch** needs a separate build from me: itch serves the game from a different place, and its offline mode wouldn't work there. If ratings matter to you, I can add that build to 58c.
+
+Players also need an itch.io account to leave a review. That's still easier for most people than GitHub.
+
+## When you're done
+
+Send me:
+- the Tally link
+- the email address
+- the itch.io page link
+- whether you want the game playable on itch
+
+I'll put the links in and check the card and website page again. Meanwhile I can get on with 58c, which doesn't depend on any of this.
+
+Shall I start 58c while you set these up?
+
+## 🧑 Prompt
+
+> Ok I setup the tally form and I also connected tally to claude so you should be able to see the form. Can you look at it and make any tweaks you think are necessary. I also have the itch.io account so if I gave you the login could you set it up for me. And [email removed] is set to forward emails to my personal email now
+
+<details><summary>2 tool calls</summary>
+
+- **session_connectors_status** `{}`
+- **list_connectors** `{"keywords":["tally"]}`
+
+</details>
+
+### 🤖 Claude
+
+I can't find the Tally connection from this session, so I'll need the form's link. Meanwhile I'm adding the email address to the game.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Set the feedback email address and run its tests
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -i '' "s|^  email: null,|  email: '[email removed]',|" src/core/feedbackLinks.ts; grep -n "email:" src/core/feedbackLinks.ts; npx vitest run src/site.test.ts src/core/feedbackLinks.test.ts src/ui/feedbackDialog.test.ts 2>&1 | grep -E "Tests "
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've put `[email removed]` into the game, so the card and the website page now offer "Send us an email". That change isn't committed yet, and the related tests pass. The other two need a bit more from you.
+
+**The Tally form: I can't reach it from here.** This session doesn't have a Tally connection, and your connector list doesn't show Tally either. It may have connected somewhere else, or it may only show up in a new session. The easiest fix is to paste the form's share link (`https://tally.so/r/…`) here. I'll open it in the browser pane, check the questions and the four hidden fields, and suggest tweaks. If you then want me to make the changes myself, sign in to Tally in the browser pane and I'll edit it there.
+
+**itch.io: please don't send me the password.** I'm not allowed to type passwords into sites, even when you give them to me. Either of these works instead:
+- **You sign in yourself** in the browser pane. I'll then fill in the new project and save it as a **draft**, and you can look it over before it goes public. I'd need you to add the screenshots yourself, because I may not be able to upload files there.
+- **Use 1Password.** If your itch.io login is saved in 1Password, I can ask it to fill the login in for you. You approve that in 1Password's own prompt, and I never see the password.
+
+One choice changes how I set up the itch page: should the page link out to inkykeys.com, or should the game be playable on itch? Linking out is simpler. Playing on itch needs a separate build from me, but may be what itch requires before people can leave star ratings.
+
+Should the itch.io page link out to inkykeys.com, or have the game playable on itch?
+
+## 🧑 Prompt
+
+> ok tally is connected now
+
+<details><summary>4 tool calls</summary>
+
+- **list_forms** `{}`
+- **load_form** `{"formId":"EqP14X"}`
+- **read_reference** `{"uri":"tally://reference/ledger"}`
+- **read_reference** `{"uri":"tally://reference/text"}`
+
+</details>
+
+### 🤖 Claude
+
+The form looks close to what we planned. First I'm checking whether your test answer picked up the hidden fields.
+
+<details><summary>1 tool call</summary>
+
+- **fetch_submissions** `{"formId":"EqP14X","limit":5}`
+
+</details>
+
+### 🤖 Claude
+
+The hidden fields work: your test answer came through with `version: test` and `computer: Mac`. Now making the small fixes.
+
+<details><summary>4 tool calls</summary>
+
+- **update_text** `{"formId":"EqP14X","updates":[{"blockUuid":"1c4e003a-c0d6-4828-8e36-d5c72679bd52","html":"An idea"},{"blockUuid":"9061c667-9adc-4a13-8b64-520866a551c4","html":"Who's playing?"},{"blockUuid":"d6caf31b-74f8-4b89-9179-e46d28e8c0c9","html":"Your email, if you'd like a reply"},{"blockUuid":"56dc6fb0-1809
+… (115 more characters)`
+- **configure_blocks** `{"formId":"EqP14X","updates":[{"blockUuid":"3550dff8-46c3-4d85-9e48-33ccf3fc8e5f","operation":"input_settings","placeholder":"What did you enjoy? Where did you get stuck?"},{"blockUuid":"56dc6fb0-1809-42aa-a3fb-c693b4184cd4","operation":"change_type","type":"TEXT"},{"blockUuid":"71315d50-8c25-41c9-a
+… (68 more characters)`
+- **remove_blocks** `{"formId":"EqP14X","blockUuids":["e13a2e67-317e-4380-8027-d48df3c38792","65ebdb93-4c1e-4f98-afb0-6775d8cc704d"]}`
+- **create_blocks** `{"formId":"EqP14X","groups":[{"blocks":[{"type":"TEXT","html":"We only use it to reply to you."}],"insertAfterBlockUuid":"d6caf31b-74f8-4b89-9179-e46d28e8c0c9"},{"blocks":[{"type":"PAGE_BREAK","isThankYouPage":true},{"type":"HEADING_2","html":"Thank you!"},{"type":"TEXT","html":"We read every note. 
+… (81 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Changes are saved. Publishing so players see them.
+
+<details><summary>1 tool call</summary>
+
+- **publish_form** `{"formId":"EqP14X"}`
+
+</details>
+
+### 🤖 Claude
+
+Adding the form link to the game and checking the tests still pass.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Set the Tally form link and run its tests
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -i '' "s|^  form: null,|  form: 'https://tally.so/r/EqP14X',|" src/core/feedbackLinks.ts; sed -n 17,23p src/core/feedbackLinks.ts; npx vitest run src/site.test.ts src/core/feedbackLinks.test.ts src/ui/feedbackDialog.test.ts 2>&1 | grep -E "Tests "
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I tidied up your Tally form and published the changes. Its link is `https://tally.so/r/EqP14X`. The hidden fields work: your test answer came in with the version and "Mac" attached.
+
+**What I changed on the form:**
+- **Wording:** "An Idea" is now "An idea", "Who's Playing?" is "Who's playing?", and the email question is "Your email, if you'd like a reply".
+- **Grown-ups line:** "For grown-ups: if a child wants to tell us something…" is now normal text instead of a heading, so it reads as a note.
+- **Prompt in the answer box:** "What did you enjoy? Where did you get stuck?"
+- **Under the email question:** "We only use it to reply to you."
+- **Consistent options:** the first question's choices no longer have A–E letters in front, so it matches the second question.
+- **Removed:** two empty text blocks that showed as blank space.
+- **Thank-you page added:** "Thank you! We read every note. Happy typing!"
+
+**In the game:** the form link and `[email removed]` are both in [src/core/feedbackLinks.ts](src/core/feedbackLinks.ts). The card and the website page now offer the form, the email and GitHub, and itch.io appears once its page exists. The related tests pass, and this change isn't committed yet.
+
+**Two things to check in Tally yourself:**
+- Under the form's Settings, make sure **Self email notifications** is on, so each answer reaches your inbox. I didn't change it.
+- The form is only in English, so French and Spanish players will see English. That's fine for now.
+
+**itch.io:** please don't send me the password. I'm not allowed to type it into a site, even with your permission. Either sign in yourself in the browser pane, or let me ask 1Password to fill it in; you approve that in 1Password and I never see it. Then I'll fill in the project and save it as a draft for you to check before it goes public.
+
+Should the itch.io page link out to inkykeys.com, or have the game playable on itch?
+
+## 🧑 Prompt
+
+> Which is better for itch?
+
+<details><summary>1 tool call</summary>
+
+- **Web search:** itch.io who can rate a game must have downloaded or played external link
+
+</details>
+
+### 🤖 Claude
+
+I'd **link out to inkykeys.com**, at least to start. Here's why:
+
+- **Ratings probably aren't a problem.** I couldn't find an official itch.io rule. In the forum threads, players say they can rate games they never downloaded or played, and some players want itch to require that ([1](https://itch.io/post/1281438), [2](https://itch.io/post/9289260)). So it looks like people can rate a page that only links out. That was the main thing I was unsure of.
+- **Saved progress stays in one place.** The game keeps progress in the browser for the site it's played on. A copy played on itch would have its own separate saves, so a child who switched between itch and inkykeys.com would seem to lose their progress.
+- **It matches your privacy promise.** Played on itch, the game would run inside itch's page, which has its own tracking. inkykeys.com has none, and that's a main point of the parents and teachers page.
+- **Offline play keeps working.** Installing the game and playing offline only work from inkykeys.com.
+- **There's only one version.** No separate build for itch, and nothing to forget to update at each release.
+
+**The cost:** itch makes it easy to browse games you can play right on the page, so a page that only links out will be found less often. If the page gets little traffic after a few weeks, I can make an itch build then; it would sit alongside the link, not replace it.
+
+So the plan for the itch page:
+- **Kind of project:** HTML, with no game file uploaded.
+- **A big "Play at inkykeys.com" link** in the description.
+- **Screenshots**, the description from the parents and teachers page, and **comments switched on**.
+
+Sources:
+- [itch.io forum post 1281438](https://itch.io/post/1281438)
+- [itch.io forum post 9289260](https://itch.io/post/9289260)
+
+How would you like to sign in to itch.io: yourself in the browser pane, or with 1Password filling it in?
+
+## 🧑 Prompt
+
+> The browser pain won't let me sign in because it can't verify that I'm human
+
+### 🤖 Claude
+
+That human check is a CAPTCHA, and I'm not allowed to solve those, so the browser pane is stuck there. There are two ways forward:
+
+1. **Use your own Chrome (Claude in Chrome).** You sign in to itch.io in your normal Chrome, where the human check usually passes or you can answer it yourself. I then work in a new tab there: fill in the project and save it as a **draft**, and you look it over before it goes public. I'd still need you to add the screenshots, because uploading files might not work.
+2. **You make the page yourself.** I write everything in a file ready to paste: title, short description, full description, genre, tags and settings. You copy it into itch.io and send me the page link. That takes about 10 minutes and nothing has to connect to your account.
+
+Option 1 saves you the typing. Option 2 keeps me out of your itch.io account entirely.
+
+Shall I switch to your Chrome for the itch.io page, or write it up for you to paste?
+
+## 🧑 Prompt
+
+> Use my Chrome
+
+<details><summary>3 tool calls</summary>
+
+- **Skill** `{"skill":"anthropic-skills:chrome-browser"}`
+- **navigate** `{"url":"https://itch.io/game/new","newTab":true}`
+- **computer** `{"action":"screenshot","tabId":104697775,"scale":0.5}`
+
+</details>
+
+### 🤖 Claude
+
+You're signed in. Reading the form's fields.
+
+<details><summary>2 tool calls</summary>
+
+- **read_page** `{"tabId":104697775,"filter":"interactive"}`
+- **get_page_text** `{"tabId":104697775,"max_chars":6000}`
+
+</details>
+
+### 🤖 Claude
+
+The form has everything we need. While I fill it in, I'm finding a cover image and screenshots in the project.
+
+<details><summary>4 tool calls</summary>
+
+- **Shell:** List images for the itch.io page
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; file public/social-card.png; ls docs/progression/m57 | head -40; ls docs/progression/latest 2>/dev/null | head -40
+  ```
+- **Shell:** List remaining snapshots and sizes
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys/docs/progression/latest; ls | sed -n 45,200p | tr '\n' ' '; echo; file chapter-in-progress.png few-lines.png contents-units.png daily.png | cut -d, -f1-2
+  ```
+- **Read** `docs/progression/latest/play.png`
+- **Read** `docs/progression/latest/page-done.png`
+
+</details>
+
+### 🤖 Claude
+
+I'll use the main menu, a Free Play page, a chapter card, Contents and the Speed Test as screenshots. Filling in the basic fields now.
+
+<details><summary>3 tool calls</summary>
+
+- **browser_batch** `{"actions":[{"name":"form_input","input":{"tabId":104697775,"ref":"ref_16","value":"Inky Keys","action_summary":"Sets the project title to Inky Keys"}},{"name":"form_input","input":{"tabId":104697775,"ref":"ref_17","value":"inky-keys","action_summary":"Sets the project URL to inky-keys"}},{"name":"f
+… (446 more characters)`
+- **javascript_tool** `{"tabId":104697775,"action":"javascript_exec","text":"({radios: [...document.querySelectorAll('input[type=radio]')].map(r => '${r.name}=${r.value}${r.checked?' *':''}'), editors: [...document.querySelectorAll('[contenteditable=true], textarea')].map(e => e.tagName + ' ' + (e.name||e.className)), gen
+… (116 more characters)`
+- **Shell:** List the game's keyboard layouts
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; grep -n "'layout\.[a-z-]*':" src/i18n/en.ts | head -20
+  ```
+
+</details>
+
+### 🤖 Claude
+
+Writing the description into itch's editor.
+
+<details><summary>5 tool calls</summary>
+
+- **javascript_tool** `{"tabId":104697775,"action":"javascript_exec","text":"const html = '<p><strong>▶ Play free in your browser at <a href=\"https://inkykeys.com\">inkykeys.com</a></strong></p>\n<p>Inky Keys is a cozy typing game. Little ink creatures carry letters and words across a notebook page, and you type them to 
+… (1989 more characters)`
+- **find** `{"tabId":104697775,"query":"genre picker, tags input, pricing 'No payments' option, AI disclosure options"}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"tabId":104697775,"action":"scroll_to","ref":"ref_103"}},{"name":"computer","input":{"tabId":104697775,"action":"left_click","ref":"ref_103","action_summary":"Picks No payments for pricing"}},{"name":"computer","input":{"tabId":104697775,"action":"scroll_to","
+… (226 more characters)`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"tabId":104697775,"action":"left_click","coordinate":[414,528],"action_summary":"Picks Educational as the genre"}},{"name":"computer","input":{"tabId":104697775,"action":"scroll_to","ref":"ref_225"}},{"name":"computer","input":{"tabId":104697775,"action":"left
+… (271 more characters)`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"tabId":104697775,"action":"key","text":"Return","action_summary":"Adds the tag typing"}},{"name":"computer","input":{"tabId":104697775,"action":"type","text":"kids","action_summary":"Types the tag kids"}},{"name":"computer","input":{"tabId":104697775,"action"
+… (2258 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Genre and tags are set. Next: the AI note and the pictures.
+
+<details><summary>4 tool calls</summary>
+
+- **browser_batch** `{"actions":[{"name":"computer","input":{"tabId":104697775,"action":"left_click","ref":"ref_232","action_summary":"Marks the project as containing AI-generated content"}},{"name":"javascript_tool","input":{"tabId":104697775,"action":"javascript_exec","text":"({files: [...document.querySelectorAll('in
+… (379 more characters)`
+- **browser_batch** `{"actions":[{"name":"javascript_tool","input":{"tabId":104697775,"action":"javascript_exec","text":"[...document.querySelectorAll('input[type=hidden]')].filter(i=>/price|payment|pay/.test(i.name)).map(i=>i.name+'='+i.value)"}},{"name":"computer","input":{"tabId":104697775,"action":"scroll_to","ref":
+… (95 more characters)`
+- **find** `{"tabId":104697775,"query":"AI content checkboxes Code and Text & Dialog, statement of AI usage textarea, Save & view page button"}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"tabId":104697775,"action":"left_click","ref":"ref_1229","action_summary":"Ticks Code as AI-generated content"}},{"name":"computer","input":{"tabId":104697775,"action":"left_click","ref":"ref_1225","action_summary":"Ticks Text & Dialog as AI-generated content"
+… (493 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+Everything except the pictures is filled in. Saving it as a draft (only you can see a draft).
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"computer","input":{"tabId":104697775,"action":"scroll_to","ref":"ref_349"}},{"name":"computer","input":{"tabId":104697775,"action":"left_click","ref":"ref_349","action_summary":"Saves the project as a draft"}},{"name":"computer","input":{"tabId":104697775,"action":"wait","durati
+… (91 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The draft saved at `https://pwbrown.itch.io/inky-keys`. Now trying to add the cover and screenshots.
+
+<details><summary>5 tool calls</summary>
+
+- **browser_batch** `{"actions":[{"name":"find","input":{"tabId":104697775,"query":"Got it button"}}]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"tabId":104697775,"action":"left_click","ref":"ref_126","action_summary":"Closes the welcome message"}},{"name":"computer","input":{"tabId":104697775,"action":"left_click","ref":"ref_8","action_summary":"Opens Edit game"}},{"name":"computer","input":{"tabId":1
+… (571 more characters)`
+- **javascript_tool** `{"tabId":104697775,"action":"javascript_exec","text":"window.__captured = []; const orig = HTMLInputElement.prototype.click; HTMLInputElement.prototype.click = function () { if (this.type === 'file') { this.id = this.id || ('cap-file-' + window.__captured.length); this.style.cssText = 'position:fixe
+… (228 more characters)`
+- **find** `{"tabId":104697775,"query":"Upload Cover Image button"}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"tabId":104697775,"action":"left_click","ref":"ref_389","action_summary":"Clicks Upload Cover Image"}},{"name":"javascript_tool","input":{"tabId":104697775,"action":"javascript_exec","text":"window.__captured"}}]}`
+
+</details>
+
+### 🤖 Claude
+
+The upload button is captured without opening a file picker. Making a cover image in itch's 630×500 size from the social card.
+
+<details><summary>2 tool calls</summary>
+
+- **Shell:** Crop and resize the social card into a cover image
+
+  ```bash
+  S=<temp file> cd /Users/[removed]/projects/inky-keys; sips --cropToHeightWidth 630 794 public/social-card.png --out $S/cover-crop.png >/dev/null && sips -z 500 630 $S/cover-crop.png --out $S/inky-keys-cover.png >/dev/null && file $S/inky-keys-cover.png
+  ```
+- **Read** `<temp file>`
+
+</details>
+
+### 🤖 Claude
+
+The middle crop cuts off the title card. Cropping from the left edge instead.
+
+<details><summary>6 tool calls</summary>
+
+- **Shell:** Recrop the cover from the left edge
+
+  ```bash
+  S=<temp file> cd /Users/[removed]/projects/inky-keys; sips --cropToHeightWidth 630 794 --cropOffset 0 0 public/social-card.png --out $S/cover-crop.png >/dev/null && sips -z 500 630 $S/cover-crop.png --out $S/inky-keys-cover.png >/dev/null && file $S/inky-keys-cover.png
+  ```
+- **Read** `<temp file>`
+- **Read** `public/social-card.png`
+- **Shell:** Check for an image tool to crop with
+
+  ```bash
+  S=<temp file> cd /Users/[removed]/projects/inky-keys; python3 -c "import PIL; print('pil')" 2>&1 | tail -1; which magick convert ffmpeg 2>/dev/null; ls node_modules | grep -iE "^(sharp|pngjs|playwright|puppeteer)$"
+  ```
+- **Shell:** Crop the cover with an explicit left offset
+
+  ```bash
+  S=<temp file> cd /Users/[removed]/projects/inky-keys; sips --cropOffset 0 40 --cropToHeightWidth 630 794 public/social-card.png --out $S/cover-crop.png >/dev/null && sips -z 500 630 $S/cover-crop.png --out $S/inky-keys-cover.png >/dev/null && echo ok
+  ```
+- **Read** `<temp file>`
+
+</details>
+
+### 🤖 Claude
+
+The cover looks good now. Uploading it to itch.io.
+
+<details><summary>8 tool calls</summary>
+
+- **find** `{"tabId":104697775,"query":"file input cap-file-0"}`
+- **javascript_tool** `{"tabId":104697775,"action":"javascript_exec","text":"const f = document.getElementById('cap-file-0'); f.setAttribute('aria-label', 'captured cover upload'); f.style.opacity = '1'; f.style.width = '200px'; f.style.height = '30px'; f.style.zIndex = '99999'; [f.accept, f.multiple, f.isConnected]"}`
+- **find** `{"tabId":104697775,"query":"captured cover upload"}`
+- **read_page** `{"tabId":104697775,"filter":"interactive","max_chars":3000}`
+- **javascript_tool** `{"tabId":104697775,"action":"javascript_exec","text":"const f = document.getElementById('cap-file-0'); const btn = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Upload Cover Image'); btn.insertAdjacentElement('afterend', f); f.style.cssText = 'display:block;width:200px
+… (40 more characters)`
+- **find** `{"tabId":104697775,"query":"file chooser input next to Upload Cover Image"}`
+- **file_upload** `{"tabId":104697775,"ref":"ref_420","paths":["<temp file>"]}`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"tabId":104697775,"action":"wait","duration":3}},{"name":"computer","input":{"tabId":104697775,"action":"screenshot","scale":0.5}}]}`
+
+</details>
+
+### 🤖 Claude
+
+The cover is in. Adding five screenshots next; checking two of them first.
+
+<details><summary>2 tool calls</summary>
+
+- **Read** `docs/progression/latest/practice.png`
+- **Read** `docs/progression/latest/chapter-intro.png`
+
+</details>
+
+### 🤖 Claude
+
+The chapter card is a good one. I'll use it with the menu, the gameplay picture, Contents and the Speed Test.
+
+<details><summary>4 tool calls</summary>
+
+- **browser_batch** `{"actions":[{"name":"computer","input":{"tabId":104697775,"action":"left_click","ref":"ref_399","action_summary":"Clicks Add screenshots"}},{"name":"javascript_tool","input":{"tabId":104697775,"action":"javascript_exec","text":"const id = window.__captured[window.__captured.length-1].split(' ')[0]; 
+… (445 more characters)`
+- **Shell:** Check the screenshots fit the 10 MB upload limit
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; du -ch public/social-card.png docs/progression/latest/{chapter-intro,menu,contents-units,speed-test-ghost}.png | tail -1
+  ```
+- **file_upload** `{"tabId":104697775,"ref":"ref_424","paths":["/Users/[removed]/projects/inky-keys/public/social-card.png","/Users/[removed]/projects/inky-keys/docs/progression/latest/chapter-intro.png","/Users/[removed]/projects/inky-keys/docs/progression/latest/menu.png","/Users/[removed]/projects/inky-keys
+… (131 more characters)`
+- **browser_batch** `{"actions":[{"name":"computer","input":{"tabId":104697775,"action":"wait","duration":5}},{"name":"javascript_tool","input":{"tabId":104697775,"action":"javascript_exec","text":"[...document.querySelectorAll('img')].filter(i => /screenshot|img\\.itch/.test(i.src) && i.naturalWidth > 0).map(i => i.src
+… (131 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+All five screenshots uploaded. Saving the draft and opening the page to check it.
+
+<details><summary>1 tool call</summary>
+
+- **browser_batch** `{"actions":[{"name":"javascript_tool","input":{"tabId":104697775,"action":"javascript_exec","text":"window.__captured.forEach(s => document.getElementById(s.split(' ')[0])?.remove()); document.querySelector('input[name=\"game[published]\"]:checked')?.value"}},{"name":"computer","input":{"tabId":1046
+… (326 more characters)`
+
+</details>
+
+### 🤖 Claude
+
+The draft page looks right. Adding its link to the game too.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Set the itch.io link and run checks
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; sed -i '' "s|^  itch: null,|  itch: 'https://pwbrown.itch.io/inky-keys',|" src/core/feedbackLinks.ts; sed -n 17,23p src/core/feedbackLinks.ts; npm run check 2>&1 | grep -E "Tests |error"
+  ```
+
+</details>
+
+### 🤖 Claude
+
+I've set up the itch.io page as a **draft** at `https://pwbrown.itch.io/inky-keys`. Only you can see it until you make it public. I've left it open in a tab in your Chrome so you can look it over.
+
+**What's on the page:**
+- **Basics:** the title, the tagline "A cozy typing game for kids: type to blot up ink creatures, a few keys at a time." and the genre Educational. It's free, and payments are off.
+- **Description:** a "Play free in your browser at inkykeys.com" link at the top, the four ways to play, the family and classroom points from the Parents and teachers page, and a link to the feedback page.
+- **Ten tags:** typing, kids, keyboard, touch-typing, learning, cozy, family-friendly, open-source, offline, cute.
+- **Pictures:** a cover made from the social card, plus five screenshots (gameplay, the hands-on-keys chapter card, the main menu, Contents and the Speed Test).
+- **Comments** are on, for reviews.
+
+**One thing to check: the AI note.** itch.io asks whether a project contains AI-generated content. I answered **Yes, for code and text**, with a short note saying an AI coding assistant wrote them under your direction and that the build history is public. That matches what About already says. It's your statement to make, so change it under Edit game if you'd put it differently.
+
+**In the game:** all three links are now in [src/core/feedbackLinks.ts](src/core/feedbackLinks.ts): the form, the email and itch.io. `npm run check` passes, and the change isn't committed yet. The itch.io link only works for players once the page is public. Make it public before 2.64.0 ships: under Edit game → Visibility, choose Public and save.
+
+All three places from 58a now exist. Next is 58c (the two gentle asks), then 58d (the release).
+
+Shall I commit the three links and start 58c?
+
+## 🧑 Prompt
+
+> Yes, start 58c
+
+### 🤖 Claude
+
+Committing the three links first, then starting on the two asks.
+
+<details><summary>1 tool call</summary>
+
+- **Shell:** Export the transcript and scan it before committing
+
+  ```bash
+  cd /Users/[removed]/projects/inky-keys; npm run transcript >/dev/null 2>&1; F=docs/transcripts/2026-12-11-what-s-next-d0badf44.md; grep -oE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}" $F | sort -u; grep -cE "(gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})" $F; grep -oE "/Users/[^/ ]+" $F | sort | uniq -c; git status --short
   ```
 
 </details>

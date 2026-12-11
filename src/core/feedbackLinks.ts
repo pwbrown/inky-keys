@@ -16,10 +16,10 @@ import type { Language } from './languages';
  */
 export const FEEDBACK_LINKS: { form: string | null; email: string | null; itch: string | null } = {
   /** A Tally form with hidden fields `version`, `layout`, `language` and `computer`. */
-  form: null,
+  form: 'https://tally.so/r/EqP14X',
   /** Forwarded by Cloudflare Email Routing, so no personal address is published. */
-  email: null,
-  itch: null,
+  email: 'feedback@inkykeys.com',
+  itch: 'https://pwbrown.itch.io/inky-keys',
 };
 
 export const REPO_URL = 'https://github.com/pwbrown/inky-keys';
