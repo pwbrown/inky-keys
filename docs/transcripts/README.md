@@ -2,7 +2,7 @@
 
 Inky Keys was written almost entirely by Claude (an AI coding assistant) in Claude Code, from my direction. These are the conversations, in order, so you can see what I asked for, what Claude planned and did, and how the game changed after playtesting.
 
-Each file is exported from the session log with `npm run transcript` (see `scripts/export-transcript.ts`). Tool output, hidden reasoning and system prompts are left out, and private details are removed.
+Each file is exported from the session log with `npm run transcript` (see `scripts/export-transcript.ts`). Every prompt I typed is kept word for word, with Claude’s plans, questions and the answer it gave each time. Quick replies (buttons like “Push both”) are grouped into one line, tool calls are only counted, and private details are removed.
 
 - [2026-11-12-typer-shark-game-brainstorm-eeb06805](2026-11-12-typer-shark-game-brainstorm-eeb06805.md)
 - [2026-11-13-apprentice-mode-improvements-836f321d](2026-11-13-apprentice-mode-improvements-836f321d.md)
@@ -55,3 +55,5 @@ Each file is exported from the session log with `npm run transcript` (see `scrip
 - [2026-12-11-next-milestone-980f3d6d](2026-12-11-next-milestone-980f3d6d.md)
 - [2026-12-11-next-milestone-a3ec8269](2026-12-11-next-milestone-a3ec8269.md)
 - [2026-12-11-what-s-next-d0badf44](2026-12-11-what-s-next-d0badf44.md)
+- [2026-12-15-custom-animated-slack-emoji-6300cc67](2026-12-15-custom-animated-slack-emoji-6300cc67.md)
+- [2026-12-15-inky-keys-documentation-reduction-d980051c](2026-12-15-inky-keys-documentation-reduction-d980051c.md)

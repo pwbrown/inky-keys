@@ -9,10 +9,14 @@
  * ~/.claude/projects/<folder>/. Re-running it rewrites each session's file, so
  * a session that kept going is brought up to date.
  *
- * What's kept: the developer's prompts, Claude's replies,
- * plans, questions and answers, and a one-line summary of every tool call
- * (commands are shown, cut short when long). What's left out: tool output,
- * hidden reasoning, system prompts and app reminders. Before writing, it
+ * What's kept is the conversation that shaped the game: every prompt the
+ * developer typed, word for word; Claude's plans, questions (with the
+ * answers) and the last message of each turn. Quick replies (a button click
+ * or a short approval such as "Yes, push both") are grouped into one line,
+ * and Claude's answer to them is left out. Tool calls are only counted.
+ * Messages the app wrote (session events, subagent messages), Claude's
+ * in-between narration, hidden reasoning and system prompts are left out. A
+ * forked session shows only what came after the fork. Before writing, it
  * removes email addresses, one-time codes, device and tracking IDs, and any
  * words listed in `.private-words`, replaces the home folder with `~` and any
  * other `/Users/<name>` with `/Users/[removed]`. A home folder in the logs that
@@ -120,11 +124,25 @@ function setPrivateWords(extra: string[]) {
 }
 setPrivateWords([]);
 
-/** Longest command or tool input shown before it's cut short. */
-const MAX_INPUT = 600;
-
 /** Tool calls that only drive the app's own UI and say nothing about the build. */
 const HIDDEN_TOOLS = new Set(['mcp__ccd_turn__update_plan', 'mcp__ccd_turn__wrap_up', 'ToolSearch']);
+
+/** The text the app sends when its Commit button is clicked. */
+const APP_COMMIT = 'Commit the working tree changes with a sensible message.';
+
+/**
+ * Words a quick reply is made of ("Yes, commit and push", "Looks good"). A
+ * short prompt using only these approves the next step rather than steering
+ * the game, so it's grouped instead of shown in full.
+ */
+const QUICK_WORDS = new Set(
+  `yes yeah yep yup ok okay sure please go ahead do it that this them those both all and then now too also
+   commit merge push tag tags ship release deploy pr continue carry on proceed keep going approve approved
+   looks look feels good great fine perfect nice thanks thank you lgtm sounds into to the main branch
+   just not yet hold off no nope later changes signed in done`
+    .split(/\s+/)
+    .filter(Boolean),
+);
 
 interface Block {
   type: string;
@@ -138,6 +156,7 @@ interface Block {
 
 interface Entry {
   type: string;
+  uuid?: string;
   timestamp?: string;
   isSidechain?: boolean;
   isMeta?: boolean;
@@ -175,11 +194,33 @@ function userText(raw: string): string {
     .replace(/\[Image: source: [^\]]*\]/g, '')
     .replace(/<command-[a-z]+>[\s\S]*?<\/command-[a-z]+>/g, '')
     .replace(/<local-command-[a-z]+>[\s\S]*?<\/local-command-[a-z]+>/g, '')
+    // Shell commands typed with `!`, and their output.
+    .replace(/<bash-(?:input|stdout|stderr)>[\s\S]*?<\/bash-(?:input|stdout|stderr)>/g, '')
+    .replace(/<\/?pasted_content[^>]*>/g, '')
     .trim();
 }
 
-function clip(text: string, max = MAX_INPUT): string {
-  return text.length > max ? `${text.slice(0, max)}\n… (${text.length - max} more characters)` : text;
+/**
+ * What a user message is:
+ * - `typed`: the developer's own words, kept as they are.
+ * - `quick`: a button click or short approval ("Push both"), grouped.
+ * - `brief`: the task another session handed this one (written by Claude), folded.
+ * - `app`: written by the app, not the developer (session events, subagent
+ *   messages, interruptions), left out.
+ */
+export type PromptKind = 'typed' | 'quick' | 'brief' | 'app';
+
+export function promptKind(text: string, buttons: ReadonlySet<string> = new Set()): PromptKind {
+  if (/^<(?:side-sessions-event|agent-message|task-notification)\b/.test(text)) return 'app';
+  if (/^\[Request interrupted/.test(text)) return 'app';
+  if (/^(?:Task|Background) \(from the session that started this one\):/.test(text)) return 'brief';
+  if (text === APP_COMMIT || buttons.has(text.toLowerCase())) return 'quick';
+  const words = text
+    .toLowerCase()
+    .replace(/[^a-z\s]+/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+  return words.length > 0 && words.length <= 8 && words.every((w) => QUICK_WORDS.has(w)) ? 'quick' : 'typed';
 }
 
 function quote(text: string): string {
@@ -189,69 +230,36 @@ function quote(text: string): string {
     .join('\n');
 }
 
-function fence(text: string, lang = ''): string {
-  const ticks = text.includes('```') ? '````' : '```';
-  return `${ticks}${lang}\n${text}\n${ticks}`;
+function plural(n: number, one: string, many = `${one}s`): string {
+  return `${n} ${n === 1 ? one : many}`;
 }
 
-/**
- * The project folder's paths, current and earlier. Sessions from before the
- * folder was renamed (inkling → inky-keys, 2026-11-16) still use the old path.
- */
-const rootPrefixes = [projectRoot, join(dirname(projectRoot), 'inkling')].map((r) => `${r}/`);
-
-function relPath(path: unknown): string {
-  const p = String(path ?? '');
-  const prefix = rootPrefixes.find((r) => p.startsWith(r));
-  return prefix ? p.slice(prefix.length) : p;
+interface Turn {
+  prompt?: { text: string; note: string; kind: PromptKind };
+  /** Plans, questions and notes, in order. */
+  items: string[];
+  /** Claude's last message in the turn: its answer. */
+  answer: string;
+  files: Set<string>;
+  commands: number;
+  otherTools: number;
 }
 
-/** One line (plus an optional code block) describing a tool call. */
-function describeTool(block: Block): string {
-  const input = block.input ?? {};
-  const name = block.name ?? 'tool';
-  switch (name) {
-    case 'Bash': {
-      const what = input.description ? `${String(input.description)}` : 'Ran a command';
-      return `- **Shell:** ${what}\n\n${indent(fence(clip(String(input.command ?? '')), 'bash'))}`;
-    }
-    case 'Read':
-      return `- **Read** \`${relPath(input.file_path)}\``;
-    case 'Write':
-      return `- **Wrote** \`${relPath(input.file_path)}\``;
-    case 'Edit':
-      return `- **Edited** \`${relPath(input.file_path)}\``;
-    case 'WebSearch':
-      return `- **Web search:** ${String(input.query ?? '')}`;
-    case 'ExitPlanMode':
-      return '- **Presented the plan** (shown above)';
-    case 'AskUserQuestion':
-      return '- **Asked questions** (shown above)';
-    default: {
-      const short = name.replace(/^mcp__[^_]+(?:_[^_]+)*?__/, '');
-      const detail = clip(JSON.stringify(input), 300);
-      return `- **${short}** \`${detail.replaceAll('`', "'")}\``;
-    }
-  }
+function newTurn(prompt?: Turn['prompt']): Turn {
+  return { prompt, items: [], answer: '', files: new Set(), commands: 0, otherTools: 0 };
 }
 
-function indent(text: string): string {
-  return text
-    .split('\n')
-    .map((line) => (line ? `  ${line}` : line))
-    .join('\n');
+function toolSummary(turn: Turn): string {
+  const parts: string[] = [];
+  if (turn.files.size) parts.push(`changed ${plural(turn.files.size, 'file')}`);
+  if (turn.commands) parts.push(`ran ${plural(turn.commands, 'command')}`);
+  if (turn.otherTools) parts.push(`made ${plural(turn.otherTools, 'other tool call')}`);
+  if (!parts.length) return '';
+  const text = parts.join(', ');
+  return `*Claude ${text}.*\n`;
 }
 
-function resultText(content: unknown): string {
-  if (typeof content === 'string') return content;
-  if (Array.isArray(content)) {
-    return content.map((c: Block) => (c.type === 'text' ? (c.text ?? '') : '')).join('\n');
-  }
-  return '';
-}
-
-/** Renders one session log as Markdown. */
-export function renderSession(lines: string[], title: string): { markdown: string; date: string } {
+function parseEntries(lines: string[]): Entry[] {
   const entries: Entry[] = [];
   for (const line of lines) {
     if (!line.trim()) continue;
@@ -261,6 +269,40 @@ export function renderSession(lines: string[], title: string): { markdown: strin
       // Skip a half-written last line.
     }
   }
+  return entries;
+}
+
+/** When a session log starts, and every entry id in it (to spot forks). */
+export function sessionInfo(lines: string[]): { first: string; ids: Set<string> } {
+  let first = '';
+  const ids = new Set<string>();
+  for (const e of parseEntries(lines)) {
+    if (e.uuid) ids.add(e.uuid);
+    if (!first && !e.isSidechain && e.timestamp && (e.type === 'user' || e.type === 'assistant')) first = e.timestamp;
+  }
+  return { first, ids };
+}
+
+export interface RenderOptions {
+  /** Entry ids already shown in the session this one was forked from. */
+  skip?: ReadonlySet<string>;
+  /** That session's file name, linked at the top. */
+  parent?: string;
+}
+
+/**
+ * Renders one session log as Markdown, keeping the conversation: the
+ * developer's own words in full, Claude's plans, questions and the last
+ * message of each turn. Quick replies are grouped into one line, and tool
+ * calls become a count.
+ */
+export function renderSession(
+  lines: string[],
+  title: string,
+  options: RenderOptions = {},
+): { markdown: string; date: string } {
+  const entries = parseEntries(lines);
+  const skip = options.skip ?? new Set<string>();
 
   // Answers to AskUserQuestion live in the tool result that follows the call.
   const results = new Map<string, string>();
@@ -272,39 +314,68 @@ export function renderSession(lines: string[], title: string): { markdown: strin
   }
 
   const out: string[] = [];
-  let tools: string[] = [];
+  /** Button labels Claude has offered so far, lower case. */
+  const buttons = new Set<string>();
+  let quick: string[] = [];
   let first = '';
-  let prompts = 0;
+  let typed = 0;
+  let quickCount = 0;
+  let turn = newTurn();
 
-  const flushTools = () => {
-    if (!tools.length) return;
-    const n = tools.length;
-    out.push(
-      `<details><summary>${n} tool call${n === 1 ? '' : 's'}</summary>\n\n${tools.join('\n')}\n\n</details>\n`,
-    );
-    tools = [];
+  const flushQuick = () => {
+    if (!quick.length) return;
+    out.push(`*${quick.length === 1 ? 'Quick reply' : 'Quick replies'}: ${quick.join(' → ')}*\n`);
+    quick = [];
   };
 
-  const pushUser = (text: string, note = '') => {
-    flushTools();
-    prompts++;
-    out.push(`## 🧑 ${note || 'Prompt'}\n\n${quote(text)}\n`);
+  const closeTurn = () => {
+    const { prompt } = turn;
+    if (prompt?.kind === 'quick') {
+      quick.push(`“${prompt.text === APP_COMMIT ? 'Commit' : prompt.text}”`);
+      if (turn.items.length) {
+        flushQuick();
+        out.push(...turn.items);
+      }
+      return;
+    }
+    if (!prompt && !turn.items.length && !turn.answer) return;
+    flushQuick();
+    if (prompt?.kind === 'brief') {
+      out.push(
+        `<details><summary><strong>📨 Task handed over by the session that started this one</strong></summary>\n\n${prompt.text}\n\n</details>\n`,
+      );
+    } else if (prompt) {
+      out.push(`## 🧑 ${prompt.note || 'Prompt'}\n\n${quote(prompt.text)}\n`);
+    }
+    out.push(...turn.items);
+    const tools = toolSummary(turn);
+    if (tools) out.push(tools);
+    if (turn.answer) out.push(`### 🤖 Claude\n\n${turn.answer}\n`);
+  };
+
+  const startTurn = (text: string, note = '') => {
+    const kind = promptKind(text, buttons);
+    if (kind === 'app') return;
+    closeTurn();
+    if (kind === 'typed') typed++;
+    if (kind === 'quick') quickCount++;
+    turn = newTurn({ text, note, kind });
   };
 
   for (const e of entries) {
     if (e.isSidechain) continue;
     if (!first && e.timestamp && (e.type === 'user' || e.type === 'assistant')) first = e.timestamp;
+    if (e.uuid && skip.has(e.uuid)) continue;
 
     if (e.type === 'attachment' && e.attachment?.type === 'queued_command' && e.attachment.prompt) {
       const text = userText(e.attachment.prompt);
-      if (text) pushUser(text, 'Sent while Claude was working');
+      if (text) startTurn(text, 'Sent while Claude was working');
       continue;
     }
 
     if (e.type === 'user' && !e.isMeta && e.message) {
       if (e.isCompactSummary) {
-        flushTools();
-        out.push(
+        turn.items.push(
           '---\n\n*The conversation grew too long here, so Claude Code summarized the earlier part and carried on from the summary.*\n\n---\n',
         );
         continue;
@@ -312,7 +383,7 @@ export function renderSession(lines: string[], title: string): { markdown: strin
       const content = e.message.content;
       if (typeof content === 'string') {
         const text = userText(content);
-        if (text) pushUser(text);
+        if (text) startTurn(text);
         continue;
       }
       const hasImage = content.some((b) => b.type === 'image');
@@ -323,7 +394,7 @@ export function renderSession(lines: string[], title: string): { markdown: strin
           .join('\n'),
       );
       if (text || hasImage) {
-        pushUser(text || '(no text)', hasImage ? 'Prompt, with an annotated screenshot of the game' : '');
+        startTurn(text || '(no text)', hasImage ? 'Prompt, with an annotated screenshot of the game' : '');
       }
       continue;
     }
@@ -331,43 +402,60 @@ export function renderSession(lines: string[], title: string): { markdown: strin
     if (e.type === 'assistant' && Array.isArray(e.message?.content)) {
       for (const b of e.message.content) {
         if (b.type === 'text' && b.text?.trim()) {
-          flushTools();
-          out.push(`### 🤖 Claude\n\n${b.text.trim()}\n`);
+          turn.answer = b.text.trim();
         } else if (b.type === 'tool_use') {
-          if (HIDDEN_TOOLS.has(b.name ?? '')) continue;
-          if (b.name === 'ExitPlanMode' && b.input?.plan) {
-            flushTools();
-            out.push(
-              `<details><summary><strong>📋 Plan for approval</strong></summary>\n\n${String(b.input.plan)}\n\n</details>\n`,
-            );
+          const input = b.input ?? {};
+          if (b.name === 'mcp__ccd_turn__wrap_up' && Array.isArray(input.actions)) {
+            for (const a of input.actions as { label?: string }[]) if (a.label) buttons.add(a.label.toLowerCase());
           }
-          if (b.name === 'AskUserQuestion' && Array.isArray(b.input?.questions)) {
-            flushTools();
-            const qs = (b.input.questions as { question: string; options: { label: string }[] }[])
+          if (HIDDEN_TOOLS.has(b.name ?? '')) continue;
+          if (b.name === 'ExitPlanMode' && input.plan) {
+            turn.items.push(
+              `<details><summary><strong>📋 Plan for approval</strong></summary>\n\n${String(input.plan)}\n\n</details>\n`,
+            );
+          } else if (b.name === 'AskUserQuestion' && Array.isArray(input.questions)) {
+            const qs = (input.questions as { question: string; options: { label: string }[] }[])
               .map((q) => `- ${q.question}\n${q.options.map((o) => `  - ${o.label}`).join('\n')}`)
               .join('\n');
             const answer = b.id ? results.get(b.id) : '';
-            out.push(`### ❓ Claude asked\n\n${qs}\n\n**Answer:** ${quote(answer || '(none)').slice(2)}\n`);
+            turn.items.push(`### ❓ Claude asked\n\n${qs}\n\n**Answer:** ${quote(answer || '(none)').slice(2)}\n`);
+          } else if (b.name === 'Edit' || b.name === 'Write' || b.name === 'NotebookEdit') {
+            turn.files.add(String(input.file_path ?? input.notebook_path ?? ''));
+          } else if (b.name === 'Bash') {
+            turn.commands++;
+          } else {
+            turn.otherTools++;
           }
-          tools.push(describeTool(b));
         }
       }
     }
   }
-  flushTools();
+  closeTurn();
+  flushQuick();
 
   const date = (first || new Date().toISOString()).slice(0, 10);
   const header = [
     `# ${title}`,
     '',
-    `Claude Code session started ${date}. ${prompts} prompts.`,
+    `Claude Code session started ${date}. ${plural(typed, 'prompt')}${quickCount ? `, ${plural(quickCount, 'quick reply', 'quick replies')}` : ''}.`,
     '',
-    'Exported with `npm run transcript`. Tool output, hidden reasoning and system prompts are left out; commands are cut short when long. Private details (email, home folder) are removed.',
+    ...(options.parent
+      ? [`Forked from [${options.parent.replace(/\.md$/, '')}](${options.parent}), which has the conversation before this point.`, '']
+      : []),
+    'Exported with `npm run transcript`. Every prompt is kept word for word; quick replies (buttons and short approvals) are grouped into one line. Claude’s side keeps its plans, questions and the last message of each turn, and tool calls are only counted. Private details are removed.',
     '',
     '---',
     '',
   ];
   return { markdown: redact([...header, ...out].join('\n')), date };
+}
+
+function resultText(content: unknown): string {
+  if (typeof content === 'string') return content;
+  if (Array.isArray(content)) {
+    return content.map((c: Block) => (c.type === 'text' ? (c.text ?? '') : '')).join('\n');
+  }
+  return '';
 }
 
 function slug(text: string): string {
@@ -413,9 +501,35 @@ function main() {
   const logs = new Map([...new Set([...defaultLogs(), ...files])].map((f) => [f, readFileSync(f, 'utf8')]));
   setPrivateWords(nameLikeHomes([...logs.values()]));
 
+  // A forked session's log starts with a copy of its parent's. Show only
+  // what's new, and link the parent.
+  const info = new Map([...logs].map(([f, text]) => [f, sessionInfo(text.split('\n'))]));
+  const outName = (file: string) =>
+    `${(info.get(file)?.first || new Date().toISOString()).slice(0, 10)}-${slug(sessionTitle(file))}-${basename(file, '.jsonl').slice(0, 8)}.md`;
+
   for (const file of files) {
     const title = sessionTitle(file);
-    const { markdown, date } = renderSession((logs.get(file) ?? '').split('\n'), title);
+    const own = info.get(file) ?? { first: '', ids: new Set<string>() };
+    const skip = new Set<string>();
+    let parent = '';
+    let most = 0;
+    for (const [other, o] of info) {
+      if (other === file || !o.first || !own.first) continue;
+      // A fork copies its parent's timestamps too, so on a tie the shorter log came first.
+      if (o.first > own.first || (o.first === own.first && o.ids.size >= own.ids.size)) continue;
+      let shared = 0;
+      for (const id of own.ids) {
+        if (o.ids.has(id)) {
+          skip.add(id);
+          shared++;
+        }
+      }
+      if (shared > most) {
+        most = shared;
+        parent = outName(other);
+      }
+    }
+    const { markdown, date } = renderSession((logs.get(file) ?? '').split('\n'), title, { skip, parent });
     const name = `${date}-${slug(title)}-${basename(file, '.jsonl').slice(0, 8)}.md`;
     writeFileSync(join(outDir, name), markdown);
     console.log(`Wrote docs/transcripts/${name} (${Math.round(markdown.length / 1024)} KB)`);
@@ -429,7 +543,7 @@ function main() {
     '',
     'Inky Keys was written almost entirely by Claude (an AI coding assistant) in Claude Code, from my direction. These are the conversations, in order, so you can see what I asked for, what Claude planned and did, and how the game changed after playtesting.',
     '',
-    'Each file is exported from the session log with `npm run transcript` (see `scripts/export-transcript.ts`). Tool output, hidden reasoning and system prompts are left out, and private details are removed.',
+    'Each file is exported from the session log with `npm run transcript` (see `scripts/export-transcript.ts`). Every prompt I typed is kept word for word, with Claude’s plans, questions and the answer it gave each time. Quick replies (buttons like “Push both”) are grouped into one line, tool calls are only counted, and private details are removed.',
     '',
     ...sessions.map((f) => `- [${f.replace(/\.md$/, '')}](${f})`),
     '',

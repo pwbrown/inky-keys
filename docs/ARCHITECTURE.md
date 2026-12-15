@@ -130,11 +130,11 @@ Each recipe lists the files that usually change. Every recipe also needs i18n ke
 - A test in `src/core/net/protocol.test.ts`.
 
 **Release**
-- See `docs/RELEASING.md`: a `src/core/releases.ts` entry, a `release.*` string in `src/i18n/en.ts`, and a version bump in `package.json`.
+- See `docs/RELEASING.md`: a `src/core/releases.ts` entry, a `release.*` string in `src/i18n/en.ts`, and a version bump in `package.json`. Only the latest 10 stand alone: move the 11th-newest into `RELEASE_GROUPS`.
 
 ## Scripts
 - `scripts/build-words.ts` (`npm run words:build`): builds the word packs and blocklists.
-- `scripts/export-transcript.ts` (`npm run transcript`): exports redacted session logs to `docs/transcripts/`.
+- `scripts/export-transcript.ts` (`npm run transcript`): exports redacted session logs to `docs/transcripts/`, keeping the conversation (every typed prompt word for word, Claude's plans, questions and answers) and grouping quick replies; tool calls are only counted.
 - `scripts/snapshots.ts` (`npm run snapshots`): takes screenshots into `docs/progression/`.
 - Dev-only `?difficulty=snob` (development builds): offers The Snob in Free Play's picker and picks it, before its unlock exists.
 - Dev-only `?finish` (development builds): a corner readout of finish distance per page (`src/core/finishDistance.ts`); every page's mean is also in `inkling.finishLog`, for scripts.
