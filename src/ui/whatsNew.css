@@ -29,6 +29,11 @@
   color: var(--tc-ink-light);
 }
 
+.wn-range {
+  margin: 0 0 4px;
+  color: var(--tc-ink-light);
+}
+
 .wn-notes {
   margin: 0;
   padding-left: 1.3em;

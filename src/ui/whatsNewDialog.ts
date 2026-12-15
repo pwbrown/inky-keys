@@ -6,7 +6,7 @@
 import './dialog.css';
 import './unlock.css';
 import './whatsNew.css';
-import type { Release } from '../core/releases';
+import type { Release, ReleaseGroup } from '../core/releases';
 import { getLocale, t } from '../i18n';
 import { h } from './dom';
 
@@ -15,6 +15,8 @@ export interface WhatsNewDialogOptions {
   releases: readonly Release[];
   /** Older releases, folded under "Earlier versions". */
   earlier?: readonly Release[];
+  /** Older still, summed up a few releases at a time, after `earlier`. */
+  groups?: readonly ReleaseGroup[];
   /** True after an update ("What's new in Inky Keys"); false from the About page. */
   afterUpdate: boolean;
   onClose(): void;
@@ -27,6 +29,29 @@ function formatDate(date: string): string {
   } catch {
     return date;
   }
+}
+
+/** "December 4 – 8, 2026", or a single day. */
+function formatDateRange(start: string, end: string): string {
+  if (start === end) return formatDate(start);
+  try {
+    const format = new Intl.DateTimeFormat(getLocale(), { dateStyle: 'long' });
+    return format.formatRange(new Date(`${start}T12:00:00`), new Date(`${end}T12:00:00`));
+  } catch {
+    return `${formatDate(start)} – ${formatDate(end)}`;
+  }
+}
+
+function groupSection(group: ReleaseGroup): HTMLElement {
+  return h('section', { className: 'wn-release wn-group' }, [
+    h('h4', { className: 'wn-version' }, [t(group.title)]),
+    h('p', { className: 'wn-range' }, [
+      t('whatsNew.versions', { from: group.from, to: group.to }),
+      ' · ',
+      formatDateRange(group.start, group.end),
+    ]),
+    h('ul', { className: 'wn-notes' }, group.notes.map((key) => h('li', {}, [t(key)]))),
+  ]);
 }
 
 function releaseSection(release: Release, level: 'h3' | 'h4'): HTMLElement {
@@ -44,15 +69,17 @@ function releaseSection(release: Release, level: 'h3' | 'h4'): HTMLElement {
 export function openWhatsNewDialog(host: HTMLElement, options: WhatsNewDialogOptions): { close(): void } {
   const previousFocus = document.activeElement as HTMLElement | null;
   const earlier = options.earlier ?? [];
+  const groups = options.groups ?? [];
 
   const panel = h('div', { className: 'tc-panel ul-panel wn-panel' }, [
     h('h2', { id: 'wn-title' }, [t(options.afterUpdate ? 'whatsNew.title' : 'whatsNew.titleAll')]),
     h('div', { className: 'wn-body' }, [
       ...options.releases.map((r) => releaseSection(r, 'h3')),
-      earlier.length > 0
+      earlier.length + groups.length > 0
         ? h('details', { className: 'wn-earlier' }, [
             h('summary', {}, [t('whatsNew.earlier')]),
             ...earlier.map((r) => releaseSection(r, 'h4')),
+            ...groups.map(groupSection),
           ])
         : null,
     ]),

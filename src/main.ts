@@ -135,7 +135,16 @@ import { startTogether } from './ui/partyStart';
 import { afterChapter, answered, courseStep, harderThan, nudgesFor, smoothRun, type NudgeKind } from './core/nudges';
 import { markKeyboardNoticeSeen, needsKeyboardNotice } from './ui/mobileNotice';
 import { STICKERS, UNIT_STICKERS, type StickerFacts, type StickerGroup } from './core/stickers';
-import { RELEASES, compareVersions, releasesToAnnounce, MAX_NEW_RELEASES_SHOWN, type Release } from './core/releases';
+import {
+  RELEASES,
+  RELEASE_GROUPS,
+  compareVersions,
+  groupsToAnnounce,
+  releasesToAnnounce,
+  MAX_NEW_RELEASES_SHOWN,
+  type Release,
+  type ReleaseGroup,
+} from './core/releases';
 import { APP_VERSION, loadSeenVersion, saveSeenVersion } from './version';
 import { activeSeason, isSeasonId, type SeasonId } from './core/seasons';
 
@@ -1406,12 +1415,18 @@ async function main(): Promise<void> {
   };
 
   /** Release notes: after an update, or from the About page. */
-  const openWhatsNew = (releases: readonly Release[], earlier: readonly Release[], afterUpdate: boolean) => {
+  const openWhatsNew = (
+    releases: readonly Release[],
+    earlier: readonly Release[],
+    groups: readonly ReleaseGroup[],
+    afterUpdate: boolean,
+  ) => {
     if (dialogOpen || (game.phase !== 'ready' && game.phase !== 'paused')) return;
     dialogOpen = true;
     openWhatsNewDialog(document.body, {
       releases,
       earlier,
+      groups,
       afterUpdate,
       onClose: () => {
         dialogOpen = false;
@@ -2310,7 +2325,7 @@ async function main(): Promise<void> {
     },
     onWhatsNew: () => {
       const released = RELEASES.filter((r) => compareVersions(r.version, APP_VERSION) <= 0);
-      openWhatsNew(released.slice(0, 1), released.slice(1), false);
+      openWhatsNew(released.slice(0, 1), released.slice(1), RELEASE_GROUPS, false);
     },
     onFeedback: () => openFeedbackCard(),
   });
@@ -3201,9 +3216,11 @@ async function main(): Promise<void> {
   // stuck, or blocked storage would show the notes on every visit.
   const announceRelease = () => {
     const returning = store.data.profile.ink > 0 || players.list.players.length > 1;
-    const fresh = releasesToAnnounce(loadSeenVersion(), APP_VERSION, returning);
+    const lastSeen = loadSeenVersion();
+    const fresh = releasesToAnnounce(lastSeen, APP_VERSION, returning);
     if (saveSeenVersion(APP_VERSION) && fresh.length > 0) {
-      openWhatsNew(fresh.slice(0, MAX_NEW_RELEASES_SHOWN), fresh.slice(MAX_NEW_RELEASES_SHOWN), true);
+      const older = fresh.slice(MAX_NEW_RELEASES_SHOWN);
+      openWhatsNew(fresh.slice(0, MAX_NEW_RELEASES_SHOWN), older, groupsToAnnounce(lastSeen), true);
     }
   };
   /** After the keyboard notice (if any): the welcome on a brand-new browser, then what's new. */

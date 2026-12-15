@@ -38,7 +38,7 @@ Pure TypeScript: no DOM, no PixiJS, so all of it is unit tested. Tuning numbers 
 - `seasons.ts`: holidays by local date (`SEASONS`, `activeSeason`, `thanksgivingDate`).
 - `rng.ts`: seeded randomness (`hashSeed`, `mulberry32`, `seeded(seed, ...salt)`).
 - `runLog.ts`: a local log of where runs end (`addRun`, `readRunLog`, `runLogText`).
-- `releases.ts`: release notes data (`RELEASES`, `releasesToAnnounce`). No DOM or runtime imports: `scripts/tag-release.ts` reads it.
+- `releases.ts`: release notes data (`RELEASES` for the latest 10, `RELEASE_GROUPS` summing up older ones, `releasesToAnnounce`, `groupsToAnnounce`). No DOM or runtime imports: `scripts/tag-release.ts` reads it.
 - `fairCopy.ts`: the Speed Test (`PASSAGES` data, `createFairCopy`, `typeKey`, `backspace`, `tick`, `fairCopyResult`). Separate from `World`.
 - `ghost.ts`: the Speed Test pacing ghost (`paceOf`, `pacePosition`, `savedPace`).
 - `steadyWpm.ts`: mean speed over recent Speed Tests.

@@ -1,7 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { en } from '../i18n/en';
-import { RELEASES, compareVersions, isVersion, releasesToAnnounce, type Release } from './releases';
+import {
+  MAX_SINGLE_RELEASES,
+  RELEASES,
+  RELEASE_GROUPS,
+  compareVersions,
+  groupsToAnnounce,
+  isVersion,
+  releasesToAnnounce,
+  type Release,
+  type ReleaseGroup,
+} from './releases';
 
 const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { version: string };
 
@@ -34,6 +44,59 @@ describe('RELEASES', () => {
       expect(r.notes.length, r.version).toBeLessThanOrEqual(4);
       for (const key of r.notes) expect(en[key].length, key).toBeLessThanOrEqual(120);
     }
+  });
+});
+
+describe('RELEASE_GROUPS', () => {
+  it('keeps only the latest releases on their own', () => {
+    expect(RELEASES.length).toBeLessThanOrEqual(MAX_SINGLE_RELEASES);
+  });
+
+  it('covers every older release, newest first, without overlaps', () => {
+    const oldest = RELEASES.at(-1)!;
+    expect(RELEASE_GROUPS[0]!.end <= oldest.date).toBe(true);
+    expect(compareVersions(RELEASE_GROUPS[0]!.to, oldest.version)).toBeLessThan(0);
+    expect(RELEASE_GROUPS.at(-1)!.from).toBe('0.1.0');
+    for (const [i, g] of RELEASE_GROUPS.entries()) {
+      expect(isVersion(g.from) && isVersion(g.to), g.to).toBe(true);
+      expect(compareVersions(g.from, g.to), g.to).toBeLessThanOrEqual(0);
+      expect(g.start <= g.end, g.to).toBe(true);
+      const older = RELEASE_GROUPS[i + 1];
+      if (older) {
+        expect(compareVersions(older.to, g.from), `${older.to} before ${g.from}`).toBeLessThan(0);
+        expect(older.end <= g.start, `${older.to} dated after ${g.from}`).toBe(true);
+      }
+    }
+  });
+
+  it('has a title and a few brief lines, in strings that exist', () => {
+    for (const g of RELEASE_GROUPS) {
+      expect(en[g.title], g.title).toBeTruthy();
+      expect(g.notes.length, g.to).toBeGreaterThan(0);
+      expect(g.notes.length, g.to).toBeLessThanOrEqual(4);
+      for (const key of g.notes) {
+        expect(en[key], key).toBeTruthy();
+        expect(en[key].length, key).toBeLessThanOrEqual(120);
+      }
+    }
+  });
+});
+
+describe('groupsToAnnounce', () => {
+  const groups: ReleaseGroup[] = [
+    { from: '1.1.0', to: '1.3.0', start: '2026-01-02', end: '2026-01-04', title: 'whatsNew.title', notes: [] },
+    { from: '1.0.0', to: '1.0.5', start: '2026-01-01', end: '2026-01-01', title: 'whatsNew.title', notes: [] },
+  ];
+
+  it('shows the groups with something newer than the last version seen', () => {
+    expect(groupsToAnnounce('1.0.5', groups).map((g) => g.to)).toEqual(['1.3.0']);
+    expect(groupsToAnnounce('1.2.0', groups).map((g) => g.to)).toEqual(['1.3.0']);
+    expect(groupsToAnnounce('0.9.0', groups).map((g) => g.to)).toEqual(['1.3.0', '1.0.5']);
+    expect(groupsToAnnounce('1.3.0', groups)).toEqual([]);
+  });
+
+  it('shows none without a record', () => {
+    expect(groupsToAnnounce(null, groups)).toEqual([]);
   });
 });
 

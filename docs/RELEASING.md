@@ -24,14 +24,17 @@ Notes live in `src/core/releases.ts`, newest first, with their text in `src/i18n
 - Everything else (fixes, tuning, refactors, docs, build changes) is covered by `fixes: true`, which adds "Bug fixes and small improvements."
 - Use today's names for things (Scrawlers, not Blotlings), since players read old notes in today's game.
 
+Only the latest 10 releases (`MAX_SINGLE_RELEASES`) keep their own entry. Older ones are summed up a few at a time in `RELEASE_GROUPS`, each with a short title, the versions and dates it covers, and up to four lines about what changed, with strings under `releaseGroup.<newest version>.<name>` in English, French and Spanish. When a new release pushes the 11th-newest out, add it to the newest group (widen `to` and `end`, and rewrite a line if it says something new) or start a new group if it's about something else, then delete its `release.*` strings. A test checks there are no more than 10 single releases and that the groups don't overlap.
+
 ## What players see
 
 - **After an update:** the first time a browser runs a new version, a "What's new" card lists every release since the version it last ran (up to three, older ones folded under "Earlier versions"). New players see nothing. Players from before versions were tracked see just the current release. The last version seen is kept in `localStorage` (`inkling.lastVersion`), per browser.
-- **Any time:** About shows the version and a **What's new** button with every release.
+- **After a long break:** groups with a release since the version last seen are folded under "Earlier versions" too.
+- **Any time:** About shows the version and a **What's new** button with the latest releases and every group.
 
 ## Making a release
 
-1. On a branch, add the release to the top of `RELEASES` in `src/core/releases.ts`, its strings to `src/i18n/en.ts`, and set `version` in `package.json` (and the two matching lines in `package-lock.json`, or run `npm version <x.y.z> --no-git-tag-version`). A test checks they agree.
+1. On a branch, add the release to the top of `RELEASES` in `src/core/releases.ts`, its strings to `src/i18n/en.ts` (move the 11th-newest into a group, as above), and set `version` in `package.json` (and the two matching lines in `package-lock.json`, or run `npm version <x.y.z> --no-git-tag-version`). A test checks they agree.
 2. `npm run check` and `npm run build`, then merge to `main` as usual.
 3. On `main`: `npm run release:tag`. It checks the tree is clean and the versions match, then makes an annotated tag whose message is the notes.
 4. `git push origin v<version>`. The Release workflow turns the tag into a GitHub Release with the same notes.
