@@ -1,6 +1,6 @@
 # Inky Keys documentation reduction
 
-Claude Code session started 2026-12-15. 1 prompt, 2 quick replies.
+Claude Code session started 2026-12-15. 1 prompt, 4 quick replies.
 
 Exported with `npm run transcript`. Every prompt is kept word for word; quick replies (buttons and short approvals) are grouped into one line. Claude’s side keeps its plans, questions and the last message of each turn, and tool calls are only counted. Private details are removed.
 
@@ -71,4 +71,4 @@ All on one branch, `chore/trim-docs`, as two commits (transcripts, then releases
 
 Should I go ahead with both parts on `chore/trim-docs` as planned, or do you want to change the groups or the quick-reply rule first?
 
-*Quick replies: “Yes, go ahead” → “Commit”*
+*Quick replies: “Yes, go ahead” → “Commit” → “Merge and tag” → “Push both”*

@@ -3,11 +3,12 @@
  * the creature it lands on for a moment, as in Typer Shark, so fast typing
  * holds it still; nothing shakes or squashes (milestone 30). Each word
  * finished on a crimson or violet creature, before its last, slides it back
- * towards the right. Tuning in GAME_CONFIG.pushBack.
+ * towards the right. A ghost that slides back stays shown. Tuning in
+ * GAME_CONFIG.pushBack.
  */
 import { bossGroup } from './bosses';
 import { GAME_CONFIG } from './config';
-import { WORLD_WIDTH, estimateWidth, type Target, type World } from './world';
+import { REVEALED_X, WORLD_WIDTH, estimateWidth, type Target, type World } from './world';
 
 /** A correct key landed on `target`: hold it (and the rest of its boss) still for a moment. */
 export function stall(world: World, target: Target): void {
@@ -26,6 +27,8 @@ export function knockBack(world: World, target: Target): void {
   // Bosses hold their ground, except the Doubler, whose parts are ordinary crimson and violet creatures.
   if ((target.boss && target.bossKind !== 'doubler') || target.bottle) return;
   target.knockPx = GAME_CONFIG.pushBack.knockbackPx;
+  // A ghost's word was typed, so it was showing: sliding back past its reveal line mustn't hide it again.
+  if (target.ghost) target.revealX = REVEALED_X;
   world.events.push({ type: 'knockback', target, fromX: target.x });
 }
 

@@ -128,7 +128,7 @@ import { isFree, type Lobby, type PlayerStatus } from './core/net/lobby';
 import { openWhatsNewDialog } from './ui/whatsNewDialog';
 import { showStickerToast } from './ui/stickerToast';
 import { showNoteToast, showTipToast } from './ui/tipToast';
-import { openWelcomeDialog, type WelcomeChoices } from './ui/welcomeDialog';
+import { openWelcomeDialog, type WelcomeChoices, type WelcomeSetup } from './ui/welcomeDialog';
 import { hideWordsNote, showWordsNote } from './ui/wordsNote';
 import { openChoiceDialog, type Choice } from './ui/choiceDialog';
 import { startTogether } from './ui/partyStart';
@@ -3269,16 +3269,19 @@ async function main(): Promise<void> {
         dialogOpen = false;
         void finishWelcome(choices).then(then);
       },
-      onSkip: () => {
-        endWelcome();
-        then();
+      onMenu: (setup) => {
+        welcome = null;
+        dialogOpen = false;
+        void keepWelcomeSetup(setup).then(() => {
+          menu.refresh();
+          then();
+        });
       },
     });
   }
 
   /**
-   * Close the welcome, keeping the defaults (Escape, an imported backup, a
-   * link). Writing the list of players means it won't show again.
+   * Close the welcome, keeping the defaults (an imported backup, a link). Writing the list of players means it won't show again.
    * `keepDialog`: another dialog (Saves) is still open over the game.
    */
   function endWelcome(keepDialog = false): void {
@@ -3290,11 +3293,16 @@ async function main(): Promise<void> {
     menu.refresh();
   }
 
+  /** Keep the welcome's name, ink, keyboard and words language. Writing the list of players means it won't show again. */
+  async function keepWelcomeSetup(setup: WelcomeSetup): Promise<void> {
+    await players.edit(players.active.id, setup.name, setup.badge);
+    setLayout(setup.layout);
+    setWordsLanguage(setup.wordsLanguage);
+  }
+
   /** Apply the welcome's answers, then start where the answer says. */
   async function finishWelcome(choices: WelcomeChoices): Promise<void> {
-    await players.edit(players.active.id, choices.name, choices.badge);
-    setLayout(choices.layout);
-    setWordsLanguage(choices.wordsLanguage);
+    await keepWelcomeSetup(choices);
     const plan = startPlan(choices.experience);
     store.update((save) => {
       save.difficulty = plan.difficulty;

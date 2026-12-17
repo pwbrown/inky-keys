@@ -4,7 +4,8 @@
  * short steps: a name and ink colour, the keyboard and words language
  * (guessed from the browser, shown in one line until "Not right? Change
  * it"), then "New to typing?". The name can be left empty. Picking an answer
- * finishes it. Escape skips it and keeps the defaults. Plain DOM, like the
+ * finishes it; the quiet "Skip this" link under the answers, or Escape at
+ * any step, goes to the menu with what was picked so far. Plain DOM, like the
  * other dialogs, so screen readers can follow it.
  */
 import './dialog.css';
@@ -19,11 +20,15 @@ import { BADGES, MAX_NAME_LENGTH, type Badge } from '../storage/profiles';
 import { artElement, badgeSvg } from './art';
 import { h, trapFocus } from './dom';
 
-export interface WelcomeChoices {
+/** What the first two steps pick: kept even when the level question is skipped. */
+export interface WelcomeSetup {
   name: string;
   badge: Badge;
   layout: LayoutId;
   wordsLanguage: Language;
+}
+
+export interface WelcomeChoices extends WelcomeSetup {
   experience: Experience;
 }
 
@@ -42,8 +47,8 @@ export interface WelcomeOptions {
   /** "Bring your progress": open Saves over the welcome, to import a backup. */
   onBringProgress(): void;
   onFinish(choices: WelcomeChoices): void;
-  /** Escape: keep the defaults. */
-  onSkip(): void;
+  /** "Skip this" or Escape: keep what was picked, start nothing, show the menu. */
+  onMenu(setup: WelcomeSetup): void;
 }
 
 
@@ -63,6 +68,11 @@ export function openWelcomeDialog(host: HTMLElement, options: WelcomeOptions): {
   const stepLine = () => h('p', { className: 'wl-step' }, [t('welcome.step', { step: step - firstStep + 1, steps: 4 - firstStep })]);
   const button = (id: string, label: string, primary: boolean, onClick: () => void, type: 'button' | 'submit' = 'button') =>
     h('button', { type, className: primary ? 'tc-primary' : 'tc-secondary', 'data-id': id, onClick: type === 'submit' ? undefined : onClick }, [label]);
+  const setup = (): WelcomeSetup => ({ ...chosen, name: chosen.name.trim() || options.defaultName });
+  const toMenu = () => {
+    close();
+    options.onMenu(setup());
+  };
   const go = (to: number) => {
     step = to;
     render();
@@ -200,7 +210,7 @@ export function openWelcomeDialog(host: HTMLElement, options: WelcomeOptions): {
             'data-id': `answer-${experience}`,
             onClick: () => {
               close();
-              options.onFinish({ ...chosen, name: chosen.name.trim() || options.defaultName, experience });
+              options.onFinish({ ...setup(), experience });
             },
           },
           [
@@ -213,6 +223,10 @@ export function openWelcomeDialog(host: HTMLElement, options: WelcomeOptions): {
       ),
     ),
     h('div', { className: 'tc-actions' }, [button('back', t('welcome.back'), false, () => go(2))]),
+    // Someone unsure which answer fits shouldn't be stuck here: every answer can be changed later anyway.
+    h('p', { className: 'wl-elsewhere wl-skip' }, [
+      h('button', { type: 'button', className: 'linkish', 'data-id': 'skip', onClick: toMenu }, [t('welcome.skip')]),
+    ]),
   ];
 
   function render() {
@@ -232,8 +246,7 @@ export function openWelcomeDialog(host: HTMLElement, options: WelcomeOptions): {
     if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
-      close();
-      options.onSkip();
+      toMenu();
     } else if (event.key === 'Tab') {
       trapFocus(root, event);
     }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { GAME_CONFIG } from './config';
 import { spawnBoss } from './bosses';
 import { typeChar } from './input';
-import { MARGIN_X, WORLD_WIDTH, createWorld, estimateWidth, pastMargin, spawnTarget, stepWorld, type World } from './world';
+import { MARGIN_X, WORLD_WIDTH, createWorld, estimateWidth, isRevealed, pastMargin, spawnTarget, stepWorld, type World } from './world';
 
 function playingWorld(): World {
   const world = createWorld({ random: () => 0.5, keys: [...'abcdefghijklmnopqrstuvwxyz'] });
@@ -188,6 +188,19 @@ describe('word knockback', () => {
     t.x = edge - estimateWidth(t, world.targetScale);
     stepWorld(world, STEP);
     expect(t.stallMs).toBeLessThanOrEqual(GAME_CONFIG.pushBack.knockbackMaxHoldMs);
+  });
+
+  it('keeps a ghost shown once its word has shown, though it slides back past the line', () => {
+    const world = playingWorld();
+    // Typed quickly, just after its word showed.
+    const t = spawnTarget(world, { kind: 'blotling', text: 'ink', lives: 2, ghost: true, revealX: 600, x: 590, prevX: 590, lane: 0, speed: 0 })!;
+    // Something else on the page, so the lone-ghost rule doesn't show it anyway.
+    spawnTarget(world, { kind: 'drip', text: 'z', x: 900, prevX: 900, lane: 1, speed: 0 });
+    expect(isRevealed(t)).toBe(true);
+    for (const ch of 'ink') typeChar(world, ch);
+    run(world, 1500);
+    expect(t.x).toBeGreaterThan(600);
+    expect(isRevealed(t)).toBe(true);
   });
 
   it('leaves plain creatures where they are when beaten', () => {

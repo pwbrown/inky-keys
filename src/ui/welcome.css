@@ -85,6 +85,10 @@
   font-size: 15px;
 }
 
+.wl-skip {
+  text-align: center;
+}
+
 .dialog .wl-elsewhere .linkish,
 .dialog .wl-guess .linkish {
   padding: 0;
