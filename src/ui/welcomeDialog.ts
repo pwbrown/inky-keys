@@ -44,8 +44,11 @@ export interface WelcomeOptions {
   firstKeys(layout: LayoutId): string;
   /** A player just added from the menu: they've picked a name and ink already, so start at the keyboard. */
   skipName?: boolean;
-  /** "Bring your progress": open Saves over the welcome, to import a backup. */
-  onBringProgress(): void;
+  /**
+   * "Bring your progress": open Saves, to import a backup. The welcome hides
+   * meanwhile; call `back` when Saves closes without an import to show it again.
+   */
+  onBringProgress(back: () => void): void;
   onFinish(choices: WelcomeChoices): void;
   /** "Skip this" or Escape: keep what was picked, start nothing, show the menu. */
   onMenu(setup: WelcomeSetup): void;
@@ -72,6 +75,15 @@ export function openWelcomeDialog(host: HTMLElement, options: WelcomeOptions): {
   const toMenu = () => {
     close();
     options.onMenu(setup());
+  };
+  /** Step aside for Saves (it sits under this card otherwise), and come back to the same place after. */
+  const bringProgress = () => {
+    root.style.display = 'none';
+    options.onBringProgress(() => {
+      if (!open) return;
+      root.style.display = '';
+      panel.querySelector<HTMLElement>('[data-id=bring]')?.focus();
+    });
   };
   const go = (to: number) => {
     step = to;
@@ -157,7 +169,7 @@ export function openWelcomeDialog(host: HTMLElement, options: WelcomeOptions): {
       h('p', { className: 'wl-elsewhere' }, [
         t('welcome.elsewhere'),
         ' ',
-        h('button', { type: 'button', className: 'linkish', 'data-id': 'bring', onClick: () => options.onBringProgress() }, [t('welcome.bring')]),
+        h('button', { type: 'button', className: 'linkish', 'data-id': 'bring', onClick: bringProgress }, [t('welcome.bring')]),
       ]),
     ];
   };

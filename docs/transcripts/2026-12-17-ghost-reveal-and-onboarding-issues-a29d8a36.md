@@ -81,4 +81,21 @@ The beginner study is still running (about 40 minutes in all). I'll compare its 
 
 > skip the beginner study and ship it. It's a very simple change that we can evaluate at a later time
 
-*Claude ran 1 command, made 1 other tool call.*
+*Claude ran 7 commands, made 1 other tool call.*
+
+### 🤖 Claude
+
+I've released 2.64.2: both fixes are merged into `main`, and `main` and the `v2.64.2` tag are pushed. The Release workflow will turn the tag into a GitHub Release. `npm run check` (1,061 tests) and `npm run build` passed. As you asked, I stopped the beginner study before it finished.
+
+**Ghosts stay visible once revealed.** When you finish a word on a crimson or violet ghost and it slides back, it now stays visible for the rest of its life. Before, the slide could put it back behind its reveal line and hide it again. The fix is in [pushBack.ts](src/core/pushBack.ts), and it uses data that already syncs in L-Ink co-op, so co-op gets it too.
+- A new test in [pushBack.test.ts](src/core/pushBack.test.ts) fails without the fix and passes with it. My first version passed either way, because when a hidden ghost is the only creature left the game shows it anyway. The test now puts a second creature on the page.
+- I didn't play a ghost by hand in the browser; the test is the only check on this fix.
+
+**Skip link in the welcome.** The "New to typing?" step now has a quiet "Not sure? Skip this and go to the menu" link under the three answers, in English, French and Spanish. It keeps the name, ink, keyboard and language picked in the first two steps, starts nothing, and opens the menu. Escape now does the same; before, it threw those choices away. I checked it in the browser on a fresh profile: it landed on the menu as "Writing as Testy" with the chosen ink, and the welcome didn't come back after a reload.
+
+**Also in the release:**
+- Release notes for 2.64.2. Release 2.57.1 dropped out of the latest 10, so it joined the "A gentler course" group.
+- The `src/core` and `src/ui` folder maps are updated.
+- The exported transcripts include one from another session in this folder ("Custom animated Slack emoji"). I scanned it and it has no private details or workspace name.
+
+I've noted in memory that 2.64.2 shipped without a beginner study, so the next study run covers it.

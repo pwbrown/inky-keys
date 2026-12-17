@@ -3248,8 +3248,8 @@ async function main(): Promise<void> {
       wordsLanguage: guess.wordsLanguage,
       platform: settings.keyboardKind,
       ...(added ? { skipName: true } : {}),
-      // A backup opened over the welcome; once it's in, the welcome isn't needed.
-      onBringProgress: () =>
+      // Saves takes the welcome's place; once a backup is in, the welcome isn't needed, otherwise it comes back.
+      onBringProgress: (back) =>
         openSaveData(document.body, {
           store,
           onImported: () => {
@@ -3261,6 +3261,7 @@ async function main(): Promise<void> {
           app: APP_VERSION,
           onClose: () => {
             dialogOpen = welcome !== null;
+            if (welcome) back();
             menu.refresh();
           },
         }),

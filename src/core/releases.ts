@@ -39,6 +39,12 @@ export interface ReleaseGroup {
 /** The latest releases, newest first. Older ones are in `RELEASE_GROUPS`. */
 export const RELEASES: readonly Release[] = [
   {
+    version: '2.64.3',
+    date: '2026-12-17',
+    notes: [],
+    fixes: true,
+  },
+  {
     version: '2.64.2',
     date: '2026-12-17',
     notes: ['release.2.64.2.ghosts', 'release.2.64.2.welcomeSkip'],
@@ -92,12 +98,6 @@ export const RELEASES: readonly Release[] = [
     notes: [],
     fixes: true,
   },
-  {
-    version: '2.58.0',
-    date: '2026-12-10',
-    notes: ['release.2.58.0.pairs', 'release.2.58.0.order', 'release.2.58.0.punctuation', 'release.2.58.0.progress'],
-    fixes: true,
-  },
 ];
 
 /** The most notes the update card shows at once; older new releases go under "Earlier updates". */
@@ -108,6 +108,14 @@ export const RELEASES: readonly Release[] = [
  * about something else) and delete its strings.
  */
 export const RELEASE_GROUPS: readonly ReleaseGroup[] = [
+  {
+    from: '2.58.0',
+    to: '2.58.0',
+    start: '2026-12-10',
+    end: '2026-12-10',
+    title: 'releaseGroup.2.58.0.title',
+    notes: ['releaseGroup.2.58.0.pairs', 'releaseGroup.2.58.0.order', 'releaseGroup.2.58.0.progress'],
+  },
   {
     from: '2.50.1',
     to: '2.57.1',
