@@ -1,7 +1,7 @@
 /**
  * "There's more" arrows: round chevrons that bob at the top and bottom edge
  * of a scrolling box while there's more to scroll to, and fade that edge
- * (settings, the passage list). Clicking one scrolls most of a box's height.
+ * (settings, the Desk, the passage list). Clicking one scrolls most of a box's height.
  * The box needs the `st-scroll` look and a positioned parent for the arrows;
  * styles are in dialog.css.
  */

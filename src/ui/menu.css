@@ -549,9 +549,15 @@
   gap: 8px;
 }
 
-/* The Desk's tabs (milestone 60): the panel keeps one height, so switching tabs never moves Back. */
+/* The Desk's tabs (milestone 60), like Settings': the panel keeps one height on every tab, so the
+   tab bar and Back stay put; a tab's things scroll inside, with the bobbing arrows (dialog.css). */
+.menu[data-screen='desk'] .menu-panel {
+  height: min(720px, calc(100vh - 32px));
+  grid-template-rows: auto auto auto auto auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
 .desk-panel {
-  min-height: 250px;
   align-content: start;
 }
 

@@ -854,6 +854,17 @@ export class Menu {
       { role: 'tabpanel', id: `desk-panel-${lastDeskTab}`, className: 'st-tabpanel desk-panel', 'aria-labelledby': `desk-tab-${lastDeskTab}` },
       contents[lastDeskTab]().filter((el): el is HTMLElement => el !== null),
     );
+    // Like Settings: the tabs scroll inside a box of fixed height, so the tab bar and Back never move.
+    // Redrawing the same tab (choosing something) keeps where it was scrolled to.
+    const previous = this.panel.querySelector<HTMLElement>('.desk-scroll');
+    const keepScroll = previous?.dataset.tab === lastDeskTab ? previous.scrollTop : 0;
+    const scroller = h('div', { className: 'st-scroll desk-scroll', 'data-tab': lastDeskTab }, [panel]);
+    const arrows = scrollArrows(scroller, [panel]);
+    this.cleanup = () => arrows.disconnect();
+    queueMicrotask(() => {
+      scroller.scrollTop = keepScroll;
+      arrows.update();
+    });
 
     return [
       h('h2', { id: 'menu-title' }, [t('desk.title')]),
@@ -861,7 +872,7 @@ export class Menu {
       h('p', { className: 'menu-keys-line' }, [this.hooks.rankLine()]),
       bar,
       tabList,
-      panel,
+      h('div', { className: 'st-body desk-body' }, [scroller, arrows.up, arrows.down]),
       h('div', { className: 'tc-actions' }, [
         h('button', { type: 'button', className: 'tc-primary', 'data-id': 'back', 'data-autofocus': true, onClick: () => this.show('title') }, [
           t('menu.back'),

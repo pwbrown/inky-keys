@@ -59,6 +59,7 @@ Each file is exported from the session log with `npm run transcript` (see `scrip
 - [2026-12-15-inky-keys-documentation-reduction-d980051c](2026-12-15-inky-keys-documentation-reduction-d980051c.md)
 - [2026-12-17-ghost-reveal-and-onboarding-issues-a29d8a36](2026-12-17-ghost-reveal-and-onboarding-issues-a29d8a36.md)
 - [2026-12-17-import-backup-onboarding-menu-bug-c5727df6](2026-12-17-import-backup-onboarding-menu-bug-c5727df6.md)
+- [2026-12-18-desk-menu-height-consistency-2ca71a35](2026-12-18-desk-menu-height-consistency-2ca71a35.md)
 - [2026-12-18-holiday-theme-calendar-planning-c8856115](2026-12-18-holiday-theme-calendar-planning-c8856115.md)
 - [2026-12-18-milestone-59-7a2c7347](2026-12-18-milestone-59-7a2c7347.md)
 - [2026-12-18-milestone-60-9291a7f1](2026-12-18-milestone-60-9291a7f1.md)
