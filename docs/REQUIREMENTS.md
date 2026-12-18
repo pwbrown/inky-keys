@@ -657,6 +657,15 @@ Built in parts:
 - **58c:** `feedbackAsk.ts`, the save fields (version 31) and the two asks.
 - **58d:** release 2.64.0, How to play and Parents and teachers mention the feedback page, snapshots in `docs/progression/m58`.
 
+## Holidays all year (milestones 59–61, planned)
+
+The full calendar, layer rules, Desk ideas and time travel are in [HOLIDAYS.md](HOLIDAYS.md). Decided 2026-12-18:
+- **Three layers:** a season always applies (the fallback), a holiday covers it, a one-day day covers both. No personal days such as birthdays.
+- **59 Seasons all year:** the table-based resolver, the four seasons and their first days, Christmas trimmed to Dec 30.
+- **60 The Desk in tabs:** Pen, Costume, Paper and Holidays; holiday sets condensed into the Holidays tab.
+- **61 Time travel:** a hidden pocket watch, found by a secret sticker or a secret word, that visits any look. Holiday stickers can be earned while visiting, with a watch stamp.
+- **Each holiday and day after that is its own release**, built about a month before it starts; a monthly reminder names the next ones.
+
 ## 14. Open Questions / TODO
 
 - [x] **Theme, art direction and audio.** See [DESIGN.md](DESIGN.md) (Inkwell direction). Name: **Inky Keys**.

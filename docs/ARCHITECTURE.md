@@ -78,6 +78,7 @@ Each recipe lists the files that usually change. Every recipe also needs i18n ke
 - i18n: `sticker.<id>.name/how`.
 
 **New season**
+- Which holidays, when, and in what order: `docs/HOLIDAYS.md`.
 - `src/core/seasons.ts`, plus dates in `GAME_CONFIG.seasons`.
 - Words in `src/content/en/holidays.ts` (and fr, es).
 - Art in `src/render/seasonDecor.ts`, `src/render/holidayArt.ts` and `src/render/scribe.ts`, and the logo hat in `src/ui/menu.ts`.
