@@ -837,15 +837,37 @@ The snapshot tour adds `menu-feedback-ask`, `feedback-card`, `course-end-ask` an
 
 The holiday part of the tour adds `menu-` and `lineup-` shots for spring, summer, autumn, winter and firstSummer (`-- <folder> holidays` takes only the holiday and season shots).
 
+### M60: The Desk in tabs (2.66.0)
+
+| Costume | Holidays |
+|---|---|
+| <img src="m60/desk-costume.png" width="420" alt="The Desk's Costume tab: the rank line and level bar above four tabs (Pen, Costume, Paper, Holidays), and the everyday hats: No hat, Beret, Bowler hat and Top hat"> | <img src="m60/desk-holidays.png" width="420" alt="The Desk's Holidays tab: the Wear the calendar switch, then one set per earned holiday, each with its hat and paper side by side"> |
+| Everyday hats come with levels now. | One set per holiday, and Wear the calendar. |
+
+| Sticker book |
+|---|
+| <img src="m60/stickers-holidays.png" width="420" alt="The sticker book's Holidays shelf as a calendar: two rows of six months, with Harvest Helper under November and Snow Scribe under December, and empty slots for the other months"> |
+| The holidays shelf is a calendar. |
+
+**New:**
+- **Tabs on the Desk:** Pen (nibs and splatter ink), Costume, Paper and Holidays, like Settings, with the rank and level bar above them. The Desk opens on the tab you last used.
+- **Three everyday hats** to earn with levels, so Costume isn't empty: a beret (level 3), a bowler (level 9) and a top hat (level 18).
+- **The Holidays tab:** one set per earned holiday, in calendar order, its hat and paper side by side to wear on their own or together. Sets not earned yet fold into one line that says which comes next.
+- **Wear the calendar** (on by default): the Nib wears each earned holiday's set while the holiday lasts, then goes back to your own picks. Costume and Paper say so while it's on.
+
+**Changed:**
+- Holiday hats and papers moved off the Pen, Costume and Paper lists, onto the Holidays tab.
+- The sticker book shows its holiday stickers on a twelve-month calendar. Months whose holiday isn't out yet stay empty.
+
 ## Keeping this up to date
 
 At the end of each milestone, run:
 
 ```bash
-npm run snapshots -- m59
+npm run snapshots -- m60
 ```
 
-That writes a standard set of shots to `docs/progression/m59/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, party-start, coop, coop-card, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, powers, wheel, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, speed-test-menu, speed-test-passages, free-play-snob, snob-toast, snob-game-over, few-lines-offer, contents-few-lines, few-lines, few-lines-card, contents-part-two, chapter-intro-capitals, few-lines-enter, contents-units, unit-finished, contents-unit, contents-resume, chapter-in-progress, contents-locked-unit, contents-locked-chapter, briefing-carbon, menu-did-you-know, another-layout, chapter-card-discovery, layout-mismatch, menu-feedback-ask, feedback-card, course-end-ask, and the holiday and season shots menu- and lineup- for thanksgiving, christmas, spring, summer, autumn, winter and firstSummer, then desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-feedback, site-fr-accents and site-es-accents). `npm run snapshots -- m59 holidays` takes only the holiday and season shots, `-- m59 fewLines` only A few lines, `-- m59 partTwo` only part two, `-- m59 units` only the units, `-- m59 resume` only the chapter in progress, `-- m59 looseEnds` only the locked hints and Carbon Copy's card, `-- m59 hidden` only the hidden features, and `-- m59 feedback` only the feedback asks. Then:
+That writes a standard set of shots to `docs/progression/m60/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, desk-costume, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, party-start, coop, coop-card, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, powers, wheel, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, speed-test-menu, speed-test-passages, free-play-snob, snob-toast, snob-game-over, few-lines-offer, contents-few-lines, few-lines, few-lines-card, contents-part-two, chapter-intro-capitals, few-lines-enter, contents-units, unit-finished, contents-unit, contents-resume, chapter-in-progress, contents-locked-unit, contents-locked-chapter, briefing-carbon, menu-did-you-know, another-layout, chapter-card-discovery, layout-mismatch, menu-feedback-ask, feedback-card, course-end-ask, and the holiday and season shots menu- and lineup- for thanksgiving, christmas, spring, summer, autumn, winter and firstSummer, then desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-feedback, site-fr-accents and site-es-accents). `npm run snapshots -- m60 holidays` takes only the holiday and season shots, `-- m60 fewLines` only A few lines, `-- m60 partTwo` only part two, `-- m60 units` only the units, `-- m60 resume` only the chapter in progress, `-- m60 looseEnds` only the locked hints and Carbon Copy's card, `-- m60 hidden` only the hidden features, and `-- m60 feedback` only the feedback asks. Then:
 
 1. Run `npm run snapshots -- latest` too, so the "Latest" column matches.
 2. Add a section under **Milestone by milestone** with one or two shots and what's **New** or **Changed**.

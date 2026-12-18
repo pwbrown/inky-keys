@@ -1,5 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { RANKS, UNLOCKS, inkForLevel, inkForPage, isUnlocked, levelForInk, levelProgress, newUnlocks, rankForLevel, stickerUnlocks, type Unlock } from './rewards';
+import {
+  DEFAULT_COSMETICS,
+  HOLIDAY_SETS,
+  RANKS,
+  UNLOCKS,
+  calendarSet,
+  everydayItems,
+  inkForLevel,
+  inkForPage,
+  isUnlocked,
+  levelForInk,
+  levelProgress,
+  lockedSets,
+  newUnlocks,
+  rankForLevel,
+  stickerUnlocks,
+  wornCosmetics,
+  type Unlock,
+} from './rewards';
+import { CALENDAR_HOLIDAYS } from './seasons';
 import { isStickerId } from './stickers';
 
 describe('levels', () => {
@@ -53,9 +72,10 @@ describe('ranks and unlocks', () => {
     expect(newUnlocks(1, 4)).toEqual([
       { slot: 'nib', item: 'quill' },
       { slot: 'splatter', item: 'crimson' },
+      { slot: 'hat', item: 'beret' },
     ]);
     expect(newUnlocks(5, 5)).toEqual([]);
-    expect(newUnlocks(2, 3)).toEqual([]);
+    expect(newUnlocks(6, 7)).toEqual([]);
   });
 
   it('give holiday keepsakes with their stickers, never by level', () => {
@@ -79,5 +99,42 @@ describe('ranks and unlocks', () => {
         if (typeof rule !== 'number') expect(isStickerId(rule.sticker), rule.sticker).toBe(true);
       }
     }
+  });
+});
+
+describe('the Desk in tabs (milestone 60)', () => {
+  it('keeps holiday things off the everyday lists', () => {
+    expect(everydayItems('hat')).toEqual(['none', 'beret', 'bowler', 'topHat']);
+    expect(everydayItems('paper')).toEqual(['ruled', 'graph', 'parchment']);
+    expect(everydayItems('nib')).toEqual(['classic', 'quill', 'brush', 'gold']);
+  });
+
+  it('gives every holiday set the keepsakes its sticker unlocks, in calendar order', () => {
+    for (const set of HOLIDAY_SETS) {
+      expect(UNLOCKS.hat[set.hat]).toEqual({ sticker: set.sticker });
+      expect(UNLOCKS.paper[set.paper]).toEqual({ sticker: set.sticker });
+    }
+    const order = CALENDAR_HOLIDAYS.map((look) => look.id);
+    const looks = HOLIDAY_SETS.map((set) => order.indexOf(set.look));
+    expect([...looks].sort((a, b) => a - b)).toEqual(looks);
+  });
+
+  it('wears the holiday set with Wear the calendar on, once earned', () => {
+    const mine = { ...DEFAULT_COSMETICS, hat: 'beret' as const, nib: 'quill' as const };
+    expect(wornCosmetics(mine, 'christmas', true, ['snowScribe'])).toEqual({ ...mine, hat: 'santa', paper: 'winter' });
+    expect(wornCosmetics(mine, 'christmas', false, ['snowScribe'])).toBe(mine);
+    expect(wornCosmetics(mine, 'christmas', true, [])).toBe(mine);
+    expect(wornCosmetics(mine, 'winter', true, ['snowScribe'])).toBe(mine);
+    expect(wornCosmetics(mine, null, true, ['snowScribe'])).toBe(mine);
+    expect(calendarSet('thanksgiving', true, ['harvestHelper'])?.hat).toBe('pilgrim');
+  });
+
+  it('folds locked sets into a count and names the next', () => {
+    const dec18 = new Date(2026, 11, 18, 15);
+    expect(lockedSets([], dec18)).toEqual({ count: 2, next: { look: 'christmas', now: true, start: new Date(2026, 11, 1) } });
+    const jan = lockedSets(['snowScribe'], new Date(2027, 0, 5));
+    expect(jan.count).toBe(1);
+    expect(jan.next).toMatchObject({ look: 'thanksgiving', now: false, start: new Date(2027, 10, 11) });
+    expect(lockedSets(['snowScribe', 'harvestHelper'], dec18)).toEqual({ count: 0, next: null });
   });
 });

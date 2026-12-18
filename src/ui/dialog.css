@@ -649,7 +649,8 @@
   border-bottom: 2px solid var(--tc-rule);
 }
 
-.dialog .st-tab {
+.dialog .st-tab,
+.menu .st-tab {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -665,7 +666,8 @@
   cursor: pointer;
 }
 
-.dialog .st-tab[aria-selected='true'] {
+.dialog .st-tab[aria-selected='true'],
+.menu .st-tab[aria-selected='true'] {
   border-color: var(--tc-rule);
   background: var(--tc-paper);
   color: var(--tc-ink);
@@ -673,7 +675,9 @@
 }
 
 .dialog .st-tab:hover,
-.dialog .st-tab:focus-visible {
+.dialog .st-tab:focus-visible,
+.menu .st-tab:hover,
+.menu .st-tab:focus-visible {
   color: var(--tc-ink);
   background: rgb(255 224 102 / 0.35);
 }

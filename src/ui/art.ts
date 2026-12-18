@@ -137,7 +137,17 @@ function paperSvg(style: Cosmetics['paper']): string {
   );
 }
 
-/** The fountain nib wearing a holiday hat (or none). */
+/** Each hat in the nib's frame: brim centred on (0, 0), about 28 wide, drawn upward. */
+const HAT_SHAPES: Record<Exclude<Cosmetics['hat'], 'none' | 'santa' | 'pilgrim'>, string> = {
+  beret: `<ellipse cx="1" cy="-6" rx="13" ry="6" fill="#8c2f39"/><rect x="-9" y="-2.5" width="18" height="3" rx="1.5" fill="#6e2430"/>
+      <path d="M1 -12 L2.5 -15.5" stroke="#6e2430" stroke-width="2" stroke-linecap="round"/>`,
+  bowler: `<ellipse cx="0" cy="0" rx="14" ry="2.8" fill="#5a3e2b"/><path d="M-9 0 Q-9 -16 0 -16 Q9 -16 9 0 Z" fill="#5a3e2b"/>
+      <rect x="-9" y="-4.5" width="18" height="3.2" fill="#2f2018"/>`,
+  topHat: `<ellipse cx="0" cy="0" rx="14" ry="2.8" fill="#26232a"/><rect x="-8" y="-23" width="16" height="23" fill="#26232a"/>
+      <ellipse cx="0" cy="-23" rx="8" ry="1.6" fill="#3a3640"/><rect x="-8" y="-6.5" width="16" height="4" fill="#9c2f3f"/>`,
+};
+
+/** The fountain nib wearing a hat (or none). */
 function hatSvg(hat: Cosmetics['hat']): string {
   const santa = `<g transform="translate(46 15) rotate(21)">
       <path d="M-11 0 Q-4 -19 8 -18 Q15 -17 17 -9 Q9 -10 11 0 Z" fill="#c62f2f"/>
@@ -149,7 +159,7 @@ function hatSvg(hat: Cosmetics['hat']): string {
     '0 0 120 60',
     `<polygon points="32,8 88,30 32,52 42,30" fill="var(--tc-ink)"/>
      <line x1="46" y1="30" x2="82" y2="30" stroke="var(--tc-paper)" stroke-width="2"/>
-     <circle cx="52" cy="30" r="4" fill="var(--tc-paper)"/>${hat === 'santa' ? santa : hat === 'pilgrim' ? pilgrim : ''}`,
+     <circle cx="52" cy="30" r="4" fill="var(--tc-paper)"/>${hat === 'santa' ? santa : hat === 'pilgrim' ? pilgrim : hat === 'none' ? '' : `<g transform="translate(46 16) rotate(21)">${HAT_SHAPES[hat]}</g>`}`,
     'art art-nib',
   );
 }

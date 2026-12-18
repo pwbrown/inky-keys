@@ -4,12 +4,13 @@
  * Tuning numbers are in GAME_CONFIG.rewards.
  */
 import { GAME_CONFIG } from './config';
+import { nextWindow, type HolidayLookId, type LookId } from './seasons';
 
 export type NibStyle = 'classic' | 'quill' | 'brush' | 'gold';
 export type SplatterColor = 'ink' | 'crimson' | 'violet' | 'teal' | 'gold';
 export type PaperStyle = 'ruled' | 'graph' | 'parchment' | 'harvest' | 'winter';
-/** A hat for the Nib (M26): holiday keepsakes. */
-export type HatStyle = 'none' | 'pilgrim' | 'santa';
+/** A hat for the Nib: everyday ones by level (milestone 60), holiday keepsakes by sticker (M26). */
+export type HatStyle = 'none' | 'beret' | 'bowler' | 'topHat' | 'pilgrim' | 'santa';
 
 export interface Cosmetics {
   nib: NibStyle;
@@ -34,8 +35,66 @@ export const UNLOCKS: { [S in CosmeticSlot]: Record<Cosmetics[S], Unlock> } = {
   nib: { classic: 1, quill: 4, brush: 8, gold: 14 },
   splatter: { ink: 1, crimson: 2, violet: 5, teal: 10, gold: 16 },
   paper: { ruled: 1, graph: 6, parchment: 12, harvest: { sticker: 'harvestHelper' }, winter: { sticker: 'snowScribe' } },
-  hat: { none: 1, pilgrim: { sticker: 'harvestHelper' }, santa: { sticker: 'snowScribe' } },
+  hat: { none: 1, beret: 3, bowler: 9, topHat: 18, pilgrim: { sticker: 'harvestHelper' }, santa: { sticker: 'snowScribe' } },
 };
+
+/**
+ * A holiday's set for the Desk's Holidays tab (milestone 60): what its sticker
+ * brings, in calendar order. Holiday things live only on that tab.
+ */
+export interface HolidaySet {
+  look: HolidayLookId;
+  sticker: string;
+  hat: HatStyle;
+  paper: PaperStyle;
+}
+
+export const HOLIDAY_SETS: readonly HolidaySet[] = [
+  { look: 'thanksgiving', sticker: 'harvestHelper', hat: 'pilgrim', paper: 'harvest' },
+  { look: 'christmas', sticker: 'snowScribe', hat: 'santa', paper: 'winter' },
+];
+
+/** Whether an item belongs to a holiday set (shown on the Holidays tab, not with the everyday things). */
+export function isHolidayItem(slot: CosmeticSlot, item: string): boolean {
+  return HOLIDAY_SETS.some((set) => (slot === 'hat' && set.hat === item) || (slot === 'paper' && set.paper === item));
+}
+
+/** A slot's everyday items, in unlock order: the ones that come with levels. */
+export function everydayItems<S extends CosmeticSlot>(slot: S): Cosmetics[S][] {
+  return (Object.keys(UNLOCKS[slot]) as Cosmetics[S][]).filter((item) => !isHolidayItem(slot, item));
+}
+
+/**
+ * What the Nib and page wear: the saved choice, or, with "Wear the calendar"
+ * on, the set of the holiday `look` is in, if its sticker is earned. After the
+ * holiday the saved choice comes back by itself.
+ */
+export function wornCosmetics(saved: Cosmetics, look: LookId | null, wearCalendar: boolean, stickers: Iterable<string>): Cosmetics {
+  const set = calendarSet(look, wearCalendar, stickers);
+  return set ? { ...saved, hat: set.hat, paper: set.paper } : saved;
+}
+
+/** The holiday set "Wear the calendar" puts on now, or null. */
+export function calendarSet(look: LookId | null, wearCalendar: boolean, stickers: Iterable<string>): HolidaySet | null {
+  if (!wearCalendar || !look) return null;
+  const set = HOLIDAY_SETS.find((s) => s.look === look);
+  return set && [...stickers].includes(set.sticker) ? set : null;
+}
+
+/**
+ * The Holidays tab's folded line: how many sets aren't earned yet, and the
+ * next one to come (`now` while its holiday is on), by when its window starts.
+ */
+export function lockedSets(stickers: Iterable<string>, today: Date): { count: number; next: { look: HolidayLookId; now: boolean; start: Date } | null } {
+  const owned = [...stickers];
+  const locked = HOLIDAY_SETS.filter((set) => !owned.includes(set.sticker));
+  let next: { look: HolidayLookId; now: boolean; start: Date } | null = null;
+  for (const set of locked) {
+    const w = nextWindow(set.look, today);
+    if (w && (!next || w.start < next.start)) next = { look: set.look, now: w.start <= today, start: w.start };
+  }
+  return { count: locked.length, next };
+}
 
 export type Rank = 'scribbler' | 'doodler' | 'scribe' | 'penman' | 'calligrapher' | 'illuminator' | 'master';
 

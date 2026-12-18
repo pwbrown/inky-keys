@@ -248,10 +248,23 @@ const HOLIDAY_STICKERS = `(() => {
   return 'ok';
 })()`;
 
-/** Scrolls the Desk to its paper and hat choices. */
+/** Opens the Desk's Pen tab: the Desk remembers its last tab (milestone 60). */
+const SHOW_PEN = `(() => {
+  document.querySelector('[data-id="desk-tab-pen"]')?.click();
+  return 'ok';
+})()`;
+
+/** Opens the Desk's Costume tab (milestone 60): the everyday hats. */
+const SHOW_COSTUME = `(() => {
+  document.querySelector('[data-id="desk-tab-costume"]')?.click();
+  return 'ok';
+})()`;
+
+/** Opens the Desk's Holidays tab (milestone 60), where the holiday sets are. */
 const SHOW_HATS = `(() => {
-  const legend = [...document.querySelectorAll('legend')].find((l) => /^Paper$/.test(l.textContent.trim()));
-  if (legend) legend.scrollIntoView({ block: 'start' });
+  const tab = document.querySelector('[data-id="desk-tab-holidays"]');
+  if (!tab) return 'no tab';
+  tab.click();
   return 'ok';
 })()`;
 
@@ -755,7 +768,7 @@ const MAIN_TOUR: Step[] = [
   { shot: 'menu' },
   // About, with links to the website's pages (M27).
   { click: 'About' }, { shot: 'about' }, { key: 'Escape' },
-  { click: 'Desk' }, { eval: SCROLL_TOP }, { shot: 'desk' }, { key: 'Escape' },
+  { click: 'Desk' }, { eval: SHOW_PEN }, { eval: SCROLL_TOP }, { shot: 'desk' }, { eval: SHOW_COSTUME }, { wait: 200 }, { shot: 'desk-costume' }, { eval: SHOW_PEN }, { key: 'Escape' },
   { click: 'Switch player' }, { shot: 'players' }, { key: 'Escape' },
   { click: 'Settings' }, { shot: 'settings' }, { key: 'Escape' },
   { click: 'Word lists' }, { shot: 'word-lists' }, { key: 'Escape' },

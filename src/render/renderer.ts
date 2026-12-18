@@ -173,12 +173,34 @@ const NIB_HAT: Record<Cosmetics['nib'], { x: number; y: number; rotation: number
   brush: { x: 24, y: -8, rotation: 0.1, size: 0.75 },
 };
 
-/** The Nib's hat (a holiday keepsake from the Desk), or nothing. */
+/** The everyday hats (milestone 60), brim centred on (0, 0), `w` wide, drawn upward. Matches `HAT_SHAPES` in src/ui/art.ts. */
+function drawEverydayHat(g: Graphics, hat: 'beret' | 'bowler' | 'topHat', w: number): void {
+  const k = w / 28;
+  if (hat === 'beret') {
+    g.ellipse(1 * k, -6 * k, 13 * k, 6 * k).fill(0x8c2f39);
+    g.roundRect(-9 * k, -2.5 * k, 18 * k, 3 * k, 1.5 * k).fill(0x6e2430);
+    g.moveTo(1 * k, -12 * k).lineTo(2.5 * k, -15.5 * k).stroke({ width: 2 * k, color: 0x6e2430, cap: 'round' });
+  } else if (hat === 'bowler') {
+    g.ellipse(0, 0, 14 * k, 2.8 * k).fill(0x5a3e2b);
+    g.moveTo(-9 * k, 0).quadraticCurveTo(-9 * k, -16 * k, 0, -16 * k).quadraticCurveTo(9 * k, -16 * k, 9 * k, 0).closePath().fill(0x5a3e2b);
+    g.rect(-9 * k, -4.5 * k, 18 * k, 3.2 * k).fill(0x2f2018);
+  } else {
+    g.ellipse(0, 0, 14 * k, 2.8 * k).fill(0x26232a);
+    g.rect(-8 * k, -23 * k, 16 * k, 23 * k).fill(0x26232a);
+    g.ellipse(0, -23 * k, 8 * k, 1.6 * k).fill(0x3a3640);
+    g.rect(-8 * k, -6.5 * k, 16 * k, 4 * k).fill(0x9c2f3f);
+  }
+  // A faint rim light so a dark hat still reads on a dark ink body.
+  g.ellipse(0, 0, 14 * k, 2.8 * k).stroke({ width: Math.max(1, k), color: 0xfff3d6, alpha: 0.3 });
+}
+
+/** The Nib's hat from the Desk, or nothing. */
 function drawNibHat(style: Cosmetics['nib'], hat: Cosmetics['hat']): Graphics {
   const g = new Graphics();
   const at = NIB_HAT[style];
   if (hat === 'santa') drawSantaHat(g, 0, 0, 20 * at.size);
   else if (hat === 'pilgrim') drawPilgrimHat(g, 0, 0, 26 * at.size);
+  else if (hat !== 'none') drawEverydayHat(g, hat, 24 * at.size);
   g.position.set(at.x, at.y);
   g.rotation = at.rotation;
   return g;

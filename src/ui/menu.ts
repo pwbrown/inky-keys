@@ -10,7 +10,8 @@ import { BOSS_KINDS, GAME_CONFIG, type Difficulty } from '../core/config';
 import { DAILY_PAGES, type PageMark, type StreakDay } from '../core/daily';
 import type { Grade } from '../core/grade';
 import type { MechanicId } from '../core/mechanics';
-import { UNLOCKS, isUnlocked, type CosmeticSlot, type Cosmetics, type Unlock } from '../core/rewards';
+import { HOLIDAY_SETS, UNLOCKS, calendarSet, everydayItems, isUnlocked, lockedSets, type CosmeticSlot, type Cosmetics, type HolidaySet, type Unlock } from '../core/rewards';
+import { holidayMonth, nextWindow, type LookId } from '../core/seasons';
 import { formatNumber, getLocale, t, tCount, type MessageKey } from '../i18n';
 import { LANGUAGE_NAMES } from '../core/languages';
 import { COURSE_UNITS, unitIndexOf, type UnitId } from '../core/units';
@@ -113,6 +114,8 @@ export interface StickerShelf {
   /** e.g. "Bosses". */
   title: string;
   stickers: StickerEntry[];
+  /** The holidays shelf (milestone 60): twelve months, January first, each with its holiday's sticker or none yet. */
+  months?: { name: string; sticker: StickerEntry | null }[];
 }
 
 /** A challenge from a link, before it's taken on. */
@@ -208,8 +211,16 @@ export interface MenuHooks {
   level(): number;
   /** Ids of the stickers the player has (the holiday keepsakes come with them). */
   stickers(): readonly string[];
+  /** What the player chose (the Desk's ticks); "Wear the calendar" may put a holiday set over it. */
   cosmetics(): Cosmetics;
   onEquip(slot: CosmeticSlot, item: string): void;
+  /** "Wear the calendar" on the Desk's Holidays tab (milestone 60). */
+  wearCalendar(): boolean;
+  onWearCalendar(on: boolean): void;
+  /** The look the calendar gives today, Holiday looks setting or not: holiday sets and stickers follow it. */
+  calendarLook(): LookId | null;
+  /** The date that look is for (today). */
+  lookDate(): Date;
   /** e.g. "Best on Normal: 1,200 · reached chapter 3", or null. */
   bestLine(difficulty: Difficulty): string | null;
   /** Stats line for the page in progress, shown when paused. */
@@ -292,6 +303,12 @@ export interface MenuHooks {
 }
 
 /** The GitHub mark, for the About page's link to the source. */
+/** The Desk's tabs (milestone 60), like Settings'. */
+export const DESK_TABS = ['pen', 'costume', 'paper', 'holidays'] as const;
+export type DeskTab = (typeof DESK_TABS)[number];
+/** The Desk tab last shown, so the Desk opens where the player left it. */
+let lastDeskTab: DeskTab = 'pen';
+
 const GITHUB_SVG = `<svg class="art art-github" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>`;
 
 /** The Inky Keys wordmark: an ink drop beside the name, drawn in SVG. */
@@ -687,7 +704,7 @@ export class Menu {
     );
   }
 
-  /** The Desk: rank, level progress, and cosmetics to equip. */
+  /** The Desk: rank and level progress above four tabs of things to equip (milestone 60). */
   private desk(): HTMLElement[] {
     const level = this.hooks.level();
     const equipped = this.hooks.cosmetics();
@@ -697,51 +714,154 @@ export class Menu {
     bar.setAttribute('aria-valuenow', String(pct));
     bar.style.setProperty('--fill', `${pct}%`);
 
+    /** One thing to wear. Everyday things are radios; a holiday set's are toggles (off goes back to the first everyday one). */
+    const tile = (slot: CosmeticSlot, item: string, kind: 'radio' | 'toggle') => {
+      const at = (UNLOCKS[slot] as Record<string, Unlock>)[item]!;
+      // Something already in use stays usable, even if levels were rebalanced since.
+      const on = equipped[slot] === item;
+      const open = isUnlocked(slot, item as never, level, stickers) || on;
+      const locked = typeof at === 'number' ? t('desk.locked', { level: at }) : t(`desk.locked.${at.sticker}` as MessageKey);
+      return h(
+        'button',
+        {
+          type: 'button',
+          ...(kind === 'radio' ? { role: 'radio', 'aria-checked': String(on) } : { 'aria-pressed': String(on) }),
+          className: 'menu-btn desk-option',
+          'data-id': `${slot}-${item}`,
+          'data-slot': slot,
+          'data-item': item,
+          disabled: !open,
+          onClick: () => {
+            if (kind === 'toggle' && on) this.hooks.onEquip(slot, everydayItems(slot)[0]!);
+            else if (!on) this.hooks.onEquip(slot, item);
+            this.render(false);
+          },
+        },
+        [
+          artElement(cosmeticSvg(slot, item), 'desk-art'),
+          h('span', { className: 'menu-label' }, [t(`${slot}.${item}` as MessageKey)]),
+          open ? null : h('span', { className: 'menu-detail' }, [locked]),
+        ],
+      );
+    };
+
     const group = (slot: CosmeticSlot) =>
       h('fieldset', { className: 'st-group' }, [
         h('legend', {}, [t(`desk.${slot}` as MessageKey)]),
         h(
           'div',
           { className: 'desk-options', role: 'radiogroup', 'aria-label': t(`desk.${slot}` as MessageKey) },
-          Object.entries(UNLOCKS[slot] as Record<string, Unlock>).map(([item, at]) => {
-            // Something already in use stays usable, even if levels were rebalanced since.
-            const open = isUnlocked(slot, item as never, level, stickers) || equipped[slot] === item;
-            const locked = typeof at === 'number' ? t('desk.locked', { level: at }) : t(`desk.locked.${at.sticker}` as MessageKey);
-            return h(
-              'button',
-              {
-                type: 'button',
-                role: 'radio',
-                className: 'menu-btn desk-option',
-                'aria-checked': String(equipped[slot] === item),
-                'data-id': `${slot}-${item}`,
-                'data-slot': slot,
-                'data-item': item,
-                disabled: !open,
-                onClick: () => {
-                  this.hooks.onEquip(slot, item);
-                  this.render(false);
-                },
-              },
-              [
-                artElement(cosmeticSvg(slot, item), 'desk-art'),
-                h('span', { className: 'menu-label' }, [t(`${slot}.${item}` as MessageKey)]),
-                open ? null : h('span', { className: 'menu-detail' }, [locked]),
-              ],
-            );
-          }),
+          everydayItems(slot).map((item) => tile(slot, item, 'radio')),
         ),
       ]);
+
+    const today = this.hooks.lookDate();
+    const holidayName = (set: HolidaySet) => t(`desk.holiday.${set.look}` as MessageKey);
+    const monthName = (month: number) => new Intl.DateTimeFormat(getLocale(), { month: 'long' }).format(new Date(2000, month - 1, 1));
+    const dayName = (date: Date) => new Intl.DateTimeFormat(getLocale(), { month: 'short', day: 'numeric' }).format(date);
+
+    // While "Wear the calendar" dresses the Nib in a set, Costume and Paper say so, or picks there would seem to do nothing.
+    const worn = calendarSet(this.hooks.calendarLook(), this.hooks.wearCalendar(), stickers);
+    const wornNote = (slot: 'hat' | 'paper') => {
+      if (!worn || equipped[slot] === worn[slot]) return null;
+      const until = nextWindow(worn.look, today)?.end;
+      return h('p', { className: 'desk-note' }, [
+        t('desk.calendarNote', { holiday: holidayName(worn), date: until ? dayName(until) : '' }),
+      ]);
+    };
+
+    const holidays = (): (HTMLElement | null)[] => {
+      const earned = HOLIDAY_SETS.filter((set) => stickers.includes(set.sticker));
+      const folded = lockedSets(stickers, today);
+      const box = h('input', {
+        type: 'checkbox',
+        'data-id': 'wear-calendar',
+        onChange: () => {
+          this.hooks.onWearCalendar(box.checked);
+          this.render(false);
+        },
+      });
+      box.checked = this.hooks.wearCalendar();
+      const next = folded.next;
+      const nextSet = next ? HOLIDAY_SETS.find((set) => set.look === next.look)! : null;
+      return [
+        h('fieldset', { className: 'st-group' }, [
+          h('legend', {}, [t('desk.wearCalendar')]),
+          h('div', { className: 'st-options' }, [h('label', { className: 'st-option' }, [box, h('span', {}, [t('desk.wearCalendar.show')])])]),
+          h('p', { className: 'st-help' }, [t('desk.wearCalendar.help')]),
+        ]),
+        ...earned.map((set) =>
+          h('fieldset', { className: 'st-group desk-set', 'data-id': `set-${set.look}` }, [
+            h('legend', {}, [`${holidayName(set)} · ${monthName(holidayMonth(set.look))}`]),
+            h('div', { className: 'desk-options' }, [tile('hat', set.hat, 'toggle'), tile('paper', set.paper, 'toggle')]),
+          ]),
+        ),
+        folded.count > 0
+          ? h('div', { className: 'desk-locked-sets', 'data-id': 'locked-sets' }, [
+              h('p', {}, [tCount('desk.lockedSets', folded.count)]),
+              next && nextSet
+                ? h('p', { className: 'menu-detail' }, [
+                    next.now
+                      ? t('desk.nextSet.now', { holiday: holidayName(nextSet) })
+                      : t('desk.nextSet', { holiday: holidayName(nextSet), month: monthName(next.start.getMonth() + 1) }),
+                  ])
+                : null,
+            ])
+          : null,
+      ];
+    };
+
+    const contents: Record<DeskTab, () => (HTMLElement | null)[]> = {
+      pen: () => [group('nib'), group('splatter')],
+      costume: () => [wornNote('hat'), group('hat')],
+      paper: () => [wornNote('paper'), group('paper')],
+      holidays,
+    };
+    const tabs = DESK_TABS.map((id) =>
+      h(
+        'button',
+        {
+          type: 'button',
+          role: 'tab',
+          id: `desk-tab-${id}`,
+          className: 'st-tab',
+          'data-id': `desk-tab-${id}`,
+          'aria-controls': `desk-panel-${id}`,
+          'aria-selected': String(id === lastDeskTab),
+          tabIndex: id === lastDeskTab ? 0 : -1,
+          onClick: () => {
+            lastDeskTab = id;
+            this.render(false);
+          },
+        },
+        [t(`desk.tab.${id}` as MessageKey)],
+      ),
+    );
+    const tabList = h('div', { role: 'tablist', className: 'st-tabs desk-tabs', 'aria-label': t('desk.title') }, tabs);
+    tabList.addEventListener('keydown', (event) => {
+      const i = DESK_TABS.indexOf(lastDeskTab);
+      const n = DESK_TABS.length;
+      const next =
+        event.key === 'ArrowRight' ? (i + 1) % n : event.key === 'ArrowLeft' ? (i - 1 + n) % n : event.key === 'Home' ? 0 : event.key === 'End' ? n - 1 : -1;
+      if (next === -1) return;
+      event.preventDefault();
+      lastDeskTab = DESK_TABS[next]!;
+      this.render(false);
+      (this.panel.querySelector(`#desk-tab-${lastDeskTab}`) as HTMLElement | null)?.focus();
+    });
+    const panel = h(
+      'div',
+      { role: 'tabpanel', id: `desk-panel-${lastDeskTab}`, className: 'st-tabpanel desk-panel', 'aria-labelledby': `desk-tab-${lastDeskTab}` },
+      contents[lastDeskTab]().filter((el): el is HTMLElement => el !== null),
+    );
 
     return [
       h('h2', { id: 'menu-title' }, [t('desk.title')]),
       h('p', { className: 'tc-intro' }, [t('desk.intro')]),
       h('p', { className: 'menu-keys-line' }, [this.hooks.rankLine()]),
       bar,
-      group('nib'),
-      group('splatter'),
-      group('paper'),
-      group('hat'),
+      tabList,
+      panel,
       h('div', { className: 'tc-actions' }, [
         h('button', { type: 'button', className: 'tc-primary', 'data-id': 'back', 'data-autofocus': true, onClick: () => this.show('title') }, [
           t('menu.back'),
@@ -1288,7 +1408,7 @@ export class Menu {
       h('p', { className: 'tc-intro' }, [t('stickers.intro')]),
       h('p', { className: 'stickers-count' }, [t('stickers.count', { earned: book.earned, total: book.total })]),
       ...book.shelves.map((shelf) =>
-        h('section', { className: 'stickers-shelf' }, [
+        shelf.months ? this.stickerMonths(shelf.title, shelf.months) : h('section', { className: 'stickers-shelf' }, [
           h('h3', {}, [shelf.title]),
           h(
             'ul',
@@ -1313,6 +1433,37 @@ export class Menu {
         h('button', { type: 'button', className: 'tc-primary', 'data-id': 'back', onClick: () => this.show('title') }, [t('menu.back')]),
       ]),
     ];
+  }
+
+  /** The holidays shelf as a calendar: two rows of six months, a holiday's sticker under its month (milestone 60). */
+  private stickerMonths(title: string, months: NonNullable<StickerShelf['months']>): HTMLElement {
+    return h('section', { className: 'stickers-shelf' }, [
+      h('h3', {}, [title]),
+      h(
+        'ol',
+        { className: 'stickers-months' },
+        months.map(({ name, sticker: s }) =>
+          s
+            ? h(
+                'li',
+                {
+                  className: `sticker-month${s.earnedOn ? '' : ' sticker-locked'}${s.isNew ? ' sticker-new' : ''}`,
+                  title: s.earnedOn ? `${s.how} ${s.earnedOn}` : s.how,
+                },
+                [
+                  h('span', { className: 'sticker-month-name' }, [name]),
+                  stickerArt(s.emoji, s.group),
+                  h('span', { className: 'sticker-name' }, [s.name, s.isNew ? h('span', { className: 'sticker-badge' }, [t('stickers.new')]) : null]),
+                  h('span', { className: 'visually-hidden' }, [s.earnedOn ?? s.how]),
+                ],
+              )
+            : h('li', { className: 'sticker-month sticker-month-empty' }, [
+                h('span', { className: 'sticker-month-name' }, [name]),
+                h('span', { className: 'sticker-art sticker-art-empty', 'aria-hidden': 'true' }),
+              ]),
+        ),
+      ),
+    ]);
   }
 
   /** Today's Daily Page: play it, or see and copy the result. */

@@ -24,7 +24,7 @@ import { DEFAULT_LAYOUT_ID, isLayoutId } from '../content/layouts';
 import type { LayoutId } from '../content/layouts/types';
 import { DEFAULT_LANGUAGE, LANGUAGES, isLanguage, type Language } from '../core/languages';
 
-export const SAVE_VERSION = 31;
+export const SAVE_VERSION = 32;
 
 export interface KeyStat {
   /** Times typed correctly. */
@@ -104,6 +104,8 @@ export interface Progression {
   /** Total ink earned; level and rank follow from it. */
   ink: number;
   cosmetics: Cosmetics;
+  /** "Wear the calendar" (milestone 60, v32): the Nib wears each earned holiday set while its holiday lasts. */
+  wearCalendar: boolean;
 }
 
 export interface Records {
@@ -312,7 +314,7 @@ export function defaultSave(): SaveData {
     notebook: null,
     vocab: [],
     apprentice: { unlocked: 1, stars: {}, completed: false, finished: false, accentStars: {}, difficulty: 'relaxed' },
-    profile: { ink: 0, cosmetics: { ...DEFAULT_COSMETICS } },
+    profile: { ink: 0, cosmetics: { ...DEFAULT_COSMETICS }, wearCalendar: true },
     tutorials: { enabled: true, seen: [] },
     powers: { passive: true, triggered: true },
     layout: DEFAULT_LAYOUT_ID,
@@ -440,7 +442,11 @@ function sanitizeProfile(v: unknown): Progression {
   const c = isObject(p.cosmetics) ? p.cosmetics : {};
   const pick = <S extends keyof Cosmetics>(slot: S): Cosmetics[S] =>
     typeof c[slot] === 'string' && c[slot] in UNLOCKS[slot] ? (c[slot] as Cosmetics[S]) : DEFAULT_COSMETICS[slot];
-  return { ink: count(p.ink), cosmetics: { nib: pick('nib'), splatter: pick('splatter'), paper: pick('paper'), hat: pick('hat') } };
+  return {
+    ink: count(p.ink),
+    cosmetics: { nib: pick('nib'), splatter: pick('splatter'), paper: pick('paper'), hat: pick('hat') },
+    wearCalendar: p.wearCalendar !== false,
+  };
 }
 
 /** Check every field of a current-version save. */
@@ -783,6 +789,8 @@ const MIGRATIONS: Record<number, (save: Json) => Json> = {
   29: (save) => ({ ...save, version: 30, discoveries: structuredClone(DEFAULT_DISCOVERIES) }),
   // v31 adds the days played and the feedback asks (milestone 58): counting starts now, nothing asked yet.
   30: (save) => ({ ...save, version: 31, feedbackAsk: structuredClone(DEFAULT_FEEDBACK_ASK) }),
+  // v32 added "Wear the calendar" (milestone 60), on for everyone.
+  31: (save) => ({ ...save, version: 32, profile: { ...(isObject(save.profile) ? save.profile : {}), wearCalendar: true } }),
 };
 
 /** Load any supported save shape as the current version, or throw SaveFormatError. */

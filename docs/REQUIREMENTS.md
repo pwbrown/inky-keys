@@ -662,7 +662,7 @@ Built in parts:
 The full calendar, layer rules, Desk ideas and time travel are in [HOLIDAYS.md](HOLIDAYS.md). Decided 2026-12-18:
 - **Three layers:** a season always applies (the fallback), a holiday covers it, a one-day day covers both. No personal days such as birthdays.
 - **59 Seasons all year:** the table-based resolver, the four seasons and their first days, Christmas trimmed to Dec 30.
-- **60 The Desk in tabs:** Pen, Costume, Paper and Holidays; holiday sets condensed into the Holidays tab.
+- **60 The Desk in tabs** *(built, 2.66.0)*: Pen, Costume, Paper and Holidays; holiday sets condensed into the Holidays tab, "Wear the calendar", three everyday hats by level, and the sticker book's holidays on a twelve-month calendar.
 - **61 Time travel:** a hidden pocket watch, found by a secret sticker or a secret word, that visits any look. Holiday stickers can be earned while visiting, with a watch stamp.
 - **Each holiday and day after that is its own release**, built about a month before it starts; a monthly reminder names the next ones.
 

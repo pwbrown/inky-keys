@@ -61,3 +61,4 @@ Each file is exported from the session log with `npm run transcript` (see `scrip
 - [2026-12-17-import-backup-onboarding-menu-bug-c5727df6](2026-12-17-import-backup-onboarding-menu-bug-c5727df6.md)
 - [2026-12-18-holiday-theme-calendar-planning-c8856115](2026-12-18-holiday-theme-calendar-planning-c8856115.md)
 - [2026-12-18-milestone-59-7a2c7347](2026-12-18-milestone-59-7a2c7347.md)
+- [2026-12-18-milestone-60-9291a7f1](2026-12-18-milestone-60-9291a7f1.md)

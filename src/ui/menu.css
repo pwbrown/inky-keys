@@ -549,6 +549,31 @@
   gap: 8px;
 }
 
+/* The Desk's tabs (milestone 60): the panel keeps one height, so switching tabs never moves Back. */
+.desk-panel {
+  min-height: 250px;
+  align-content: start;
+}
+
+.desk-note {
+  margin: 0;
+  padding: 8px 12px;
+  border: 2px dashed var(--tc-margin);
+  border-radius: 10px;
+}
+
+/* Holiday sets not earned yet: one quiet line, not a tile each. */
+.desk-locked-sets {
+  padding: 10px 14px;
+  border: 1px dashed var(--tc-rule);
+  border-radius: 10px;
+  color: var(--tc-ink-light);
+}
+
+.desk-locked-sets p {
+  margin: 0;
+}
+
 /* Fixed-size cards, so choosing one never moves the others. */
 .menu .desk-option {
   width: 132px;
@@ -557,7 +582,8 @@
   text-align: center;
 }
 
-.menu .desk-option[aria-checked='true'] {
+.menu .desk-option[aria-checked='true'],
+.menu .desk-option[aria-pressed='true'] {
   background: var(--tc-highlight);
 }
 
@@ -566,7 +592,8 @@
 }
 
 /* The check sits in a corner rather than in the text, so nothing reflows. */
-.menu .desk-option[aria-checked='true']::after {
+.menu .desk-option[aria-checked='true']::after,
+.menu .desk-option[aria-pressed='true']::after {
   content: '✓';
   position: absolute;
   top: 4px;

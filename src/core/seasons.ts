@@ -188,3 +188,27 @@ export function activeLook(now: Date, { include = () => true, looks = BUILT_LOOK
   if (holiday) return holiday.look.id;
   return allowed.find((look) => look.layer === 'season' && activeWindow(look, today))?.id ?? null;
 }
+
+/** Every holiday on the calendar, built or planned, in calendar order (January first). */
+export const CALENDAR_HOLIDAYS: readonly (CalendarLook & { id: HolidayLookId })[] = CALENDAR.filter(
+  (look): look is CalendarLook & { id: HolidayLookId } => look.layer === 'holiday',
+);
+
+/** The month (1–12) a holiday belongs to on the sticker book's strip: its own date's. Easter, which moves, sits in April. */
+export function holidayMonth(id: HolidayLookId): number {
+  const date = CALENDAR.find((look) => look.id === id)?.date;
+  if (!date || date === 'easter') return 4;
+  return date.month;
+}
+
+/** The window `id` is in on `now`'s date, or the next one to start (searching a year ahead), or null. */
+export function nextWindow(id: LookId, now: Date): { start: Date; end: Date } | null {
+  const look = CALENDAR.find((l) => l.id === id);
+  if (!look) return null;
+  const today = dayOf(now);
+  for (const year of [today.getFullYear() - 1, today.getFullYear(), today.getFullYear() + 1, today.getFullYear() + 2]) {
+    const w = windowFrom(look, year);
+    if (w && w.end >= today) return { start: w.start, end: w.end };
+  }
+  return null;
+}

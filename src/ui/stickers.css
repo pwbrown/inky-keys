@@ -54,6 +54,65 @@
   list-style: none;
 }
 
+/* The holidays shelf (milestone 60): a calendar of two rows of six months. */
+.stickers-months {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 520px) {
+  .stickers-months {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.sticker-month {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  padding: 6px 4px 8px;
+  border: 1px solid var(--tc-rule);
+  border-radius: 10px;
+  text-align: center;
+}
+
+.sticker-month .sticker-art {
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+}
+
+.sticker-month .sticker-name {
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.sticker-month-name {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tc-ink-light);
+}
+
+/* A month whose holiday isn't out yet: an empty, faint place for it. */
+.sticker-month-empty {
+  border-style: dashed;
+  opacity: 0.55;
+}
+
+.sticker-art-empty {
+  background: transparent;
+  border: 2px dashed var(--tc-rule);
+  box-shadow: none;
+  transform: none;
+}
+
 .sticker {
   display: flex;
   align-items: center;

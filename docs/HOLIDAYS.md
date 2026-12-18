@@ -3,8 +3,9 @@
 Which looks the page wears, and when. Dates are the player's local date,
 inclusive, like the Daily Page (`src/core/seasons.ts`, numbers in
 `GAME_CONFIG.seasons.calendar`). Status: the resolver, the four seasons, their
-first days, Thanksgiving and Christmas are built (milestone 59); the other
-holidays and days are in the calendar as `planned`.
+first days, Thanksgiving and Christmas are built (milestone 59), and so is the
+Desk in tabs (milestone 60); the other holidays and days are in the calendar as
+`planned`.
 
 ## Three layers
 
@@ -149,7 +150,7 @@ Paper and Hat. Each holiday sticker adds a paper and a hat, and every locked
 one shows its own tile with how to earn it. With eight holidays, Paper would
 reach 11 tiles and Hat 9, most of them locked.
 
-**Tabs, like Settings** (the same `st-tabs` pattern and keys):
+**Tabs, like Settings** (the same `st-tabs` pattern and keys; built in milestone 60, with three everyday hats by level, a beret at 3, a bowler at 9 and a top hat at 18, so Costume isn't empty):
 
 | Tab | Holds | Room to grow |
 | --- | --- | --- |
@@ -175,7 +176,12 @@ tab.
 - **The pocket watch** sits at the top once found.
 
 **Sticker book:** the holidays shelf becomes a twelve-month strip, one sticker
-per holiday. Seasons and days have no stickers.
+per holiday. Seasons and days have no stickers. Months whose holiday isn't
+built yet show an empty slot, without naming it.
+
+"Wear the calendar" is on by default (save v32). It follows the calendar's
+look, whatever the Holiday looks setting says, since it's the player's own
+choice.
 
 ## Considered and left out, for now
 
@@ -226,7 +232,7 @@ a time, about a month before each one starts.
 | # | Milestone | Scope |
 | --- | --- | --- |
 | 59 | **Seasons all year** *(built, 2.65.0)* | The table-based resolver with all three layers, the Easter date, windows across the new year; the four season looks and the first-day-of-season days; Christmas trimmed to Dec 30; `?season=` for every look; Holiday looks help text. No stickers. |
-| 60 | **The Desk in tabs** | Pen, Costume, Paper and Holidays tabs; holiday sets in calendar order with locked ones folded; "Wear the calendar"; the sticker book's twelve-month strip. Before more holiday keepsakes arrive. |
+| 60 | **The Desk in tabs** *(built, 2.66.0)* | Pen, Costume, Paper and Holidays tabs; holiday sets in calendar order with locked ones folded; "Wear the calendar"; the sticker book's twelve-month strip. Before more holiday keepsakes arrive. |
 | 61 | **Time travel** | The pocket watch, its secret sticker and secret word, the list of looks, `lookDate()`, the watch stamp on stickers earned while visiting. |
 
 ### Holidays and days, as they come up

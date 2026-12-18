@@ -83,6 +83,7 @@ Each recipe lists the files that usually change. Every recipe also needs i18n ke
 - Words in `src/content/en/holidays.ts` (and fr, es, unless `englishOnly`).
 - Art: `artLook`, `accessoryFor` and the `draw*` helpers in `src/render/holidayArt.ts`, the corner and drifting bits in `src/render/seasonDecor.ts` (and `GAME_CONFIG.seasons.decor.falling`), `src/render/scribe.ts`, and the logo hat in `src/ui/menu.ts` and `src/ui/menu.css`.
 - Holidays get a sticker in the `seasons` group; seasons and days don't. `?season=<id>` shows it in development.
+- A holiday's keepsakes: its hat and paper in `UNLOCKS` (`{ sticker: id }`), a `HOLIDAY_SETS` entry in calendar order (`src/core/rewards.ts`; the Desk's Holidays tab, "Wear the calendar" and the sticker book's month follow from it), the art (see "New sticker or cosmetic") and `desk.holiday.<id>`.
 - The snapshot tour (`HOLIDAY_TOUR` in `scripts/snapshots.ts`) takes a lineup for each look in its list.
 
 **New creature kind**

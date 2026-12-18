@@ -70,7 +70,7 @@ import { DAILY_PAGES, MARK_SQUARES, dailyId, dailyKeys, dailyPages, dailySeed, s
 import { cleanChallengeName, decodeChallenge, encodeChallenge, type Challenge } from './core/challenge';
 import { beginPage, createWorld, isLastPageOfChapter, pageTotal, isRevealed, setContent, stepWorld, switchKeys, type GameEvent, type GamePhase } from './core/world';
 import { formatList, formatNumber, getLocale, setLocale, t, type MessageKey } from './i18n';
-import { NOTEBOOK_BONUS, UNLOCKS, type Cosmetics, inkForPage, levelForInk, levelProgress, newUnlocks, rankForLevel, stickerUnlocks } from './core/rewards';
+import { NOTEBOOK_BONUS, UNLOCKS, type Cosmetics, inkForPage, levelForInk, levelProgress, newUnlocks, rankForLevel, stickerUnlocks, wornCosmetics, HOLIDAY_SETS } from './core/rewards';
 import { SaveFormatError, defaultSave, fairCopyKey, migrate, type SaveData } from './storage/schema';
 import { MAX_TRANSFER_LENGTH, canTransfer, decodeTransfer, encodeTransfer, hasTransfer, type Transfer } from './storage/transfer';
 import { PlayerStore, cleanName, layoutPlayerName, saveKeyFor, uniqueName, type Player } from './storage/profiles';
@@ -146,7 +146,7 @@ import {
   type ReleaseGroup,
 } from './core/releases';
 import { APP_VERSION, loadSeenVersion, saveSeenVersion } from './version';
-import { activeLook, isLookId, LOOK_IDS, type LookId } from './core/seasons';
+import { activeLook, holidayMonth, isLookId, LOOK_IDS, type LookId } from './core/seasons';
 
 async function main(): Promise<void> {
   const host = document.getElementById('app');
@@ -224,7 +224,12 @@ async function main(): Promise<void> {
     };
   })();
   const theme = () => devLook.theme ?? settings.theme;
-  const cosmetics = (): Cosmetics => (devLook.paper ? { ...store.data.profile.cosmetics, paper: devLook.paper } : store.data.profile.cosmetics);
+  /** What the Nib and page wear: the player's picks, or the holiday's set with "Wear the calendar" on (milestone 60). */
+  const cosmetics = (): Cosmetics => {
+    const { profile, stickers } = store.data;
+    const worn = wornCosmetics(profile.cosmetics, calendarSeason, profile.wearCalendar, Object.keys(stickers.earned));
+    return devLook.paper ? { ...worn, paper: devLook.paper } : worn;
+  };
   const applyColors = () => {
     setTheme(theme());
     document.documentElement.dataset.theme = theme();
@@ -2111,6 +2116,15 @@ async function main(): Promise<void> {
     stickers: () => Object.keys(store.data.stickers.earned),
     cosmetics: () => store.data.profile.cosmetics,
     onEquip: (slot, item) => equip(slot, item),
+    wearCalendar: () => store.data.profile.wearCalendar,
+    onWearCalendar: (on) => {
+      store.update((save) => {
+        save.profile.wearCalendar = on;
+      });
+      renderer.rebuild({ keepCard: true });
+    },
+    calendarLook: () => calendarSeason,
+    lookDate: () => today,
     bestLine: (d) => {
       const best = store.data.records.bestScore[d];
       return best
@@ -2302,25 +2316,33 @@ async function main(): Promise<void> {
       const { earned, unseen } = store.data.stickers;
       const date = new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium' });
       const groups: StickerGroup[] = ['pages', 'speed', 'bosses', 'course', 'daily', 'fairCopy', 'seasons', 'secret'];
+      const entry = (s: (typeof STICKERS)[number]) => {
+        const at = earned[s.id];
+        const hidden = s.secret && !at;
+        return {
+          id: s.id,
+          emoji: hidden ? '?' : s.emoji,
+          group: s.group,
+          name: hidden ? t('stickers.secretName') : stickerName(s.id),
+          how: hidden ? t('stickers.secretHow') : t(`sticker.${s.id}.how` as MessageKey),
+          earnedOn: at ? t('stickers.earnedOn', { date: date.format(new Date(at)) }) : null,
+          isNew: unseen.includes(s.id),
+        };
+      };
+      const monthName = new Intl.DateTimeFormat(getLocale(), { month: 'short' });
       return {
         earned: Object.keys(earned).length,
         total: STICKERS.length,
-        shelves: groups.map((group) => ({
-          title: t(`stickers.group.${group}` as MessageKey),
-          stickers: STICKERS.filter((s) => s.group === group).map((s) => {
-            const at = earned[s.id];
-            const hidden = s.secret && !at;
-            return {
-              id: s.id,
-              emoji: hidden ? '?' : s.emoji,
-              group: s.group,
-              name: hidden ? t('stickers.secretName') : stickerName(s.id),
-              how: hidden ? t('stickers.secretHow') : t(`sticker.${s.id}.how` as MessageKey),
-              earnedOn: at ? t('stickers.earnedOn', { date: date.format(new Date(at)) }) : null,
-              isNew: unseen.includes(s.id),
-            };
-          }),
-        })),
+        shelves: groups.map((group) => {
+          const stickers = STICKERS.filter((s) => s.group === group).map(entry);
+          if (group !== 'seasons') return { title: t(`stickers.group.${group}` as MessageKey), stickers };
+          // Holidays: a calendar, each sticker under its holiday's month; months whose holiday isn't out yet stay empty.
+          const months = Array.from({ length: 12 }, (_, i) => {
+            const set = HOLIDAY_SETS.find((s) => holidayMonth(s.look) === i + 1);
+            return { name: monthName.format(new Date(2000, i, 1)), sticker: stickers.find((s) => s.id === set?.sticker) ?? null };
+          });
+          return { title: t('stickers.group.seasons'), stickers, months };
+        }),
       };
     },
     onStickersSeen: () => {

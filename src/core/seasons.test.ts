@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUILT_LOOKS, CALENDAR, activeLook, easterDate, isLookId, lookLayer, thanksgivingDate, type CalendarLook } from './seasons';
+import { BUILT_LOOKS, CALENDAR, activeLook, easterDate, isLookId, lookLayer, thanksgivingDate, type CalendarLook, holidayMonth, nextWindow } from './seasons';
 
 const day = (y: number, m: number, d: number, h = 12) => new Date(y, m - 1, d, h);
 /** Every look, planned ones too, as docs/HOLIDAYS.md has them. */
@@ -192,5 +192,21 @@ describe('activeLook: the whole calendar (docs/HOLIDAYS.md)', () => {
         if (on.length > 1) expect(on.map((h) => h.id), date.toDateString()).toEqual(['thanksgiving', 'christmas']);
       }
     }
+  });
+});
+
+describe('next windows and months (milestone 60)', () => {
+  it('finds the window a look is in, or the next one', () => {
+    expect(nextWindow('christmas', new Date(2026, 11, 18))).toEqual({ start: new Date(2026, 11, 1), end: new Date(2026, 11, 30) });
+    expect(nextWindow('christmas', new Date(2026, 11, 31))).toEqual({ start: new Date(2027, 11, 1), end: new Date(2027, 11, 30) });
+    expect(nextWindow('thanksgiving', new Date(2027, 0, 5))).toEqual({ start: new Date(2027, 10, 11), end: new Date(2027, 10, 28) });
+    expect(nextWindow('newYear', new Date(2027, 0, 2))).toEqual({ start: new Date(2026, 11, 31), end: new Date(2027, 0, 4) });
+  });
+
+  it('puts each holiday under its month, Easter in April', () => {
+    expect(holidayMonth('newYear')).toBe(1);
+    expect(holidayMonth('easter')).toBe(4);
+    expect(holidayMonth('thanksgiving')).toBe(11);
+    expect(holidayMonth('christmas')).toBe(12);
   });
 });

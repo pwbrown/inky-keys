@@ -51,12 +51,12 @@ describe('save schema', () => {
 
   it('upgrades version 3 saves with no ink and default cosmetics', () => {
     const save = migrate({ version: 3, keys: ['q'] });
-    expect(save.profile).toEqual({ ink: 0, cosmetics: { nib: 'classic', splatter: 'ink', paper: 'ruled', hat: 'none' } });
+    expect(save.profile).toEqual({ ink: 0, cosmetics: { nib: 'classic', splatter: 'ink', paper: 'ruled', hat: 'none' }, wearCalendar: true });
   });
 
   it('keeps known cosmetics and replaces unknown ones', () => {
     const save = migrate({ version: 4, profile: { ink: 420, cosmetics: { nib: 'quill', splatter: 'rainbow', paper: 'graph' } } });
-    expect(save.profile).toEqual({ ink: 420, cosmetics: { nib: 'quill', splatter: 'ink', paper: 'graph', hat: 'none' } });
+    expect(save.profile).toEqual({ ink: 420, cosmetics: { nib: 'quill', splatter: 'ink', paper: 'graph', hat: 'none' }, wearCalendar: true });
   });
 
   it('upgrades version 4 saves with a fresh Apprentice course, keeping Practice', () => {
@@ -440,5 +440,16 @@ describe('feedback asks (version 31)', () => {
     expect(kept.feedbackAsk).toEqual({ days: 4, lastDay: '2026-12-11', asked: ['week'] });
     const odd = migrate({ ...defaultSave(), feedbackAsk: { days: -2, lastDay: 'yesterday', asked: 'week' } });
     expect(odd.feedbackAsk).toEqual({ days: 0, lastDay: null, asked: [] });
+  });
+});
+
+describe('Wear the calendar (version 32)', () => {
+  it('starts on, and keeps a player who turned it off', () => {
+    const old = migrate({ ...defaultSave(), version: 31, profile: { ink: 10, cosmetics: { hat: 'santa' } } });
+    expect(old.profile.wearCalendar).toBe(true);
+    expect(old.profile.cosmetics.hat).toBe('santa');
+    const off = migrate({ ...defaultSave(), profile: { ...defaultSave().profile, wearCalendar: false } });
+    expect(off.profile.wearCalendar).toBe(false);
+    expect(migrate({ ...defaultSave(), profile: { ...defaultSave().profile, cosmetics: { hat: 'topHat' } } }).profile.cosmetics.hat).toBe('topHat');
   });
 });
