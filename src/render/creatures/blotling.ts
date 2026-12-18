@@ -3,10 +3,10 @@
  * over its top edge and little legs scurrying underneath.
  */
 import { Container, Graphics, Text, TextStyle } from 'pixi.js';
-import type { SeasonId } from '../../core/seasons';
+import type { LookId } from '../../core/seasons';
 import type { Target } from '../../core/world';
 import { splitAt } from '../../core/text';
-import { HOLIDAY, accessoryFor, drawHeadAccessory, drawTurkeyTail } from '../holidayArt';
+import { HOLIDAY, accessoryFor, drawEyeShades, drawHeadAccessory, drawTurkeyTail } from '../holidayArt';
 import { COLORS } from '../theme';
 import {
   MoodTracker,
@@ -30,7 +30,7 @@ import {
 } from './common';
 
 /** `tint`: co-op (M45b), a team word wears a band in its owner's ink colour. */
-export function createBlotling(target: Target, scale: number, season: SeasonId | null = null, tint: number | null = null): CreatureView {
+export function createBlotling(target: Target, scale: number, season: LookId | null = null, tint: number | null = null): CreatureView {
   const height = 46 * scale;
   const padX = 20 * scale;
   const fontSize = 26 * scale;
@@ -283,6 +283,7 @@ export function createBlotling(target: Target, scale: number, season: SeasonId |
         // Bosses wear theirs bigger. Hats sit on the eyes; a crown gets its sprig on top.
         const size = eyeR * 2 * (t.boss ? 1.5 : 1);
         if (accessory === 'turkeyTail') drawTurkeyTail(behind, width - 6 * scale, -height * 0.1, height * (t.boss ? 1.15 : 0.95));
+        else if (accessory === 'sunglasses') drawEyeShades(trim, eyeX, eyeY, eyeR);
         else {
           const top = variant === 'violet' ? eyeY - eyeR * 2.8 : variant === 'crimson' ? eyeY - eyeR * 0.9 : eyeY - eyeR * 0.75;
           drawHeadAccessory(trim, accessory, eyeX, top, size, leafColor);

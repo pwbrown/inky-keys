@@ -4,7 +4,7 @@
  *
  *   npm run snapshots -- m15        # writes docs/progression/m15/*.png
  *   npm run snapshots -- latest     # refreshes the "latest" column
- *   npm run snapshots -- m26 holidays   # only the holiday shots (M26)
+ *   npm run snapshots -- m26 holidays   # only the holiday and season shots (M26, M59)
  *   npm run snapshots -- public social  # the link-preview card and install screenshot, into public/
  *
  * It starts the Vite dev server (which exposes `window.inkling`, see
@@ -397,8 +397,9 @@ const JOIN_PROMPT = `(async () => {
 const FREE_WRITE = '[data-id=practice]|Free Write|Practice';
 
 /**
- * Holiday looks (M26) on any day: the same menu and creature lineup dressed
- * for each season. The rest of the tour runs with `?season=none`, so its
+ * Holiday looks (M26) and season looks (M59) on any day: the same menu and
+ * creature lineup dressed for each look (the first day of summer shows a
+ * first day: every creature dressed, the sun rising in). The rest of the tour runs with `?season=none`, so its
  * shots compare with earlier milestones whatever the date.
  */
 /** Sticker toasts earned along the way would cover a corner of the shot. */
@@ -411,7 +412,7 @@ const SKIP_WELCOME: Step = {
 
 const HOLIDAY_TOUR: Step[] = [
   { open: '?season=none' }, SKIP_WELCOME,
-  ...(['thanksgiving', 'christmas'] as const).flatMap((season): Step[] => [
+  ...(['thanksgiving', 'christmas', 'spring', 'summer', 'autumn', 'winter', 'firstSummer'] as const).flatMap((season): Step[] => [
     { open: `?season=${season}` },
     { shot: `menu-${season}` },
     { click: FREE_WRITE }, { click: 'Start writing' }, { wait: 800 }, { key: 'Enter' },

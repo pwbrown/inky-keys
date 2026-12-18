@@ -6,9 +6,9 @@
  */
 import { Container, Graphics, Text } from 'pixi.js';
 import { GAME_CONFIG } from '../core/config';
-import type { SeasonId } from '../core/seasons';
+import type { LookId } from '../core/seasons';
 import { drawFace, type Mood } from './creatures/common';
-import { drawPilgrimHat, drawSantaHat } from './holidayArt';
+import { HOLIDAY, artLook, drawBlossom, drawKnitHat, drawLeaf, drawPilgrimHat, drawSantaHat, drawEyeShades } from './holidayArt';
 import { COLORS, DISPLAY_FONT, DISPLAY_PADDING } from './theme';
 import { outCubic } from './tween';
 
@@ -62,11 +62,31 @@ export class Scribe {
     this.drawFace('calm', false, false);
   }
 
-  /** Dress up for a holiday season (or take the hat off). */
-  setSeason(season: SeasonId | null): void {
+  /** Dress up for the look: a hat, or something tucked on the tip (or nothing). */
+  setSeason(season: LookId | null): void {
     this.hat.clear();
-    if (season === 'christmas') drawSantaHat(this.hat, 0, -R * 1.85, R * 1.6);
-    else if (season === 'thanksgiving') drawPilgrimHat(this.hat, 0, -R * 1.9, R * 2.1);
+    switch (artLook(season)) {
+      case 'christmas':
+        drawSantaHat(this.hat, 0, -R * 1.85, R * 1.6);
+        break;
+      case 'thanksgiving':
+        drawPilgrimHat(this.hat, 0, -R * 1.9, R * 2.1);
+        break;
+      case 'spring':
+        drawBlossom(this.hat, R * 0.35, -R * 2.1, R * 0.6, HOLIDAY.blossoms[0], 0.3);
+        break;
+      case 'summer':
+        drawEyeShades(this.hat, 0, -R * 0.95, R * 0.42);
+        break;
+      case 'autumn':
+        drawLeaf(this.hat, R * 0.4, -R * 2.3, R * 0.9, HOLIDAY.leaves[0], 0.5);
+        break;
+      case 'winter':
+        drawKnitHat(this.hat, 0, -R * 1.75, R * 1.5);
+        break;
+      case null:
+        break;
+    }
   }
 
   /** Show or hide the scribe itself; its heading always shows. */

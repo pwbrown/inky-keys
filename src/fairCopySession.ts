@@ -11,7 +11,7 @@ import { Container } from 'pixi.js';
 import { GAME_CONFIG } from './core/config';
 import { PASSAGE_BREAK, timedChars, backspace, chainPassages, createFairCopy, drawPassages, elapsedMs, fairCopyResult, isFinished, tick, typeKey, type FairCopy, type FairCopyEvent, type FairCopyResult, type Passage } from './core/fairCopy';
 import type { Cosmetics } from './core/rewards';
-import type { SeasonId } from './core/seasons';
+import type { LookId } from './core/seasons';
 import { WORLD_HEIGHT, WORLD_WIDTH } from './core/world';
 import { pacePosition, type Pace } from './core/ghost';
 import { formatNumber, tCount } from './i18n';
@@ -44,7 +44,7 @@ export interface FairCopyOptions {
   reducedMotion: boolean;
   /** The page dresses like the game's: the player's paper, ink splatter and the scribe's holiday hat. */
   cosmetics: Cosmetics;
-  season: SeasonId | null;
+  season: LookId | null;
   /** The player left (Esc, or M on the result card). */
   onExit(): void;
   /** A result, for screen readers. */

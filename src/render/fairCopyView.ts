@@ -16,7 +16,7 @@ import { PASSAGE_BREAK, fairCopyResult, marks, remainingMs, type FairCopy, type 
 import { beginnerStars } from '../core/campaign';
 import { pageGrade } from '../core/grade';
 import type { Cosmetics } from '../core/rewards';
-import type { SeasonId } from '../core/seasons';
+import type { LookId } from '../core/seasons';
 import { FIRST_LINE_Y, LINE_SPACING, MARGIN_X, WORLD_HEIGHT, WORLD_WIDTH, laneCount } from '../core/world';
 import { formatNumber, t, tCount, type MessageKey } from '../i18n';
 import { Effects } from './effects';
@@ -64,7 +64,7 @@ export interface FairCopySetup {
   seconds: number | null;
   /** Dressed like the game's page. */
   cosmetics: Cosmetics;
-  season: SeasonId | null;
+  season: LookId | null;
   /**
    * A Speed Test together (M45, render/raceView.ts): no typing hints, Menu
    * button or result card; the party screen draws its own countdown, Leave

@@ -11,7 +11,7 @@ import { Container, Graphics, Text } from 'pixi.js';
 import { type FairCopy, type FairCopyEvent, type PassageSpan } from '../core/fairCopy';
 import { standings, type RaceTest, type Racer } from '../core/race';
 import type { Cosmetics } from '../core/rewards';
-import type { SeasonId } from '../core/seasons';
+import type { LookId } from '../core/seasons';
 import { WORLD_HEIGHT, WORLD_WIDTH } from '../core/world';
 import { formatNumber, t, type MessageKey } from '../i18n';
 import { FairCopyView, formatClock, type TeammateShown } from './fairCopyView';
@@ -78,7 +78,7 @@ export class RaceView {
     spans: readonly PassageSpan[],
     private readonly laneInfo: readonly RaceLane[],
     private readonly test: RaceTest,
-    setup: { cosmetics: Cosmetics; season: SeasonId | null },
+    setup: { cosmetics: Cosmetics; season: LookId | null },
     private readonly reducedMotion: boolean,
     private readonly isHost: boolean,
     private readonly actions: RaceViewActions,

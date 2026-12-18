@@ -35,7 +35,7 @@ Pure TypeScript: no DOM, no PixiJS, so all of it is unit tested. Tuning numbers 
 - `languages.ts`: `LANGUAGES` (en/fr/es), `languageFromTag`, `LANGUAGE_NAMES`.
 - `daily.ts`: the Daily Page: `dailyId`, `dailySeed`, `dailyKeys`, `streakWeek`, `MARK_SQUARES`.
 - `challenge.ts`: a Daily result carried in the URL `#` fragment (`encodeChallenge`, `decodeChallenge`), checked on decode.
-- `seasons.ts`: holidays by local date (`SEASONS`, `activeSeason`, `thanksgivingDate`).
+- `seasons.ts`: the look for a local date (milestone 59): `LookId` (seasons, holidays and days), `CalendarLook`, `CALENDAR` (from `GAME_CONFIG.seasons.calendar`; `planned` looks aren't built), `BUILT_LOOKS`/`LOOK_IDS`, `isLookId`, `lookLayer`, `activeLook` (one look per date: a season always, a holiday over it, a day over both, except on a holiday's own date or a first day of a season; `include` leaves out English-only holidays for other menu languages), `easterDate`, `thanksgivingDate`.
 - `rng.ts`: seeded randomness (`hashSeed`, `mulberry32`, `seeded(seed, ...salt)`).
 - `runLog.ts`: a local log of where runs end (`addRun`, `readRunLog`, `runLogText`).
 - `releases.ts`: release notes data (`RELEASES` for the latest 10, `RELEASE_GROUPS` summing up older ones, `releasesToAnnounce`, `groupsToAnnounce`). No DOM or runtime imports: `scripts/tag-release.ts` reads it.

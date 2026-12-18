@@ -18,7 +18,7 @@ export const SCREEN_EFFECTS: readonly ScreenEffects[] = ['full', 'gentle'];
 export type PageWriting = 'on' | 'off';
 export const PAGE_WRITING: readonly PageWriting[] = ['on', 'off'];
 
-/** Holiday looks (core/seasons.ts): decor, creature hats and holiday words in season. Desk items you own work either way. */
+/** Holiday looks (core/seasons.ts): season, holiday and day decor, creature trimmings and holiday words. Desk items you own work either way. */
 export type HolidayLooks = 'on' | 'off';
 export const HOLIDAY_LOOKS: readonly HolidayLooks[] = ['on', 'off'];
 

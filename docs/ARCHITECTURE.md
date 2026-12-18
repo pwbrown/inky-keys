@@ -23,7 +23,7 @@ src/main.ts ── wires everything (one large main(): boot, menu hooks, dialogs
 **Boot** (`src/main.ts`):
 1. Load settings and set the locale.
 2. Open the save store and the player.
-3. Apply colours and the season.
+3. Apply colours and the look (season, holiday or day).
 4. Load fonts, then `createRenderer`.
 5. `createWorld`, then `FixedStepLoop`.
 6. `new Menu`, then `bindKeyboard`.
@@ -77,12 +77,13 @@ Each recipe lists the files that usually change. Every recipe also needs i18n ke
 - A new paper also needs `paperTints` in every palette (`src/render/theme.ts`), `drawPage` in `src/render/renderer.ts`, and the colour in `src/ui/art.ts`.
 - i18n: `sticker.<id>.name/how`.
 
-**New season**
-- Which holidays, when, and in what order: `docs/HOLIDAYS.md`.
-- `src/core/seasons.ts`, plus dates in `GAME_CONFIG.seasons`.
-- Words in `src/content/en/holidays.ts` (and fr, es).
-- Art in `src/render/seasonDecor.ts`, `src/render/holidayArt.ts` and `src/render/scribe.ts`, and the logo hat in `src/ui/menu.ts`.
-- A sticker in the `seasons` group, and the `?season=` dev override in `src/main.ts`.
+**New holiday or day** (a look on the calendar)
+- Which, when, and who wins an overlap: `docs/HOLIDAYS.md` (mark its row built).
+- `GAME_CONFIG.seasons.calendar`: the look is already there as `planned`; drop `planned` (and `src/core/seasons.test.ts` checks the dates). A new one also needs its id in `LookId` (`src/core/seasons.ts`).
+- Words in `src/content/en/holidays.ts` (and fr, es, unless `englishOnly`).
+- Art: `artLook`, `accessoryFor` and the `draw*` helpers in `src/render/holidayArt.ts`, the corner and drifting bits in `src/render/seasonDecor.ts` (and `GAME_CONFIG.seasons.decor.falling`), `src/render/scribe.ts`, and the logo hat in `src/ui/menu.ts` and `src/ui/menu.css`.
+- Holidays get a sticker in the `seasons` group; seasons and days don't. `?season=<id>` shows it in development.
+- The snapshot tour (`HOLIDAY_TOUR` in `scripts/snapshots.ts`) takes a lineup for each look in its list.
 
 **New creature kind**
 - The `Target` kind in `src/core/world.ts`. Grep the other kinds across core and `src/content/contentSource.ts`.

@@ -312,6 +312,24 @@ const LOGO_SVG = `
     <rect class="hat-band" x="33.6" y="13" width="20.8" height="6"/>
     <rect class="hat-buckle" x="40.5" y="12" width="7" height="8"/>
   </g>
+  <g class="logo-hat logo-hat-spring">
+    <g class="hat-blossom"><circle cx="51" cy="18" r="4"/><circle cx="57" cy="21" r="4"/><circle cx="56" cy="27.5" r="4"/><circle cx="49.5" cy="28" r="4"/><circle cx="47.5" cy="22" r="4"/></g>
+    <circle class="hat-blossom-middle" cx="52.3" cy="23.3" r="2.6"/>
+  </g>
+  <g class="logo-hat logo-hat-summer">
+    <path class="hat-shades-bar" d="M42 58 Q45 55.5 48 58 M25 59 L31 58 M59 58 L65 59"/>
+    <rect class="hat-shades" x="31" y="56" width="11" height="11" rx="4.5"/>
+    <rect class="hat-shades" x="48" y="56" width="11" height="11" rx="4.5"/>
+  </g>
+  <g class="logo-hat logo-hat-autumn">
+    <path class="hat-leaf" d="M52 30 C46 26 46 16 56 10 C60 18 60 26 52 30 Z"/>
+    <path class="hat-leaf-vein" d="M52 30 L55.5 14"/>
+  </g>
+  <g class="logo-hat logo-hat-winter">
+    <path class="hat-knit" d="M29 25 Q28 4 44 4 Q60 4 59 25 Z"/>
+    <rect class="hat-trim" x="27" y="20" width="34" height="8" rx="3"/>
+    <circle class="hat-trim" cx="44" cy="2" r="5"/>
+  </g>
   <text class="logo-word" x="80" y="70">Inky Keys</text>
   <path class="logo-underline" d="M84 82 C160 74 270 90 366 78"/>
 </svg>`;

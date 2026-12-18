@@ -657,7 +657,7 @@ Built in parts:
 - **58c:** `feedbackAsk.ts`, the save fields (version 31) and the two asks.
 - **58d:** release 2.64.0, How to play and Parents and teachers mention the feedback page, snapshots in `docs/progression/m58`.
 
-## Holidays all year (milestones 59–61, planned)
+## Holidays all year (milestones 59–61)
 
 The full calendar, layer rules, Desk ideas and time travel are in [HOLIDAYS.md](HOLIDAYS.md). Decided 2026-12-18:
 - **Three layers:** a season always applies (the fallback), a holiday covers it, a one-day day covers both. No personal days such as birthdays.
@@ -665,6 +665,11 @@ The full calendar, layer rules, Desk ideas and time travel are in [HOLIDAYS.md](
 - **60 The Desk in tabs:** Pen, Costume, Paper and Holidays; holiday sets condensed into the Holidays tab.
 - **61 Time travel:** a hidden pocket watch, found by a secret sticker or a secret word, that visits any look. Holiday stickers can be earned while visiting, with a watch stamp.
 - **Each holiday and day after that is its own release**, built about a month before it starts; a monthly reminder names the next ones.
+
+Milestone 59, built 2026-12-18 (release 2.65.0):
+- **59a:** the calendar as a table (`GAME_CONFIG.seasons.calendar`) and `activeLook` in `src/core/seasons.ts`, with the Easter date and windows across the new year. Holidays and days not built yet stay in the table as `planned`, so the tests check the whole plan's dates. Christmas ends Dec 30. With another menu language, Thanksgiving shows autumn under it; holiday stickers still follow the real calendar. `?season=` takes any built look. `SeasonId` became `LookId`.
+- **59b:** the four season looks and the first day of each season (design check-in with screenshots): blossoms kept clear of the eyes, sunglasses over the eyes with dark see-through lenses, autumn leaves, snowflakes in winter's corner (a blue snow drift was tried and dropped). Corners sit above the Pause button, which stays bottom right (moving it bottom left would crowd the scribe, the heading and the margin). One creature in three dresses up in a season (`trimmingEvery`); first days dress everyone and bring a few words in each language.
+- **59c:** Holiday looks help text says seasons and holidays, Snow Scribe says "around Christmas", release 2.65.0, snapshots in `docs/progression/m59`.
 
 ## 14. Open Questions / TODO
 

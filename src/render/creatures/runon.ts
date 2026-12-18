@@ -5,13 +5,13 @@
  * erased with Backspace; a caret marks where the next character goes.
  */
 import { Container, Graphics, Text, TextStyle } from 'pixi.js';
-import type { SeasonId } from '../../core/seasons';
+import type { LookId } from '../../core/seasons';
 import type { Target } from '../../core/world';
-import { accessoryFor, drawHeadAccessory } from '../holidayArt';
+import { accessoryFor, drawEyeShades, drawHeadAccessory } from '../holidayArt';
 import { COLORS } from '../theme';
 import { MoodTracker, drawCapTicks, drawFace, labelStyle, letterCenter, measure, wave, type CreatureView, type FrameContext } from './common';
 
-export function createRunon(target: Target, scale: number, season: SeasonId | null = null): CreatureView {
+export function createRunon(target: Target, scale: number, season: LookId | null = null): CreatureView {
   const height = 46 * scale;
   const padX = 18 * scale;
   const fontSize = 24 * scale;
@@ -123,7 +123,8 @@ export function createRunon(target: Target, scale: number, season: SeasonId | nu
         y: headR * 0.38,
       });
       trim.clear();
-      if (accessory) drawHeadAccessory(trim, accessory, hx - headR * 0.1, -headR * 0.72, headR * 0.75);
+      if (accessory === 'sunglasses') drawEyeShades(trim, hx - headR * 0.1, -headR * 0.18, headR * 0.24);
+      else if (accessory) drawHeadAccessory(trim, accessory, hx - headR * 0.1, -headR * 0.72, headR * 0.75);
       highlight.visible = ctx.locked;
     },
   };

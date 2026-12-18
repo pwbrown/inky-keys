@@ -50,7 +50,7 @@ import { aboutToSquirt, canStart, lureOffset, squidGuards, vanishShown } from '.
 import { createCreature, type CreatureView } from './creatures';
 import { SeasonDecor } from './seasonDecor';
 import { HOLIDAY, drawLeaf, drawPilgrimHat, drawSantaHat, drawSnowflake } from './holidayArt';
-import type { SeasonId } from '../core/seasons';
+import type { LookId } from '../core/seasons';
 import { bodyColor, drawFace, type Mood } from './creatures/common';
 import { InkShots, SHOT_SPEED } from './shots';
 import { COLORS, DISPLAY_FONT, DISPLAY_PADDING, TEXT_FONT, glyph, paperColor, prefersReducedMotion } from './theme';
@@ -102,7 +102,7 @@ export interface DisplayOptions {
   /** The faint manuscript and its scribe (default on). Off keeps only the page heading. */
   pageWriting?: boolean;
   /** The holiday season to dress up for (core/seasons.ts), or none. */
-  season?: SeasonId | null;
+  season?: LookId | null;
   /**
    * How to type an accented letter on the player's keyboard, as a short note
    * ("ê: ^ → E"), shown on a creature after a miss on it. `key` is what was pressed.
@@ -371,7 +371,7 @@ export async function createRenderer(
   let calloutText!: Text;
   let calloutArrow!: Graphics;
   let calloutId: string | null = null;
-  let season: SeasonId | null = null;
+  let season: LookId | null = null;
   let decor!: SeasonDecor;
 
   const build = (keepCard = false) => {

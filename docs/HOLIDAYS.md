@@ -2,8 +2,9 @@
 
 Which looks the page wears, and when. Dates are the player's local date,
 inclusive, like the Daily Page (`src/core/seasons.ts`, numbers in
-`GAME_CONFIG.seasons`). Status: **proposal**. Only Thanksgiving and December are
-built so far.
+`GAME_CONFIG.seasons.calendar`). Status: the resolver, the four seasons, their
+first days, Thanksgiving and Christmas are built (milestone 59); the other
+holidays and days are in the calendar as `planned`.
 
 ## Three layers
 
@@ -46,12 +47,17 @@ A holiday covers its season. A day covers both, with two exceptions:
 Fixed dates near the equinoxes and solstices (they move by a day or so from
 year to year; fixed dates are easier to explain and test).
 
-| Season | Active | Look ideas |
+| Season | Active | Look (built in milestone 59) |
 | --- | --- | --- |
-| **Spring** | Mar 20 – Jun 20 | Blossoms, raindrops, sprouts |
-| **Summer** | Jun 21 – Sep 21 | Sun, fireflies, sunglasses |
-| **Autumn** | Sep 22 – Dec 20 | Falling leaves (from the Thanksgiving art), scarves |
-| **Winter** | Dec 21 – Mar 19 | Light snow (from the December art), knit hats |
+| **Spring** | Mar 20 – Jun 20 | A blossom branch and sprouts, drifting petals, a blossom beside a creature's eyes |
+| **Summer** | Jun 21 – Sep 21 | The sun peeking in from the right edge, blinking fireflies, tinted sunglasses over the eyes |
+| **Autumn** | Sep 22 – Dec 20 | A small leaf pile, a few falling leaves, a leaf on the head |
+| **Winter** | Dec 21 – Mar 19 | Snowflakes in the corner, light snow, a bobble knit hat |
+
+The corner sits above the Pause button. In a season one creature in three
+dresses up; on the season's first day every creature does, with a touch of its
+own (a big blossom, the sun rising in, one big leaf falling, more snow) and a
+few words.
 
 Seasons follow the northern hemisphere. A player in Australia would see snow in
 July; a setting could flip them later without asking where anyone lives.
@@ -67,7 +73,7 @@ July; a setting could flip them later without asking where anyone lives.
 | **Fourth of July** | Jul 4 | **Jun 27 – Jul 5** | Includes Jul 5, the observed day off when the 4th is a Sunday. Fireworks, flags, stars. English words only. |
 | **Halloween** | Oct 31 | **Oct 1 – Nov 1** | Most decorators are up by early October and down within a week. Pumpkins, bats, witch hats, friendly ghosts. |
 | **Thanksgiving** | 4th Thu of Nov | **14 days before – Sunday after** *(built)* | Starts Nov 8 at the earliest, so it never meets Halloween. English only. |
-| **Christmas** | Dec 25 | **Dec 1 – Dec 30** *(built as Dec 1 – 31)* | Shortened by a day to hand over to New Year. |
+| **Christmas** | Dec 25 | **Dec 1 – Dec 30** *(built)* | Shortened by a day to hand over to New Year. |
 
 Upcoming dates, to check the rules against:
 
@@ -219,7 +225,7 @@ a time, about a month before each one starts.
 
 | # | Milestone | Scope |
 | --- | --- | --- |
-| 59 | **Seasons all year** | The table-based resolver with all three layers, the Easter date, windows across the new year; the four season looks and the first-day-of-season days; Christmas trimmed to Dec 30; `?season=` for every look; Holiday looks help text. No stickers. |
+| 59 | **Seasons all year** *(built, 2.65.0)* | The table-based resolver with all three layers, the Easter date, windows across the new year; the four season looks and the first-day-of-season days; Christmas trimmed to Dec 30; `?season=` for every look; Holiday looks help text. No stickers. |
 | 60 | **The Desk in tabs** | Pen, Costume, Paper and Holidays tabs; holiday sets in calendar order with locked ones folded; "Wear the calendar"; the sticker book's twelve-month strip. Before more holiday keepsakes arrive. |
 | 61 | **Time travel** | The pocket watch, its secret sticker and secret word, the list of looks, `lookDate()`, the watch stamp on stickers earned while visiting. |
 

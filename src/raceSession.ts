@@ -19,7 +19,7 @@ import { backspace, chainPassages, correctPrefix, createFairCopy, fairCopyResult
 import type { RaceTest, Racer, RacerResult } from './core/race';
 import { standings } from './core/race';
 import type { Cosmetics } from './core/rewards';
-import type { SeasonId } from './core/seasons';
+import type { LookId } from './core/seasons';
 import { addSample, caretFrame, createTrack, type CaretTrack } from './core/teamCarets';
 import { WORLD_HEIGHT, WORLD_WIDTH } from './core/world';
 import { formatNumber, t } from './i18n';
@@ -42,7 +42,7 @@ export interface RaceSessionOptions {
   isHost: boolean;
   reducedMotion: boolean;
   cosmetics: Cosmetics;
-  season: SeasonId | null;
+  season: LookId | null;
   /** Characters typed right, `ms` after "Go". */
   sendProgress(at: number, ms: number): void;
   /** `at`: where a timed test's time ran out. */

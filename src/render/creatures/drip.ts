@@ -3,9 +3,9 @@
  * It bobs and squashes as it travels, its tail trailing behind.
  */
 import { Container, Graphics, Text, TextStyle } from 'pixi.js';
-import type { SeasonId } from '../../core/seasons';
+import type { LookId } from '../../core/seasons';
 import type { Target } from '../../core/world';
-import { HOLIDAY, accessoryFor, drawHeadAccessory } from '../holidayArt';
+import { HOLIDAY, accessoryFor, drawBlossom, drawEyeShades, drawHeadAccessory } from '../holidayArt';
 import { COLORS, glyph } from '../theme';
 import {
   MoodTracker,
@@ -26,7 +26,7 @@ import {
   type FrameContext,
 } from './common';
 
-export function createDrip(target: Target, scale: number, season: SeasonId | null = null): CreatureView {
+export function createDrip(target: Target, scale: number, season: LookId | null = null): CreatureView {
   const r = 27 * scale;
   const width = r * 2 + 16 * scale;
   const height = r * 2;
@@ -124,6 +124,9 @@ export function createDrip(target: Target, scale: number, season: SeasonId | nul
       if (accessory) {
         // On the tail, out of the way of the eyes and life pips.
         if (accessory === 'santaHat') drawHeadAccessory(trim, accessory, eyeX, eyeY - eyeR * 0.7, eyeR * 2.2);
+        else if (accessory === 'sunglasses') drawEyeShades(trim, eyeX, eyeY, eyeR);
+        // A blossom on the tail's tip, clear of the eyes and the letter.
+        else if (accessory === 'blossom') drawBlossom(trim, r * 1.8, -r * 0.05, r * 0.3, HOLIDAY.blossoms[0], 0.3);
         else drawHeadAccessory(trim, accessory, r + r * 0.55, -r * 0.55, eyeR * 2.4, leafColor);
       }
       highlight.visible = ctx.locked;

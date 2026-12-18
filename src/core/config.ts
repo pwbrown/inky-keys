@@ -20,6 +20,7 @@
  * course instead.
  */
 import type { Grade } from './grade';
+import type { CalendarLook, LookId } from './seasons';
 
 export const DEFAULT_KEYS: readonly string[] = [...'abcdefghijklmnopqrstuvwxyz', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', ' '];
 
@@ -743,11 +744,6 @@ export const GAME_CONFIG = {
   },
 
   /**
-   * Holiday looks (core/seasons.ts), by the player's local date. Thanksgiving
-   * runs from `thanksgiving.daysBefore` days before the fourth Thursday of
-   * November through the Sunday after; Christmas through December.
-   */
-  /**
    * Accented letters (core/accents.ts, REQUIREMENTS §13d): they cost extra key
    * presses on most keyboards (ê is ^ then e), so they count for more.
    */
@@ -769,17 +765,76 @@ export const GAME_CONFIG = {
     /** In an accent chapter, how strongly words lean towards ones with an accent. */
     chapterWordBias: 6,
   },
+  /**
+   * Holiday looks (core/seasons.ts, docs/HOLIDAYS.md), by the player's local
+   * date. `calendar` is every look in three layers: a season always applies, a
+   * holiday covers it, a day covers both (except on a holiday's own date, and
+   * a first day of a season gives way to any holiday). Where holidays could
+   * overlap, the earlier one in the list wins. `planned` looks aren't built
+   * yet: the game skips them, the tests check their dates.
+   */
   seasons: {
-    thanksgiving: { daysBefore: 14, daysAfter: 3 },
-    christmas: { from: { month: 12, day: 1 }, to: { month: 12, day: 31 } },
+    calendar: [
+      // Seasons: fixed dates near the equinoxes and solstices (northern hemisphere).
+      { id: 'spring', layer: 'season', from: { month: 3, day: 20 }, to: { month: 6, day: 20 } },
+      { id: 'summer', layer: 'season', from: { month: 6, day: 21 }, to: { month: 9, day: 21 } },
+      { id: 'autumn', layer: 'season', from: { month: 9, day: 22 }, to: { month: 12, day: 20 } },
+      { id: 'winter', layer: 'season', from: { month: 12, day: 21 }, to: { month: 3, day: 19 } },
+      // Holidays, in priority order.
+      { id: 'newYear', layer: 'holiday', planned: true, date: { month: 1, day: 1 }, from: { month: 12, day: 31 }, to: { month: 1, day: 4 } },
+      { id: 'valentines', layer: 'holiday', planned: true, date: { month: 2, day: 14 }, from: { month: 2, day: 1 }, to: { month: 2, day: 14 } },
+      { id: 'stPatricks', layer: 'holiday', planned: true, englishOnly: true, date: { month: 3, day: 17 }, from: { month: 3, day: 10 }, to: { month: 3, day: 17 } },
+      { id: 'easter', layer: 'holiday', planned: true, date: 'easter', daysBefore: 14, daysAfter: 1, notBefore: { month: 3, day: 18 } },
+      { id: 'fourthOfJuly', layer: 'holiday', planned: true, englishOnly: true, date: { month: 7, day: 4 }, from: { month: 6, day: 27 }, to: { month: 7, day: 5 } },
+      { id: 'halloween', layer: 'holiday', planned: true, date: { month: 10, day: 31 }, from: { month: 10, day: 1 }, to: { month: 11, day: 1 } },
+      // The fourth Thursday of November, from two weeks before through the Sunday after.
+      { id: 'thanksgiving', layer: 'holiday', englishOnly: true, date: { month: 11, weekday: 4, nth: 4 }, daysBefore: 14, daysAfter: 3 },
+      { id: 'christmas', layer: 'holiday', date: { month: 12, day: 25 }, from: { month: 12, day: 1 }, to: { month: 12, day: 30 } },
+      // Days: one date each.
+      { id: 'handwriting', layer: 'day', planned: true, date: { month: 1, day: 23 } },
+      { id: 'groundhog', layer: 'day', planned: true, date: { month: 2, day: 2 } },
+      { id: 'leapDay', layer: 'day', planned: true, date: { month: 2, day: 29 } },
+      { id: 'grammar', layer: 'day', planned: true, date: { month: 3, day: 4 } },
+      { id: 'firstSpring', layer: 'day', yieldsToHolidays: true, date: { month: 3, day: 20 } },
+      { id: 'aprilFools', layer: 'day', planned: true, date: { month: 4, day: 1 } },
+      { id: 'worldBook', layer: 'day', planned: true, date: { month: 4, day: 23 } },
+      { id: 'spaceDay', layer: 'day', planned: true, date: { month: 5, day: 4 } },
+      { id: 'firstSummer', layer: 'day', yieldsToHolidays: true, date: { month: 6, day: 21 } },
+      { id: 'typewriter', layer: 'day', planned: true, date: { month: 6, day: 23 } },
+      { id: 'emoji', layer: 'day', planned: true, date: { month: 7, day: 17 } },
+      { id: 'literacy', layer: 'day', planned: true, date: { month: 9, day: 8 } },
+      { id: 'firstAutumn', layer: 'day', yieldsToHolidays: true, date: { month: 9, day: 22 } },
+      { id: 'punctuation', layer: 'day', planned: true, date: { month: 9, day: 24 } },
+      { id: 'dictionary', layer: 'day', planned: true, date: { month: 10, day: 16 } },
+      { id: 'firstWinter', layer: 'day', yieldsToHolidays: true, date: { month: 12, day: 21 } },
+    ] as readonly CalendarLook[],
     /** Share of Scrawler words taken from the season's words, when enough fit the player's keys. */
     wordShare: 0.2,
+    /** In a season (not a holiday or day), one creature in this many wears a trimming. */
+    trimmingEvery: 3,
+    /** Summer sunglasses' lenses: see-through, so the eyes behind them still show. */
+    shadesAlpha: 0.85,
     /** Page decor (render/seasonDecor.ts): kept to the edges and faint, so it never competes with text. */
     decor: {
       alpha: 0.55,
-      /** Falling leaves or snowflakes on screen at once (none with reduced motion). */
-      fallingLeaves: 5,
-      snowflakes: 26,
+      /**
+       * Bits drifting over the page at once, by look (none with reduced motion):
+       * leaves, snowflakes, petals or fireflies. Seasons stay lighter than holidays.
+       */
+      falling: {
+        thanksgiving: 5,
+        christmas: 26,
+        spring: 6,
+        summer: 7,
+        autumn: 3,
+        winter: 10,
+        firstSpring: 12,
+        firstSummer: 0,
+        firstAutumn: 1,
+        firstWinter: 18,
+      } as Partial<Record<LookId, number>>,
+      /** First day of summer: the sun takes this long to come up over the corner, in seconds. */
+      sunriseSec: 6,
       /** Falling speed, px/s, and sideways sway, px. */
       fallSpeed: [18, 42],
       sway: 14,

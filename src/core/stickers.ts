@@ -10,7 +10,7 @@ import { BOSS_KINDS, GAME_CONFIG, type BossKind, type Difficulty } from './confi
 import { PASSAGES } from './fairCopy';
 import { LANGUAGES } from './languages';
 import type { Grade } from './grade';
-import type { SeasonId } from './seasons';
+import type { LookId } from './seasons';
 import { wpm, type Stats } from './stats';
 import { COURSE_UNITS, unitFinished, type UnitId } from './units';
 
@@ -34,7 +34,7 @@ export interface PageFacts {
   /** When it was cleared (for the secret late-night sticker). */
   at: Date;
   /** The holiday season it was cleared in (core/seasons.ts: activeSeason(at)), for the holiday stickers. */
-  season: SeasonId | null;
+  season: LookId | null;
 }
 
 /** The Daily Page just finished, with its result recorded. */

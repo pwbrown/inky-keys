@@ -815,15 +815,37 @@ The snapshot tour adds `menu-did-you-know`, `another-layout`, `chapter-card-disc
 
 The snapshot tour adds `menu-feedback-ask`, `feedback-card`, `course-end-ask` and `site-feedback` (`-- <folder> feedback` takes only these).
 
+### M59: Seasons all year (2.65.0)
+
+| Spring | Summer |
+|---|---|
+| <img src="m59/lineup-spring.png" width="420" alt="A word page in spring: a blossom branch and sprouts in the bottom-right corner, a few pink petals drifting, and a blossom beside one creature's eyes"> | <img src="m59/lineup-summer.png" width="420" alt="A word page in summer: the sun peeking in from the right edge, small glowing fireflies, and dark tinted sunglasses over one creature's eyes"> |
+| Petals drift; one creature in three wears a blossom. | The sun, fireflies, and sunglasses over the eyes. |
+
+| Autumn | Winter |
+|---|---|
+| <img src="m59/lineup-autumn.png" width="420" alt="A word page in autumn: a small pile of orange and gold leaves above the Pause button, a few leaves falling, and a leaf on one creature's head"> | <img src="m59/lineup-winter.png" width="420" alt="A word page in winter: snowflakes gathered in the corner above the Pause button, light snow falling, and a blue bobble knit hat on one creature"> |
+| A few leaves fall. | Light snow and a knit hat. |
+
+**New:**
+- **A look for every day.** A season always applies (spring Mar 20, summer Jun 21, autumn Sep 22, winter Dec 21), a holiday covers it, and one-day days will cover both (`docs/HOLIDAYS.md`). Seasons stay quiet: a corner above the Pause button, a few drifting bits, and one creature in three dressed up. The scribe and the menu logo dress up too.
+- **The first day of each season** dresses every creature, with its own touch: a big blossom, the sun rising in (`lineup-firstSummer`), one big leaf, more snow. A few words for the season join in, in English, French and Spanish.
+
+**Changed:**
+- Christmas ends on December 30, ready to hand over to New Year.
+- With a French or Spanish menu, Thanksgiving's weeks show autumn instead of nothing.
+
+The holiday part of the tour adds `menu-` and `lineup-` shots for spring, summer, autumn, winter and firstSummer (`-- <folder> holidays` takes only the holiday and season shots).
+
 ## Keeping this up to date
 
 At the end of each milestone, run:
 
 ```bash
-npm run snapshots -- m58
+npm run snapshots -- m59
 ```
 
-That writes a standard set of shots to `docs/progression/m58/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, party-start, coop, coop-card, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, powers, wheel, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, speed-test-menu, speed-test-passages, free-play-snob, snob-toast, snob-game-over, few-lines-offer, contents-few-lines, few-lines, few-lines-card, contents-part-two, chapter-intro-capitals, few-lines-enter, contents-units, unit-finished, contents-unit, contents-resume, chapter-in-progress, contents-locked-unit, contents-locked-chapter, briefing-carbon, menu-did-you-know, another-layout, chapter-card-discovery, layout-mismatch, menu-feedback-ask, feedback-card, course-end-ask, and the holiday shots menu-thanksgiving, lineup-thanksgiving, menu-christmas, lineup-christmas, desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-feedback, site-fr-accents and site-es-accents). `npm run snapshots -- m58 holidays` takes only the holiday shots, `-- m58 fewLines` only A few lines, `-- m58 partTwo` only part two, `-- m58 units` only the units, `-- m58 resume` only the chapter in progress, `-- m58 looseEnds` only the locked hints and Carbon Copy's card, `-- m58 hidden` only the hidden features, and `-- m58 feedback` only the feedback asks. Then:
+That writes a standard set of shots to `docs/progression/m59/` (keyboard-notice, welcome, welcome-keyboard, welcome-level, splash, menu, about, desk, players, settings, settings-layout, type-case-dvorak, chapter-intro-dvorak, type-case-azerty, type-case-spanish, menu-fr, contents-accents, accent-intro, accent-help, type-case-accents, menu-es, contents-accents-es, accent-intro-es, accent-help-es, how-to-play, how-to-play-bosses, l-ink, l-ink-add, l-ink-party, party-start, coop, coop-card, race-countdown, race, race-card, daily, stickers, challenge, practice, type-case, briefing, lineup, capitals, margin, powers, wheel, pause, contents, chapter-intro, play, page-done, join-prompt, speed-test-card, speed-test-ghost, speed-test-menu, speed-test-passages, free-play-snob, snob-toast, snob-game-over, few-lines-offer, contents-few-lines, few-lines, few-lines-card, contents-part-two, chapter-intro-capitals, few-lines-enter, contents-units, unit-finished, contents-unit, contents-resume, chapter-in-progress, contents-locked-unit, contents-locked-chapter, briefing-carbon, menu-did-you-know, another-layout, chapter-card-discovery, layout-mismatch, menu-feedback-ask, feedback-card, course-end-ask, and the holiday and season shots menu- and lineup- for thanksgiving, christmas, spring, summer, autumn, winter and firstSummer, then desk-holidays and stickers-holidays, then the web pages site-parents, site-how-to-play, site-feedback, site-fr-accents and site-es-accents). `npm run snapshots -- m59 holidays` takes only the holiday and season shots, `-- m59 fewLines` only A few lines, `-- m59 partTwo` only part two, `-- m59 units` only the units, `-- m59 resume` only the chapter in progress, `-- m59 looseEnds` only the locked hints and Carbon Copy's card, `-- m59 hidden` only the hidden features, and `-- m59 feedback` only the feedback asks. Then:
 
 1. Run `npm run snapshots -- latest` too, so the "Latest" column matches.
 2. Add a section under **Milestone by milestone** with one or two shots and what's **New** or **Changed**.

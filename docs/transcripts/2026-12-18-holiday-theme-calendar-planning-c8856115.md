@@ -1,6 +1,6 @@
 # Holiday theme calendar planning
 
-Claude Code session started 2026-12-18. 5 prompts, 1 quick reply.
+Claude Code session started 2026-12-18. 5 prompts, 2 quick replies.
 
 Exported with `npm run transcript`. Every prompt is kept word for word; quick replies (buttons and short approvals) are grouped into one line. Claude’s side keeps its plans, questions and the last message of each turn, and tool calls are only counted. Private details are removed.
 
@@ -207,4 +207,4 @@ Today the Desk is one page with Pen, Splatter ink, Paper and Hat. With eight hol
 
 Want me to commit the plan docs on a branch?
 
-*Quick reply: “Commit”*
+*Quick replies: “Commit” → “Merge into main”*

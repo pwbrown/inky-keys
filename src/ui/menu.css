@@ -60,8 +60,54 @@
 }
 
 :root[data-season='christmas'] .logo-hat-christmas,
-:root[data-season='thanksgiving'] .logo-hat-thanksgiving {
+:root[data-season='thanksgiving'] .logo-hat-thanksgiving,
+:root[data-season='spring'] .logo-hat-spring,
+:root[data-season='firstSpring'] .logo-hat-spring,
+:root[data-season='summer'] .logo-hat-summer,
+:root[data-season='firstSummer'] .logo-hat-summer,
+:root[data-season='autumn'] .logo-hat-autumn,
+:root[data-season='firstAutumn'] .logo-hat-autumn,
+:root[data-season='winter'] .logo-hat-winter,
+:root[data-season='firstWinter'] .logo-hat-winter {
   display: inline;
+}
+
+/* Season trimmings: the same fixed colours as render/holidayArt.ts. */
+.hat-blossom {
+  fill: #e98aa6;
+}
+
+.hat-blossom-middle {
+  fill: #e0a72e;
+}
+
+/* See-through lenses over the eyes, like GAME_CONFIG.seasons.shadesAlpha. */
+.hat-shades {
+  fill: rgb(31 88 102 / 85%);
+  stroke: #e0503a;
+  stroke-width: 2;
+}
+
+.hat-shades-bar {
+  fill: none;
+  stroke: #e0503a;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.hat-leaf {
+  fill: #d9762b;
+}
+
+.hat-leaf-vein {
+  fill: none;
+  stroke: #fff3d6;
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
+.hat-knit {
+  fill: #3f6fa8;
 }
 
 .hat-red {

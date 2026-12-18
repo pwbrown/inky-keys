@@ -146,7 +146,7 @@ import {
   type ReleaseGroup,
 } from './core/releases';
 import { APP_VERSION, loadSeenVersion, saveSeenVersion } from './version';
-import { activeSeason, isSeasonId, type SeasonId } from './core/seasons';
+import { activeLook, isLookId, LOOK_IDS, type LookId } from './core/seasons';
 
 async function main(): Promise<void> {
   const host = document.getElementById('app');
@@ -185,23 +185,29 @@ async function main(): Promise<void> {
   applyKeyboardKind();
   const sfx = new Sfx();
   /**
-   * The holiday season by today's date (core/seasons.ts). In development,
-   * `?season=thanksgiving|christmas|none` shows either look on any day.
+   * The look by today's date (core/seasons.ts): a season, holiday or day. In
+   * development, `?season=<look>|none` shows any built look on any day (all of
+   * them: `LOOK_IDS`, such as spring, summer, firstWinter, christmas).
    */
-  const calendarSeason = ((): SeasonId | null => {
-    if (import.meta.env.DEV) {
-      const asked = new URLSearchParams(location.search).get('season');
-      if (asked === 'none') return null;
-      if (isSeasonId(asked)) return asked;
-    }
-    return activeSeason(new Date());
+  const devSeason = ((): LookId | 'none' | null => {
+    if (!import.meta.env.DEV) return null;
+    const asked = new URLSearchParams(location.search).get('season');
+    if (asked === 'none') return 'none';
+    if (isLookId(asked)) return asked;
+    if (asked) console.info(`?season= takes none or one of: ${LOOK_IDS.join(', ')}`);
+    return null;
   })();
-  /** The season the game dresses up for: none when Holiday looks is off. */
-  const season = (): SeasonId | null => {
+  const today = new Date();
+  const lookOn = (english: boolean): LookId | null =>
+    devSeason === 'none' ? null : (devSeason ?? activeLook(today, { include: (look) => english || !look.englishOnly }));
+  /** Every look by the calendar, English-only holidays included: holiday stickers follow it. */
+  const calendarSeason = lookOn(true);
+  /** Thanksgiving is an American holiday: other menu languages see the season under it (REQUIREMENTS §13d). */
+  const calendarSeasonElsewhere = lookOn(false);
+  /** The look the game dresses up in: none when Holiday looks is off. */
+  const season = (): LookId | null => {
     if (settings.holidayLooks !== 'on') return null;
-    // Thanksgiving is an American holiday: its looks follow an English menu (REQUIREMENTS §13d).
-    if (calendarSeason === 'thanksgiving' && settings.menuLanguage !== 'en') return null;
-    return calendarSeason;
+    return settings.menuLanguage === 'en' ? calendarSeason : calendarSeasonElsewhere;
   };
   /**
    * In development, `?theme=classic|contrast|night` and `?paper=ruled|graph|parchment|harvest|winter`

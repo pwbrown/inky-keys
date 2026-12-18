@@ -12,9 +12,9 @@ Rendering reads `World` and never changes game state; clicks become intents that
 - `effects.ts`: `Effects`, short-lived visuals (splatters, popups, rings, banners, margin stains).
 - `shots.ts`: `InkShots`, the drops the Nib flicks. `aim.ts`: `intercept()`, the lead-aim maths for those shots.
 - `manuscript.ts`: the faint handwriting on the page (`Manuscript`), plus pure helpers `buildManuscript`, `revealWords` and `blotSpot`.
-- `scribe.ts`: `Scribe`, the quill drop under the last lane. It wears the season's hat.
-- `seasonDecor.ts`: `SeasonDecor`, holiday corners and falling leaves or snow.
-- `holidayArt.ts`: fixed holiday colours (`HOLIDAY`), the `draw*` helpers for hats and leaves, and `accessoryFor`, which picks from the target id so it never changes mid-page.
+- `scribe.ts`: `Scribe`, the quill drop under the last lane. It wears the look's hat or trimming.
+- `seasonDecor.ts`: `SeasonDecor`, the look's corner (kept above the Pause button) and its drifting leaves, snow, petals or fireflies; the first day of summer's sun rises in.
+- `holidayArt.ts`: fixed holiday colours (`HOLIDAY`), `artLook` (which art a look uses: a first day dresses as its season), the `draw*` helpers for hats, leaves, blossoms, the sun and fireflies, `drawEyeShades` (summer sunglasses, drawn over `drawFace`'s eyes by each creature), and `accessoryFor`, which picks from the target id so it never changes mid-page (in a season, one creature in `GAME_CONFIG.seasons.trimmingEvery`).
 - `abilityWheel.ts`: `AbilityWheel`, shown while Enter is held, plus the "Hold Enter" coach note.
 - `teamNibs.ts`: `TeamNibs`, the Nibs and underlines for co-op teammates and Pen Pals.
 - `cardButton.ts`: buttons on canvas cards (`cardButton`, `layoutButtons`, `cornerButton`, `iconSprite`).

@@ -3,7 +3,7 @@
  * lazily, so a player only downloads the words they type.
  */
 import type { Language } from '../core/languages';
-import type { SeasonId } from '../core/seasons';
+import type { LookId } from '../core/seasons';
 import { Blocklist, INFLECTIONS } from './blocklist';
 import { entriesFromTiers, type WordEntry } from './wordPool';
 
@@ -14,7 +14,7 @@ export interface ContentPack {
   /** What the filter blocks: for made-up strings and downloaded words. */
   blocklist: Blocklist;
   /** Holiday words by season; a season a language doesn't keep has none. */
-  holidays: Readonly<Partial<Record<SeasonId, readonly string[]>>>;
+  holidays: Readonly<Partial<Record<LookId, readonly string[]>>>;
   /** Handmade phrases for Learn to Type's few-lines pages (core/fewLines.ts). */
   phrases: readonly string[];
 }
