@@ -59,6 +59,7 @@
   display: none;
 }
 
+:root[data-season='newYear'] .logo-hat-newYear,
 :root[data-season='christmas'] .logo-hat-christmas,
 :root[data-season='thanksgiving'] .logo-hat-thanksgiving,
 :root[data-season='spring'] .logo-hat-spring,
@@ -108,6 +109,26 @@
 
 .hat-knit {
   fill: #3f6fa8;
+}
+
+.hat-party {
+  fill: #7a4fc2;
+}
+
+.hat-party-stripe {
+  fill: #fbf8f1;
+  opacity: 0.85;
+}
+
+.hat-party-brim {
+  fill: none;
+  stroke: #e0a72e;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.hat-party-pom {
+  fill: #e0a72e;
 }
 
 .hat-red {
@@ -500,11 +521,53 @@
   height: 22px;
 }
 
+/* Sort by best speed: three small toggles above the list. */
+.pl-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 4px 6px;
+}
+
+.pl-sort-label {
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.75;
+}
+
+.menu .pl-order {
+  padding: 3px 10px;
+  border: 1.5px solid var(--tc-ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tc-ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.menu .pl-order[aria-pressed='true'],
+.menu .pl-order[aria-pressed='true']:hover,
+.menu .pl-order[aria-pressed='true']:focus-visible {
+  background: var(--tc-ink);
+  color: var(--tc-paper);
+}
+
+.menu .pl-order:hover,
+.menu .pl-order:focus-visible,
 .menu .pl-play:hover,
 .menu .pl-play:focus-visible,
 .menu .pl-ghost:hover,
 .menu .pl-ghost:focus-visible {
   background: rgb(255 224 102 / 0.35);
+}
+
+.menu .pl-order[aria-pressed='true']:hover,
+.menu .pl-order[aria-pressed='true']:focus-visible {
+  background: var(--tc-ink);
+  outline: 2px solid var(--tc-margin);
+  outline-offset: 2px;
 }
 
 @media (max-width: 560px) {

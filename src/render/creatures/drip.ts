@@ -123,7 +123,7 @@ export function createDrip(target: Target, scale: number, season: LookId | null 
       const accessory = accessoryFor(season, t, variant);
       if (accessory) {
         // On the tail, out of the way of the eyes and life pips.
-        if (accessory === 'santaHat') drawHeadAccessory(trim, accessory, eyeX, eyeY - eyeR * 0.7, eyeR * 2.2);
+        if (accessory === 'santaHat' || accessory === 'partyHat') drawHeadAccessory(trim, accessory, eyeX, eyeY - eyeR * 0.7, eyeR * 2.2);
         else if (accessory === 'sunglasses') drawEyeShades(trim, eyeX, eyeY, eyeR);
         // A blossom on the tail's tip, clear of the eyes and the letter.
         else if (accessory === 'blossom') drawBlossom(trim, r * 1.8, -r * 0.05, r * 0.3, HOLIDAY.blossoms[0], 0.3);

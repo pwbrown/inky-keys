@@ -781,7 +781,7 @@ export const GAME_CONFIG = {
       { id: 'autumn', layer: 'season', from: { month: 9, day: 22 }, to: { month: 12, day: 20 } },
       { id: 'winter', layer: 'season', from: { month: 12, day: 21 }, to: { month: 3, day: 19 } },
       // Holidays, in priority order.
-      { id: 'newYear', layer: 'holiday', planned: true, date: { month: 1, day: 1 }, from: { month: 12, day: 31 }, to: { month: 1, day: 4 } },
+      { id: 'newYear', layer: 'holiday', date: { month: 1, day: 1 }, from: { month: 12, day: 31 }, to: { month: 1, day: 4 } },
       { id: 'valentines', layer: 'holiday', planned: true, date: { month: 2, day: 14 }, from: { month: 2, day: 1 }, to: { month: 2, day: 14 } },
       { id: 'stPatricks', layer: 'holiday', planned: true, englishOnly: true, date: { month: 3, day: 17 }, from: { month: 3, day: 10 }, to: { month: 3, day: 17 } },
       { id: 'easter', layer: 'holiday', planned: true, date: 'easter', daysBefore: 14, daysAfter: 1, notBefore: { month: 3, day: 18 } },
@@ -822,6 +822,7 @@ export const GAME_CONFIG = {
        * leaves, snowflakes, petals or fireflies. Seasons stay lighter than holidays.
        */
       falling: {
+        newYear: 22,
         thanksgiving: 5,
         christmas: 26,
         spring: 6,

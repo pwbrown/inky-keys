@@ -8,7 +8,7 @@ import { Container, Graphics, Text } from 'pixi.js';
 import { GAME_CONFIG } from '../core/config';
 import type { LookId } from '../core/seasons';
 import { drawFace, type Mood } from './creatures/common';
-import { HOLIDAY, artLook, drawBlossom, drawKnitHat, drawLeaf, drawPilgrimHat, drawSantaHat, drawEyeShades } from './holidayArt';
+import { HOLIDAY, artLook, drawBlossom, drawKnitHat, drawLeaf, drawPartyHat, drawPilgrimHat, drawSantaHat, drawEyeShades } from './holidayArt';
 import { COLORS, DISPLAY_FONT, DISPLAY_PADDING } from './theme';
 import { outCubic } from './tween';
 
@@ -66,6 +66,9 @@ export class Scribe {
   setSeason(season: LookId | null): void {
     this.hat.clear();
     switch (artLook(season)) {
+      case 'newYear':
+        drawPartyHat(this.hat, 0, -R * 1.85, R * 1.35);
+        break;
       case 'christmas':
         drawSantaHat(this.hat, 0, -R * 1.85, R * 1.6);
         break;

@@ -1,7 +1,7 @@
 /**
- * Page decor for the look (core/seasons.ts): leaves, holly, blossoms, the sun
- * or a snow drift tucked into the page's bottom-right corner, and a few bits
- * (leaves, snowflakes, petals, fireflies) drifting behind the creatures. Kept
+ * Page decor for the look (core/seasons.ts): streamers, leaves, holly, blossoms, the sun
+ * or snowflakes tucked into the page's bottom-right corner, and a few bits
+ * (confetti, leaves, snowflakes, petals, fireflies) drifting behind the creatures. Kept
  * to the edges and faint, so text always reads first (DESIGN pillar 4).
  * Seasons are lighter than holidays. Reduced motion keeps the corner and
  * drops the drifting.
@@ -11,7 +11,7 @@ import { GAME_CONFIG } from '../core/config';
 import { mulberry32 } from '../core/rng';
 import type { LookId } from '../core/seasons';
 import { MARGIN_X, WORLD_HEIGHT, WORLD_WIDTH } from '../core/world';
-import { HOLIDAY, artLook, drawBlossom, drawBlossomBranch, drawFirefly, drawHolly, drawLeaf, drawSnowflake, drawSprout, drawSun, type ArtLook } from './holidayArt';
+import { HOLIDAY, artLook, drawBlossom, drawBlossomBranch, drawConfettiBit, drawPartyHat, drawStreamer, drawFirefly, drawHolly, drawLeaf, drawSnowflake, drawSprout, drawSun, type ArtLook } from './holidayArt';
 
 type Motion = 'fall' | 'wander';
 
@@ -28,7 +28,7 @@ interface Faller {
 /** The sun peeks in from the right edge, above the Pause button. */
 const SUN_Y = WORLD_HEIGHT - 170;
 
-const SEEDS: Record<ArtLook, number> = { thanksgiving: 11, christmas: 25, spring: 3, summer: 6, autumn: 9, winter: 12 };
+const SEEDS: Record<ArtLook, number> = { newYear: 1, thanksgiving: 11, christmas: 25, spring: 3, summer: 6, autumn: 9, winter: 12 };
 
 export class SeasonDecor {
   readonly root = new Container();
@@ -62,6 +62,20 @@ export class SeasonDecor {
         // A few down the right edge, where creatures arrive from.
         for (let y = 150; y < H - 140; y += 130 + rand() * 40) {
           drawLeaf(corners, W - 12 - rand() * 8, y, 13 + rand() * 5, HOLIDAY.leaves[Math.floor(rand() * 4)]!, -0.9 + rand() * 0.5);
+        }
+        break;
+      }
+      case 'newYear': {
+        // Streamers curling in from the right edge, a party hat and a scatter of confetti, above the Pause button.
+        drawStreamer(corners, W + 2, H - 150, 120, Math.PI + 0.35, HOLIDAY.party[0]);
+        drawStreamer(corners, W + 2, H - 120, 90, Math.PI + 0.75, HOLIDAY.party[1]);
+        drawStreamer(corners, W + 2, H - 190, 70, Math.PI + 0.1, HOLIDAY.party[3]);
+        drawPartyHat(corners, W - 64, H - 64, 40, HOLIDAY.party[1]);
+        for (let i = 0; i < 14; i++) {
+          drawConfettiBit(corners, W - 20 - rand() * 150, H - 56 - rand() * 50, 7 + rand() * 4, HOLIDAY.party[i % 4]!, rand() * 3);
+        }
+        for (let y = 150; y < H - 230; y += 110 + rand() * 30) {
+          drawConfettiBit(corners, W - 16 - rand() * 8, y, 8, HOLIDAY.party[Math.floor(rand() * 4)]!, rand() * 3);
         }
         break;
       }
@@ -122,6 +136,10 @@ export class SeasonDecor {
       let speed = slow! + rand() * (fast! - slow!);
       let motion: Motion = 'fall';
       switch (art) {
+        case 'newYear':
+          drawConfettiBit(g, 0, 0, 7 + rand() * 4, HOLIDAY.party[i % 4]!, 0);
+          speed *= 0.8;
+          break;
         case 'thanksgiving':
         case 'autumn':
           // The first day of autumn: one big leaf, the first to fall.

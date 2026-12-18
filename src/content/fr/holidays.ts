@@ -1,11 +1,18 @@
 /**
- * French holiday words (core/seasons.ts): December and the first day of each
+ * French holiday words (core/seasons.ts): New Year, December and the first day of each
  * season. Thanksgiving isn't a French holiday, so it has no French words (REQUIREMENTS §13d). A test
  * checks each is in the bundled French pack, so the word filter allows it.
  */
 import type { LookId } from '../../core/seasons';
 
 export const HOLIDAY_WORDS: Readonly<Partial<Record<LookId, readonly string[]>>> = {
+  // Le Nouvel An.
+  newYear: [
+    'nouvel', 'nouvelle', 'année', 'an', 'fête', 'chapeau', 'chapeaux', 'confettis', 'minuit', 'horloge',
+    'dix', 'neuf', 'huit', 'sept', 'six', 'cinq', 'quatre', 'trois', 'deux', 'un',
+    'janvier', 'calendrier', 'mois', 'début', 'souhait', 'souhaits', 'espoir', 'danse', 'musique',
+    'ballon', 'ballons', 'paillettes', 'bonne', 'santé', 'amis', 'bise', 'bises', 'joie',
+  ],
   christmas: [
     'neige', 'cadeau', 'cadeaux', 'traîneau', 'lutin', 'lutins', 'sapin', 'étoile', 'étoiles', 'guirlande',
     'bougie', 'bougies', 'biscuit', 'chocolat', 'moufle', 'moufles', 'écharpe', 'ruban', 'renne', 'rennes',

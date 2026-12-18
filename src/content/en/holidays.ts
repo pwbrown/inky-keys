@@ -7,6 +7,13 @@
 import type { LookId } from '../../core/seasons';
 
 export const HOLIDAY_WORDS: Readonly<Partial<Record<LookId, readonly string[]>>> = {
+  newYear: [
+    'new', 'year', 'party', 'hat', 'hats', 'confetti', 'cheer', 'clock', 'midnight', 'countdown',
+    'ten', 'nine', 'eight', 'seven', 'six', 'five', 'four', 'three', 'two', 'one',
+    'zero', 'noon', 'night', 'late', 'stay', 'awake', 'calendar', 'winter', 'month', 'fresh',
+    'start', 'begin', 'goal', 'goals', 'plan', 'wish', 'wishes', 'hope', 'dance', 'music',
+    'balloon', 'streamer', 'sparkle', 'glitter', 'firework', 'bang', 'pop', 'hooray', 'toast', 'friends',
+  ],
   thanksgiving: [
     'pie', 'corn', 'turkey', 'acorn', 'gravy', 'harvest', 'pumpkin', 'apple', 'cider', 'leaf',
     'leaves', 'autumn', 'fall', 'feast', 'family', 'thanks', 'thankful', 'grateful', 'squash', 'yam',

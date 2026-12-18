@@ -49,7 +49,7 @@ import { GAME_CONFIG } from '../core/config';
 import { aboutToSquirt, canStart, lureOffset, squidGuards, vanishShown } from '../core/bosses';
 import { createCreature, type CreatureView } from './creatures';
 import { SeasonDecor } from './seasonDecor';
-import { HOLIDAY, drawLeaf, drawPilgrimHat, drawSantaHat, drawSnowflake } from './holidayArt';
+import { HOLIDAY, drawConfettiBit, drawLeaf, drawPartyHat, drawPilgrimHat, drawSantaHat, drawSnowflake } from './holidayArt';
 import type { LookId } from '../core/seasons';
 import { bodyColor, drawFace, type Mood } from './creatures/common';
 import { InkShots, SHOT_SPEED } from './shots';
@@ -146,15 +146,23 @@ export function drawPage(style: Cosmetics['paper']): Graphics {
   for (let y = FIRST_LINE_Y - LINE_SPACING; y < WORLD_HEIGHT - LINE_SPACING / 2; y += LINE_SPACING) {
     page.moveTo(0, y).lineTo(WORLD_WIDTH, y);
   }
-  const rule = style === 'harvest' ? mix(COLORS.rule, 0xc08a52, 0.55) : style === 'winter' ? mix(COLORS.rule, 0x7fa8d1, 0.45) : COLORS.rule;
+  const rule =
+    style === 'harvest'
+      ? mix(COLORS.rule, 0xc08a52, 0.55)
+      : style === 'winter'
+        ? mix(COLORS.rule, 0x7fa8d1, 0.45)
+        : style === 'confetti'
+          ? mix(COLORS.rule, 0xa58ad0, 0.45)
+          : COLORS.rule;
   page.stroke({ width: 1.5, color: rule });
 
-  if (style === 'harvest' || style === 'winter') {
+  if (style === 'harvest' || style === 'winter' || style === 'confetti') {
     // A faint printed border along the bottom edge, below the footer's text.
     const border = new Graphics();
     for (let x = MARGIN_X + 40, i = 0; x < WORLD_WIDTH - 20; x += 64, i++) {
       if (style === 'harvest') drawLeaf(border, x, WORLD_HEIGHT - 9, 9, HOLIDAY.leaves[i % HOLIDAY.leaves.length]!, i % 2 ? 0.5 : -0.5);
-      else drawSnowflake(border, x, WORLD_HEIGHT - 10, 6);
+      else if (style === 'winter') drawSnowflake(border, x, WORLD_HEIGHT - 10, 6);
+      else drawConfettiBit(border, x, WORLD_HEIGHT - 10, 10, HOLIDAY.party[i % HOLIDAY.party.length]!, i % 2 ? 0.6 : -0.6);
     }
     border.alpha = 0.4;
     page.addChild(border);
@@ -199,6 +207,7 @@ function drawNibHat(style: Cosmetics['nib'], hat: Cosmetics['hat']): Graphics {
   const g = new Graphics();
   const at = NIB_HAT[style];
   if (hat === 'santa') drawSantaHat(g, 0, 0, 20 * at.size);
+  else if (hat === 'party') drawPartyHat(g, 0, 0, 18 * at.size);
   else if (hat === 'pilgrim') drawPilgrimHat(g, 0, 0, 26 * at.size);
   else if (hat !== 'none') drawEverydayHat(g, hat, 24 * at.size);
   g.position.set(at.x, at.y);

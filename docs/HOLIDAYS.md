@@ -3,7 +3,7 @@
 Which looks the page wears, and when. Dates are the player's local date,
 inclusive, like the Daily Page (`src/core/seasons.ts`, numbers in
 `GAME_CONFIG.seasons.calendar`). Status: the resolver, the four seasons, their
-first days, Thanksgiving and Christmas are built (milestone 59), and so is the
+first days, Thanksgiving and Christmas are built (milestone 59), New Year is built (2.67.0), and so is the
 Desk in tabs (milestone 60); the other holidays and days are in the calendar as
 `planned`.
 
@@ -67,7 +67,7 @@ July; a setting could flip them later without asking where anyone lives.
 
 | Holiday | Date | Active window | Notes |
 | --- | --- | --- | --- |
-| **New Year** | Jan 1 | **Dec 31 – Jan 4** | Wraps the year. Most people take decorations down in the first week of January. Confetti, party hats, noisemakers. |
+| **New Year** | Jan 1 | **Dec 31 – Jan 4** *(built, 2.67.0)* | Wraps the year. Most people take decorations down in the first week of January. Confetti, party hats, noisemakers. |
 | **Valentine's Day** | Feb 14 | **Feb 1 – Feb 14** | Ends on the day. Hearts, cards, doilies. |
 | **St. Patrick's Day** | Mar 17 | **Mar 10 – Mar 17** | One week. Shamrocks, green hats, gold coins. |
 | **Easter** | Movable, Mar 22 – Apr 25 | **14 days before – Easter Monday**, but never before Mar 18 | Needs an Easter date calculation. St. Patrick's Day wins any overlap (it does in 2027). |
@@ -245,7 +245,7 @@ after, so there's about a month to build it.
 | --- | --- | --- |
 | built | Nov (14 days before) | Thanksgiving |
 | built | Dec 1 | Christmas |
-| planned | Dec 31 | New Year |
+| built | Dec 31 | New Year |
 | planned | Jan 23 | Handwriting Day |
 | planned | Feb 1 | Valentine's Day |
 | planned | Feb 2 | Groundhog Day |

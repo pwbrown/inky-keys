@@ -57,7 +57,7 @@ describe('activeLook: the built looks', () => {
     expect(activeLook(day(2027, 6, 22, 0))).toBe('summer');
     expect(activeLook(day(2027, 9, 21))).toBe('summer');
     expect(activeLook(day(2027, 9, 23))).toBe('autumn');
-    expect(activeLook(day(2027, 1, 1))).toBe('winter');
+    expect(activeLook(day(2027, 1, 5))).toBe('winter');
     expect(activeLook(day(2028, 2, 29))).toBe('winter');
   });
 
@@ -65,9 +65,8 @@ describe('activeLook: the built looks', () => {
     expect(activeLook(day(2027, 3, 20))).toBe('firstSpring');
     expect(activeLook(day(2027, 6, 21))).toBe('firstSummer');
     expect(activeLook(day(2027, 9, 22))).toBe('firstAutumn');
-    // Inside Christmas: Christmas wins, and winter takes over after it.
+    // Inside Christmas: Christmas wins.
     expect(activeLook(day(2027, 12, 21))).toBe('christmas');
-    expect(activeLook(day(2027, 12, 31))).toBe('winter');
   });
 
   it('covers two weeks before Thanksgiving through the Sunday after', () => {
@@ -85,7 +84,15 @@ describe('activeLook: the built looks', () => {
     expect(activeLook(day(2026, 12, 1, 0))).toBe('christmas');
     expect(activeLook(day(2026, 12, 25))).toBe('christmas');
     expect(activeLook(day(2026, 12, 30, 23))).toBe('christmas');
-    expect(activeLook(day(2026, 12, 31))).toBe('winter');
+    expect(activeLook(day(2026, 12, 31))).toBe('newYear');
+  });
+
+  it('wraps New Year from December 31 to January 4, in every language', () => {
+    expect(activeLook(day(2026, 12, 31, 0))).toBe('newYear');
+    expect(activeLook(day(2027, 1, 1))).toBe('newYear');
+    expect(activeLook(day(2027, 1, 4, 23))).toBe('newYear');
+    expect(activeLook(day(2027, 1, 5, 0))).toBe('winter');
+    expect(activeLook(day(2027, 1, 1), { include: (look: CalendarLook) => !look.englishOnly })).toBe('newYear');
   });
 
   it('shows the season under an English-only holiday for other languages', () => {

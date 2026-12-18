@@ -1,5 +1,5 @@
 /**
- * Spanish holiday words (core/seasons.ts): December (Navidad) and the first
+ * Spanish holiday words (core/seasons.ts): New Year (Año Nuevo), December (Navidad) and the first
  * day of each season.
  * Thanksgiving isn't a Spanish-speaking holiday, so it has no Spanish words
  * (REQUIREMENTS §13d). A test checks each is in the bundled Spanish pack, so
@@ -8,6 +8,13 @@
 import type { LookId } from '../../core/seasons';
 
 export const HOLIDAY_WORDS: Readonly<Partial<Record<LookId, readonly string[]>>> = {
+  // Año Nuevo.
+  newYear: [
+    'año', 'nuevo', 'fiesta', 'sombrero', 'confeti', 'medianoche', 'reloj', 'campanadas', 'uvas', 'uva',
+    'diez', 'nueve', 'ocho', 'siete', 'seis', 'cinco', 'cuatro', 'tres', 'dos', 'uno',
+    'enero', 'calendario', 'mes', 'comienzo', 'deseo', 'deseos', 'esperanza', 'baile', 'música', 'globo',
+    'globos', 'brillo', 'feliz', 'amigos', 'abrazo', 'brindis', 'alegría', 'propósito', 'propósitos',
+  ],
   christmas: [
     'nieve', 'regalo', 'regalos', 'trineo', 'duende', 'duendes', 'árbol', 'estrella', 'estrellas', 'guirnalda',
     'vela', 'velas', 'galleta', 'galletas', 'chocolate', 'bufanda', 'guantes', 'cinta', 'reno', 'renos',

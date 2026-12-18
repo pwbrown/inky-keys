@@ -664,12 +664,19 @@ The full calendar, layer rules, Desk ideas and time travel are in [HOLIDAYS.md](
 - **59 Seasons all year:** the table-based resolver, the four seasons and their first days, Christmas trimmed to Dec 30.
 - **60 The Desk in tabs** *(built, 2.66.0)*: Pen, Costume, Paper and Holidays; holiday sets condensed into the Holidays tab, "Wear the calendar", three everyday hats by level, and the sticker book's holidays on a twelve-month calendar.
 - **61 Time travel:** a hidden pocket watch, found by a secret sticker or a secret word, that visits any look. Holiday stickers can be earned while visiting, with a watch stamp.
-- **Each holiday and day after that is its own release**, built about a month before it starts; a monthly reminder names the next ones.
+- **Each holiday and day after that is its own release**, built about a month before it starts; a monthly reminder names the next ones. New Year came first (2.67.0, built 2026-12-18): party hats, curly streamers and confetti, the Countdown sticker with a party hat and Confetti paper, and words in English, French and Spanish.
 
 Milestone 59, built 2026-12-18 (release 2.65.0):
 - **59a:** the calendar as a table (`GAME_CONFIG.seasons.calendar`) and `activeLook` in `src/core/seasons.ts`, with the Easter date and windows across the new year. Holidays and days not built yet stay in the table as `planned`, so the tests check the whole plan's dates. Christmas ends Dec 30. With another menu language, Thanksgiving shows autumn under it; holiday stickers still follow the real calendar. `?season=` takes any built look. `SeasonId` became `LookId`.
 - **59b:** the four season looks and the first day of each season (design check-in with screenshots): blossoms kept clear of the eyes, sunglasses over the eyes with dark see-through lenses, autumn leaves, snowflakes in winter's corner (a blue snow drift was tried and dropped). Corners sit above the Pause button, which stays bottom right (moving it bottom left would crowd the scribe, the heading and the margin). One creature in three dresses up in a season (`trimmingEvery`); first days dress everyone and bring a few words in each language.
 - **59c:** Holiday looks help text says seasons and holidays, Snow Scribe says "around Christmas", release 2.65.0, snapshots in `docs/progression/m59`.
+
+## Speed Test passages and sorting (2.67.0)
+
+Built 2026-12-18, alongside New Year:
+- **Sort by best speed:** Choose a passage has Book order, Fastest first and Slowest first (`sortByBest` in `src/core/fairCopy.ts`), shown once two passages have a best. Untimed passages stay last in book order; the choice lasts until a reload.
+- **50 English passages:** 23 more public-domain openings, copied from their Project Gutenberg texts (curly quotes made straight, a long dash typed as `--`, italics and drop capitals dropped). French (20) and Spanish (21) are unchanged. Bookworm (copy every passage in a language) now takes 50 in English; players who earned it keep it.
+- **Site pages checked against the game:** How to play, For parents and teachers, Privacy and the accent pages in all three languages now list Spanish, all six powers and the wheel, the bosses in their real order with the Free Play-only ones marked, both Learn to Type Finales, stars versus grades, hats and holiday looks.
 
 ## 14. Open Questions / TODO
 

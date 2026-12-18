@@ -39,7 +39,7 @@ Pure TypeScript: no DOM, no PixiJS, so all of it is unit tested. Tuning numbers 
 - `rng.ts`: seeded randomness (`hashSeed`, `mulberry32`, `seeded(seed, ...salt)`).
 - `runLog.ts`: a local log of where runs end (`addRun`, `readRunLog`, `runLogText`).
 - `releases.ts`: release notes data (`RELEASES` for the latest 10, `RELEASE_GROUPS` summing up older ones, `releasesToAnnounce`, `groupsToAnnounce`). No DOM or runtime imports: `scripts/tag-release.ts` reads it.
-- `fairCopy.ts`: the Speed Test (`PASSAGES` data, `createFairCopy`, `typeKey`, `backspace`, `tick`, `fairCopyResult`). Separate from `World`.
+- `fairCopy.ts`: the Speed Test (`PASSAGES` data, `sortByBest` for Choose a passage's order, `createFairCopy`, `typeKey`, `backspace`, `tick`, `fairCopyResult`). Separate from `World`.
 - `ghost.ts`: the Speed Test pacing ghost (`paceOf`, `pacePosition`, `savedPace`).
 - `steadyWpm.ts`: mean speed over recent Speed Tests.
 - `race.ts`: Speed Test together, host-side state and standings (`createRace`, `applyProgress`, `standings`).

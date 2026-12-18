@@ -239,12 +239,12 @@ const NEXT_KEY = (maxX: number) => `(() => {
   return t.text[t.typed];
 })()`;
 
-/** Both holiday stickers earned (M26), so their keepsakes are open on the Desk. In memory only. */
+/** Every holiday sticker earned (M26), so their keepsakes are open on the Desk. In memory only. */
 const HOLIDAY_STICKERS = `(() => {
   const store = window.inkling && window.inkling.store;
   if (!store || !store.data.stickers) return 'no stickers';
   const now = new Date().toISOString();
-  Object.assign(store.data.stickers.earned, { harvestHelper: now, snowScribe: now });
+  Object.assign(store.data.stickers.earned, { harvestHelper: now, snowScribe: now, countdown: now });
   return 'ok';
 })()`;
 
@@ -425,14 +425,14 @@ const SKIP_WELCOME: Step = {
 
 const HOLIDAY_TOUR: Step[] = [
   { open: '?season=none' }, SKIP_WELCOME,
-  ...(['thanksgiving', 'christmas', 'spring', 'summer', 'autumn', 'winter', 'firstSummer'] as const).flatMap((season): Step[] => [
+  ...(['newYear', 'thanksgiving', 'christmas', 'spring', 'summer', 'autumn', 'winter', 'firstSummer'] as const).flatMap((season): Step[] => [
     { open: `?season=${season}` },
     { shot: `menu-${season}` },
     { click: FREE_WRITE }, { click: 'Start writing' }, { wait: 800 }, { key: 'Enter' },
     { wait: 4000 }, { eval: LINEUP }, { wait: 700 }, { shot: `lineup-${season}` },
     { key: 'Escape' }, { click: 'Quit to menu' },
   ]),
-  // The holiday keepsakes on the Desk and the Holidays shelf, with both stickers earned.
+  // The holiday keepsakes on the Desk and the Holidays shelf, with every holiday sticker earned.
   { eval: HOLIDAY_STICKERS }, { click: 'Desk' }, { eval: SHOW_HATS }, { wait: 300 }, { shot: 'desk-holidays' }, { key: 'Escape' },
   { click: 'Sticker book' }, { eval: SHOW_HOLIDAY_SHELF }, { wait: 300 }, { shot: 'stickers-holidays' }, { key: 'Escape' },
 ];

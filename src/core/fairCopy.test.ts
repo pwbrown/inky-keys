@@ -14,6 +14,7 @@ import {
   marks,
   mistakesLeft,
   remainingMs,
+  sortByBest,
   tick,
   typeKey,
 } from './fairCopy';
@@ -214,5 +215,34 @@ describe('Ink Race rules (mustFix, forgiving)', () => {
     const test = createFairCopy('cat');
     expect(type(test, 'caX')).toContain('finished');
     expect(test.mustFix).toBe(false);
+  });
+});
+
+describe('sortByBest (Choose a passage)', () => {
+  const entries = [
+    { id: 'a', best: 40 },
+    { id: 'b', best: null },
+    { id: 'c', best: 55.5 },
+    { id: 'd', best: 40 },
+    { id: 'e', best: null },
+    { id: 'f', best: 12 },
+  ];
+  const ids = (list: { id: string }[]) => list.map((e) => e.id).join('');
+
+  it('keeps book order', () => {
+    expect(ids(sortByBest(entries, 'book'))).toBe('abcdef');
+  });
+
+  it('puts the fastest first, ties in book order, untimed ones last', () => {
+    expect(ids(sortByBest(entries, 'fastest'))).toBe('cadfbe');
+  });
+
+  it('puts the slowest first, untimed ones still last', () => {
+    expect(ids(sortByBest(entries, 'slowest'))).toBe('fadcbe');
+  });
+
+  it('leaves the list it was given alone', () => {
+    sortByBest(entries, 'fastest');
+    expect(ids(entries)).toBe('abcdef');
   });
 });

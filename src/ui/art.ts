@@ -109,20 +109,24 @@ function splatterSvg(color: Cosmetics['splatter']): string {
   );
 }
 
-/** A tiny leaf or snowflake for the holiday papers' printed border. */
+/** A tiny leaf, confetti strip or snowflake for the holiday papers' printed border. */
 const LEAF = (x: number, y: number, fill: string) =>
   `<path d="M${x} ${y + 5} C${x - 6} ${y + 2} ${x - 6} ${y - 4} ${x} ${y - 6} C${x + 6} ${y - 4} ${x + 6} ${y + 2} ${x} ${y + 5} Z" fill="${fill}" opacity="0.7"/>`;
+const CONFETTI = (x: number, y: number, fill: string, turn: number) =>
+  `<rect x="${x - 4}" y="${y - 1.6}" width="8" height="3.2" rx="0.8" fill="${fill}" transform="rotate(${turn} ${x} ${y})"/>`;
 const FLAKE = (x: number, y: number) =>
   `<path d="M${x - 4} ${y} h8 M${x - 2} ${y - 3.5} l4 7 M${x + 2} ${y - 3.5} l-4 7" stroke="#7fa8d1" stroke-width="1.3" stroke-linecap="round"/>`;
 
 function paperSvg(style: Cosmetics['paper']): string {
-  const paper = { parchment: '#ead7a6', harvest: '#f1dcb6', winter: '#e9f0f7' }[style as string] ?? 'var(--tc-paper)';
+  const paper = { parchment: '#ead7a6', harvest: '#f1dcb6', winter: '#e9f0f7', confetti: '#f1ecf7' }[style as string] ?? 'var(--tc-paper)';
   const border =
     style === 'harvest'
       ? [34, 54, 74, 94].map((x, i) => LEAF(x, 50, ['#d9762b', '#b4472d', '#e0a72e', '#9a6234'][i]!)).join('')
       : style === 'winter'
         ? [34, 54, 74, 94].map((x) => FLAKE(x, 50)).join('')
-        : '';
+        : style === 'confetti'
+          ? [34, 54, 74, 94].map((x, i) => CONFETTI(x, 50, ['#7a4fc2', '#2f8f9a', '#e0a72e', '#e0503a'][i]!, i % 2 ? 30 : -30)).join('')
+          : '';
   const grid =
     style === 'graph'
       ? Array.from({ length: 13 }, (_, i) => `<line x1="${i * 10}" y1="0" x2="${i * 10}" y2="60" stroke="var(--tc-rule)" stroke-width="0.8" opacity="0.6"/>`).join('') +
@@ -138,7 +142,7 @@ function paperSvg(style: Cosmetics['paper']): string {
 }
 
 /** Each hat in the nib's frame: brim centred on (0, 0), about 28 wide, drawn upward. */
-const HAT_SHAPES: Record<Exclude<Cosmetics['hat'], 'none' | 'santa' | 'pilgrim'>, string> = {
+const HAT_SHAPES: Record<Exclude<Cosmetics['hat'], 'none' | 'santa' | 'pilgrim' | 'party'>, string> = {
   beret: `<ellipse cx="1" cy="-6" rx="13" ry="6" fill="#8c2f39"/><rect x="-9" y="-2.5" width="18" height="3" rx="1.5" fill="#6e2430"/>
       <path d="M1 -12 L2.5 -15.5" stroke="#6e2430" stroke-width="2" stroke-linecap="round"/>`,
   bowler: `<ellipse cx="0" cy="0" rx="14" ry="2.8" fill="#5a3e2b"/><path d="M-9 0 Q-9 -16 0 -16 Q9 -16 9 0 Z" fill="#5a3e2b"/>
@@ -155,11 +159,14 @@ function hatSvg(hat: Cosmetics['hat']): string {
   const pilgrim = `<g transform="translate(46 16) rotate(21)">
       <ellipse cx="0" cy="0" rx="14" ry="2.8" fill="#2f2a28"/><path d="M-8 0 L-7 -19 L7 -19 L8 0 Z" fill="#2f2a28"/>
       <rect x="-7.6" y="-8" width="15.2" height="4" fill="#5b4636"/><rect x="-2.2" y="-8.8" width="4.4" height="5.6" fill="none" stroke="#d9b23a" stroke-width="1.3"/></g>`;
+  const party = `<g transform="translate(46 16) rotate(21)">
+      <path d="M-9 0 L2 -21 L9 0 Z" fill="#7a4fc2"/><path d="M-5.6 -6.5 L6.6 -6.5 L5.9 -8.4 L-4.6 -8.4 Z M-2.4 -13 L4.4 -13 L3.8 -14.8 L-1.5 -14.8 Z" fill="#fbf8f1" opacity="0.85"/>
+      <line x1="-9" y1="0" x2="9" y2="0" stroke="#e0a72e" stroke-width="1.6" stroke-linecap="round"/><circle cx="2" cy="-21" r="2.6" fill="#e0a72e"/></g>`;
   return svg(
     '0 0 120 60',
     `<polygon points="32,8 88,30 32,52 42,30" fill="var(--tc-ink)"/>
      <line x1="46" y1="30" x2="82" y2="30" stroke="var(--tc-paper)" stroke-width="2"/>
-     <circle cx="52" cy="30" r="4" fill="var(--tc-paper)"/>${hat === 'santa' ? santa : hat === 'pilgrim' ? pilgrim : hat === 'none' ? '' : `<g transform="translate(46 16) rotate(21)">${HAT_SHAPES[hat]}</g>`}`,
+     <circle cx="52" cy="30" r="4" fill="var(--tc-paper)"/>${hat === 'santa' ? santa : hat === 'pilgrim' ? pilgrim : hat === 'party' ? party : hat === 'none' ? '' : `<g transform="translate(46 16) rotate(21)">${HAT_SHAPES[hat]}</g>`}`,
     'art art-nib',
   );
 }

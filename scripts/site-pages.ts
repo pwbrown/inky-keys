@@ -335,8 +335,8 @@ const ACCENTS_PAGE: Record<Exclude<SiteLocale, 'en'>, AccentsPageText> = {
     ],
     title: 'Taper les accents',
     description: 'Comment taper é, è, à, ù, ç, â, ê, î, ô, û, ë, ï et ü sur un clavier AZERTY, ou sur un clavier américain avec un Mac, Windows ou un Chromebook.',
-    lead: `Dans Inky Keys, les mots français gardent leurs accents. Chaque accent a sa page d’entraînement dans le sommaire de
-  l’Apprenti, et cette page résume les touches pour ton clavier. Les accents difficiles\u202f? L’option
+    lead: `Dans Inky Keys, les mots français gardent leurs accents. Chaque accent a son chapitre dans le sommaire
+  d’Apprendre à taper, et cette page résume les touches pour ton clavier. Les accents difficiles\u202f? L’option
   <strong>Accents indulgents</strong>, dans les Réglages, laisse e compter pour é.`,
   },
   es: {
@@ -348,8 +348,8 @@ const ACCENTS_PAGE: Record<Exclude<SiteLocale, 'en'>, AccentsPageText> = {
     ],
     title: 'Escribir acentos',
     description: 'Cómo escribir ñ, á, é, í, ó, ú, ü, ¿ y ¡ en un teclado español, o en un teclado estadounidense con un Mac, Windows o un Chromebook.',
-    lead: `En Inky Keys, las palabras en español conservan sus tildes. Cada acento, y también ¿ ¡, tiene su capítulo en el índice del
-  Aprendiz, y esta página resume las teclas para tu teclado. ¿Te cuestan los acentos? La opción
+    lead: `En Inky Keys, las palabras en español conservan sus tildes. Cada acento, y también ¿ ¡, tiene su capítulo en el índice de
+  Aprende a escribir, y esta página resume las teclas para tu teclado. ¿Te cuestan los acentos? La opción
   <strong>Acentos sin penalización</strong>, en Ajustes, deja que la e cuente como é.`,
   },
 };

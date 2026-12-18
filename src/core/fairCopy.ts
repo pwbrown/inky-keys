@@ -282,6 +282,240 @@ export const PASSAGES: readonly Passage[] = [
       'And then, thought Clarissa Dalloway, what a morning, fresh as if issued to children on a beach.',
   },
 
+  // More English openings (2.67.0), copied from their Project Gutenberg texts: curly quotes made straight,
+  // a long dash typed as --, italics and drop-cap capitals dropped.
+  {
+    id: 'stevenson-treasure',
+    lang: 'en',
+    title: 'Treasure Island',
+    author: 'Robert Louis Stevenson',
+    text:
+      'Squire Trelawney, Dr. Livesey, and the rest of these gentlemen having asked me to write down the whole particulars about ' +
+      'Treasure Island, from the beginning to the end, keeping nothing back but the bearings of the island, and that only ' +
+      'because there is still treasure not yet lifted, I take up my pen in the year of grace 17--, and go back to the time when ' +
+      'my father kept the Admiral Benbow inn and the brown old seaman with the sabre cut first took up his lodging under our ' +
+      'roof.',
+  },
+  {
+    id: 'stevenson-jekyll',
+    lang: 'en',
+    title: 'The Strange Case of Dr. Jekyll and Mr. Hyde',
+    author: 'Robert Louis Stevenson',
+    text:
+      'Mr. Utterson the lawyer was a man of a rugged countenance that was never lighted by a smile; cold, scanty and ' +
+      'embarrassed in discourse; backward in sentiment; lean, long, dusty, dreary and yet somehow lovable.',
+  },
+  {
+    id: 'porter-pollyanna',
+    lang: 'en',
+    title: 'Pollyanna',
+    author: 'Eleanor H. Porter',
+    text:
+      'Miss Polly Harrington entered her kitchen a little hurriedly this June morning. Miss Polly did not usually make hurried ' +
+      'movements; she specially prided herself on her repose of manner. But to-day she was hurrying--actually hurrying. Nancy, ' +
+      'washing dishes at the sink, looked up in surprise.',
+  },
+  {
+    id: 'kipling-whale',
+    lang: 'en',
+    title: 'Just So Stories',
+    author: 'Rudyard Kipling',
+    text:
+      'In the sea, once upon a time, O my Best Beloved, there was a Whale, and he ate fishes. He ate the starfish and the ' +
+      'garfish, and the crab and the dab, and the plaice and the dace, and the skate and his mate, and the mackereel and the ' +
+      'pickereel, and the really truly twirly-whirly eel.',
+  },
+  {
+    id: 'potter-peter-rabbit',
+    lang: 'en',
+    title: 'The Tale of Peter Rabbit',
+    author: 'Beatrix Potter',
+    text:
+      'Once upon a time there were four little Rabbits, and their names were--Flopsy, Mopsy, Cotton-tail, and Peter. They lived ' +
+      "with their Mother in a sand-bank, underneath the root of a very big fir-tree. 'Now my dears,' said old Mrs. Rabbit one " +
+      "morning, 'you may go into the fields or down the lane, but don't go into Mr. McGregor's garden: your Father had an " +
+      "accident there; he was put in a pie by Mrs. McGregor.'",
+  },
+  {
+    id: 'lofting-dolittle',
+    lang: 'en',
+    title: 'The Story of Doctor Dolittle',
+    author: 'Hugh Lofting',
+    text:
+      'Once upon a time, many years ago--when our grandfathers were little children--there was a doctor; and his name was ' +
+      'Dolittle--John Dolittle, M.D. "M.D." means that he was a proper doctor and knew a whole lot. He lived in a little town ' +
+      'called, Puddleby-on-the-Marsh.',
+  },
+  {
+    id: 'twain-tom',
+    lang: 'en',
+    title: 'The Adventures of Tom Sawyer',
+    author: 'Mark Twain',
+    text:
+      "\"Tom!\" No answer. \"Tom!\" No answer. \"What's gone with that boy, I wonder? You TOM!\" No answer. The old lady pulled her " +
+      'spectacles down and looked over them about the room; then she put them up and looked out under them.',
+  },
+  {
+    id: 'doyle-hound',
+    lang: 'en',
+    title: 'The Hound of the Baskervilles',
+    author: 'Arthur Conan Doyle',
+    text:
+      'Mr. Sherlock Holmes, who was usually very late in the mornings, save upon those not infrequent occasions when he was up ' +
+      'all night, was seated at the breakfast table. I stood upon the hearth-rug and picked up the stick which our visitor had ' +
+      'left behind him the night before.',
+  },
+  {
+    id: 'wells-war-worlds',
+    lang: 'en',
+    title: 'The War of the Worlds',
+    author: 'H. G. Wells',
+    text:
+      'No one would have believed in the last years of the nineteenth century that this world was being watched keenly and ' +
+      "closely by intelligences greater than man's and yet as mortal as his own; that as men busied themselves about their " +
+      'various concerns they were scrutinised and studied, perhaps almost as narrowly as a man with a microscope might ' +
+      'scrutinise the transient creatures that swarm and multiply in a drop of water.',
+  },
+  {
+    id: 'austen-northanger',
+    lang: 'en',
+    title: 'Northanger Abbey',
+    author: 'Jane Austen',
+    text:
+      'No one who had ever seen Catherine Morland in her infancy would have supposed her born to be an heroine. Her situation ' +
+      'in life, the character of her father and mother, her own person and disposition, were all equally against her.',
+  },
+  {
+    id: 'dickens-copperfield',
+    lang: 'en',
+    title: 'David Copperfield',
+    author: 'Charles Dickens',
+    text:
+      'Whether I shall turn out to be the hero of my own life, or whether that station will be held by anybody else, these ' +
+      'pages must show. To begin my life with the beginning of my life, I record that I was born (as I have been informed and ' +
+      "believe) on a Friday, at twelve o'clock at night. It was remarked that the clock began to strike, and I began to cry, " +
+      'simultaneously.',
+  },
+  {
+    id: 'swift-gulliver',
+    lang: 'en',
+    title: "Gulliver's Travels",
+    author: 'Jonathan Swift',
+    text:
+      'My father had a small estate in Nottinghamshire; I was the third of five sons. He sent me to Emanuel College in ' +
+      'Cambridge at fourteen years old, where I resided three years, and applied myself close to my studies; but the charge of ' +
+      'maintaining me, although I had a very scanty allowance, being too great for a narrow fortune, I was bound apprentice to ' +
+      'Mr. James Bates, an eminent surgeon in London, with whom I continued four years.',
+  },
+  {
+    id: 'defoe-crusoe',
+    lang: 'en',
+    title: 'Robinson Crusoe',
+    author: 'Daniel Defoe',
+    text:
+      'I was born in the year 1632, in the city of York, of a good family, though not of that country, my father being a ' +
+      'foreigner of Bremen, who settled first at Hull.',
+  },
+  {
+    id: 'carroll-looking-glass',
+    lang: 'en',
+    title: 'Through the Looking-Glass',
+    author: 'Lewis Carroll',
+    text:
+      "One thing was certain, that the white kitten had had nothing to do with it:--it was the black kitten's fault entirely. " +
+      'For the white kitten had been having its face washed by the old cat for the last quarter of an hour (and bearing it ' +
+      "pretty well, considering); so you see that it couldn't have had any hand in the mischief.",
+  },
+  {
+    id: 'irving-sleepy-hollow',
+    lang: 'en',
+    title: 'The Legend of Sleepy Hollow',
+    author: 'Washington Irving',
+    text:
+      'In the bosom of one of those spacious coves which indent the eastern shore of the Hudson, at that broad expansion of the ' +
+      'river denominated by the ancient Dutch navigators the Tappan Zee, and where they always prudently shortened sail and ' +
+      'implored the protection of St. Nicholas when they crossed, there lies a small market town or rural port, which by some ' +
+      'is called Greensburgh, but which is more generally and properly known by the name of Tarry Town.',
+  },
+  {
+    id: 'nesbit-five-children',
+    lang: 'en',
+    title: 'Five Children and It',
+    author: 'E. Nesbit',
+    text:
+      'The house was three miles from the station, but before the dusty hired fly had rattled along for five minutes the ' +
+      "children began to put their heads out of the carriage window and to say, 'Aren't we nearly there?' And every time they " +
+      "passed a house, which was not very often, they all said, 'Oh, is THIS it?'",
+  },
+  {
+    id: 'wells-invisible',
+    lang: 'en',
+    title: 'The Invisible Man',
+    author: 'H. G. Wells',
+    text:
+      'The stranger came early in February, one wintry day, through a biting wind and a driving snow, the last snowfall of the ' +
+      'year, over the down, walking from Bramblehurst railway station, and carrying a little black portmanteau in his thickly ' +
+      'gloved hand.',
+  },
+  {
+    id: 'williams-velveteen',
+    lang: 'en',
+    title: 'The Velveteen Rabbit',
+    author: 'Margery Williams',
+    text:
+      'There was once a velveteen rabbit, and in the beginning he was really splendid. He was fat and bunchy, as a rabbit ' +
+      'should be; his coat was spotted brown and white, he had real thread whiskers, and his ears were lined with pink sateen.',
+  },
+  {
+    id: 'stevenson-kidnapped',
+    lang: 'en',
+    title: 'Kidnapped',
+    author: 'Robert Louis Stevenson',
+    text:
+      'I will begin the story of my adventures with a certain morning early in the month of June, the year of grace 1751, when ' +
+      "I took the key for the last time out of the door of my father's house.",
+  },
+  {
+    id: 'buchan-steps',
+    lang: 'en',
+    title: 'The Thirty-Nine Steps',
+    author: 'John Buchan',
+    text:
+      "I returned from the City about three o'clock on that May afternoon pretty well disgusted with life. I had been three " +
+      'months in the Old Country, and was fed up with it. If anyone had told me a year ago that I would have been feeling like ' +
+      'that I should have laughed at him; but there was the fact.',
+  },
+  {
+    id: 'thoreau-walden',
+    lang: 'en',
+    title: 'Walden',
+    author: 'Henry David Thoreau',
+    text:
+      'When I wrote the following pages, or rather the bulk of them, I lived alone, in the woods, a mile from any neighbor, in ' +
+      'a house which I had built myself, on the shore of Walden Pond, in Concord, Massachusetts, and earned my living by the ' +
+      'labor of my hands only. I lived there two years and two months.',
+  },
+  {
+    id: 'hardy-madding',
+    lang: 'en',
+    title: 'Far from the Madding Crowd',
+    author: 'Thomas Hardy',
+    text:
+      'When Farmer Oak smiled, the corners of his mouth spread till they were within an unimportant distance of his ears, his ' +
+      'eyes were reduced to chinks, and diverging wrinkles appeared round them, extending upon his countenance like the rays in ' +
+      'a rudimentary sketch of the rising sun.',
+  },
+  {
+    id: 'austen-sense',
+    lang: 'en',
+    title: 'Sense and Sensibility',
+    author: 'Jane Austen',
+    text:
+      'The family of Dashwood had long been settled in Sussex. Their estate was large, and their residence was at Norland Park, ' +
+      'in the centre of their property, where, for many generations, they had lived in so respectable a manner as to engage the ' +
+      'general good opinion of their surrounding acquaintance.',
+  },
+
   // French: public-domain texts in the original, with their accents and plain
   // punctuation (straight quotes, no guillemets, an ordinary space before ; : ! ?).
   // Checked word for word against their editions on fr.wikisource.org (modern-spelling
@@ -702,6 +936,24 @@ export const PASSAGES: readonly Passage[] = [
 
 export function isPassageId(value: unknown): value is string {
   return typeof value === 'string' && PASSAGES.some((p) => p.id === value);
+}
+
+/** How Choose a passage lists them: the usual (book) order, or by the best speed on each. */
+export type PassageOrder = 'book' | 'fastest' | 'slowest';
+export const PASSAGE_ORDERS: readonly PassageOrder[] = ['book', 'fastest', 'slowest'];
+
+/**
+ * Passages in `order`. Fastest and slowest sort by the best net WPM; ones with
+ * no best yet keep their book order after the rest, and ties keep book order too.
+ */
+export function sortByBest<T extends { best: number | null }>(entries: readonly T[], order: PassageOrder): T[] {
+  if (order === 'book') return [...entries];
+  const timed = entries.filter((e) => e.best !== null);
+  const untimed = entries.filter((e) => e.best === null);
+  const sign = order === 'fastest' ? -1 : 1;
+  // Array.prototype.sort is stable, so ties stay in book order.
+  timed.sort((a, b) => sign * (a.best! - b.best!));
+  return [...timed, ...untimed];
 }
 
 /** What separates passages in a timed test: the player presses Enter, as for a new paragraph. */

@@ -1,5 +1,6 @@
 /**
- * Holiday and season trimmings (core/seasons.ts): hats, leaves, holly, turkey
+ * Holiday and season trimmings (core/seasons.ts): party hats, streamers and
+ * confetti, hats, leaves, holly, turkey
  * tails, snowflakes, blossoms, the sun, sunglasses and knit hats, drawn in
  * PixiJS for the page decor, the creatures, the scribe and the Nib. Colors are
  * fixed (not from the theme) so a Santa hat stays red.
@@ -39,12 +40,16 @@ export const HOLIDAY = {
   /** Knit hats: blue with a cream band and bobble. */
   knit: 0x3f6fa8,
   knitDark: 0x2f578a,
+  /** New Year: party colours for hats, streamers and confetti (violet, teal, gold, coral). */
+  party: [0x7a4fc2, 0x2f8f9a, 0xe0a72e, 0xe0503a] as const,
+  partyStripe: 0xfbf8f1,
 };
 
 /** Which season's art a look uses: a first day dresses as its season, holidays as themselves. */
-export type ArtLook = 'thanksgiving' | 'christmas' | 'spring' | 'summer' | 'autumn' | 'winter';
+export type ArtLook = 'newYear' | 'thanksgiving' | 'christmas' | 'spring' | 'summer' | 'autumn' | 'winter';
 export function artLook(look: LookId | null | undefined): ArtLook | null {
   switch (look) {
+    case 'newYear':
     case 'thanksgiving':
     case 'christmas':
     case 'spring':
@@ -260,6 +265,65 @@ export function drawKnitHat(g: Graphics, cx: number, baseY: number, w: number): 
   g.circle(cx, baseY - h - w * 0.1, w * 0.16).fill(HOLIDAY.trim);
 }
 
+/** A striped party hat sitting on (cx, baseY), `w` wide at the brim, leaning a little right, with a pom-pom. */
+export function drawPartyHat(g: Graphics, cx: number, baseY: number, w: number, color: number = HOLIDAY.party[0]): void {
+  const h = w * 1.15;
+  const tipX = cx + w * 0.16;
+  const tipY = baseY - h;
+  g.poly([cx - w / 2, baseY, tipX, tipY, cx + w / 2, baseY]).fill(color);
+  // Two stripes across the cone, clipped to its sides.
+  for (const u of [0.32, 0.64]) {
+    const y = baseY - h * u;
+    const half = (w / 2) * (1 - u);
+    const mid = cx + (tipX - cx) * u;
+    const t = h * 0.09;
+    const half2 = (w / 2) * (1 - u - 0.09);
+    const mid2 = cx + (tipX - cx) * (u + 0.09);
+    g.poly([mid - half, y, mid + half, y, mid2 + half2, y - t, mid2 - half2, y - t]).fill({ color: HOLIDAY.partyStripe, alpha: 0.85 });
+  }
+  g.circle(tipX, tipY, w * 0.13).fill(HOLIDAY.party[2]);
+  // A gold brim, so the hat still reads on dark ink.
+  g.moveTo(cx - w / 2, baseY).lineTo(cx + w / 2, baseY).stroke({ width: Math.max(1, w * 0.06), color: HOLIDAY.party[2], cap: 'round' });
+}
+
+/** A curly paper streamer from (x, y) going `len` along `angle`, wiggling as it goes. */
+export function drawStreamer(g: Graphics, x: number, y: number, len: number, angle: number, color: number, alpha = 1): void {
+  const steps = 18;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  g.moveTo(x, y);
+  for (let i = 1; i <= steps; i++) {
+    const u = i / steps;
+    const across = Math.sin(u * Math.PI * 3) * len * 0.09;
+    g.lineTo(x + u * len * cos - across * sin, y + u * len * sin + across * cos);
+  }
+  g.stroke({ width: Math.max(2, len * 0.06), color, alpha, cap: 'round', join: 'round' });
+}
+
+/** A bit of confetti: a small tilted strip at (x, y). */
+export function drawConfettiBit(g: Graphics, x: number, y: number, size: number, color: number, angle = 0, alpha = 1): void {
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const hw = size * 0.5;
+  const hh = size * 0.22;
+  const pts = [-hw, -hh, hw, -hh, hw, hh, -hw, hh].flatMap((v, i, a) =>
+    i % 2 === 0 ? [x + v * cos - a[i + 1]! * sin, y + v * sin + a[i + 1]! * cos] : [],
+  );
+  g.poly(pts).fill({ color, alpha });
+}
+
+/** A little burst of confetti above (cx, baseY): what a crowned creature wears at New Year. */
+export function drawConfettiBurst(g: Graphics, cx: number, baseY: number, size: number): void {
+  const bits: [number, number, number][] = [
+    [-0.9, -0.5, 0.4],
+    [-0.35, -1.05, -0.6],
+    [0.3, -1.2, 0.9],
+    [0.9, -0.7, -0.3],
+    [0.05, -0.55, 1.3],
+  ];
+  bits.forEach(([dx, dy, a], i) => drawConfettiBit(g, cx + dx * size, baseY + dy * size, size * 0.42, HOLIDAY.party[i % 4]!, a));
+}
+
 /**
  * Sunglasses worn over a pair of eyes drawn by `drawFace` (centred on (cx, cy),
  * eye radius `r`): see-through lenses, so the eyes and their mood still show.
@@ -283,7 +347,7 @@ export function drawEyeShades(g: Graphics, cx: number, cy: number, r: number): v
 }
 
 /** What a creature wears for the season. */
-export type Accessory = 'pilgrimHat' | 'turkeyTail' | 'leaf' | 'santaHat' | 'antlers' | 'holly' | 'blossom' | 'sunglasses' | 'knitHat';
+export type Accessory = 'pilgrimHat' | 'turkeyTail' | 'leaf' | 'santaHat' | 'antlers' | 'holly' | 'blossom' | 'sunglasses' | 'knitHat' | 'partyHat' | 'streamer' | 'confetti';
 
 /** What a plain creature, a crowned (violet) one, a horned (crimson) one and a drip wear in each season. */
 const SEASON_WEAR: Record<'spring' | 'summer' | 'autumn' | 'winter', { plain: Accessory; violet: Accessory | null; crimson: Accessory | null; drip: Accessory | null }> = {
@@ -308,6 +372,12 @@ export function accessoryFor(look: LookId | null | undefined, target: Pick<Targe
     if (target.kind === 'drip') return 'leaf';
     if (variant === 'crimson' || target.kind === 'runon') return variant === 'crimson' ? 'turkeyTail' : 'pilgrimHat';
     return even ? 'pilgrimHat' : 'turkeyTail';
+  }
+  if (art === 'newYear') {
+    if (variant === 'violet') return 'confetti';
+    if (target.kind === 'drip') return variant === 'plain' ? 'partyHat' : 'confetti';
+    if (variant === 'crimson' || target.kind === 'runon') return 'partyHat';
+    return even ? 'partyHat' : 'streamer';
   }
   if (art === 'christmas') {
     if (variant === 'violet') return 'holly';
@@ -350,6 +420,16 @@ export function drawHeadAccessory(g: Graphics, accessory: Accessory, cx: number,
       break;
     case 'knitHat':
       drawKnitHat(g, cx, topY + size * 0.1, size * 1.45);
+      break;
+    case 'partyHat':
+      drawPartyHat(g, cx, topY + size * 0.1, size * 1.4);
+      break;
+    case 'streamer':
+      drawStreamer(g, cx - size * 1.1, topY - size * 0.15, size * 3.2, -0.3, HOLIDAY.party[1]);
+      drawStreamer(g, cx - size * 0.4, topY - size * 0.35, size * 2.2, 0.3, HOLIDAY.party[3]);
+      break;
+    case 'confetti':
+      drawConfettiBurst(g, cx, topY, size * 1.15);
       break;
     case 'turkeyTail':
       // Drawn at the back by the creature itself.

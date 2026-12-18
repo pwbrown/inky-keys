@@ -105,6 +105,8 @@ describe('stickers', () => {
   it('gives the holiday stickers for a page finished in season', () => {
     expect(earned(facts({ page: page({}, { season: 'thanksgiving' }) }))).toContain('harvestHelper');
     expect(earned(facts({ page: page({}, { season: 'christmas' }) }))).toContain('snowScribe');
+    expect(earned(facts({ page: page({}, { season: 'newYear' }) }))).toContain('countdown');
+    expect(earned(facts({ page: page({}, { season: 'winter' }) }))).not.toContain('countdown');
     const summer = earned(facts({ page: page({}, { season: null }) }));
     expect(summer).not.toContain('harvestHelper');
     expect(summer).not.toContain('snowScribe');

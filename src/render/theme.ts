@@ -24,7 +24,7 @@ export type Palette = {
   /** A wrong letter drawn on top of ink (a Run-on's slips). */
   labelWrong: number;
   /** What each tinted paper mixes into this theme's paper, and how much. Dark themes take dark tints, so pale ink stays readable. */
-  paperTints: Record<'parchment' | 'harvest' | 'winter', { color: number; amount: number }>;
+  paperTints: Record<'parchment' | 'harvest' | 'winter' | 'confetti', { color: number; amount: number }>;
   /** Crimson ink: creatures that need two completions. */
   inkCrimson: number;
   /** Violet ink: creatures that need three completions. */
@@ -58,6 +58,7 @@ export const PALETTES: Record<ThemeId, Palette> = {
       parchment: { color: 0xe3c98f, amount: 0.45 },
       harvest: { color: 0xf0c890, amount: 0.35 },
       winter: { color: 0xdde9f5, amount: 0.6 },
+      confetti: { color: 0xece4f6, amount: 0.6 },
     },
     inkCrimson: 0xa3203a,
     inkViolet: 0x5b2a86,
@@ -84,6 +85,7 @@ export const PALETTES: Record<ThemeId, Palette> = {
       parchment: { color: 0xe3c98f, amount: 0.45 },
       harvest: { color: 0xf0c890, amount: 0.35 },
       winter: { color: 0xdde9f5, amount: 0.6 },
+      confetti: { color: 0xece4f6, amount: 0.6 },
     },
     inkCrimson: 0xb00020,
     inkViolet: 0x5a00a0,
@@ -110,6 +112,7 @@ export const PALETTES: Record<ThemeId, Palette> = {
       parchment: { color: 0x3b3322, amount: 0.7 },
       harvest: { color: 0x40281c, amount: 0.6 },
       winter: { color: 0x1c3550, amount: 0.6 },
+      confetti: { color: 0x2c2244, amount: 0.6 },
     },
     inkCrimson: 0xff9aa8,
     inkViolet: 0xcfb2ff,

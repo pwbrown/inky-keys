@@ -10,6 +10,7 @@ import { BOSS_KINDS, GAME_CONFIG, type Difficulty } from '../core/config';
 import { DAILY_PAGES, type PageMark, type StreakDay } from '../core/daily';
 import type { Grade } from '../core/grade';
 import type { MechanicId } from '../core/mechanics';
+import { PASSAGE_ORDERS, sortByBest, type PassageOrder } from '../core/fairCopy';
 import { HOLIDAY_SETS, UNLOCKS, calendarSet, everydayItems, isUnlocked, lockedSets, type CosmeticSlot, type Cosmetics, type HolidaySet, type Unlock } from '../core/rewards';
 import { holidayMonth, nextWindow, type LookId } from '../core/seasons';
 import { formatNumber, getLocale, t, tCount, type MessageKey } from '../i18n';
@@ -308,6 +309,8 @@ export const DESK_TABS = ['pen', 'costume', 'paper', 'holidays'] as const;
 export type DeskTab = (typeof DESK_TABS)[number];
 /** The Desk tab last shown, so the Desk opens where the player left it. */
 let lastDeskTab: DeskTab = 'pen';
+/** How Choose a passage was last sorted, so it opens the same way. */
+let passageOrder: PassageOrder = 'book';
 
 const GITHUB_SVG = `<svg class="art art-github" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>`;
 
@@ -318,6 +321,12 @@ const LOGO_SVG = `
   <circle class="logo-eye" cx="38" cy="62" r="4.2"/><circle class="logo-eye" cx="52" cy="62" r="4.2"/>
   <circle class="logo-shine" cx="34" cy="50" r="3"/>
   <path class="logo-smile" d="M39 72 q6 5 12 0"/>
+  <g class="logo-hat logo-hat-newYear">
+    <path class="hat-party" d="M30 25 L50 -4 L60 25 Z"/>
+    <path class="hat-party-stripe" d="M35.4 17.2 L57.3 17.2 L56.3 14.2 L37.4 14.2 Z M41.3 8.6 L54.3 8.6 L53.4 5.9 L43.2 5.9 Z"/>
+    <path class="hat-party-brim" d="M29 25 L61 25"/>
+    <circle class="hat-party-pom" cx="50" cy="-4" r="4.5"/>
+  </g>
   <g class="logo-hat logo-hat-christmas">
     <path class="hat-red" d="M32 24 Q36 0 50 -2 Q62 -3 66 10 Q57 7 56 24 Z"/>
     <rect class="hat-trim" x="29" y="20" width="30" height="8" rx="4"/>
@@ -1587,10 +1596,11 @@ export class Menu {
    */
   private passages(): HTMLElement[] {
     const entries = this.hooks.passages();
+    const rows = new Map<string, HTMLElement>();
     const list = h(
       'ol',
       { className: 'st-scroll pl-list' },
-      entries.map((p) => {
+      sortByBest(entries, passageOrder).map((p) => {
         const words = t('passages.words', { count: formatNumber(p.words) });
         const best = p.best !== null ? formatNumber(Math.round(p.best)) : null;
         const ghost = h('button', {
@@ -1602,7 +1612,7 @@ export class Menu {
           onClick: () => this.hooks.onPassage(p.id, true, this.playingTogether()),
         });
         ghost.innerHTML = iconSvg('ghost');
-        return h('li', { className: 'pl-row' }, [
+        const row = h('li', { className: 'pl-row' }, [
           h(
             'button',
             {
@@ -1626,14 +1636,44 @@ export class Menu {
           // Ghosts are off in tests together (M45).
           best !== null && !this.playingTogether() ? ghost : h('span', { className: 'pl-ghost-space', 'aria-hidden': 'true' }),
         ]);
+        rows.set(p.id, row);
+        return row;
       }),
     );
+    // Sort by your best speed, once there are at least two to compare.
+    const sortButtons = PASSAGE_ORDERS.map((order) =>
+      h(
+        'button',
+        {
+          type: 'button',
+          className: 'pl-order',
+          'data-id': `order-${order}`,
+          'aria-pressed': String(order === passageOrder),
+          onClick: () => {
+            passageOrder = order;
+            for (const b of sortButtons) b.setAttribute('aria-pressed', String(b.dataset.id === `order-${order}`));
+            list.replaceChildren(...sortByBest(entries, order).map((p) => rows.get(p.id)!));
+            list.scrollTop = 0;
+            arrows.update();
+          },
+        },
+        [t(`passages.order.${order}`)],
+      ),
+    );
+    const sortBar =
+      entries.filter((p) => p.best !== null).length >= 2
+        ? h('div', { className: 'pl-sort', role: 'group', 'aria-label': t('passages.sort') }, [
+            h('span', { className: 'pl-sort-label', 'aria-hidden': 'true' }, [t('passages.sort')]),
+            ...sortButtons,
+          ])
+        : null;
     const arrows = scrollArrows(list);
     this.cleanup = () => arrows.disconnect();
     requestAnimationFrame(() => arrows.update());
     return [
       h('h2', { id: 'menu-title' }, [t('passages.title')]),
       h('p', { className: 'tc-intro' }, [t('passages.intro')]),
+      ...(sortBar ? [sortBar] : []),
       h('div', { className: 'pl-body' }, [list, arrows.up, arrows.down]),
       h('div', { className: 'tc-actions' }, [
         h('button', { type: 'button', className: 'tc-secondary', 'data-id': 'back', onClick: () => this.show('fairCopy') }, [t('menu.back')]),

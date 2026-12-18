@@ -8,9 +8,9 @@ import { nextWindow, type HolidayLookId, type LookId } from './seasons';
 
 export type NibStyle = 'classic' | 'quill' | 'brush' | 'gold';
 export type SplatterColor = 'ink' | 'crimson' | 'violet' | 'teal' | 'gold';
-export type PaperStyle = 'ruled' | 'graph' | 'parchment' | 'harvest' | 'winter';
+export type PaperStyle = 'ruled' | 'graph' | 'parchment' | 'harvest' | 'winter' | 'confetti';
 /** A hat for the Nib: everyday ones by level (milestone 60), holiday keepsakes by sticker (M26). */
-export type HatStyle = 'none' | 'beret' | 'bowler' | 'topHat' | 'pilgrim' | 'santa';
+export type HatStyle = 'none' | 'beret' | 'bowler' | 'topHat' | 'pilgrim' | 'santa' | 'party';
 
 export interface Cosmetics {
   nib: NibStyle;
@@ -34,8 +34,8 @@ export type Unlock = number | { sticker: string };
 export const UNLOCKS: { [S in CosmeticSlot]: Record<Cosmetics[S], Unlock> } = {
   nib: { classic: 1, quill: 4, brush: 8, gold: 14 },
   splatter: { ink: 1, crimson: 2, violet: 5, teal: 10, gold: 16 },
-  paper: { ruled: 1, graph: 6, parchment: 12, harvest: { sticker: 'harvestHelper' }, winter: { sticker: 'snowScribe' } },
-  hat: { none: 1, beret: 3, bowler: 9, topHat: 18, pilgrim: { sticker: 'harvestHelper' }, santa: { sticker: 'snowScribe' } },
+  paper: { ruled: 1, graph: 6, parchment: 12, harvest: { sticker: 'harvestHelper' }, winter: { sticker: 'snowScribe' }, confetti: { sticker: 'countdown' } },
+  hat: { none: 1, beret: 3, bowler: 9, topHat: 18, pilgrim: { sticker: 'harvestHelper' }, santa: { sticker: 'snowScribe' }, party: { sticker: 'countdown' } },
 };
 
 /**
@@ -50,6 +50,7 @@ export interface HolidaySet {
 }
 
 export const HOLIDAY_SETS: readonly HolidaySet[] = [
+  { look: 'newYear', sticker: 'countdown', hat: 'party', paper: 'confetti' },
   { look: 'thanksgiving', sticker: 'harvestHelper', hat: 'pilgrim', paper: 'harvest' },
   { look: 'christmas', sticker: 'snowScribe', hat: 'santa', paper: 'winter' },
 ];

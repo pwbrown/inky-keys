@@ -62,8 +62,8 @@ describe('bundled Spanish pack', async () => {
 describe('Spanish holiday words', async () => {
   const pack = await loadPack('es');
   const words = new Set(pack.words.map((e) => e.word));
-  it('are all in the family-friendly pack, with no repeats, and only for December', () => {
-    expect(Object.keys(HOLIDAY_WORDS)).toEqual(['christmas', 'firstSpring', 'firstSummer', 'firstAutumn', 'firstWinter']);
+  it('are all in the family-friendly pack, with no repeats, and none for Thanksgiving', () => {
+    expect(Object.keys(HOLIDAY_WORDS)).toEqual(['newYear', 'christmas', 'firstSpring', 'firstSummer', 'firstAutumn', 'firstWinter']);
     for (const list of Object.values(HOLIDAY_WORDS)) {
       expect(list.filter((w) => !words.has(w))).toEqual([]);
       expect(new Set(list).size).toBe(list.length);

@@ -172,6 +172,7 @@ export const STICKERS: readonly Sticker[] = [
     earned: (f) => f.fairCopy?.seconds === S.bellSeconds && f.fairCopy.mistakesLeft === 0 && f.fairCopy.typed >= S.minKeys,
   },
   // Holidays (M26): a page finished in season; each unlocks keepsakes for the Desk (rewards.ts).
+  { id: 'countdown', group: 'seasons', emoji: '🎉', earned: (f) => f.page?.season === 'newYear' },
   { id: 'harvestHelper', group: 'seasons', emoji: '🦃', earned: (f) => f.page?.season === 'thanksgiving' },
   { id: 'snowScribe', group: 'seasons', emoji: '⛄', earned: (f) => f.page?.season === 'christmas' },
   // Secrets

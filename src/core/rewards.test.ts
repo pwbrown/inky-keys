@@ -131,10 +131,12 @@ describe('the Desk in tabs (milestone 60)', () => {
 
   it('folds locked sets into a count and names the next', () => {
     const dec18 = new Date(2026, 11, 18, 15);
-    expect(lockedSets([], dec18)).toEqual({ count: 2, next: { look: 'christmas', now: true, start: new Date(2026, 11, 1) } });
-    const jan = lockedSets(['snowScribe'], new Date(2027, 0, 5));
+    expect(lockedSets([], dec18)).toEqual({ count: 3, next: { look: 'christmas', now: true, start: new Date(2026, 11, 1) } });
+    // Christmas earned: New Year is next, on Dec 31.
+    expect(lockedSets(['snowScribe'], dec18).next).toMatchObject({ look: 'newYear', now: false, start: new Date(2026, 11, 31) });
+    const jan = lockedSets(['snowScribe', 'countdown'], new Date(2027, 0, 5));
     expect(jan.count).toBe(1);
     expect(jan.next).toMatchObject({ look: 'thanksgiving', now: false, start: new Date(2027, 10, 11) });
-    expect(lockedSets(['snowScribe', 'harvestHelper'], dec18)).toEqual({ count: 0, next: null });
+    expect(lockedSets(['snowScribe', 'harvestHelper', 'countdown'], dec18)).toEqual({ count: 0, next: null });
   });
 });
