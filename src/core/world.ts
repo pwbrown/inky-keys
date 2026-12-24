@@ -959,7 +959,9 @@ function updateSpawner(world: World, stepMs: number): void {
   const guide = world.guide;
   if (guide) {
     if (!guide.spawned) {
-      const target = spawnTarget(world, { ...guidedSpawn(guide.id) });
+      // A tougher first try names no kind, so it takes the page's own: a sprinkled Run-on has no
+      // crimson, violet or ghost look, and would need three phrases without ever changing colour.
+      const target = spawnTarget(world, { kind: page.params.kind, ...guidedSpawn(guide.id) });
       if (!target) return;
       target.speed *= GAME_CONFIG.guideSpeedFactor;
       guide.spawned = true;

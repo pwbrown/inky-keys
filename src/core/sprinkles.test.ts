@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createContentSource } from '../content/contentSource';
 import { GAME_CONFIG } from './config';
 import { typeChar } from './input';
-import { createPage, createWorld, inkLossFor, spawnTarget, type World } from './world';
+import { createPage, createWorld, inkLossFor, spawnTarget, stepWorld, type World } from './world';
 
 const ALL = [...'abcdefghijklmnopqrstuvwxyz '];
 
@@ -51,6 +51,20 @@ describe('sprinkles', () => {
     const runon = spawnTarget(world)!;
     expect(runon.lives).toBe(1);
     expect(runon.ghost).toBe(false);
+  });
+
+  // A player met a three-life Run-on: it has no violet or crimson look, so it never changed colour.
+  it.each([
+    ['crimson', 2, false],
+    ['violet', 3, false],
+    ['ghost', 1, true],
+  ] as const)('never take the place of the first %s creature', (id, lives, ghost) => {
+    const world = blotlingWorld({ runon: 1 }, () => 0);
+    world.guide = { id, targetId: null, spawned: false };
+    world.page.spawnTimerMs = 0;
+    stepWorld(world, 16);
+    expect(world.targets).toHaveLength(1);
+    expect(world.targets[0]).toMatchObject({ kind: 'blotling', lives, ghost });
   });
 });
 
