@@ -62,6 +62,32 @@ describe('Fair Copy', () => {
     expect(fairCopyResult(test, 0).accuracy).toBeCloseTo(7 / 8);
   });
 
+  it('never lets Backspace erase a letter typed right', () => {
+    const test = createFairCopy('ink pot');
+    expect(backspace(test, 0)).toEqual(['ignored']);
+    type(test, 'inxx');
+    expect(backspace(test, 1000)).toEqual(['fixed']);
+    expect(backspace(test, 1100)).toEqual(['fixed']);
+    const before = structuredClone(test);
+    expect(backspace(test, 1200)).toEqual(['ignored']);
+    // Nothing changes, the key timing included.
+    expect(test).toEqual(before);
+    expect(test.buffer).toBe('in');
+  });
+
+  it('keeps a mistake once a right letter follows it', () => {
+    const test = createFairCopy('ink pot');
+    type(test, 'ixk\b\b');
+    expect(test.buffer).toBe('ixk');
+    expect(mistakesLeft(test)).toBe(1);
+  });
+
+  it('can let Backspace erase anything (A few lines)', () => {
+    const test = createFairCopy('ink pot', null, { eraseAny: true });
+    type(test, 'ixk\b\b');
+    expect(test.buffer).toBe('i');
+  });
+
   it('charges a word of net speed for each mistake left in', () => {
     // 10 characters in 6 seconds is 20 WPM gross; one mistake left costs 5 characters: 10 WPM net.
     const test = createFairCopy('aaaa bbbbb');
@@ -190,6 +216,12 @@ describe('Ink Race rules (mustFix, forgiving)', () => {
     type(test, '\b\b\b\b\bc');
     expect(test.buffer).toBe('abc');
     expect(correctPrefix(test)).toBe(3);
+  });
+
+  it('lets Backspace clear back to the first mistake, and no further', () => {
+    const test = createFairCopy('abcdefghij', null, { mustFix: true });
+    type(test, 'abXde\b\b\b\b\b\b');
+    expect(test.buffer).toBe('ab');
   });
 
   it('only finishes once every character is right', () => {

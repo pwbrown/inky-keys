@@ -39,7 +39,7 @@ Pure TypeScript: no DOM, no PixiJS, so all of it is unit tested. Tuning numbers 
 - `rng.ts`: seeded randomness (`hashSeed`, `mulberry32`, `seeded(seed, ...salt)`).
 - `runLog.ts`: a local log of where runs end (`addRun`, `readRunLog`, `runLogText`).
 - `releases.ts`: release notes data (`RELEASES` for the latest 10, `RELEASE_GROUPS` summing up older ones, `releasesToAnnounce`, `groupsToAnnounce`). No DOM or runtime imports: `scripts/tag-release.ts` reads it.
-- `fairCopy.ts`: the Speed Test (`PASSAGES` data, `sortByBest` for Choose a passage's order, `createFairCopy`, `typeKey`, `backspace`, `tick`, `fairCopyResult`). Separate from `World`.
+- `fairCopy.ts`: the Speed Test (`PASSAGES` data, `sortByBest` for Choose a passage's order, `createFairCopy`, `typeKey`, `backspace`, `tick`, `fairCopyResult`). Backspace stops at the last right letter (with `mustFix`, at the first mistake); `eraseAny` lets A few lines erase anything. Separate from `World`.
 - `ghost.ts`: the Speed Test pacing ghost (`paceOf`, `pacePosition`, `savedPace`).
 - `steadyWpm.ts`: mean speed over recent Speed Tests.
 - `race.ts`: Speed Test together, host-side state and standings (`createRace`, `applyProgress`, `standings`).
@@ -73,6 +73,7 @@ Pure TypeScript: no DOM, no PixiJS, so all of it is unit tested. Tuning numbers 
 - Grading, ink, stickers and saving happen in `src/main.ts`, not here.
 
 ## Gotchas
+- Backspace on a Run-on only takes back a slip and what follows it, never letters typed right (`editBuffer` in `input.ts`).
 - Seeded pages (Daily) must draw page content from `rngFor(world, '<label>', …)`, never `world.random`, so how someone plays can't change what comes next (`world.ts` `rngFor`).
 - English Daily seeds keep the old `daily:${id}:${layoutId}` format so past Daily Pages don't change (`daily.ts`).
 - Target text is NFC and indexed by code point: use `text.ts` helpers, not `.length`.

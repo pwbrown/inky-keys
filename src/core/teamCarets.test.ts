@@ -49,7 +49,7 @@ describe('team carets', () => {
     const track = createTrack();
     addSample(track, { ms: 100, at: 10 });
     expect(caretFrame(track, 1000, 16, { delayMs: 0, smoothMs: 60 })).toBe(10);
-    // Backspace over right letters (rare with mistakes to fix, but allowed).
+    // Progress that goes back (a teammate on a version where Backspace could erase right letters).
     addSample(track, { ms: 1100, at: 6 });
     const next = caretFrame(track, 1200, 16, { delayMs: 0, smoothMs: 60 });
     expect(next).toBeLessThan(10);

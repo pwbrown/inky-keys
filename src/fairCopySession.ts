@@ -226,7 +226,7 @@ export class FairCopySession {
     const seconds = this.options.mode;
     this.racing = this.withGhost ? (this.options.ghost?.(seconds === null ? (passages[0] ?? null) : null) ?? null) : null;
     const { text, spans } = chainPassages(passages);
-    this.test = createFairCopy(text, seconds === null ? null : seconds * 1000);
+    this.test = createFairCopy(text, seconds === null ? null : seconds * 1000, { eraseAny: this.options.fewLines !== undefined });
     this.view?.root.destroy({ children: true });
     this.view = new FairCopyView(
       text,

@@ -46,6 +46,28 @@ describe('Run-ons', () => {
     expect(world.targets).not.toContain(r);
   });
 
+  it('never lets Backspace erase letters typed right', () => {
+    const world = playingWorld();
+    const r = runon(world, 'ink pot');
+    type(world, 'inx');
+    for (let i = 0; i < 5; i++) editKey(world, 'backspace');
+    expect(r.buffer).toBe('in');
+    expect(r.cursor).toBe(2);
+    expect(r.typed).toBe(2);
+    expect(world.stats.errors).toBe(1);
+    type(world, 'k pot');
+    expect(world.targets).not.toContain(r);
+  });
+
+  it('lets Backspace clear everything after a slip, even a letter that happens to match', () => {
+    const world = playingWorld();
+    const r = runon(world, 'ink pot');
+    type(world, 'ixk');
+    editKey(world, 'backspace');
+    editKey(world, 'backspace');
+    expect(r.buffer).toBe('i');
+  });
+
   it('ignores arrows and Delete: Run-ons are typed left to right', () => {
     const world = playingWorld();
     const r = runon(world, 'ink');

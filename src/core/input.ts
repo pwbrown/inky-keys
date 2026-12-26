@@ -300,6 +300,8 @@ function editBuffer(world: World, target: Target, action: EditAction): void {
   // Run-ons are typed left to right: the cursor stays at the end.
   if (target.kind === 'runon' && !isTextEdit(action)) return;
   if (target.kind === 'runon' && action.type === 'delete') return;
+  // Backspace only takes back a slip and what came after it: letters typed right stay.
+  if (action.type === 'backspace' && correctPrefix(before, target.text) === [...before].length) return;
 
   // During the Eraser's grace a wrong letter isn't even written into the Run-on.
   if (world.eraserGraceMs > 0 && action.type === 'insert') {
@@ -319,7 +321,7 @@ function editBuffer(world: World, target: Target, action: EditAction): void {
   const char = action.type === 'insert' ? action.char : null;
   const prefix = correctPrefix(before, target.text);
   const expected = [...target.text][prefix] ?? null;
-  // Backspacing over a mistake is the right move; erasing correct text isn't scored.
+  // Backspacing over a mistake is the right move.
   const correct = action.type === 'insert' ? prefix === [...before].length && char === expected : prefix < [...before].length;
 
   if (correct) {

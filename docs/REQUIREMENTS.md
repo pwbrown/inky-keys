@@ -678,6 +678,13 @@ Built 2026-12-18, alongside New Year:
 - **50 English passages:** 23 more public-domain openings, copied from their Project Gutenberg texts (curly quotes made straight, a long dash typed as `--`, italics and drop capitals dropped). French (20) and Spanish (21) are unchanged. Bookworm (copy every passage in a language) now takes 50 in English; players who earned it keep it.
 - **Site pages checked against the game:** How to play, For parents and teachers, Privacy and the accent pages in all three languages now list Spanish, all six powers and the wheel, the bosses in their real order with the Free Play-only ones marked, both Learn to Type Finales, stars versus grades, hats and holiday looks.
 
+## Backspace keeps what's right (2.67.2)
+
+Built 2026-12-25: Backspace takes back mistakes only, never letters typed right.
+- **Run-ons and party Speed Tests:** it clears back to the first mistake. Everything after a slip counts as wrong, even a letter that happens to match.
+- **Solo Speed Test:** it stops at the last right letter, so a mistake typed past stays and costs speed.
+- **A few lines** (Learn to Type) is unchanged: Backspace can still erase anything there.
+
 ## 14. Open Questions / TODO
 
 - [x] **Theme, art direction and audio.** See [DESIGN.md](DESIGN.md) (Inkwell direction). Name: **Inky Keys**.

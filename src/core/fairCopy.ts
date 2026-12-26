@@ -3,7 +3,7 @@
  * much text as they can in a timed test); the clock starts on the first key.
  *
  * Mistakes don't block: each key lands on the next letter, right or wrong,
- * and Backspace can take keys back. Mistakes still on the page when the test
+ * and Backspace takes back wrong ones, stopping at the last right one. Mistakes still on the page when the test
  * ends cost net speed (`errorPenaltyChars` each); every wrong key counts
  * against accuracy, fixed or not.
  *
@@ -1055,6 +1055,8 @@ export interface FairCopy {
   mustFix: boolean;
   /** A plain letter counts for its accented one (é typed as e), like the game's Forgiving accents, and `? !` for `¿ ¡`. */
   forgiving: boolean;
+  /** Backspace can take back right letters too (Learn to Type's A few lines). */
+  eraseAny: boolean;
 }
 
 /** `blocked`: with `mustFix`, a key that didn't land because mistakes are waiting to be fixed. */
@@ -1063,6 +1065,7 @@ export type FairCopyEvent = 'started' | 'correct' | 'error' | 'ignored' | 'block
 export interface FairCopyRules {
   mustFix?: boolean;
   forgiving?: boolean;
+  eraseAny?: boolean;
 }
 
 export function createFairCopy(text: string, limitMs: number | null = null, rules: FairCopyRules = {}): FairCopy {
@@ -1071,6 +1074,7 @@ export function createFairCopy(text: string, limitMs: number | null = null, rule
     limitMs,
     mustFix: rules.mustFix ?? false,
     forgiving: rules.forgiving ?? false,
+    eraseAny: rules.eraseAny ?? false,
     buffer: '',
     startedAt: null,
     finishedAt: null,
@@ -1167,12 +1171,19 @@ export function typeKey(test: FairCopy, char: string, now: number): FairCopyEven
   return events;
 }
 
-/** Backspace: take back the last character (optional: mistakes left in just cost speed). */
+/**
+ * Backspace: take back the last character if it's wrong (optional: mistakes
+ * left in just cost speed). It stops at a right one, so a mistake typed past
+ * stays. With `mustFix` it clears back to the first mistake, matching letters
+ * after it included, since the test can't go on until that one is fixed.
+ */
 export function backspace(test: FairCopy, now: number): FairCopyEvent[] {
   const ended = tick(test, now);
   if (isFinished(test)) return ended.length > 0 ? ended : ['ignored'];
   if (test.buffer === '') return ['ignored'];
-  const wasWrong = marks(test).at(-1) === false;
+  const ok = marks(test);
+  const wasWrong = ok.at(-1) === false;
+  if (!test.eraseAny && (test.mustFix ? correctPrefix(test) === ok.length : !wasWrong)) return ['ignored'];
   test.buffer = applyEdit({ buffer: test.buffer, cursor: [...test.buffer].length }, { type: 'backspace' }).buffer;
   test.lastKeyAt = now;
   test.lastWasCorrect = false;
