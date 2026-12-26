@@ -11,7 +11,7 @@ Inky Keys is an offline-first, open-source browser typing game (TypeScript + Vit
 - Merge into `main` with a fast-forward merge (`git merge --ff-only <branch>`).
 - **Once a branch is merged, delete it locally** (`git branch -d <branch>`). Use `-d`, not `-D`, so git refuses to delete anything unmerged.
 - Commit only when asked.
-- Releases: see `docs/RELEASING.md`. Anything a player will notice gets a release entry in `src/core/releases.ts` (short player-facing notes; everything else is "bug fixes"; only the latest 10 stand alone, older ones go into `RELEASE_GROUPS`) and a version bump in `package.json`. Tag with `npm run release:tag` on `main` after merging; push tags only when asked.
+- Releases: see `docs/RELEASING.md`. Anything a player will notice gets a release entry in `src/core/releases.ts` (short player-facing notes; everything else is "bug fixes"; only the latest 10 stand alone, older ones go into `RELEASE_GROUPS`) and a version bump in `package.json`. Don't tag it or push a tag: after a push to `main` deploys, `.github/workflows/deploy.yml` tags a new version and publishes its GitHub Release. Check that its `release` job passed.
 - When committing, also run `npm run transcript` and include the updated `docs/transcripts/` so the build history stays public. Scan the export for private details (emails, tokens, codes, personal paths) before committing. Commit messages: a short summary line, then bullet points of what changed.
 
 ## Before calling work done

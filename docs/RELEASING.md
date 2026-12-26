@@ -36,12 +36,12 @@ Only the latest 10 releases (`MAX_SINGLE_RELEASES`) keep their own entry. Older 
 
 1. On a branch, add the release to the top of `RELEASES` in `src/core/releases.ts`, its strings to `src/i18n/en.ts` (move the 11th-newest into a group, as above), and set `version` in `package.json` (and the two matching lines in `package-lock.json`, or run `npm version <x.y.z> --no-git-tag-version`). A test checks they agree.
 2. `npm run check` and `npm run build`, then merge to `main` as usual.
-3. On `main`: `npm run release:tag`. It checks the tree is clean and the versions match, then makes an annotated tag whose message is the notes.
-4. `git push origin v<version>`. The Release workflow turns the tag into a GitHub Release with the same notes.
+3. Push `main`. That's all: once the Deploy workflow has put the game live, its `release` job sees a version without a GitHub Release, makes the annotated tag with `npm run release:tag` (its message is the notes), pushes it and publishes the Release with the same notes. A version already released is left alone.
+4. Check that the `release` job passed. If it failed, re-run it from the Actions tab.
 
 Not every commit needs a release. Batch small fixes into the next patch or minor.
 
-To tag an older commit (as done once for the history below): `npm run release:tag -- <version> <commit>`. The tag gets the commit's date.
+To tag an older commit (as done once for the history below): `npm run release:tag -- <version> <commit>`. The tag gets the commit's date. Then `git push origin v<version>`, and the Release workflow (`release.yml`) publishes it.
 
 ## History
 

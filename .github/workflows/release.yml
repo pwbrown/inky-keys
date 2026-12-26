@@ -1,7 +1,8 @@
 name: Release
 
-# Turns a pushed version tag (made by `npm run release:tag`, see
-# docs/RELEASING.md) into a GitHub Release whose notes are the tag message.
+# Turns a version tag pushed by hand (made by `npm run release:tag`, for an older
+# commit, say) into a GitHub Release whose notes are the tag message. New versions
+# don't need this: deploy.yml tags and releases them (docs/RELEASING.md).
 
 on:
   push:
@@ -15,6 +16,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --notes-from-tag --title "Inky Keys ${GITHUB_REF_NAME#v}"
+      # checkout leaves the tag pointing straight at its commit, without its message, so fetch the real one.
+      - run: |
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          git tag -l --format='%(contents:body)' "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Inky Keys ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md"
         env:
           GH_TOKEN: ${{ github.token }}
