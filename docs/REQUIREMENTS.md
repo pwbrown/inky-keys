@@ -682,7 +682,7 @@ Built 2026-12-18, alongside New Year:
 
 Built 2026-12-25: Backspace takes back mistakes only, never letters typed right.
 - **Run-ons and party Speed Tests:** it clears back to the first mistake. Everything after a slip counts as wrong, even a letter that happens to match.
-- **Solo Speed Test:** it stops at the last right letter, so a mistake typed past stays and costs speed.
+- **Solo Speed Test:** the same since 2.67.3. (In 2.67.2 it stopped at the last right letter, so a mistake typed past couldn't be fixed.)
 - **A few lines** (Learn to Type) is unchanged: Backspace can still erase anything there.
 
 ## 14. Open Questions / TODO

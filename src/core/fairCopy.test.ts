@@ -62,7 +62,7 @@ describe('Fair Copy', () => {
     expect(fairCopyResult(test, 0).accuracy).toBeCloseTo(7 / 8);
   });
 
-  it('never lets Backspace erase a letter typed right', () => {
+  it('never lets Backspace erase letters typed right before a mistake', () => {
     const test = createFairCopy('ink pot');
     expect(backspace(test, 0)).toEqual(['ignored']);
     type(test, 'inxx');
@@ -75,16 +75,26 @@ describe('Fair Copy', () => {
     expect(test.buffer).toBe('in');
   });
 
-  it('keeps a mistake once a right letter follows it', () => {
+  it('lets Backspace reach a mistake with right letters typed after it, and no further', () => {
     const test = createFairCopy('ink pot');
-    type(test, 'ixk\b\b');
-    expect(test.buffer).toBe('ixk');
+    type(test, 'ixk p');
     expect(mistakesLeft(test)).toBe(1);
+    type(test, '\b\b\b\b\b\b', 2000);
+    expect(test.buffer).toBe('i');
+    expect(mistakesLeft(test)).toBe(0);
+  });
+
+  it('goes back to the earliest of several mistakes', () => {
+    const test = createFairCopy('ink pot');
+    type(test, 'ixk xo\b\b\b');
+    expect(test.buffer).toBe('ixk');
+    type(test, '\b\b\b', 2000);
+    expect(test.buffer).toBe('i');
   });
 
   it('can let Backspace erase anything (A few lines)', () => {
     const test = createFairCopy('ink pot', null, { eraseAny: true });
-    type(test, 'ixk\b\b');
+    type(test, 'ink\b\b');
     expect(test.buffer).toBe('i');
   });
 

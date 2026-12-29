@@ -3,7 +3,8 @@
  * much text as they can in a timed test); the clock starts on the first key.
  *
  * Mistakes don't block: each key lands on the next letter, right or wrong,
- * and Backspace takes back wrong ones, stopping at the last right one. Mistakes still on the page when the test
+ * and Backspace clears back to the first wrong one, never the right letters
+ * before it. Mistakes still on the page when the test
  * ends cost net speed (`errorPenaltyChars` each); every wrong key counts
  * against accuracy, fixed or not.
  *
@@ -1172,10 +1173,10 @@ export function typeKey(test: FairCopy, char: string, now: number): FairCopyEven
 }
 
 /**
- * Backspace: take back the last character if it's wrong (optional: mistakes
- * left in just cost speed). It stops at a right one, so a mistake typed past
- * stays. With `mustFix` it clears back to the first mistake, matching letters
- * after it included, since the test can't go on until that one is fixed.
+ * Backspace: take back the last character while there's a mistake on the page
+ * (optional: mistakes left in just cost speed). It clears back to the first
+ * mistake, right letters typed after it included, and stops there: letters
+ * before it stay. `eraseAny` lifts that limit.
  */
 export function backspace(test: FairCopy, now: number): FairCopyEvent[] {
   const ended = tick(test, now);
@@ -1183,7 +1184,7 @@ export function backspace(test: FairCopy, now: number): FairCopyEvent[] {
   if (test.buffer === '') return ['ignored'];
   const ok = marks(test);
   const wasWrong = ok.at(-1) === false;
-  if (!test.eraseAny && (test.mustFix ? correctPrefix(test) === ok.length : !wasWrong)) return ['ignored'];
+  if (!test.eraseAny && correctPrefix(test) === ok.length) return ['ignored'];
   test.buffer = applyEdit({ buffer: test.buffer, cursor: [...test.buffer].length }, { type: 'backspace' }).buffer;
   test.lastKeyAt = now;
   test.lastWasCorrect = false;

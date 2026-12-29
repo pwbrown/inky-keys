@@ -51,7 +51,7 @@ describe('translations', () => {
 
   it('falls back to English for a release note that isn’t translated', () => {
     setLocale('fr');
-    expect(t('release.2.64.0.review')).toBe(en['release.2.64.0.review']);
+    expect(t('release.2.67.3.backspace')).toBe(en['release.2.67.3.backspace']);
   });
 
   it('chooses plural forms by language: French counts 0 as one', () => {
